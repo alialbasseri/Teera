@@ -100,6 +100,11 @@ fun react(emote: Emote): Reaction = when (emote) {
     Emote.WALLAH -> Reaction()
     Emote.GHASHANA -> Reaction(listOf(Cue.EMOTE_CLINK), listOf(Line("ghashana", "غشعنا على وجه الخير")))
     Emote.KHATLA -> Reaction(listOf(Cue.EMOTE_NO_WAY), listOf(Line("khatla", "خاتلة")))
+    Emote.MALYAN -> Reaction(lines = listOf(Line("malyan", "مليان مليان")))
+    Emote.BAS_QALEEL -> Reaction(lines = listOf(Line("bas_qaleel", "بس قليييل")))
+    Emote.MUKHRIJ -> Reaction(lines = listOf(Line("mukhrij", "مخرج جيبلي النعال")))
+    Emote.LAW_ATEEQ -> Reaction(lines = listOf(Line("law_ateeq", "لو اطيق اقوم دقوم")))
+    Emote.AFYA -> Reaction(lines = listOf(Line("afya", "عفية")))
     // Faces are seen, not heard.
     Emote.FACE_JOY, Emote.FACE_ROFL, Emote.FACE_SMIRK, Emote.FACE_COOL, Emote.FACE_THINK, Emote.FACE_EYES,
     Emote.FACE_SCREAM, Emote.FACE_CRY, Emote.FACE_STEAM, Emote.FACE_CLAP, Emote.FACE_MUSCLE, Emote.FACE_FIRE,

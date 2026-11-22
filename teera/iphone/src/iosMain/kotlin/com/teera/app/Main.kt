@@ -61,7 +61,7 @@ fun appInBackground(background: Boolean) {
     model.setForeground(!background)
     // Out of sight, the mic closes: nobody at the table should overhear the room.
     if (background) model.pauseVoice()
-    if (background) sound.stopMusic() else if (model.state.value.screen == Screen.Table) sound.startMusic()
+    if (background) sound.table(false) else if (model.state.value.screen == Screen.Table) sound.table(true)
 }
 
 /** Opened from a room's link (teera://join/CODE or https://.../j/CODE). */
@@ -126,6 +126,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
 
     var effectsOn by remember { mutableStateOf(sound?.effectsOn ?: false) }
     var musicOn by remember { mutableStateOf(sound?.musicOn ?: false) }
+    var cafeOn by remember { mutableStateOf(sound?.cafeOn ?: false) }
 
     LaunchedEffect(state.notice) {
         state.notice?.let {
@@ -144,7 +145,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
     }
 
     LaunchedEffect(state.screen, sound) {
-        if (state.screen == Screen.Table) sound?.startMusic() else sound?.stopMusic()
+        sound?.table(state.screen == Screen.Table)
     }
 
     BackPress(enabled = state.screen != Screen.Menu) { viewModel.back() }
@@ -317,6 +318,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                             musicOn = musicOn,
                             onEffects = { on -> sound?.effectsOn = on; effectsOn = on },
                             onMusic = { on -> sound?.musicOn = on; musicOn = on },
+                            cafeOn = cafeOn,
+                            onCafe = { on -> sound?.cafeOn = on; cafeOn = on },
                         ),
                         talk = talk,
                         avatarFor = { seat, size -> seatPicture(view.seatInfo(seat), size) },

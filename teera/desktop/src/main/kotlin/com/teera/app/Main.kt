@@ -69,12 +69,20 @@ fun main() {
             title = "طيرة",
             icon = painterResource("icon.png"),
             onPreviewKeyEvent = { event ->
-                event.type == KeyEventType.KeyDown && event.key == Key.Escape && BackStack.back()
+                when {
+                    event.type != KeyEventType.KeyDown -> false
+                    event.key == Key.F11 -> { FullScreen.toggle(); true }
+                    // Esc first leaves full screen, then goes back as the phone's back button does.
+                    event.key == Key.Escape && windowState.placement == WindowPlacement.Fullscreen -> { FullScreen.toggle(); true }
+                    event.key == Key.Escape -> BackStack.back()
+                    else -> false
+                }
             },
         ) {
             LaunchedEffect(Unit) {
                 window.minimumSize = java.awt.Dimension(900, 640)
                 DesktopWindow.current = window
+                FullScreen.state = windowState
                 // While the window is open, friends see this player online and can invite them.
                 model.setForeground(true)
             }
@@ -126,6 +134,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
 
     var effectsOn by remember { mutableStateOf(sound?.effectsOn ?: false) }
     var musicOn by remember { mutableStateOf(sound?.musicOn ?: false) }
+    var cafeOn by remember { mutableStateOf(sound?.cafeOn ?: false) }
 
     LaunchedEffect(state.notice) {
         state.notice?.let {
@@ -144,7 +153,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
     }
 
     LaunchedEffect(state.screen, sound) {
-        if (state.screen == Screen.Table) sound?.startMusic() else sound?.stopMusic()
+        sound?.table(state.screen == Screen.Table)
     }
 
     BackPress(enabled = state.screen != Screen.Menu) { viewModel.back() }
@@ -317,6 +326,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                             musicOn = musicOn,
                             onEffects = { on -> sound?.effectsOn = on; effectsOn = on },
                             onMusic = { on -> sound?.musicOn = on; musicOn = on },
+                            cafeOn = cafeOn,
+                            onCafe = { on -> sound?.cafeOn = on; cafeOn = on },
                         ),
                         talk = talk,
                         avatarFor = { seat, size -> seatPicture(view.seatInfo(seat), size) },

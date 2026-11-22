@@ -184,6 +184,11 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
 <div class="toast" id="toast"></div>
 
 <script>
+    /** A build as the server books it: 10000+n iPhone, 20000+n Windows, 30000+n web, else Android. */
+    function build(n) {
+      return n >= 30000 ? "ويب " + (n - 30000) : n >= 20000 ? "Windows " + (n - 20000) : n >= 10000 ? "iPhone " + (n - 10000) : "Android " + n;
+    }
+
 (function () {
   var INIT = /*INIT*/null;
   var KEY = new URLSearchParams(location.search).get("key") || "";
@@ -245,7 +250,7 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
   function drawOverview(o) {
     var live = o.live, s = o.stats;
     $("nowCards").innerHTML =
-      card(n(live.online), "فاتحين اللعبة") + card(n(live.playing), "لعبات ماشية") +
+      card(n(live.online), "فاتحين اللعبة") + card(n(live.playing), "لعبات ماشية") + card(n(live.solo || 0), "يلعبون ويا البوتات") +
       card(n(live.rooms), "غرف مفتوحة") + card(n(live.watchers), "يتفرجون") + card(n(live.peakToday), "أعلى عدد اليوم");
     $("roomsCount").textContent = live.rooms ? "(" + live.rooms + ")" : "";
     if (!s) {
@@ -288,7 +293,7 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
     chart("versionsChart", {
       type: "doughnut",
       data: {
-        labels: vs.map(function (v) { return v[0] === "0" ? "قبل 1.4.1" : (+v[0] >= 20000 ? "Windows " + (v[0] - 20000) : +v[0] >= 10000 ? "iOS " + (v[0] - 10000) : "build " + v[0]); }),
+        labels: vs.map(function (v) { return v[0] === "0" ? "قبل 1.4.1" : build(+v[0]); }),
         datasets: [{ data: vs.map(function (v) { return v[1]; }), backgroundColor: ["#d9b166", "#8de8a8", "#8cc4ff", "#ff8f7a", "#c9a0ff", "#a99577", "#6fd3c8"], borderColor: "#24170c" }]
       },
       options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10 } } } }
@@ -359,9 +364,7 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
         var tags = [
           p.banned ? '<span class="tag red">محظور' + (p.banReason ? ": " + esc(p.banReason) : "") + '</span>' : "",
           p.reachable ? '<span class="tag blue">إشعارات</span>' : "",
-          p.appVersion >= 20000 ? '<span class="tag blue">Windows ' + (p.appVersion - 20000) + '</span>' :
-          p.appVersion >= 10000 ? '<span class="tag blue">iOS ' + (p.appVersion - 10000) + '</span>' :
-            (p.appVersion ? '<span class="tag">build ' + p.appVersion + '</span>' : '<span class="tag">قديمة</span>')
+          (p.appVersion ? '<span class="tag' + (p.appVersion >= 10000 ? ' blue' : '') + '">' + build(p.appVersion) + '</span>' : '<span class="tag">قديمة</span>')
         ].join(" ");
         var action = p.banned
           ? '<button class="btn" data-unban="' + esc(p.id) + '">شيل الحظر</button>'
@@ -406,7 +409,7 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
     $("feedList").innerHTML = shown.length ? shown.map(function (f) {
       var kind = f.kind === "idea" ? '<span class="tag green">اقتراح</span>' : '<span class="tag red">مشكلة</span>';
       return '<div class="item' + (f.done ? " done" : "") + '"><div class="row">' + kind + '<span class="t">' + esc(f.name) + '</span>' +
-        '<span class="m">' + ago(f.atEpochMs) + (f.appVersion ? " · build " + f.appVersion : "") + (f.roomCode ? ' · غرفة <span dir="ltr">' + esc(f.roomCode) + '</span>' : "") + '</span>' +
+        '<span class="m">' + ago(f.atEpochMs) + (f.appVersion ? " · " + build(f.appVersion) : "") + (f.roomCode ? ' · غرفة <span dir="ltr">' + esc(f.roomCode) + '</span>' : "") + '</span>' +
         '<span class="spacer"></span>' +
         (f.done ? '<button class="btn" data-undone="' + f.id + '">رجّعها</button>' : '<button class="btn gold" data-done="' + f.id + '">تم ✓</button>') +
         '<button class="btn red" data-del="' + f.id + '">احذف</button></div>' +

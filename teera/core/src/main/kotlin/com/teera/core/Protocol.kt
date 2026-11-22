@@ -374,6 +374,10 @@ sealed interface ClientMessage {
     @Serializable @SerialName("reminders")
     data class Reminders(val on: Boolean) : ClientMessage
 
+    /** This player has sat down to a game with the bots on their own phone, or got up from it. */
+    @Serializable @SerialName("solo")
+    data class PlayingSolo(val on: Boolean) : ClientMessage
+
     /** The app went out of sight (or came back), so the table may need to call them back. */
     @Serializable @SerialName("away")
     data class Away(val away: Boolean) : ClientMessage
@@ -437,6 +441,16 @@ enum class Emote {
     GHASHANA,
     /** "خاتلة" */
     KHATLA,
+    /** "مليان مليان" */
+    MALYAN,
+    /** "بس قليييل" */
+    BAS_QALEEL,
+    /** "مخرج جيبلي النعال" */
+    MUKHRIJ,
+    /** "لو اطيق اقوم دقوم" */
+    LAW_ATEEQ,
+    /** "عفية" */
+    AFYA,
 
     // Faces: a picture over the seat rather than a sound. Older phones cannot read these
     // and pass over them.
@@ -448,7 +462,7 @@ enum class Emote {
 
     companion object {
         /** What the soundboard offers, in order. */
-        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, CHAT, DRUMROLL, SAD)
+        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, CHAT, DRUMROLL, SAD)
 
         /** The faces tray, in order. */
         val FACES = listOf(
@@ -508,7 +522,16 @@ sealed interface ServerMessage {
     data object Pong : ServerMessage
 
     @Serializable @SerialName("emote")
-    data class EmoteShown(val seat: Int, val emote: Emote) : ServerMessage
+    data class EmoteShown(
+        val seat: Int,
+        val emote: Emote,
+        /** A watcher's name when one of them sent it; [seat] is then [WATCHER_SEAT]. */
+        val from: String? = null,
+    ) : ServerMessage {
+        companion object {
+            const val WATCHER_SEAT = -1
+        }
+    }
 
     /** The players asked about in [ClientMessage.WhoIsOnline] who have the app open. */
     @Serializable @SerialName("online")

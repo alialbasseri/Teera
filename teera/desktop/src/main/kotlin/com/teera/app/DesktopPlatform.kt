@@ -230,3 +230,20 @@ internal object Pictures {
         return out.toByteArray()
     }
 }
+
+/** The window filling the whole screen, without its frame; F11 does the same. */
+object FullScreen {
+    const val supported = true
+
+    /** The game's window, once it is open. */
+    var state: androidx.compose.ui.window.WindowState? = null
+
+    fun toggle() {
+        val window = state ?: return
+        window.placement = if (window.placement == androidx.compose.ui.window.WindowPlacement.Fullscreen) {
+            androidx.compose.ui.window.WindowPlacement.Maximized
+        } else {
+            androidx.compose.ui.window.WindowPlacement.Fullscreen
+        }
+    }
+}

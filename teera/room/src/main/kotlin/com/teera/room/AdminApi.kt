@@ -53,6 +53,7 @@ internal fun liveNow(registry: RoomRegistry, peak: Int): LiveNow {
         playing = holders.count { h -> h.room.game?.let { it.phase != Phase.MATCH_OVER } == true },
         watchers = holders.sumOf { it.room.info().spectators.size },
         peakToday = peak,
+        solo = registry.solo.size,
     )
 }
 

@@ -74,9 +74,9 @@ fun main() {
             model.setForeground(!hidden)
             if (hidden) {
                 model.pauseVoice()
-                sound.stopMusic()
+                sound.table(false)
             } else if (model.state.value.screen == Screen.Table) {
-                sound.startMusic()
+                sound.table(true)
             }
         }
         jsHideLoading()
@@ -150,6 +150,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
 
     var effectsOn by remember { mutableStateOf(sound?.effectsOn ?: false) }
     var musicOn by remember { mutableStateOf(sound?.musicOn ?: false) }
+    var cafeOn by remember { mutableStateOf(sound?.cafeOn ?: false) }
 
     LaunchedEffect(state.notice) {
         state.notice?.let {
@@ -168,7 +169,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
     }
 
     LaunchedEffect(state.screen, sound) {
-        if (state.screen == Screen.Table) sound?.startMusic() else sound?.stopMusic()
+        sound?.table(state.screen == Screen.Table)
     }
 
     BackPress(enabled = state.screen != Screen.Menu) { viewModel.back() }
@@ -341,6 +342,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                             musicOn = musicOn,
                             onEffects = { on -> sound?.effectsOn = on; effectsOn = on },
                             onMusic = { on -> sound?.musicOn = on; musicOn = on },
+                            cafeOn = cafeOn,
+                            onCafe = { on -> sound?.cafeOn = on; cafeOn = on },
                         ),
                         talk = talk,
                         avatarFor = { seat, size -> seatPicture(view.seatInfo(seat), size) },

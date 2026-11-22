@@ -201,6 +201,8 @@ fun Application.gameServer(
             // An app too old to show the update window: it may say hello, but not sit at a table.
             var tooOld = false
             var appVersion = 0
+            // The build as the books keep it, platform included (see [IOS_BUILD_BASE]).
+            var bookedVersion = 0
             // Problems and suggestions sent recently, so one phone cannot flood the inbox.
             val feedbackSent = ArrayDeque<Long>()
 
@@ -278,6 +280,7 @@ fun Application.gameServer(
                                 "web" -> WEB_BUILD_BASE + message.appVersion
                                 else -> message.appVersion
                             }
+                            bookedVersion = booked
                             records.playerSeen(playerId!!, name, avatar, booked)
                             send(Protocol.encode(ServerMessage.Welcome(playerId!!)))
                             when {
@@ -368,7 +371,7 @@ fun Application.gameServer(
                                     name = name,
                                     kind = kind,
                                     text = text,
-                                    appVersion = appVersion,
+                                    appVersion = bookedVersion,
                                     roomCode = message.roomCode?.take(8),
                                     atEpochMs = now,
                                     hasImage = picture != null,
@@ -396,6 +399,9 @@ fun Application.gameServer(
                         }
                         is ClientMessage.PushToken -> if (message.token.length in 20..4096) pusher.remember(me!!, message.token)
                         is ClientMessage.Reminders -> records.setReminders(me!!, message.on)
+
+                        is ClientMessage.PlayingSolo ->
+                            if (message.on) registry.solo[me!!] = this else registry.solo.remove(me!!, this)
 
                         // Tournaments: a bracket of pairs, each match played in its own room.
                         is ClientMessage.CreateTournament -> {
@@ -522,7 +528,7 @@ fun Application.gameServer(
             } catch (e: Exception) {
                 log.warn("socket failed", e)
             } finally {
-                playerId?.let { registry.left(it, this) }
+                playerId?.let { registry.left(it, this); registry.solo.remove(it, this) }
                 val current = holder
                 val me = playerId
                 // A phone that reconnected has a new socket at the table by now; the old one
@@ -655,7 +661,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.Hello, is ClientMessage.CreateRoom, is ClientMessage.JoinRoom,
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
         ClientMessage.MyRecord, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
-        is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.CreateTournament,
+        is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin -> null
     }

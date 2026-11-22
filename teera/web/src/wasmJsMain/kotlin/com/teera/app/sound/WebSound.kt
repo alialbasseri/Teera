@@ -18,15 +18,9 @@ private fun jsPlay(src: String, volume: Double): Unit =
 private fun jsMusic(src: String, volume: Double): JsAny =
     js("(() => { const a = new Audio(src); a.loop = true; a.volume = volume; a.play().catch(() => {}); return a; })()")
 private fun jsStop(audio: JsAny): Unit = js("{ try { audio.pause(); } catch (e) {} }")
-private fun jsSpeak(text: String): Unit = js(
-    "{ try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ar-SA'; u.rate = 1.05;" +
-        " const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('ar')); if (v) u.voice = v;" +
-        " speechSynthesis.speak(u); } catch (e) {} }",
-)
-
 /**
  * Plays the game in a browser: the same sounds as the phone (AAC, which every browser
- * plays) and the spoken lines in the browser's Arabic voice, where it has one.
+ * plays) and the game's own recorded voice for the spoken lines.
  */
 class SoundEngine(private val prefs: WebPrefs) {
 
@@ -78,9 +72,37 @@ class SoundEngine(private val prefs: WebPrefs) {
         jsPlay(src(names[Random.nextInt(names.size)]), levels[cue] ?: 1.0)
     }
 
+    /** Says a line in the game's own recorded voice (every line has one). */
     @Suppress("UNUSED_PARAMETER")
     fun say(key: String, text: String) {
-        if (effectsOn) jsSpeak(text)
+        if (effectsOn) jsPlay(src("voice_$key"), 1.0)
+    }
+
+    // -- the café around the table ------------------------------------------
+
+    var cafeOn: Boolean = prefs.getBoolean("sound.cafe", true)
+        set(value) {
+            field = value
+            prefs.edit().putBoolean("sound.cafe", value).apply()
+            if (value && atTable) cafe.open() else cafe.close()
+        }
+
+    private var murmur: JsAny? = null
+    private var atTable = false
+
+    private val cafe = Cafe(
+        play = { name, level -> if (effectsOn) jsPlay(src(name), level.toDouble()) },
+        loop = { on ->
+            murmur?.let(::jsStop)
+            murmur = if (on) jsMusic(src("amb_cafe"), Cafe.MURMUR_LEVEL.toDouble()) else null
+        },
+    )
+
+    /** At the table the music plays and the café is open; anywhere else, neither. */
+    fun table(on: Boolean) {
+        atTable = on
+        if (on) startMusic() else stopMusic()
+        if (on && cafeOn) cafe.open() else cafe.close()
     }
 
     private var music: JsAny? = null

@@ -67,7 +67,7 @@ typealias PhotoSource = ByteArray
 object AppInfo {
     /** The iPhone build number the server books (as 10000 + this). Up by one each release. */
     const val VERSION_CODE = 2
-    const val VERSION_NAME = "1.1.0"
+    const val VERSION_NAME = "1.9.0"
     const val SERVER_URL = "wss://teera-xfvr.onrender.com/ws"
     const val PLATFORM = "ios"
 
@@ -226,4 +226,10 @@ internal object Pictures {
         surface.canvas.drawImageRect(image, Rect.makeWH(width.toFloat(), height.toFloat()))
         return surface.makeImageSnapshot().encodeToData(EncodedImageFormat.JPEG, quality)?.bytes
     }
+}
+
+/** A phone's game is always the whole screen. */
+object FullScreen {
+    const val supported = false
+    fun toggle() = Unit
 }

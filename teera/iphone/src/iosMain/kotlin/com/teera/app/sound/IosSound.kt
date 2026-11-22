@@ -81,10 +81,51 @@ class SoundEngine(private val prefs: IosPrefs) {
 
     private val voice = AVSpeechSynthesizer()
 
-    /** Says a line in the iPhone's Arabic voice. */
-    @Suppress("UNUSED_PARAMETER")
+    /** Plays a recording by name at [level]; false if the app has none of that name. */
+    private fun playNamed(name: String, level: Float): Boolean {
+        val sound = player(name) ?: return false
+        sound.volume = level
+        sound.play()
+        playing.addLast(sound)
+        while (playing.size > 12) playing.removeFirst()
+        return true
+    }
+
+    // -- the café around the table ------------------------------------------
+
+    var cafeOn: Boolean = prefs.getBoolean("sound.cafe", true)
+        set(value) {
+            field = value
+            prefs.edit().putBoolean("sound.cafe", value).apply()
+            if (value && atTable) cafe.open() else cafe.close()
+        }
+
+    private var murmur: AVAudioPlayer? = null
+    private var atTable = false
+
+    private val cafe = Cafe(
+        play = { name, level -> if (effectsOn) playNamed(name, level) },
+        loop = { on ->
+            murmur?.stop()
+            murmur = if (on) player("amb_cafe")?.apply {
+                numberOfLoops = -1
+                volume = Cafe.MURMUR_LEVEL
+                play()
+            } else null
+        },
+    )
+
+    /** At the table the music plays and the café is open; anywhere else, neither. */
+    fun table(on: Boolean) {
+        atTable = on
+        if (on) startMusic() else stopMusic()
+        if (on && cafeOn) cafe.open() else cafe.close()
+    }
+
+    /** Says a line: the game's own recording, or else the iPhone's Arabic voice. */
     fun say(key: String, text: String) {
         if (!effectsOn) return
+        if (playNamed("voice_$key", 1f) || text.isEmpty()) return
         val line = AVSpeechUtterance.speechUtteranceWithString(text)
         line.voice = AVSpeechSynthesisVoice.voiceWithLanguage("ar-SA")
         voice.speakUtterance(line)

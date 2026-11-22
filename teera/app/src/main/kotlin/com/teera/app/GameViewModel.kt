@@ -162,7 +162,7 @@ internal fun gatherSteps(
     com.teera.core.gatherSteps(steps, before?.events, before?.gameNumber, next.events, next.gameNumber)
 
 /** A soundboard press, shown as a bubble over the seat that sent it. */
-data class ShownEmote(val seat: Int, val emote: Emote, val id: Long)
+data class ShownEmote(val seat: Int, val emote: Emote, val id: Long, val from: String? = null)
 
 /** The internet server baked into this build, or empty when none has been set up. */
 val DEFAULT_SERVER: String = AppInfo.SERVER_URL
@@ -213,6 +213,23 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     val reactions: SharedFlow<Reaction> = _reactions.asSharedFlow()
 
     private var lastView: PlayerView? = null
+
+    private var yawn: Job? = null
+
+    /**
+     * Somebody yawns when the table has waited a long while on one player. Only the wait
+     * is timed: it says nothing about anybody's tiles.
+     */
+    private fun yawnIfSlow(view: PlayerView) {
+        yawn?.cancel()
+        val waiting = view.phase == com.teera.core.Phase.IN_PLAY || view.phase == com.teera.core.Phase.RESCUE ||
+            view.phase == com.teera.core.Phase.TEERA_OFFER
+        if (!waiting) return
+        yawn = scope.launch {
+            delay(YAWN_AFTER_MS)
+            _reactions.tryEmit(com.teera.app.sound.Reaction(lines = listOf(com.teera.app.sound.Line("yawn", ""))))
+        }
+    }
     private var emoteCounter = 0L
 
     val hostId: String get() = playerId
@@ -358,6 +375,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val rules = _state.value.draftRules
         attach(LocalGameClient(scope, playerId, _state.value.playerName, rules, avatar = _state.value.avatar))
         _state.update { it.copy(offline = true, connecting = false) }
+        // The developer's page counts who is playing the bots; nothing about the game is sent.
+        presence?.send(ClientMessage.PlayingSolo(true))
         for (seat in 1 until Pack.PLAYERS) {
             client?.send(ClientMessage.SetBot(seat, enabled = true, difficulty = difficulty))
         }
@@ -452,6 +471,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                     before.phase == message.view.phase && before.gameNumber == message.view.gameNumber
                 if (!repeat) {
                     _reactions.tryEmit(react(before, message.view))
+                    yawnIfSlow(message.view)
                     explainDeal(before, message.view)?.let { text -> _state.update { it.copy(notice = text) } }
                 }
                 // Everybody at the table hears when their game goes on or off the list.
@@ -473,7 +493,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.EmoteShown -> {
                 _reactions.tryEmit(react(message.emote))
-                val shown = ShownEmote(message.seat, message.emote, ++emoteCounter)
+                val shown = ShownEmote(message.seat, message.emote, ++emoteCounter, message.from)
                 _state.update { it.copy(emotes = (it.emotes + shown).takeLast(4)) }
                 scope.launch {
                     delay(EMOTE_SHOWN_MS)
@@ -797,6 +817,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         pushToken { token -> presence?.send(ClientMessage.PushToken(token)) }
         // The server keeps this player's choice about reminders; say it on every connection.
         link.send(ClientMessage.Reminders(_state.value.reminders))
+        if (_state.value.offline && client != null) link.send(ClientMessage.PlayingSolo(true))
         onlinePoll = scope.launch {
             while (true) {
                 askWhoIsOnline()
@@ -1114,6 +1135,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun leave() {
         // Walking out of a match keeps the chair on the server; keep the way back to it too.
         val keepSeat = _state.value.view?.let { !it.spectating && it.phase != com.teera.core.Phase.MATCH_OVER } == true
+        if (_state.value.offline) presence?.send(ClientMessage.PlayingSolo(false))
         voice.stopAll()
         listening?.cancel()
         client?.send(ClientMessage.LeaveRoom)
@@ -1159,6 +1181,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     private companion object {
         const val EMOTE_SHOWN_MS = 2_600L
+        /** How long the table waits on one player before somebody yawns. */
+        const val YAWN_AFTER_MS = 15_000L
         const val KEY_ID = "playerId"
         const val KEY_NAME = "playerName"
         const val KEY_SERVER = "serverUrl"

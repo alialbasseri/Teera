@@ -2,7 +2,7 @@ package com.teera.room
 
 /** What is happening on the server right now, for the top of the developer's page. */
 @kotlinx.serialization.Serializable
-data class LiveNow(val online: Int, val rooms: Int, val playing: Int, val watchers: Int, val peakToday: Int)
+data class LiveNow(val online: Int, val rooms: Int, val playing: Int, val watchers: Int, val peakToday: Int, val solo: Int = 0)
 
 private fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 

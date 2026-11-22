@@ -83,6 +83,13 @@ class SoundEngine(private val context: Context) {
             if (value) startMusic() else stopMusic()
         }
 
+    var cafeOn: Boolean = prefs.getBoolean("cafe", true)
+        set(value) {
+            field = value
+            prefs.edit().putBoolean("cafe", value).apply()
+            if (value && atTable && !paused) cafe.open() else cafe.close()
+        }
+
     // -- effects -----------------------------------------------------------
 
     fun play(cue: Cue) {
@@ -120,16 +127,46 @@ class SoundEngine(private val context: Context) {
      */
     fun say(key: String, text: String) {
         if (!effectsOn) return
-        val recorded = context.resources.getIdentifier("voice_$key", "raw", context.packageName)
-        if (recorded != 0) {
-            MediaPlayer.create(context, recorded)?.apply {
-                setOnCompletionListener { it.release() }
-                start()
-            }
-            return
-        }
+        if (playNamed("voice_$key", 1f)) return
+        if (text.isEmpty()) return
         ensureVoice()
         if (voiceReady) voice?.speak(text, TextToSpeech.QUEUE_ADD, null, key)
+    }
+
+    /** Plays a recording in res/raw by its name; false if there is none. */
+    private fun playNamed(name: String, level: Float): Boolean {
+        val id = context.resources.getIdentifier(name, "raw", context.packageName)
+        if (id == 0) return false
+        MediaPlayer.create(context, id)?.apply {
+            setVolume(level, level)
+            setOnCompletionListener { it.release() }
+            start()
+        }
+        return true
+    }
+
+    // -- the café around the table ------------------------------------------
+
+    private var murmur: MediaPlayer? = null
+    private var atTable = false
+
+    private val cafe = Cafe(
+        play = { name, level -> if (effectsOn) playNamed(name, level) },
+        loop = { on ->
+            murmur?.run { runCatching { stop() }; release() }
+            murmur = if (on) MediaPlayer.create(context, R.raw.amb_cafe)?.apply {
+                isLooping = true
+                setVolume(Cafe.MURMUR_LEVEL, Cafe.MURMUR_LEVEL)
+                start()
+            } else null
+        },
+    )
+
+    /** At the table the music plays and the café is open; anywhere else, neither. */
+    fun table(on: Boolean) {
+        atTable = on
+        if (on) startMusic() else stopMusic()
+        if (on && cafeOn && !paused) cafe.open() else cafe.close()
     }
 
     // -- music --------------------------------------------------------------
@@ -172,15 +209,18 @@ class SoundEngine(private val context: Context) {
     fun onPause() {
         paused = true
         stopMusic()
+        cafe.close()
     }
 
     fun onResume() {
         paused = false
         startMusic()
+        if (atTable && cafeOn) cafe.open()
     }
 
     fun release() {
         stopMusic()
+        cafe.close()
         pool.release()
         voice?.shutdown()
         voice = null

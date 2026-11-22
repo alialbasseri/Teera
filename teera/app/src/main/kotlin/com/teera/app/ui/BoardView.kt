@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +74,8 @@ fun BoardView(
      * at them: each player sees the table from their own chair.
      */
     quarterTurns: Int = 0,
+    /** Things on the table under the bones (a tea glass, a coffee cup): above the felt, below every tile. */
+    decor: @Composable BoxScope.() -> Unit = {},
 ) {
     val untouched = BoardLayout.compute(board)
     val layout = untouched.turned(quarterTurns)
@@ -137,6 +140,7 @@ fun BoardView(
                 drawWeave()
                 drawFrame(inset)
             }
+            decor()
             Text(
                 text = "العب الچفت",
                 color = Color.White.copy(alpha = 0.3f),
@@ -193,7 +197,9 @@ fun BoardView(
                 ),
             )
             drawFrame(inset)
-
+        }
+        decor()
+        Canvas(Modifier.fillMaxSize()) {
             // The arriving tile is drawn last, so it passes over the others on its way in.
             val arriving = arrival?.let { a -> layout.placements.firstOrNull { it.domino == a.domino } }
             val ordered = layout.placements.filter { it !== arriving } + listOfNotNull(arriving)

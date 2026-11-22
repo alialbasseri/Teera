@@ -50,6 +50,7 @@ import androidx.compose.material.icons.rounded.VoiceOverOff
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.VolumeOff
@@ -121,6 +122,9 @@ data class SoundSettings(
     val musicOn: Boolean = true,
     val onEffects: (Boolean) -> Unit = {},
     val onMusic: (Boolean) -> Unit = {},
+    /** The café around the table (الهوسة). */
+    val cafeOn: Boolean = true,
+    val onCafe: (Boolean) -> Unit = {},
 )
 
 /**
@@ -281,6 +285,7 @@ fun TableScreen(
             onProposeTarget?.takeIf { !view.spectating && !over && view.targetVote == null && view.targetChoices().isNotEmpty() }
                 ?.let { MenuOption("غيّر النقاط (هسه ${view.rules.target})") { askTarget = true } },
             onFeedback?.let { MenuOption("بلّغ عن مشكلة أو اقترح") { feedbackOpen = true } },
+            if (com.teera.app.FullScreen.supported) MenuOption("ملء الشاشة") { com.teera.app.FullScreen.toggle() } else null,
         )
         ScoreRail(
             view, sound, onLeave = { if (over || view.spectating || standingIn) onLeave() else confirmLeave = true },
@@ -307,6 +312,7 @@ fun TableScreen(
         Box(Modifier.weight(1f).fillMaxHeight()) {
             BoardView(
                 board = view.board,
+                decor = { TableDressing() },
                 modifier = Modifier.fillMaxSize(),
                 liveArms = selected?.let { armsFor(view, it).toSet() } ?: emptySet(),
                 onArmTapped = tapArm,
@@ -331,6 +337,10 @@ fun TableScreen(
                 emotes.lastOrNull { it.seat == seat }?.let {
                     EmoteBubble(it, Modifier.align(edge).padding(horizontal = 6.dp, vertical = 8.dp))
                 }
+            }
+            // From a watcher: in the corner, with their name.
+            emotes.lastOrNull { it.seat == com.teera.core.ServerMessage.EmoteShown.WATCHER_SEAT }?.let {
+                EmoteBubble(it, Modifier.align(Alignment.TopStart).padding(8.dp))
             }
 
         }
@@ -639,6 +649,11 @@ private fun ScoreRail(
                         if (sound.effectsOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
                         sound.effectsOn,
                     ) { sound.onEffects(!sound.effectsOn) }
+                    Entry(
+                        if (sound.cafeOn) "جو المقهى شغّال" else "جو المقهى طافي",
+                        Icons.Rounded.LocalCafe,
+                        sound.cafeOn,
+                    ) { sound.onCafe(!sound.cafeOn) }
                     if (talk != null) {
                         Entry(
                             if (talk.hearing) "أسمع جماعتي" else "جماعتي مكتومين",
@@ -720,6 +735,11 @@ private fun Emote.words(): String = when (this) {
     Emote.WALLAH -> ""
     Emote.GHASHANA -> "غشعنا على وجه الخير"
     Emote.KHATLA -> "خاتلة!"
+    Emote.MALYAN -> "مليان مليان"
+    Emote.BAS_QALEEL -> "بس قليييل"
+    Emote.MUKHRIJ -> "مخرج جيبلي النعال"
+    Emote.LAW_ATEEQ -> "لو اطيق اقوم دقوم"
+    Emote.AFYA -> "عفية!"
     else -> ""
 }
 
@@ -743,7 +763,7 @@ private fun EmoteBubble(shown: ShownEmote, modifier: Modifier = Modifier) {
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
             Text(
-                shown.emote.words(),
+                shown.from?.let { "$it: ${shown.emote.words()}" } ?: shown.emote.words(),
                 color = Felt.Ink,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -1049,11 +1069,9 @@ private fun Hand(
                     Spacer(Modifier.width(4.dp))
                     ChatButton(unread = (chat.size - seenChat).coerceAtLeast(0)) { chatOpen = true }
                 }
-                if (!view.spectating) {
-                    Spacer(Modifier.width(4.dp))
-                    // One button for the sounds and the faces, so the row fits a narrow phone.
-                    FacesButton(trayOpen) { trayOpen = !trayOpen }
-                }
+                Spacer(Modifier.width(4.dp))
+                // One button for the sounds and the faces, so the row fits a narrow phone.
+                FacesButton(trayOpen) { trayOpen = !trayOpen }
             }
             // The tray floats above the hand rather than pushing it down, so the bones stay
             // exactly where the thumb expects them.
@@ -1649,6 +1667,11 @@ private fun Emote.label(): String = when (this) {
     Emote.SLAP -> "خذ"
     Emote.GHASHANA -> "غشعنا على وجه الخير"
     Emote.KHATLA -> "خاتلة"
+    Emote.MALYAN -> "مليان مليان"
+    Emote.BAS_QALEEL -> "بس قليييل"
+    Emote.MUKHRIJ -> "مخرج جيبلي النعال"
+    Emote.LAW_ATEEQ -> "لو اطيق اقوم دقوم"
+    Emote.AFYA -> "عفية"
     else -> ""
 }
 

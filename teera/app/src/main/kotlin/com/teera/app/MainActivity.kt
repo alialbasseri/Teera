@@ -163,6 +163,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
     // Toggles live in the engine; this mirrors them so the screen redraws when they change.
     var effectsOn by remember { mutableStateOf(sound?.effectsOn ?: false) }
     var musicOn by remember { mutableStateOf(sound?.musicOn ?: false) }
+    var cafeOn by remember { mutableStateOf(sound?.cafeOn ?: false) }
 
     LaunchedEffect(state.notice) {
         state.notice?.let {
@@ -183,7 +184,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
 
     // Music belongs to the table, not the menu.
     LaunchedEffect(state.screen, sound) {
-        if (state.screen == Screen.Table) sound?.startMusic() else sound?.stopMusic()
+        sound?.table(state.screen == Screen.Table)
     }
 
     // Tables on the Wi-Fi are only looked for while somebody could pick one.
@@ -373,6 +374,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                             musicOn = musicOn,
                             onEffects = { on -> sound?.effectsOn = on; effectsOn = on },
                             onMusic = { on -> sound?.musicOn = on; musicOn = on },
+                            cafeOn = cafeOn,
+                            onCafe = { on -> sound?.cafeOn = on; cafeOn = on },
                         ),
                         talk = talk,
                         avatarFor = { seat, size -> seatPicture(view.seatInfo(seat), size) },

@@ -70,6 +70,9 @@ class RoomRegistry(
     /** Everyone connected, by player id, so friends can find and invite each other. */
     val online = ConcurrentHashMap<String, Present>()
 
+    /** Who is playing the bots on their own phone right now, by player id (their app's connection). */
+    val solo = ConcurrentHashMap<String, WebSocketSession>()
+
     fun arrived(playerId: String, name: String, avatar: String, session: WebSocketSession) {
         online.compute(playerId) { _, was ->
             val sessions = was?.sessions ?: java.util.Collections.newSetFromMap(ConcurrentHashMap<WebSocketSession, Boolean>())

@@ -55,7 +55,7 @@ private fun pageSecure(): Boolean = js("location.protocol === 'https:'")
 object AppInfo {
     /** The web build number the server books (as 30000 + this). Up by one each release. */
     const val VERSION_CODE = 2
-    const val VERSION_NAME = "1.1.0"
+    const val VERSION_NAME = "1.9.0"
 
     /**
      * The game's own server when the page comes from it (/play); the live one when it is
@@ -264,4 +264,14 @@ internal object Pictures {
         surface.canvas.drawImageRect(image, Rect.makeWH(width.toFloat(), height.toFloat()))
         return surface.makeImageSnapshot().encodeToData(EncodedImageFormat.JPEG, quality)?.bytes
     }
+}
+
+private fun jsToggleFullScreen(): Unit = js(
+    "{ try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }",
+)
+
+/** The browser's own full screen, with nothing of the browser around the game. */
+object FullScreen {
+    const val supported = true
+    fun toggle() = jsToggleFullScreen()
 }

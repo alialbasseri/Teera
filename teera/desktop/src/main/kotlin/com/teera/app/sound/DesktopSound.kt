@@ -23,8 +23,7 @@ enum class Mood { CALM, TENSE }
 
 /**
  * Plays the game on a computer: the phone's own sounds (as WAV, which Java plays without
- * help), through javax.sound. Spoken lines are left silent here: Windows seldom has an
- * Arabic voice, and the words show on the table anyway.
+ * help), through javax.sound, and the game's own recorded voice for the spoken lines.
  */
 class SoundEngine(private val prefs: DesktopPrefs) {
 
@@ -104,9 +103,50 @@ class SoundEngine(private val prefs: DesktopPrefs) {
         }
     }
 
-    /** The phone reads these aloud; a computer shows them only. */
+    /** Plays a recording by name at [level], if the game has one of that name. */
+    private fun playNamed(name: String, level: Float) = worker.execute {
+        val sample = named.getOrPut(name) { load(name) } ?: return@execute
+        val clip = open(sample, level) ?: return@execute
+        clip.addLineListener { event -> if (event.type == LineEvent.Type.STOP) clip.close() }
+        clip.start()
+    }
+
+    private val named = HashMap<String, Sample?>()
+
+    /** Says a line in the game's own recorded voice. */
     @Suppress("UNUSED_PARAMETER")
-    fun say(key: String, text: String) = Unit
+    fun say(key: String, text: String) {
+        if (effectsOn) playNamed("voice_$key", 1f)
+    }
+
+    // -- the café around the table ------------------------------------------
+
+    var cafeOn: Boolean = prefs.getBoolean("sound.cafe", true)
+        set(value) {
+            field = value
+            prefs.edit().putBoolean("sound.cafe", value).apply()
+            if (value && atTable) cafe.open() else cafe.close()
+        }
+
+    @Volatile private var murmur: Clip? = null
+    private var atTable = false
+
+    private val cafe = Cafe(
+        play = { name, level -> if (effectsOn) playNamed(name, level) },
+        loop = { on ->
+            worker.execute {
+                murmur?.run { runCatching { stop() }; close() }
+                murmur = if (on) load("amb_cafe")?.let { open(it, Cafe.MURMUR_LEVEL) }?.apply { loop(Clip.LOOP_CONTINUOUSLY) } else null
+            }
+        },
+    )
+
+    /** At the table the music plays and the café is open; anywhere else, neither. */
+    fun table(on: Boolean) {
+        atTable = on
+        if (on) startMusic() else stopMusic()
+        if (on && cafeOn) cafe.open() else cafe.close()
+    }
 
     // -- music --------------------------------------------------------------
 
@@ -147,6 +187,7 @@ class SoundEngine(private val prefs: DesktopPrefs) {
 
     fun release() {
         stopMusic()
+        cafe.close()
         worker.shutdown()
     }
 }

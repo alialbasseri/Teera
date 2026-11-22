@@ -184,3 +184,9 @@ internal object Pictures {
         out.toByteArray()
     }.getOrNull()
 }
+
+/** A phone's game is always the whole screen. */
+object FullScreen {
+    const val supported = false
+    fun toggle() = Unit
+}
