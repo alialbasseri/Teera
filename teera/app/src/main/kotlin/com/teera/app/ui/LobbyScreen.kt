@@ -269,6 +269,33 @@ fun LobbyScreen(
                 color = Felt.Muted,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            // Rule 20: how light a hand may fly. One spot is the house rule; a table may agree on two.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(top = 6.dp),
+            ) {
+                Text("الطيرة", style = MaterialTheme.typography.labelLarge, color = Felt.Brass)
+                Rules.TEERA_LIMITS.forEach { limit ->
+                    val chosen = room.rules.teeraLimit == limit
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (chosen) Felt.Brass else Color(0x99120B05))
+                            .border(1.dp, Felt.Brass.copy(alpha = if (chosen) 0.9f else 0.5f), RoundedCornerShape(10.dp))
+                            .clickable(enabled = isHost) { onSetRules(room.rules.copy(teeraLimit = limit)) }
+                            .padding(horizontal = 14.dp, vertical = 4.dp)
+                            .testTag("teera-$limit"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            if (limit == 1) "بواحد" else "باثنين",
+                            color = if (chosen) Felt.Ink else Felt.Parchment,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            }
             // The host can close the room to everybody but the people they invite.
             if (isHost && onLock != null) {
                 Text(

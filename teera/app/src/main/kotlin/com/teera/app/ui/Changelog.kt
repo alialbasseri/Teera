@@ -28,6 +28,13 @@ data class Release(val version: String, val date: String, val notes: List<String
 /** Everything each version brought. Add the new version at the top when bumping it. */
 val CHANGELOG = listOf(
     Release(
+        "1.9.0", "2026-11-22",
+        listOf(
+            "«الطيرة باثنين»: صاحب الطاولة يختار بالغرفة قبل اللعب الطيرة بواحد (مثل العادة) أو باثنين، تطير إذا مجموع اللي بإيدك 2 أو أقل وتنحسب 2 على فريقك",
+            "اللعبة صارت على الآيفون والويندوز والمتصفح، وكلهم يلعبون ويا بعض",
+        ),
+    ),
+    Release(
         "1.8.2", "2026-11-10",
         listOf("«دزّ اللنك» بالغرفة يبين كل جماعتك: اللي مسدودة لعبته توصله العزيمة إشعار ويدخل منه مباشرة"),
     ),

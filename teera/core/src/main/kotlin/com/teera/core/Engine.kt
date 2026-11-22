@@ -372,7 +372,7 @@ object Engine {
 
     private fun applyTeera(state: GameState, seat: Int): MoveOutcome {
         val pips = state.handOf(seat).pipTotal()
-        if (pips > TEERA_LIMIT) return MoveOutcome.Rejected(Rejection.TOO_HEAVY_FOR_A_TEERA)
+        if (pips > state.rules.teeraLimit) return MoveOutcome.Rejected(Rejection.TOO_HEAVY_FOR_A_TEERA)
         return MoveOutcome.Ok(
             endGame(
                 state.copy(events = state.events + GameEvent.TeeraCalled(seat, pips)),
@@ -384,14 +384,14 @@ object Engine {
 
     /**
      * What happens after a player parts with a tile, whether they laid it or handed it
-     * over: an empty hand wins, a hand down to a single spot may call teera (rule 20),
+     * over: an empty hand wins, a hand down to the table's teera limit may call teera (rule 20),
      * and otherwise play moves on.
      */
     private fun afterShedding(state: GameState, seat: Int, nextTurn: Int): GameState {
         val hand = state.handOf(seat)
         if (hand.isEmpty()) return endGame(state, GameEnd.X, seat)
 
-        if (hand.pipTotal() <= TEERA_LIMIT) {
+        if (hand.pipTotal() <= state.rules.teeraLimit) {
             return state.copy(
                 phase = Phase.TEERA_OFFER,
                 teeraSeat = seat,
@@ -546,7 +546,6 @@ object Engine {
         )
     }
 
-    private const val TEERA_LIMIT = 1
     private const val FIVE_DOUBLES = 5
     private const val FOUR_DOUBLES = 4
     private const val SIX_OF_A_NUMBER = 6

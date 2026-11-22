@@ -877,7 +877,7 @@ private fun Prompt(
         when {
             view.phase == Phase.TEERA_OFFER && view.isYourMove -> Panel {
                 Text(
-                    if (view.handPips == 0) "تقدر تطير بصفر" else "تقدر تطير بواحد",
+                    when (view.handPips) { 0 -> "تقدر تطير بصفر"; 1 -> "تقدر تطير بواحد"; else -> "تقدر تطير باثنين" },
                     color = Felt.Brass,
                     style = MaterialTheme.typography.titleLarge,
                 )

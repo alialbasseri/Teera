@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -268,6 +269,42 @@ class EndingTest {
         ).state
         val after = assertIs<MoveOutcome.Ok>(Engine.apply(offered, 0, Move.Teera)).state
         assertEquals(0, assertNotNull(after.lastGame).scored[0], "flown with a zero")
+    }
+
+    @Test
+    fun `two spots fly only at a table that agreed on the teera with two`() {
+        fun leaveTwo(rules: Rules) = assertIs<MoveOutcome.Ok>(
+            Engine.apply(
+                rig(
+                    hands = listOf(
+                        listOf(d(3, 5), d(0, 2)),
+                        listOf(d(6, 6)), listOf(d(5, 5)), listOf(d(4, 4)),
+                    ),
+                    board = ends3210(),
+                    turn = 0,
+                    rules = rules,
+                ),
+                0,
+                Move.Play(d(3, 5), Arm.NORTH),
+            )
+        ).state
+
+        val houseRule = leaveTwo(Rules.DEFAULT)
+        assertNotEquals(Phase.TEERA_OFFER, houseRule.phase, "two spots are too heavy for the usual teera")
+        assertNull(houseRule.teeraSeat)
+
+        val offered = leaveTwo(Rules.DEFAULT.copy(teeraLimit = 2))
+        assertEquals(Phase.TEERA_OFFER, offered.phase)
+        val after = assertIs<MoveOutcome.Ok>(Engine.apply(offered, 0, Move.Teera)).state
+        val result = assertNotNull(after.lastGame)
+        assertEquals(GameEnd.TEERA, result.end)
+        assertEquals(listOf(2, 20), result.scored, "flown with two: the two count against the declarer's team")
+    }
+
+    @Test
+    fun `the teera limit is one or two`() {
+        assertTrue(Rules.DEFAULT.copy(teeraLimit = 2).validate().isEmpty())
+        assertTrue(Rules.DEFAULT.copy(teeraLimit = 3).validate().isNotEmpty())
     }
 
     @Test

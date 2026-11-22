@@ -54,8 +54,8 @@ private fun pageSecure(): Boolean = js("location.protocol === 'https:'")
 
 object AppInfo {
     /** The web build number the server books (as 30000 + this). Up by one each release. */
-    const val VERSION_CODE = 1
-    const val VERSION_NAME = "1.0.0"
+    const val VERSION_CODE = 2
+    const val VERSION_NAME = "1.1.0"
 
     /**
      * The game's own server when the page comes from it (/play); the live one when it is
