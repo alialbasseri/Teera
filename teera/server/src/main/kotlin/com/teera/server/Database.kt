@@ -286,7 +286,74 @@ class SqlRecords(
             it.maxRows = 10
             it.executeQuery().use { row -> buildList { while (row.next()) add(row.getString(1) to row.getInt(2)) } }
         }
+        // When people play: the last 30 days' matches by weekday (Saturday first) and hour.
+        val heat = IntArray(7 * 24)
+        matches.filter { it.started >= month }.forEach {
+            val at = java.time.Instant.ofEpochMilli(it.started).atZone(ZONE)
+            val weekday = (at.dayOfWeek.value + 1) % 7 // Saturday 0 … Friday 6
+            heat[weekday * 24 + at.hour]++
+        }
+        // Platforms, from the build numbers as booked (10000 iPhone, 20000 Windows, 30000 web).
+        val platforms = LinkedHashMap<String, Int>()
+        versions.forEach { (build, people) ->
+            val name = when {
+                build >= 30000 -> "web"
+                build >= 20000 -> "windows"
+                build >= 10000 -> "ios"
+                else -> "android"
+            }
+            platforms.merge(name, people, Int::plus)
+        }
+        val devices = db.prepareStatement(
+            "SELECT device, COUNT(*) FROM players WHERE last_seen >= ? AND device IS NOT NULL AND device <> '' GROUP BY device ORDER BY 2 DESC",
+        ).use {
+            it.setLong(1, month)
+            it.maxRows = 12
+            it.executeQuery().use { row -> buildList { while (row.next()) add(row.getString(1) to row.getInt(2)) } }
+        }
+        val ends = LinkedHashMap<String, Int>()
+        db.prepareStatement("SELECT end_kind, COUNT(*) FROM games WHERE ended_at >= ? GROUP BY end_kind").use {
+            it.setLong(1, month)
+            it.executeQuery().use { row -> while (row.next()) ends[row.getString(1)] = row.getInt(2) }
+        }
+        fun distinctSince(day: String) = count("SELECT COUNT(DISTINCT player_id) FROM visits WHERE on_day >= ?", day)
+        val weekAgo = dayOf(now - 6L * 24 * 3600 * 1000)
+        val monthAgo = dayOf(now - 29L * 24 * 3600 * 1000)
+        // Coming back: of those new in the last 30 days (and old enough to have had the chance).
+        val newcomers = db.prepareStatement("SELECT id, first_seen FROM players WHERE first_seen >= ? AND first_seen < ?").use {
+            it.setLong(1, month); it.setLong(2, startOfDay(now))
+            it.executeQuery().use { row -> buildList { while (row.next()) add(row.getString(1) to dayOf(row.getLong(2))) } }
+        }
+        val visitsOf = HashMap<String, MutableSet<String>>()
+        if (newcomers.isNotEmpty()) {
+            db.prepareStatement("SELECT player_id, on_day FROM visits WHERE on_day >= ?").use {
+                it.setString(1, dayOf(month))
+                it.executeQuery().use { row -> while (row.next()) visitsOf.getOrPut(row.getString(1)) { HashSet() } += row.getString(2) }
+            }
+        }
+        fun after(day: String, n: Long) = java.time.LocalDate.parse(day).plusDays(n).toString()
+        val backNextDay = newcomers.count { (id, day) -> after(day, 1) in visitsOf[id].orEmpty() }
+        val backInWeek = newcomers.count { (id, day) -> (1L..7L).any { after(day, it) in visitsOf[id].orEmpty() } }
+        val streakTop = db.prepareStatement(
+            "SELECT name, streak FROM players WHERE streak IS NOT NULL AND streak > 1 AND streak_day >= ? ORDER BY streak DESC",
+        ).use {
+            it.setString(1, dayOf(now - 24L * 3600 * 1000))
+            it.maxRows = 10
+            it.executeQuery().use { row -> buildList { while (row.next()) add(row.getString(1) to row.getInt(2)) } }
+        }
         return AdminStats(
+            heat = heat.toList(),
+            platforms = platforms,
+            devices = devices,
+            ends = ends,
+            dau = distinctSince(today),
+            wau = distinctSince(weekAgo),
+            mau = distinctSince(monthAgo),
+            retentionDay1 = if (newcomers.isEmpty()) 0 else backNextDay * 100 / newcomers.size,
+            retentionWeek = if (newcomers.isEmpty()) 0 else backInWeek * 100 / newcomers.size,
+            accounts = count("SELECT COUNT(*) FROM accounts"),
+            cups = count("SELECT COALESCE(SUM(cups), 0) FROM players"),
+            streaks = streakTop,
             totalPlayers = count("SELECT COUNT(*) FROM players"),
             newToday = count("SELECT COUNT(*) FROM players WHERE first_seen >= ?", startOfDay(now)),
             openedToday = todays.opened,
@@ -435,7 +502,8 @@ class SqlRecords(
                       CASE WHEN p.push_token IS NULL THEN 0 ELSE 1 END,
                       CASE WHEN p.banned = TRUE THEN 1 ELSE 0 END, COALESCE(p.ban_reason, ''),
                       (SELECT COUNT(*) FROM match_seats s WHERE s.player_id = p.id),
-                      COALESCE(p.device, '')
+                      COALESCE(p.device, ''), COALESCE(p.cups, 0), COALESCE(p.streak, 0),
+                      COALESCE((SELECT a.email FROM accounts a WHERE a.player_id = p.id), '')
                FROM players p ORDER BY p.last_seen DESC""",
         ).use {
             it.maxRows = 5_000
@@ -448,6 +516,9 @@ class SqlRecords(
                             reachable = row.getInt(6) == 1, banned = row.getInt(7) == 1, banReason = row.getString(8),
                             matches = row.getInt(9),
                             device = row.getString(10),
+                            cups = row.getInt(11),
+                            streak = row.getInt(12),
+                            email = row.getString(13),
                         ),
                     )
                 }

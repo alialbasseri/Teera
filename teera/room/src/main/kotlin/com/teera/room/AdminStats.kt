@@ -43,4 +43,24 @@ data class AdminStats(
     val tournaments: Int,
     /** Matches started today in each hour, midnight first (Baghdad). */
     val hours: List<Int> = emptyList(),
+    /** Matches started in the last 30 days by weekday (Saturday first) and hour: 7 × 24. */
+    val heat: List<Int> = emptyList(),
+    /** People seen in the last 30 days, by platform: android, ios, windows, web. */
+    val platforms: Map<String, Int> = emptyMap(),
+    /** The commonest devices among people seen in the last 30 days. */
+    val devices: List<Pair<String, Int>> = emptyList(),
+    /** How the games of the last 30 days ended: X, TEERA, BLOCKED. */
+    val ends: Map<String, Int> = emptyMap(),
+    /** Distinct people who opened the app today, in the last 7 days and in the last 30. */
+    val dau: Int = 0,
+    val wau: Int = 0,
+    val mau: Int = 0,
+    /** Of the people new in the last 30 days, the share (%) back the next day, and within a week. */
+    val retentionDay1: Int = 0,
+    val retentionWeek: Int = 0,
+    /** Players kept under an email, and cups won by everybody. */
+    val accounts: Int = 0,
+    val cups: Int = 0,
+    /** The longest runs of days going on now: name → days. */
+    val streaks: List<Pair<String, Int>> = emptyList(),
 )

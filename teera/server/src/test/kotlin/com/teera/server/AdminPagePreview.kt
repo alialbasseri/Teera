@@ -30,6 +30,6 @@ class AdminPagePreview {
             AdminSettings(minAppVersion = 0, remindersOn = true),
         ))
         File("build/admin-preview.html").writeText(page)
-        assertTrue("طيرة · الأرقام" in page)
+        assertTrue("طيرة · لوحة التحكم" in page)
     }
 }

@@ -4,264 +4,292 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1a1008">
-<title>طيرة · الأرقام</title>
+<meta name="theme-color" content="#140c06">
+<title>طيرة · لوحة التحكم</title>
 <link rel="icon" href="/site/icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
-  --bg:#1a1008; --panel:#24170c; --panel2:#2d1d10; --line:#4a3820; --line2:#3a2817;
-  --gold:#d9b166; --gold-hi:#f0d79a; --text:#fbf7ef; --muted:#a99577;
-  --green:#8de8a8; --red:#ff8f7a; --blue:#8cc4ff;
+  --bg:#120a05; --side:#1a1009; --panel:#21150b; --panel2:#2b1c0f; --line:#433018; --line2:#2f2010;
+  --gold:#d9b166; --gold-hi:#f3dca0; --text:#fbf6ec; --muted:#a8936f; --dim:#7a6748;
+  --green:#7fe3a0; --red:#ff8a75; --blue:#8cc4ff; --violet:#c7a3ff; --amber:#ffc36b;
+  --r:16px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
 button,input,textarea,select{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:5;background:rgba(26,16,8,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line2)}
-.top{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
-.top img{width:32px;height:32px;border-radius:50%}
-.top h1{margin:0;font-size:20px;color:var(--gold-hi);flex:1}
-.pulse{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
-.pulse i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(141,232,168,.6);animation:p 2s infinite}
+a{color:var(--gold)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-inline-end:1px solid var(--line2);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.brand img{width:36px;height:36px;border-radius:50%}
+.brand b{font-size:18px;color:var(--gold-hi)}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;color:var(--muted);border:1px solid transparent;background:none;text-align:start;width:100%}
+.nav:hover{background:var(--panel)}
+.nav.on{background:linear-gradient(90deg,rgba(217,177,102,.18),rgba(217,177,102,.04));color:var(--gold-hi);border-color:rgba(217,177,102,.35)}
+.nav .count{margin-inline-start:auto;background:var(--red);color:#1a0e06;border-radius:999px;font-size:11px;padding:0 7px;font-weight:700}
+.nav svg{width:18px;height:18px;flex:0 0 auto}
+.side-foot{margin-top:auto;padding:10px 8px;color:var(--dim);font-size:12px}
+.pulse{display:inline-flex;align-items:center;gap:6px}
+.pulse i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:p 2s infinite}
 .pulse.off i{background:var(--red);animation:none}
-@keyframes p{70%{box-shadow:0 0 0 7px rgba(141,232,168,0)}100%{box-shadow:0 0 0 0 rgba(141,232,168,0)}}
-nav{display:flex;gap:4px;overflow-x:auto;padding:4px 12px 10px;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--muted)}
-nav button.on{background:var(--gold);color:#1a1008;border-color:var(--gold);font-weight:700}
-nav .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#1a1008;font-size:11px;font-weight:700;margin-inline-start:4px}
-main{padding:14px 16px 60px;max-width:1100px;margin:0 auto}
-section.tab{display:none}
-section.tab.on{display:block}
-h2{font-size:16px;color:var(--gold);margin:20px 0 10px}
-h2:first-child{margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px}
-.kpi b{display:block;font-size:26px;color:var(--gold-hi);line-height:1.2}
-.kpi span{font-size:12px;color:var(--muted)}
-.kpi small{display:block;font-size:11px;color:var(--green);margin-top:2px}
-.charts{display:grid;gap:10px;grid-template-columns:1fr}
-.chartbox{position:relative;height:240px}
-.chartbox.small{height:220px}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.list{display:grid;gap:8px}
-.item{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
-.item .t{font-weight:700}
-.item .m{color:var(--muted);font-size:12px}
-.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line);color:var(--muted)}
-.tag.red{color:var(--red);border-color:rgba(255,143,122,.4)}
-.tag.green{color:var(--green);border-color:rgba(141,232,168,.4)}
-.tag.gold{color:var(--gold);border-color:rgba(217,177,102,.5)}
-.tag.blue{color:var(--blue);border-color:rgba(140,196,255,.4)}
-.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 12px;cursor:pointer}
-.btn:hover{border-color:var(--gold)}
-.btn.gold{background:var(--gold);color:#1a1008;border-color:var(--gold);font-weight:700}
-.btn.red{color:var(--red);border-color:rgba(255,143,122,.5)}
-.btn:disabled{opacity:.5;cursor:default}
-input[type=text],input[type=number],input[type=search],textarea{width:100%;background:#120b05;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-textarea{min-height:80px;resize:vertical}
-.spacer{flex:1}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(127,227,160,.6)}70%{box-shadow:0 0 0 7px rgba(127,227,160,0)}100%{box-shadow:0 0 0 0 rgba(127,227,160,0)}}
+main{padding:20px 24px 60px;min-width:0}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head h1{margin:0;font-size:22px;color:var(--gold-hi);flex:1}
+.range{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:6px}
+.chip{border:1px solid transparent;background:none;border-radius:10px;padding:5px 11px;cursor:pointer;color:var(--muted);font-size:13px}
+.chip.on{background:var(--gold);color:#1b1008;font-weight:700}
+.range input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 6px;color:var(--text);font-size:13px}
+section.page{display:none}
+section.page.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:14px;min-width:0}
+.grid>*{min-width:0}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.kpi{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden}
+.kpi b{display:block;font-size:26px;line-height:1.2;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:13px}
+.kpi .delta{position:absolute;top:12px;inset-inline-end:12px;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.delta.up{color:#0f2a18;background:var(--green)} .delta.down{color:#2c0d07;background:var(--red)} .delta.flat{color:var(--muted);background:var(--line2)}
+.kpi small{display:block;color:var(--dim);font-size:11.5px;margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--gold);display:flex;align-items:center;gap:8px}
+.card h3 .note{font-weight:400}
+.two{grid-template-columns:2fr 1fr}
+.halves{grid-template-columns:1fr 1fr}
+.thirds{grid-template-columns:repeat(3,1fr)}
+.chart{position:relative;height:250px}
+.chart.small{height:200px}
+.note{color:var(--muted);font-size:12.5px}
 .empty{color:var(--muted);text-align:center;padding:24px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:7px 6px;border-bottom:1px solid var(--line2);text-align:start}
-th{color:var(--muted);font-weight:normal;font-size:12px}
-.feedtext{white-space:pre-wrap;margin:6px 0}
-.shot{display:block;max-width:180px;max-height:320px;border-radius:10px;border:1px solid var(--line);margin-top:6px}
-.done{opacity:.55}
-.switch{position:relative;width:46px;height:26px;flex:0 0 auto}
-.switch input{opacity:0;width:0;height:0}
-.switch span{position:absolute;inset:0;background:#3a2817;border-radius:13px;transition:.2s;cursor:pointer}
-.switch span::after{content:"";position:absolute;width:20px;height:20px;top:3px;right:3px;border-radius:50%;background:var(--muted);transition:.2s}
-.switch input:checked+span{background:rgba(141,232,168,.35)}
-.switch input:checked+span::after{right:23px;background:var(--green)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1a1008;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
-.toast.on{opacity:1}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
-.chips button.on{border-color:var(--gold);color:var(--gold)}
-.note{color:var(--muted);font-size:13px}
-@media (min-width:800px){
-  .charts{grid-template-columns:2fr 1fr}
-  .charts .wide{grid-column:1/-1}
+h2{font-size:15px;color:var(--gold);margin:22px 0 10px}
+.rows{display:flex;flex-direction:column;gap:6px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,1.2fr) 3fr 46px;gap:8px;align-items:center;font-size:13px}
+.bar-row .track{height:9px;background:var(--line2);border-radius:99px;overflow:hidden}
+.bar-row .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--amber))}
+.bar-row .v{text-align:end;color:var(--muted);font-variant-numeric:tabular-nums}
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{width:86px;height:86px}
+.ring b{font-size:22px;color:var(--gold-hi)}
+.heat{display:grid;grid-template-columns:52px repeat(24,1fr);gap:3px;font-size:10.5px;color:var(--dim)}
+.heat i{height:18px;border-radius:4px;background:var(--line2)}
+.heat .lbl{display:flex;align-items:center}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 8px;text-align:start;border-bottom:1px solid var(--line2);font-size:13.5px;vertical-align:middle}
+th{color:var(--muted);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap;font-size:12.5px}
+th.sorted{color:var(--gold-hi)}
+tr:hover td{background:rgba(217,177,102,.04)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11.5px;color:var(--muted);margin:1px 0;white-space:nowrap}
+.tag.green{color:var(--green);border-color:rgba(127,227,160,.4)} .tag.red{color:var(--red);border-color:rgba(255,138,117,.4)} .tag.blue{color:var(--blue);border-color:rgba(140,196,255,.4)} .tag.gold{color:var(--gold-hi);border-color:rgba(217,177,102,.5)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);color:#1b1008;border-color:var(--gold);font-weight:700}
+.btn.red{color:var(--red)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=search],.toolbar select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:200px}
+.spacer{flex:1}
+.rooms{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.room .code{font-size:18px;font-weight:800;letter-spacing:2px;color:var(--gold-hi);direction:ltr}
+.room .score{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.feed{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:10px}
+.item.done{opacity:.55}
+.item .t{white-space:pre-wrap;word-break:break-word}
+.item .m{color:var(--muted);font-size:12px}
+.item img.shot{max-height:150px;border-radius:10px;border:1px solid var(--line);margin-top:6px;display:block}
+textarea,.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+textarea{min-height:90px;resize:vertical}
+.switch{position:relative;width:44px;height:24px;display:inline-block}
+.switch input{display:none}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:18px;height:18px;top:3px;inset-inline-start:3px;background:var(--text);border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--gold)}
+.switch input:checked+span:before{transform:translateX(-20px)}
+.setting{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.setting:last-child{border:0}
+.setting .t{font-weight:600}
+.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);background:var(--gold);color:#1b1008;padding:9px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1;transform:translateX(50%) translateY(0)}
+.login{max-width:380px;margin:12vh auto;text-align:center}
+@media (max-width:980px){.two,.halves,.thirds{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .range input{width:130px}
+  .heat{grid-template-columns:40px repeat(24,minmax(0,1fr));gap:2px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  aside{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;padding:6px;z-index:10;border-inline-end:0;border-top:1px solid var(--line2);overflow-x:auto}
+  .brand,.side-foot{display:none}
+  .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 10px;width:auto;flex:1 0 auto;align-items:center}
+  main{padding:14px 14px 90px}
+  .bar-row{grid-template-columns:1fr 2fr 40px}
+  .hide-sm{display:none}
 }
-  .periods { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-  .periods .btn.on { background: #d9b166; color: #1b120a; }
-  .periods .range input { background: #1b120a; color: #f3e6c8; border: 1px solid #6b5230; border-radius: 8px; padding: 4px 6px; }
 </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <img src="/site/icon.png" alt="">
-    <h1>طيرة · الأرقام</h1>
-    <span class="pulse" id="pulse"><i></i><span id="updated">مباشر</span></span>
-  </div>
-  <nav id="nav">
-    <button data-tab="dash" class="on">لوحة</button>
-    <button data-tab="rooms">الغرف <span id="roomsCount"></span></button>
-    <button data-tab="players">اللاعبين</button>
-    <button data-tab="feedback">الاقتراحات <span id="feedBadge"></span></button>
-    <button data-tab="control">التحكم</button>
-  </nav>
-</header>
+<div class="app">
+  <aside>
+    <div class="brand"><img src="/site/icon.png" alt=""><div><b>طيرة</b><small>لوحة التحكم</small></div></div>
+    <button class="nav on" data-page="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>نظرة عامة</button>
+    <button class="nav" data-page="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>مباشر<span class="count" id="liveCount" hidden></span></button>
+    <button class="nav" data-page="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>اللاعبين</button>
+    <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
+    <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
+    <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
+    <div class="side-foot"><span class="pulse" id="pulse"><i></i><span id="pulseText">متصل</span></span></div>
+  </aside>
 
-<main>
-<!-- ============ dashboard ============ -->
-<section class="tab on" id="tab-dash">
-  <h2>هسه</h2>
-  <div class="grid" id="nowCards"></div>
-  <h2>اليوم</h2>
-  <div class="grid" id="todayCards"></div>
-  <h2>فترة تختارها</h2>
-  <div class="periods">
-    <button class="btn" data-period="yesterday">البارحة</button>
-    <button class="btn" data-period="week">هذا الأسبوع</button>
-    <button class="btn" data-period="7">آخر 7 أيام</button>
-    <button class="btn" data-period="month">هذا الشهر</button>
-    <button class="btn" data-period="30">آخر 30 يوم</button>
-    <button class="btn" data-period="90">آخر 90 يوم</button>
-    <span class="range">من <input type="date" id="periodFrom"> لـ <input type="date" id="periodTo"></span>
-  </div>
-  <div class="grid" id="periodCards"></div>
-  <p class="note" id="periodNote"></p>
-  <h2>آخر أسبوعين</h2>
-  <div class="charts">
-    <div class="card wide"><div class="chartbox"><canvas id="daysChart"></canvas></div></div>
-    <div class="card"><div class="m note" style="margin-bottom:6px">مباريات بدت اليوم، بالساعة</div><div class="chartbox small"><canvas id="hoursChart"></canvas></div></div>
-    <div class="card"><div class="m note" style="margin-bottom:6px">النسخ (آخر 30 يوم)</div><div class="chartbox small"><canvas id="versionsChart"></canvas></div></div>
-  </div>
-  <h2>الكل</h2>
-  <div class="grid" id="allCards"></div>
-  <h2>أكثر اللعّابين (آخر 30 يوم)</h2>
-  <div class="card"><table id="topTable"><thead><tr><th>#</th><th>اللاعب</th><th>مباريات</th></tr></thead><tbody></tbody></table></div>
-  <p class="note">الأيام بتوقيت بغداد. «فتحوا» = فتحوا التطبيق متصلين بالسيرفر · «لعبوا» = گعدوا بمباراة بدت ذاك اليوم.</p>
-</section>
+  <main>
+    <!-- ================= overview ================= -->
+    <section class="page on" id="page-dash">
+      <div class="head">
+        <h1>نظرة عامة</h1>
+        <div class="range" id="range">
+          <button class="chip" data-r="today">اليوم</button>
+          <button class="chip" data-r="yesterday">البارحة</button>
+          <button class="chip" data-r="7">7 أيام</button>
+          <button class="chip" data-r="week">هذا الأسبوع</button>
+          <button class="chip on" data-r="30">30 يوم</button>
+          <button class="chip" data-r="month">هذا الشهر</button>
+          <button class="chip" data-r="90">90 يوم</button>
+          <input type="date" id="from" aria-label="من"><input type="date" id="to" aria-label="لـ">
+        </div>
+      </div>
+      <p class="note" id="rangeNote"></p>
 
-<!-- ============ rooms ============ -->
-<section class="tab" id="tab-rooms">
-  <h2>الغرف الحية</h2>
-  <div class="list" id="roomList"><div class="empty">…</div></div>
-</section>
+      <div class="grid kpis" id="nowCards"></div>
+      <h2>الفترة اللي اخترتها <span class="note">ويا المقارنة بالفترة اللي قبلها بنفس الطول</span></h2>
+      <div class="grid kpis" id="periodCards"></div>
 
-<!-- ============ players ============ -->
-<section class="tab" id="tab-players">
-  <h2>اللاعبين</h2>
-  <div class="row" style="margin-bottom:10px">
-    <input type="search" id="playerSearch" placeholder="دوّر بالاسم أو الرمز" style="flex:1">
-    <label class="row note"><input type="checkbox" id="onlyBanned"> المحظورين بس</label>
-  </div>
-  <div class="list" id="playerList"><div class="empty">…</div></div>
-</section>
+      <div class="grid two" style="margin-top:14px">
+        <div class="card"><h3>النشاط يوم بيوم</h3><div class="chart"><canvas id="cActivity"></canvas></div></div>
+        <div class="card"><h3>يرجعون؟ <span class="note">للجدد بآخر 30 يوم</span></h3>
+          <div class="rows" style="gap:14px;margin-top:8px">
+            <div class="ring" id="ringD1"></div>
+            <div class="ring" id="ringW"></div>
+            <div class="ring" id="ringStick"></div>
+          </div>
+        </div>
+      </div>
 
-<!-- ============ feedback ============ -->
-<section class="tab" id="tab-feedback">
-  <h2>المشاكل والاقتراحات</h2>
-  <div class="chips" id="feedChips">
-    <button data-f="open" class="on">الجديدة</button>
-    <button data-f="problem">مشاكل</button>
-    <button data-f="idea">اقتراحات</button>
-    <button data-f="done">المخلّصة</button>
-    <button data-f="all">الكل</button>
-  </div>
-  <div class="list" id="feedList"><div class="empty">…</div></div>
-</section>
+      <div class="grid two" style="margin-top:14px">
+        <div class="card"><h3>المباريات والگيمات ووقت اللعب</h3><div class="chart"><canvas id="cPlay"></canvas></div></div>
+        <div class="card"><h3>المنصات <span class="note">آخر 30 يوم</span></h3><div class="chart small"><canvas id="cPlatforms"></canvas></div></div>
+      </div>
 
-<!-- ============ control ============ -->
-<section class="tab" id="tab-control">
-  <h2>رسالة لكل اللي فاتحين اللعبة هسه</h2>
-  <div class="card">
-    <textarea id="announceText" maxlength="400" placeholder="مثلاً: السيرفر راح يطفى 5 دقايق للتحديث"></textarea>
-    <div class="row" style="margin-top:8px"><span class="note">تطلعلهم نافذة بنص اللعبة.</span><span class="spacer"></span><button class="btn gold" id="announceBtn">دز</button></div>
-  </div>
+      <div class="card" style="margin-top:14px"><h3>إيمتى يلعبون <span class="note">مباريات آخر 30 يوم حسب اليوم والساعة (بغداد)</span></h3><div class="heat" id="heat"></div></div>
 
-  <h2>إشعار لكل الناس</h2>
-  <div class="card">
-    <input type="text" id="pushTitle" maxlength="60" placeholder="العنوان: مثلاً بطولة الجمعة!">
-    <div style="height:8px"></div>
-    <textarea id="pushBody" maxlength="200" placeholder="الكلام: مثلاً الساعة 9 بالليل، سجّل فريقك"></textarea>
-    <div class="row" style="margin-top:8px"><span class="note" id="pushNote">يوصل لكل تليفون بيه اللعبة، حتى لو مسدودة. لا تكثر منه.</span><span class="spacer"></span><button class="btn gold" id="pushBtn">دز الإشعار</button></div>
-  </div>
+      <div class="grid thirds" style="margin-top:14px">
+        <div class="card"><h3>شلون تخلص الگيمات</h3><div class="chart small"><canvas id="cEnds"></canvas></div></div>
+        <div class="card"><h3>النسخ <span class="note">آخر 30 يوم</span></h3><div class="rows" id="versions"></div></div>
+        <div class="card"><h3>الأجهزة</h3><div class="rows" id="devices"></div></div>
+      </div>
 
-  <h2>الإعدادات</h2>
-  <div class="card list">
-    <div class="row">
-      <div style="flex:1"><div class="t">التذكيرات المسائية</div><div class="note">«يلا نلعب»، «وين الزلم»… من العصر لنص الليل.</div></div>
-      <label class="switch"><input type="checkbox" id="remindersOn"><span></span></label>
-    </div>
-    <div class="row">
-      <div style="flex:1"><div class="t">إجبار التحديث</div><div class="note">أي نسخة أقدم من هذا الرقم تنجبر تحدّث. آخر نسخة: <b>{{LATEST}}</b> · 0 = بدون إجبار.</div></div>
-      <input type="number" id="minVersion" min="0" style="width:96px">
-    </div>
-    <div class="row"><span class="spacer"></span><button class="btn gold" id="saveSettings">احفظ</button></div>
-  </div>
-</section>
-</main>
+      <div class="grid thirds" style="margin-top:14px">
+        <div class="card"><h3>أكثر اللي لعبوا <span class="note">آخر 30 يوم</span></h3><div class="rows" id="topPlayers"></div></div>
+        <div class="card"><h3>أطول سلسلة أيام 🔥</h3><div class="rows" id="streaks"></div></div>
+        <div class="card"><h3>اليوم ساعة بساعة</h3><div class="chart small"><canvas id="cHours"></canvas></div></div>
+      </div>
+
+      <h2>من البداية</h2>
+      <div class="grid kpis" id="allCards"></div>
+    </section>
+
+    <!-- ================= live ================= -->
+    <section class="page" id="page-live">
+      <div class="head"><h1>مباشر</h1><span class="note" id="liveNote"></span><button class="btn" id="liveRefresh">حدّث</button></div>
+      <div class="grid kpis" id="liveCards"></div>
+      <h2>الغرف</h2>
+      <div class="grid rooms" id="roomList"></div>
+    </section>
+
+    <!-- ================= players ================= -->
+    <section class="page" id="page-players">
+      <div class="head"><h1>اللاعبين</h1><span class="note" id="playersNote"></span></div>
+      <div class="toolbar">
+        <input type="search" id="playerSearch" placeholder="اسم أو رمز…">
+        <select id="playerFilter">
+          <option value="">الكل</option><option value="banned">المحظورين</option><option value="account">عندهم حساب</option>
+          <option value="push">توصلهم الإشعارات</option><option value="android">أندرويد</option><option value="ios">آيفون</option>
+          <option value="windows">ويندوز</option><option value="web">ويب</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn" id="exportCsv">نزّل CSV</button>
+      </div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto">
+        <table id="playersTable"><thead><tr>
+          <th data-k="name">الاسم</th><th data-k="code">الرمز</th><th data-k="matches">مباريات</th><th data-k="cups">🏆</th>
+          <th data-k="streak" class="hide-sm">🔥</th><th data-k="appVersion">النسخة</th><th data-k="device" class="hide-sm">الجهاز</th>
+          <th data-k="lastSeen">آخر مرة</th><th data-k="firstSeen" class="hide-sm">أول مرة</th><th></th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- ================= reports ================= -->
+    <section class="page" id="page-reports">
+      <div class="head"><h1>الإبلاغات والاقتراحات</h1></div>
+      <div class="toolbar">
+        <input type="search" id="reportSearch" placeholder="ابحث بالكلام أو الاسم…">
+        <select id="reportState"><option value="open">المفتوحة</option><option value="done">الخلصانة</option><option value="">الكل</option></select>
+        <select id="reportKind"><option value="">مشاكل واقتراحات</option><option value="problem">مشاكل</option><option value="idea">اقتراحات</option></select>
+      </div>
+      <div class="feed" id="feedList"></div>
+    </section>
+
+    <!-- ================= messages ================= -->
+    <section class="page" id="page-messages">
+      <div class="head"><h1>الرسائل</h1></div>
+      <div class="grid halves">
+        <div class="card"><h3>رسالة داخل اللعبة <span class="note">لكل اللي فاتحين اللعبة هسه</span></h3>
+          <textarea id="announceText" maxlength="400" placeholder="مثلاً: بطولة الجمعة الساعة 9، سجّلوا فرقكم"></textarea>
+          <div class="toolbar" style="margin-top:8px"><span class="note" id="announceNote"></span><span class="spacer"></span><button class="btn gold" id="announceBtn">دزها</button></div>
+        </div>
+        <div class="card"><h3>إشعار للتليفونات <span class="note">يوصل حتى لو اللعبة مسدودة</span></h3>
+          <input class="field" id="pushTitle" maxlength="60" placeholder="العنوان">
+          <div style="height:8px"></div>
+          <textarea id="pushBody" maxlength="200" placeholder="الكلام"></textarea>
+          <div class="toolbar" style="margin-top:8px"><span class="note" id="pushNote">لا تكثر منه.</span><span class="spacer"></span><button class="btn gold" id="pushBtn">دز الإشعار</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= settings ================= -->
+    <section class="page" id="page-settings">
+      <div class="head"><h1>الإعدادات</h1></div>
+      <div class="card">
+        <div class="setting"><div style="flex:1"><div class="t">التذكيرات المسائية</div><div class="note">«يلا نلعب»… من العصر لنص الليل.</div></div><label class="switch"><input type="checkbox" id="remindersOn"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">أقل نسخة أندرويد مسموحة</div><div class="note">الأقدم منها لازم تحدّث حتى تلعب. 0 يعني حسب version.json.</div></div><input class="field" id="minApp" type="number" min="0" style="width:110px"></div>
+        <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveSettings">احفظ</button></div>
+      </div>
+    </section>
+  </main>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
-
-    /** A build as the server books it: 10000+n iPhone, 20000+n Windows, 30000+n web, else Android. */
-    function build(n) {
-      return n >= 30000 ? "ويب " + (n - 30000) : n >= 20000 ? "Windows " + (n - 20000) : n >= 10000 ? "iPhone " + (n - 10000) : "Android " + n;
-    }
-
 (function () {
+  "use strict";
   var INIT = /*INIT*/null;
   var KEY = new URLSearchParams(location.search).get("key") || "";
   var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); };
-  var nf = new Intl.NumberFormat("ar-IQ-u-nu-latn");
+  var nf = new Intl.NumberFormat("en-US");
   var n = function (v) { return nf.format(v || 0); };
   var hours = function (m) { return m < 60 ? n(m) + " د" : (m / 60).toFixed(1) + " س"; };
-  // -- any period, added up from the days the server sends (up to 90, Baghdad's calendar) --
-  var allDays = [];
-  var period = "week";
-  function isoDay(d) { return d.toISOString().slice(0, 10); }
-  function periodRange() {
-    var today = allDays.length ? allDays[allDays.length - 1].day : isoDay(new Date());
-    var t = new Date(today + "T12:00:00Z");
-    function back(n) { var d = new Date(t); d.setUTCDate(d.getUTCDate() - n); return isoDay(d); }
-    if (period === "yesterday") return [back(1), back(1), "البارحة"];
-    // The week starts on Saturday, as it does in Iraq.
-    if (period === "week") return [back((t.getUTCDay() + 1) % 7), today, "هذا الأسبوع"];
-    if (period === "month") return [today.slice(0, 8) + "01", today, "هذا الشهر"];
-    if (period === "custom") return [$("periodFrom").value || today, $("periodTo").value || today, "الفترة اللي اخترتها"];
-    return [back(+period - 1), today, "آخر " + period + " يوم"];
-  }
-  function drawPeriod() {
-    if (!$("periodCards")) return;
-    var r = periodRange(), from = r[0], to = r[1];
-    var sel = allDays.filter(function (d) { return d.day >= from && d.day <= to; });
-    var sum = function (k) { return sel.reduce(function (a, d) { return a + (d[k] || 0); }, 0); };
-    var days = Math.max(1, sel.length);
-    $("periodCards").innerHTML =
-      card(n(sum("matches")), "مباريات") + card(n(sum("games")), "گيمات") + card(hours(sum("minutes")), "وقت اللعب") +
-      card(n(sum("newPlayers")), "لاعبين جدد") +
-      card(n(Math.round(sum("opened") / days)), "يفتحون باليوم", "بالمعدل") +
-      card(n(Math.round(sum("played") / days)), "يلعبون باليوم", "بالمعدل") +
-      card(n(Math.max.apply(null, sel.map(function (d) { return d.opened; }).concat([0]))), "أعلى يوم فتحوا");
-    $("periodNote").textContent = r[2] + ": من " + from + " لـ " + to + " · " + sel.length + " يوم";
-    Array.prototype.forEach.call(document.querySelectorAll("[data-period]"), function (b) {
-      b.classList.toggle("on", b.getAttribute("data-period") === period);
-    });
-  }
-  document.addEventListener("click", function (e) {
-    var p = e.target && e.target.getAttribute && e.target.getAttribute("data-period");
-    if (p) { period = p; drawPeriod(); }
-  });
-  document.addEventListener("change", function (e) {
-    if (e.target && (e.target.id === "periodFrom" || e.target.id === "periodTo")) { period = "custom"; drawPeriod(); }
-  });
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var ago = function (ms) {
     var s = Math.max(0, (Date.now() - ms) / 1000);
     if (s < 90) return "هسه";
-    if (s < 3600) return "قبل " + Math.round(s / 60) + " دقيقة";
-    if (s < 86400) return "قبل " + Math.round(s / 3600) + " ساعة";
+    if (s < 3600) return "قبل " + Math.round(s / 60) + " د";
+    if (s < 86400) return "قبل " + Math.round(s / 3600) + " س";
     return "قبل " + Math.round(s / 86400) + " يوم";
   };
+  var date = function (ms) { return new Date(ms).toLocaleDateString("en-GB"); };
   function toast(text) {
     var t = $("toast"); t.textContent = text; t.classList.add("on");
-    clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove("on"); }, 2200);
+    clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove("on"); }, 2300);
   }
   function api(path, body) {
     var opts = { headers: { "X-Admin-Key": KEY } };
@@ -271,212 +299,296 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
       return r.json();
     });
   }
+  /** A build as the server books it: 10000+n iPhone, 20000+n Windows, 30000+n web, else Android. */
+  function build(v) {
+    return v >= 30000 ? "ويب " + (v - 30000) : v >= 20000 ? "Windows " + (v - 20000) : v >= 10000 ? "iPhone " + (v - 10000) : "Android " + v;
+  }
+  function platformOf(v) { return v >= 30000 ? "web" : v >= 20000 ? "windows" : v >= 10000 ? "ios" : "android"; }
+  var PLATFORM = { android: "أندرويد", ios: "آيفون", windows: "ويندوز", web: "ويب" };
+  var COLORS = ["#d9b166", "#7fe3a0", "#8cc4ff", "#c7a3ff", "#ff8a75", "#ffc36b", "#6fd3d3", "#f59ac8"];
 
-  // ---- tabs --------------------------------------------------------------------------
-  var current = "dash";
-  document.querySelectorAll("nav button").forEach(function (b) {
-    b.addEventListener("click", function () { show(b.dataset.tab); });
-  });
-  function show(tab) {
-    current = tab;
-    document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === tab); });
-    document.querySelectorAll("section.tab").forEach(function (s) { s.classList.toggle("on", s.id === "tab-" + tab); });
-    if (tab === "rooms") loadRooms();
-    if (tab === "players") loadPlayers();
-    if (tab === "feedback") loadFeedback();
-    try { sessionStorage.setItem("teera-admin-tab", tab); } catch (e) {}
+  // ---- pages ---------------------------------------------------------------------
+  var page = "dash";
+  document.querySelectorAll(".nav").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.page); }); });
+  function show(p) {
+    page = p;
+    document.querySelectorAll(".nav").forEach(function (b) { b.classList.toggle("on", b.dataset.page === p); });
+    document.querySelectorAll("section.page").forEach(function (s) { s.classList.toggle("on", s.id === "page-" + p); });
+    if (p === "live") loadRooms();
+    if (p === "players") loadPlayers();
+    if (p === "reports") loadFeedback();
+    try { sessionStorage.setItem("teera-admin-page", p); } catch (e) {}
   }
 
-  // ---- dashboard -----------------------------------------------------------------------
-  function card(value, label, sub) {
-    return '<div class="card kpi"><b>' + value + '</b><span>' + label + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
-  }
+  // ---- charts --------------------------------------------------------------------
   var charts = {};
+  if (window.Chart) {
+    Chart.defaults.color = "#a8936f";
+    Chart.defaults.borderColor = "rgba(67,48,24,.6)";
+    Chart.defaults.font.family = "system-ui,-apple-system,Segoe UI,Tahoma,sans-serif";
+    Chart.defaults.plugins.legend.labels.boxWidth = 10;
+    Chart.defaults.plugins.legend.labels.boxHeight = 10;
+    Chart.defaults.maintainAspectRatio = false;
+  }
   function chart(id, config) {
     if (!window.Chart) return;
     if (charts[id]) { charts[id].data = config.data; charts[id].update("none"); return; }
     charts[id] = new Chart($(id), config);
   }
-  if (window.Chart) {
-    Chart.defaults.color = "#a99577";
-    Chart.defaults.borderColor = "rgba(90,68,34,.35)";
-    Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
+  function card(value, label, sub, delta) {
+    var d = "";
+    if (delta != null && isFinite(delta)) {
+      var cls = delta > 2 ? "up" : delta < -2 ? "down" : "flat";
+      d = '<span class="delta ' + cls + '">' + (delta > 0 ? "▲" : delta < 0 ? "▼" : "") + Math.abs(Math.round(delta)) + "%</span>";
+    }
+    return '<div class="kpi">' + d + "<b>" + value + "</b><span>" + label + "</span>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
   }
+  function bars(el, rows, label) {
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      return '<div class="bar-row"><span>' + esc(label ? label(r[0]) : r[0]) + '</span><span class="track"><i style="width:' + (r[1] * 100 / max) + '%"></i></span><span class="v">' + n(r[1]) + "</span></div>";
+    }).join("") : '<div class="empty">ماكو بعد</div>';
+  }
+  function ring(el, pct, label, sub) {
+    var r = 36, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pct || 0));
+    el.innerHTML = '<svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="' + r + '" fill="none" stroke="#2f2010" stroke-width="9"/>' +
+      (v > 0 ? '<circle cx="43" cy="43" r="' + r + '" fill="none" stroke="#d9b166" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (c * v / 100) + " " + c + '" transform="rotate(-90 43 43)"/>' : "") + '</svg>' +
+      "<div><b>" + Math.round(v) + "%</b><div>" + label + '</div><div class="note">' + sub + "</div></div>";
+  }
+
+  // ---- the period ------------------------------------------------------------------
+  var stats = null, range = "30";
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function shift(day, k) { var d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + k); return iso(d); }
+  function spanOf() {
+    var days = (stats && stats.days) || [];
+    var today = days.length ? days[days.length - 1].day : iso(new Date());
+    var t = new Date(today + "T12:00:00Z");
+    switch (range) {
+      case "today": return [today, today, "اليوم"];
+      case "yesterday": return [shift(today, -1), shift(today, -1), "البارحة"];
+      case "week": return [shift(today, -((t.getUTCDay() + 1) % 7)), today, "هذا الأسبوع (من السبت)"];
+      case "month": return [today.slice(0, 8) + "01", today, "هذا الشهر"];
+      case "custom": return [$("from").value || today, $("to").value || today, "الفترة اللي اخترتها"];
+      default: return [shift(today, -(+range - 1)), today, "آخر " + range + " يوم"];
+    }
+  }
+  function sumOf(list, k) { return list.reduce(function (a, d) { return a + (d[k] || 0); }, 0); }
+  function change(now, before) { return before > 0 ? (now - before) * 100 / before : (now > 0 ? 100 : 0); }
+
+  function drawPeriod() {
+    if (!stats) return;
+    var all = stats.days || [];
+    var s = spanOf(), from = s[0], to = s[1];
+    var length = Math.round((new Date(to) - new Date(from)) / 864e5) + 1;
+    var sel = all.filter(function (d) { return d.day >= from && d.day <= to; });
+    var prev = all.filter(function (d) { return d.day >= shift(from, -length) && d.day < from; });
+    var days = Math.max(1, sel.length), pdays = Math.max(1, prev.length);
+    function k(key) { return [sumOf(sel, key), sumOf(prev, key)]; }
+    var m = k("matches"), g = k("games"), mi = k("minutes"), nw = k("newPlayers"), op = k("opened"), pl = k("played");
+    $("periodCards").innerHTML =
+      card(n(Math.round(op[0] / days)), "يفتحون باليوم", "بالمعدل", prev.length ? change(op[0] / days, op[1] / pdays) : null) +
+      card(n(Math.round(pl[0] / days)), "يلعبون باليوم", "بالمعدل", prev.length ? change(pl[0] / days, pl[1] / pdays) : null) +
+      card(n(nw[0]), "لاعبين جدد", null, prev.length ? change(nw[0], nw[1]) : null) +
+      card(n(m[0]), "مباريات", null, prev.length ? change(m[0], m[1]) : null) +
+      card(n(g[0]), "گيمات", null, prev.length ? change(g[0], g[1]) : null) +
+      card(hours(mi[0]), "وقت اللعب", null, prev.length ? change(mi[0], mi[1]) : null) +
+      card(n(Math.max.apply(null, sel.map(function (d) { return d.opened; }).concat([0]))), "أعلى يوم", "بعدد اللي فتحوا");
+    $("rangeNote").textContent = s[2] + ": من " + from + " لـ " + to + " · " + sel.length + " يوم" + (all.length ? " (الأرقام محفوظة لآخر " + all.length + " يوم)" : "");
+    document.querySelectorAll("#range .chip").forEach(function (b) { b.classList.toggle("on", b.dataset.r === range); });
+
+    var labels = sel.map(function (d) { return d.day.slice(5); });
+    chart("cActivity", {
+      type: "bar",
+      data: { labels: labels, datasets: [
+        { label: "فتحوا اللعبة", data: sel.map(function (d) { return d.opened; }), backgroundColor: "#d9b166", borderRadius: 5 },
+        { label: "لعبوا", data: sel.map(function (d) { return d.played; }), backgroundColor: "#7fe3a0", borderRadius: 5 },
+        { label: "جدد", type: "line", data: sel.map(function (d) { return d.newPlayers || 0; }), borderColor: "#8cc4ff", backgroundColor: "#8cc4ff", tension: .35, pointRadius: 2 }
+      ] },
+      options: { plugins: { legend: { position: "bottom" } }, scales: { x: { grid: { display: false } } } }
+    });
+    chart("cPlay", {
+      type: "bar",
+      data: { labels: labels, datasets: [
+        { label: "مباريات", data: sel.map(function (d) { return d.matches; }), backgroundColor: "#c7a3ff", borderRadius: 5 },
+        { label: "گيمات", data: sel.map(function (d) { return d.games; }), backgroundColor: "#ffc36b", borderRadius: 5 },
+        { label: "ساعات لعب", type: "line", yAxisID: "h", data: sel.map(function (d) { return +(d.minutes / 60).toFixed(1); }), borderColor: "#ff8a75", backgroundColor: "#ff8a75", tension: .35, pointRadius: 0 }
+      ] },
+      options: { plugins: { legend: { position: "bottom" } }, scales: { x: { grid: { display: false } }, h: { position: "left", grid: { display: false } } } }
+    });
+  }
+  document.querySelectorAll("#range .chip").forEach(function (b) { b.addEventListener("click", function () { range = b.dataset.r; drawPeriod(); }); });
+  ["from", "to"].forEach(function (id) { $(id).addEventListener("change", function () { range = "custom"; drawPeriod(); }); });
+
+  // ---- the overview --------------------------------------------------------------
   function drawOverview(o) {
     var live = o.live, s = o.stats;
+    stats = s;
     $("nowCards").innerHTML =
-      card(n(live.online), "فاتحين اللعبة") + card(n(live.playing), "لعبات ماشية") + card(n(live.solo || 0), "يلعبون ويا البوتات") +
-      card(n(live.rooms), "غرف مفتوحة") + card(n(live.watchers), "يتفرجون") + card(n(live.peakToday), "أعلى عدد اليوم");
-    $("roomsCount").textContent = live.rooms ? "(" + live.rooms + ")" : "";
+      card(n(live.online), "فاتحين اللعبة هسه") + card(n(live.solo || 0), "يلعبون ويا البوتات") +
+      card(n(live.playing), "لعبات ماشية") + card(n(live.rooms), "غرف مفتوحة") +
+      card(n(live.watchers), "يتفرجون") + card(n(live.peakToday), "أعلى عدد اليوم");
+    $("liveCount").hidden = !live.playing; $("liveCount").textContent = live.playing || "";
+    if (o.settings) { $("remindersOn").checked = !!o.settings.remindersOn; if (!settingsDirty) $("minApp").value = o.settings.minAppVersion || 0; }
     if (!s) {
-      $("todayCards").innerHTML = '<div class="empty">ماكو داتابيس مربوطة، فماكو أرقام محفوظة.</div>';
+      $("periodCards").innerHTML = '<div class="empty">ماكو داتابيس مربوطة، فماكو أرقام محفوظة.</div>';
       return;
     }
-    $("todayCards").innerHTML =
-      card(n(s.openedToday), "فتحوا اللعبة") + card(n(s.playedToday), "لعبوا") + card(n(s.newToday), "جدد") +
-      card(n(s.matchesToday), "مباريات بدت", n(s.finishedToday) + " خلصت") + card(n(s.gamesToday), "گيمات") +
-      card(hours(s.minutesToday), "وقت اللعب") + card(n(s.remindersToday), "تذكيرات انرسلت");
+    drawPeriod();
+    var stick = s.mau ? s.dau * 100 / s.mau : 0;
+    ring($("ringD1"), s.retentionDay1, "رجعوا ثاني يوم", "من الجدد");
+    ring($("ringW"), s.retentionWeek, "رجعوا خلال أسبوع", "من الجدد");
+    ring($("ringStick"), stick, "التعلّق", n(s.dau) + " اليوم من " + n(s.mau) + " بالشهر");
+
+    var plat = s.platforms || {};
+    chart("cPlatforms", {
+      type: "doughnut",
+      data: { labels: Object.keys(plat).map(function (k) { return PLATFORM[k] || k; }), datasets: [{ data: Object.values(plat), backgroundColor: COLORS, borderColor: "#21150b", borderWidth: 3 }] },
+      options: { cutout: "62%", plugins: { legend: { position: "bottom" } } }
+    });
+    var ends = s.ends || {}, endName = { X: "اكس", TEERA: "طيرة", BLOCKED: "قفلت" };
+    chart("cEnds", {
+      type: "doughnut",
+      data: { labels: Object.keys(ends).map(function (k) { return endName[k] || k; }), datasets: [{ data: Object.values(ends), backgroundColor: ["#d9b166", "#7fe3a0", "#ff8a75"], borderColor: "#21150b", borderWidth: 3 }] },
+      options: { cutout: "62%", plugins: { legend: { position: "bottom" } } }
+    });
+    chart("cHours", {
+      type: "bar",
+      data: { labels: (s.hours || []).map(function (_, h) { return h; }), datasets: [{ label: "مباريات بدت", data: s.hours || [], backgroundColor: "#d9b166", borderRadius: 4 }] },
+      options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } } } }
+    });
+    // When they play: weekday by hour.
+    var heat = s.heat || [], top = Math.max.apply(null, heat.concat([1]));
+    var wd = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+    var html = '<span></span>';
+    for (var h = 0; h < 24; h++) html += '<span class="lbl" style="justify-content:center">' + (h % 3 === 0 ? h : "") + "</span>";
+    for (var d = 0; d < 7; d++) {
+      html += '<span class="lbl">' + wd[d] + "</span>";
+      for (var hh = 0; hh < 24; hh++) {
+        var v = heat[d * 24 + hh] || 0, a = v ? 0.15 + 0.85 * v / top : 0;
+        html += '<i title="' + wd[d] + " " + hh + ":00 · " + v + '" style="background:' + (v ? "rgba(217,177,102," + a.toFixed(2) + ")" : "") + '"></i>';
+      }
+    }
+    $("heat").innerHTML = html;
+    bars($("versions"), Object.entries(s.versions || {}).map(function (e) { return [+e[0], e[1]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8),
+      function (v) { return v === 0 ? "قبل 1.4.1" : build(v); });
+    bars($("devices"), (s.devices || []).map(function (p) { return [p.first, p.second]; }));
+    bars($("topPlayers"), (s.topPlayers || []).map(function (p) { return [p.first, p.second]; }));
+    bars($("streaks"), (s.streaks || []).map(function (p) { return [p.first, p.second]; }));
     $("allCards").innerHTML =
       card(n(s.totalPlayers), "لاعب") + card(n(s.totalMatches), "مباراة") + card(n(s.totalGames), "گيم") +
-      card(n(s.averageMatchMinutes) + " د", "معدل المباراة") + card(n(s.reachable), "توصلهم الإشعارات") + card(n(s.tournaments), "بطولة");
-
-    allDays = s.days || [];
-    drawPeriod();
-    var days = allDays.slice(-14);
-    chart("daysChart", {
-      type: "bar",
-      data: {
-        labels: days.map(function (d) { return d.day.slice(5); }),
-        datasets: [
-          { label: "فتحوا اللعبة", data: days.map(function (d) { return d.opened; }), backgroundColor: "#d9b166", borderRadius: 4 },
-          { label: "لعبوا", data: days.map(function (d) { return d.played; }), backgroundColor: "#8de8a8", borderRadius: 4 },
-          { label: "جدد", type: "line", data: days.map(function (d) { return d.newPlayers || 0; }), borderColor: "#8cc4ff", backgroundColor: "#8cc4ff", tension: .35, pointRadius: 3 },
-          { label: "ساعات لعب", type: "line", yAxisID: "h", data: days.map(function (d) { return +(d.minutes / 60).toFixed(1); }), borderColor: "#ff8f7a", borderDash: [4, 4], pointRadius: 0, tension: .35 }
-        ]
-      },
-      options: {
-        maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-        plugins: { legend: { position: "bottom", labels: { boxWidth: 10 } } },
-        scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, h: { position: "left", beginAtZero: true, grid: { display: false }, title: { display: true, text: "ساعات" } } }
-      }
-    });
-    var hrs = s.hours && s.hours.length ? s.hours : new Array(24).fill(0);
-    chart("hoursChart", {
-      type: "bar",
-      data: { labels: hrs.map(function (_, i) { return i; }), datasets: [{ label: "مباريات", data: hrs, backgroundColor: "#d9b166", borderRadius: 3 }] },
-      options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
-    });
-    var vs = Object.keys(s.versions || {}).map(function (k) { return [k, s.versions[k]]; }).sort(function (a, b) { return b[0] - a[0]; });
-    chart("versionsChart", {
-      type: "doughnut",
-      data: {
-        labels: vs.map(function (v) { return v[0] === "0" ? "قبل 1.4.1" : build(+v[0]); }),
-        datasets: [{ data: vs.map(function (v) { return v[1]; }), backgroundColor: ["#d9b166", "#8de8a8", "#8cc4ff", "#ff8f7a", "#c9a0ff", "#a99577", "#6fd3c8"], borderColor: "#24170c" }]
-      },
-      options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10 } } } }
-    });
-    var top = s.topPlayers || [];
-    $("topTable").querySelector("tbody").innerHTML = top.length ? top.map(function (p, i) {
-      return "<tr><td>" + (i + 1) + "</td><td>" + esc(p.first) + "</td><td>" + n(p.second) + "</td></tr>";
-    }).join("") : '<tr><td colspan="3" class="empty">بعد ماكو</td></tr>';
-
-    // The settings form follows the server unless it is being edited.
-    if (!settingsDirty) {
-      $("remindersOn").checked = !!o.settings.remindersOn;
-      $("minVersion").value = o.settings.minAppVersion || 0;
-    }
+      card(n(s.averageMatchMinutes) + " د", "معدل المباراة") + card(n(s.reachable), "توصلهم الإشعارات") +
+      card(n(s.accounts || 0), "عندهم حساب") + card(n(s.cups || 0), "كؤوس انربحت") + card(n(s.tournaments), "بطولة");
   }
   function refresh() {
     api("/overview").then(function (o) {
       drawOverview(o);
-      $("pulse").classList.remove("off");
-      $("updated").textContent = "تحدّث " + new Date().toLocaleTimeString("ar-IQ-u-nu-latn", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      if (current === "rooms") loadRooms();
-    }).catch(function () {
-      $("pulse").classList.add("off");
-      $("updated").textContent = "ما وصلت للسيرفر";
-    });
+      $("pulse").classList.remove("off"); $("pulseText").textContent = "متصل · " + new Date().toLocaleTimeString("en-GB").slice(0, 5);
+    }).catch(function () { $("pulse").classList.add("off"); $("pulseText").textContent = "ما يوصل"; });
+    if (page === "live") loadRooms();
   }
 
-  // ---- rooms ---------------------------------------------------------------------------
-  var phases = { LOBBY: "بالغرفة", IN_PLAY: "يلعبون", RESCUE: "واحد گلى", TEERA_OFFER: "طيرة؟", REDEAL_OFFER: "خلط؟", GAME_OVER: "خلص الگيم", MATCH_OVER: "خلصت المباراة" };
+  // ---- live rooms ----------------------------------------------------------------
+  var phaseName = { IN_PLAY: "يلعبون", RESCUE: "واحد عالگ", TEERA_OFFER: "طيرة؟", REDEAL_OFFER: "خلط؟", GAME_OVER: "خلص الگيم", MATCH_OVER: "خلصت المباراة", LOBBY: "بالغرفة" };
   function loadRooms() {
-    api("/rooms").then(function (rooms) {
-      $("roomList").innerHTML = rooms.length ? rooms.map(function (r) {
-        var tags = [
-          r.started ? '<span class="tag green">' + (phases[r.phase] || r.phase) + '</span>' : '<span class="tag">' + phases.LOBBY + '</span>',
-          r.bots ? '<span class="tag">' + r.bots + ' بوت</span>' : "",
-          r.watchers ? '<span class="tag blue">' + r.watchers + ' يتفرج</span>' : "",
-          r.listed ? '<span class="tag gold">تبين للكل</span>' : "",
-          r.locked ? '<span class="tag red">مقفولة</span>' : ""
-        ].join(" ");
-        var score = r.started ? " · " + r.scores.join(" – ") + " لـ " + r.target + " · گيم " + r.game : "";
-        return '<div class="item"><div class="row"><span class="t" dir="ltr">' + esc(r.code) + '</span>' + tags +
-          '<span class="spacer"></span><button class="btn" data-say="' + esc(r.code) + '">رسالة</button>' +
-          '<button class="btn red" data-close="' + esc(r.code) + '">سد</button></div>' +
-          '<div class="m">' + (r.players.length ? esc(r.players.join("، ")) : "بس بوتات") + score + ' · آخر حركة ' + ago(Date.now() - r.idleSeconds * 1000) + '</div></div>';
-      }).join("") : '<div class="empty">ماكو غرف مفتوحة هسه</div>';
-    }).catch(function () { $("roomList").innerHTML = '<div class="empty">ما وصلت للسيرفر</div>'; });
+    api("/rooms").then(function (rows) {
+      $("liveCards").innerHTML = card(n(rows.length), "غرف") + card(n(rows.filter(function (r) { return r.started; }).length), "يلعبون") +
+        card(n(rows.reduce(function (a, r) { return a + r.players.length; }, 0)), "لاعبين") + card(n(rows.reduce(function (a, r) { return a + r.watchers; }, 0)), "متفرجين");
+      $("liveNote").textContent = "يتحدث كل 10 ثواني";
+      $("roomList").innerHTML = rows.length ? rows.map(function (r) {
+        return '<div class="card room"><div class="toolbar" style="margin:0"><span class="code">' + esc(r.code) + "</span><span class=\"spacer\"></span>" +
+          (r.listed ? '<span class="tag green">تبين للكل</span>' : '<span class="tag">مخفية</span>') + (r.locked ? ' <span class="tag red">مقفولة</span>' : "") + "</div>" +
+          '<div class="note" style="margin:6px 0">' + esc(r.players.join("، ") || "ماكو أحد") + (r.bots ? " · " + r.bots + " بوت" : "") + (r.watchers ? " · " + r.watchers + " يتفرجون" : "") + "</div>" +
+          (r.started ? '<div class="toolbar" style="margin:4px 0"><span class="score">' + r.scores[0] + " : " + r.scores[1] + '</span><span class="note">لـ ' + r.target + " · گيم " + r.game + '</span><span class="spacer"></span><span class="tag gold">' + (phaseName[r.phase] || r.phase) + "</span></div>" : '<div class="note">ما بدوا بعد</div>') +
+          '<div class="toolbar" style="margin:8px 0 0"><span class="note">هادئة من ' + Math.round(r.idleSeconds / 60) + ' د</span><span class="spacer"></span><button class="btn" data-say="' + esc(r.code) + '">اكتبلهم</button><button class="btn red" data-close="' + esc(r.code) + '">سدّها</button></div></div>';
+      }).join("") : '<div class="empty card">ماكو غرف هسه</div>';
+    }).catch(function () {});
   }
   $("roomList").addEventListener("click", function (e) {
     var say = e.target.dataset.say, close = e.target.dataset.close;
-    if (say) {
-      var text = prompt("رسالة للطاولة " + say + " (تبين بالچات باسم «الإدارة»):");
-      if (text && text.trim()) api("/rooms/" + say + "/say", { text: text.trim() }).then(function () { toast("وصلت"); });
-    }
-    if (close && confirm("تسد الطاولة " + close + "؟ اللي بيها يطلعون للقائمة.")) {
-      api("/rooms/" + close + "/close", {}).then(function () { toast("انسدت"); loadRooms(); refresh(); });
-    }
+    if (say) { var text = prompt("شتريد تكتبلهم؟"); if (text && text.trim()) api("/rooms/" + say + "/say", { text: text.trim() }).then(function () { toast("وصلت"); }); }
+    if (close && confirm("تسد الغرفة " + close + "؟")) api("/rooms/" + close + "/close", {}).then(function () { toast("انسدت"); loadRooms(); refresh(); });
   });
+  $("liveRefresh").addEventListener("click", loadRooms);
 
-  // ---- players -------------------------------------------------------------------------
-  var searchTimer;
-  $("playerSearch").addEventListener("input", function () { clearTimeout(searchTimer); searchTimer = setTimeout(loadPlayers, 300); });
-  $("onlyBanned").addEventListener("change", loadPlayers);
+  // ---- players -------------------------------------------------------------------
+  var players = [], sortKey = "lastSeen", sortDir = -1, searchTimer = null;
   function loadPlayers() {
-    var q = $("playerSearch").value.trim();
-    api("/players?q=" + encodeURIComponent(q)).then(function (rows) {
-      if ($("onlyBanned").checked) rows = rows.filter(function (p) { return p.banned; });
-      $("playerList").innerHTML = rows.length ? rows.map(function (p) {
-        var tags = [
-          p.banned ? '<span class="tag red">محظور' + (p.banReason ? ": " + esc(p.banReason) : "") + '</span>' : "",
-          p.reachable ? '<span class="tag blue">إشعارات</span>' : "",
-          (p.appVersion ? '<span class="tag' + (p.appVersion >= 10000 ? ' blue' : '') + '">' + build(p.appVersion) + '</span>' : '<span class="tag">قديمة</span>') +
-          (p.device ? ' <span class="tag" dir="ltr">' + esc(p.device) + '</span>' : "")
-        ].join(" ");
-        var action = p.banned
-          ? '<button class="btn" data-unban="' + esc(p.id) + '">شيل الحظر</button>'
-          : '<button class="btn red" data-ban="' + esc(p.id) + '" data-name="' + esc(p.name) + '">احظر</button>';
-        return '<div class="item' + (p.banned ? " done" : "") + '"><div class="row"><span class="t">' + esc(p.name) + '</span>' +
-          '<span class="tag gold" dir="ltr">' + esc(p.code) + '</span>' + tags + '<span class="spacer"></span>' + action + '</div>' +
-          '<div class="m">' + n(p.matches) + ' مباراة · آخر مرة ' + ago(p.lastSeen) + ' · أول مرة ' + new Date(p.firstSeen).toLocaleDateString("ar-IQ-u-nu-latn") + '</div></div>';
-      }).join("") : '<div class="empty">ماكو أحد بهذا الاسم</div>';
-    }).catch(function () { $("playerList").innerHTML = '<div class="empty">ما وصلت للسيرفر</div>'; });
+    api("/players?q=" + encodeURIComponent($("playerSearch").value.trim())).then(function (rows) { players = rows; drawPlayers(); }).catch(function () {});
   }
-  $("playerList").addEventListener("click", function (e) {
+  function shownPlayers() {
+    var f = $("playerFilter").value;
+    return players.filter(function (p) {
+      if (f === "banned") return p.banned;
+      if (f === "account") return !!p.email;
+      if (f === "push") return p.reachable;
+      if (PLATFORM[f]) return p.appVersion && platformOf(p.appVersion) === f;
+      return true;
+    }).sort(function (a, b) {
+      var x = a[sortKey], y = b[sortKey];
+      if (typeof x === "string") return sortDir * x.localeCompare(y);
+      return sortDir * ((x || 0) - (y || 0));
+    });
+  }
+  function drawPlayers() {
+    var rows = shownPlayers();
+    $("playersNote").textContent = n(rows.length) + " من " + n(players.length);
+    document.querySelectorAll("#playersTable th").forEach(function (th) { th.classList.toggle("sorted", th.dataset.k === sortKey); });
+    $("playersTable").tBodies[0].innerHTML = rows.map(function (p) {
+      return "<tr><td><b>" + esc(p.name) + "</b>" + (p.banned ? ' <span class="tag red">محظور' + (p.banReason ? ": " + esc(p.banReason) : "") + "</span>" : "") +
+        (p.email ? ' <span class="tag blue" title="' + esc(p.email) + '">حساب</span>' : "") + (p.reachable ? ' <span class="tag green">إشعارات</span>' : "") + "</td>" +
+        '<td dir="ltr">' + esc(p.code) + "</td><td>" + n(p.matches) + "</td><td>" + (p.cups ? "🏆" + p.cups : "") + '</td><td class="hide-sm">' + (p.streak > 1 ? "🔥" + p.streak : "") + "</td>" +
+        "<td>" + (p.appVersion ? '<span class="tag">' + build(p.appVersion) + "</span>" : '<span class="tag">قديمة</span>') + '</td><td class="hide-sm" dir="ltr">' + esc(p.device || "") + "</td>" +
+        "<td>" + ago(p.lastSeen) + '</td><td class="hide-sm">' + date(p.firstSeen) + "</td><td>" +
+        (p.banned ? '<button class="btn" data-unban="' + esc(p.id) + '">شيل الحظر</button>' : '<button class="btn red" data-ban="' + esc(p.id) + '" data-name="' + esc(p.name) + '">احظر</button>') + "</td></tr>";
+    }).join("") || '<tr><td colspan="10" class="empty">ماكو أحد</td></tr>';
+  }
+  document.querySelectorAll("#playersTable th[data-k]").forEach(function (th) {
+    th.addEventListener("click", function () { if (sortKey === th.dataset.k) sortDir = -sortDir; else { sortKey = th.dataset.k; sortDir = -1; } drawPlayers(); });
+  });
+  $("playerSearch").addEventListener("input", function () { clearTimeout(searchTimer); searchTimer = setTimeout(loadPlayers, 300); });
+  $("playerFilter").addEventListener("change", drawPlayers);
+  $("playersTable").addEventListener("click", function (e) {
     var ban = e.target.dataset.ban, unban = e.target.dataset.unban;
-    if (ban) {
-      var reason = prompt("ليش تحظر " + e.target.dataset.name + "؟ (يطلع من اللعب أونلاين فوراً)");
-      if (reason !== null) api("/players/" + encodeURIComponent(ban) + "/ban", { reason: reason.trim() }).then(function () { toast("انحظر"); loadPlayers(); });
-    }
+    if (ban) { var reason = prompt("ليش تحظر " + e.target.dataset.name + "؟ (يبين بس هنا)"); if (reason !== null) api("/players/" + encodeURIComponent(ban) + "/ban", { reason: reason.trim() }).then(function () { toast("انحظر"); loadPlayers(); }); }
     if (unban) api("/players/" + encodeURIComponent(unban) + "/unban", {}).then(function () { toast("انشال الحظر"); loadPlayers(); });
   });
-
-  // ---- feedback ------------------------------------------------------------------------
-  var feedFilter = "open", feed = [];
-  document.querySelectorAll("#feedChips button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      feedFilter = b.dataset.f;
-      document.querySelectorAll("#feedChips button").forEach(function (x) { x.classList.toggle("on", x === b); });
-      drawFeedback();
-    });
+  $("exportCsv").addEventListener("click", function () {
+    var head = ["name", "code", "matches", "cups", "streak", "build", "device", "email", "lastSeen", "firstSeen", "banned"];
+    var lines = [head.join(",")].concat(shownPlayers().map(function (p) {
+      return [p.name, p.code, p.matches, p.cups, p.streak, p.appVersion ? build(p.appVersion) : "", p.device, p.email, new Date(p.lastSeen).toISOString(), new Date(p.firstSeen).toISOString(), p.banned]
+        .map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
+    }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }));
+    a.download = "teera-players.csv"; a.click();
   });
-  function loadFeedback() {
-    api("/feedback").then(function (items) { feed = items; drawFeedback(); })
-      .catch(function () { $("feedList").innerHTML = '<div class="empty">ما وصلت للسيرفر</div>'; });
-  }
+
+  // ---- reports -------------------------------------------------------------------
+  var feed = [];
+  function loadFeedback() { api("/feedback").then(function (rows) { feed = rows; drawFeedback(); }).catch(function () {}); }
   function drawFeedback() {
+    var st = $("reportState").value, kind = $("reportKind").value, q = $("reportSearch").value.trim().toLowerCase();
     var open = feed.filter(function (f) { return !f.done; }).length;
-    $("feedBadge").innerHTML = open ? '<span class="badge">' + open + '</span>' : "";
-    var shown = feed.filter(function (f) {
-      if (feedFilter === "open") return !f.done;
-      if (feedFilter === "done") return f.done;
-      if (feedFilter === "all") return true;
-      return f.kind === feedFilter;
+    $("reportCount").hidden = !open; $("reportCount").textContent = open || "";
+    var rows = feed.filter(function (f) {
+      return (st === "" || (st === "done") === !!f.done) && (kind === "" || f.kind === kind) &&
+        (!q || (f.text + " " + f.name).toLowerCase().indexOf(q) >= 0);
     });
-    $("feedList").innerHTML = shown.length ? shown.map(function (f) {
-      var kind = f.kind === "idea" ? '<span class="tag green">اقتراح</span>' : '<span class="tag red">مشكلة</span>';
-      return '<div class="item' + (f.done ? " done" : "") + '"><div class="row">' + kind + '<span class="t">' + esc(f.name) + '</span>' +
-        '<span class="m">' + ago(f.atEpochMs) + (f.appVersion ? " · " + build(f.appVersion) : "") + (f.device ? ' · <span dir="ltr">' + esc(f.device) + '</span>' : "") + (f.roomCode ? ' · غرفة <span dir="ltr">' + esc(f.roomCode) + '</span>' : "") + '</span>' +
-        '<span class="spacer"></span>' +
-        (f.done ? '<button class="btn" data-undone="' + f.id + '">رجّعها</button>' : '<button class="btn gold" data-done="' + f.id + '">تم ✓</button>') +
-        '<button class="btn red" data-del="' + f.id + '">احذف</button></div>' +
-        '<div class="feedtext">' + esc(f.text) + '</div>' +
-        (f.hasImage ? '<a href="/admin/api/feedback/' + f.id + '/image?key=' + encodeURIComponent(KEY) + '" target="_blank">' +
-          '<img class="shot" loading="lazy" alt="الصورة" src="/admin/api/feedback/' + f.id + '/image?key=' + encodeURIComponent(KEY) + '"></a>' : '') +
-        '</div>';
-    }).join("") : '<div class="empty">' + (feedFilter === "open" ? "ماكو شي جديد 👌" : "ماكو شي هنا") + '</div>';
+    $("feedList").innerHTML = rows.length ? rows.map(function (f) {
+      var img = f.hasImage ? '<a href="/admin/api/feedback/' + f.id + "/image?key=" + encodeURIComponent(KEY) + '" target="_blank"><img class="shot" loading="lazy" alt="الصورة" src="/admin/api/feedback/' + f.id + "/image?key=" + encodeURIComponent(KEY) + '"></a>' : "";
+      return '<div class="item' + (f.done ? " done" : "") + '"><div>' +
+        '<span class="tag ' + (f.kind === "problem" ? "red" : "blue") + '">' + (f.kind === "problem" ? "مشكلة" : "اقتراح") + "</span> <b>" + esc(f.name) + "</b>" +
+        '<div class="t">' + esc(f.text) + "</div>" + img +
+        '<div class="m">' + ago(f.atEpochMs) + (f.appVersion ? " · " + build(f.appVersion) : "") + (f.device ? ' · <span dir="ltr">' + esc(f.device) + "</span>" : "") +
+        (f.roomCode ? ' · غرفة <span dir="ltr">' + esc(f.roomCode) + "</span>" : "") + "</div></div>" +
+        '<div style="display:flex;flex-direction:column;gap:6px">' +
+        (f.done ? '<button class="btn" data-undone="' + f.id + '">رجّعها</button>' : '<button class="btn gold" data-done="' + f.id + '">خلصت ✓</button>') +
+        '<button class="btn red" data-del="' + f.id + '">احذف</button></div></div>';
+    }).join("") : '<div class="empty card">ماكو شي هنا</div>';
   }
+  ["reportState", "reportKind"].forEach(function (id) { $(id).addEventListener("change", drawFeedback); });
+  $("reportSearch").addEventListener("input", drawFeedback);
   $("feedList").addEventListener("click", function (e) {
     var d = e.target.dataset;
     if (d.done) api("/feedback/" + d.done + "/done?done=true", {}).then(loadFeedback);
@@ -484,13 +596,7 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
     if (d.del && confirm("تحذفها؟")) api("/feedback/" + d.del + "/delete", {}).then(loadFeedback);
   });
 
-  // ---- control -------------------------------------------------------------------------
-  var settingsDirty = false;
-  ["remindersOn", "minVersion"].forEach(function (id) { $(id).addEventListener("input", function () { settingsDirty = true; }); });
-  $("saveSettings").addEventListener("click", function () {
-    var body = { minAppVersion: parseInt($("minVersion").value || "0", 10) || 0, remindersOn: $("remindersOn").checked };
-    api("/settings", body).then(function () { settingsDirty = false; toast("انحفظ"); });
-  });
+  // ---- messages and settings ------------------------------------------------------
   $("announceBtn").addEventListener("click", function () {
     var text = $("announceText").value.trim();
     if (!text) return;
@@ -498,21 +604,22 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
   });
   $("pushBtn").addEventListener("click", function () {
     var title = $("pushTitle").value.trim(), body = $("pushBody").value.trim();
-    if (!title || !body) { toast("اكتب العنوان والكلام"); return; }
-    if (!confirm("يوصل إشعار لكل الناس. متأكد؟")) return;
-    $("pushBtn").disabled = true;
-    api("/push", { title: title, body: body }).then(function (r) {
-      toast("انرسل لـ " + (r.reached || 0)); $("pushTitle").value = ""; $("pushBody").value = "";
-    }).finally(function () { $("pushBtn").disabled = false; });
+    if (!title || !body || !confirm("يوصل لكل التليفونات. متأكد؟")) return;
+    api("/push", { title: title, body: body }).then(function (r) { toast("انرسل لـ " + (r.reached || 0)); $("pushTitle").value = ""; $("pushBody").value = ""; });
+  });
+  var settingsDirty = false;
+  $("minApp").addEventListener("input", function () { settingsDirty = true; });
+  $("remindersOn").addEventListener("change", function () { settingsDirty = true; });
+  $("saveSettings").addEventListener("click", function () {
+    var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked };
+    api("/settings", body).then(function () { settingsDirty = false; toast("انحفظ"); });
   });
 
-  // ---- start ---------------------------------------------------------------------------
+  // ---- start ---------------------------------------------------------------------
   if (INIT) drawOverview(INIT);
-  try { var saved = sessionStorage.getItem("teera-admin-tab"); if (saved && $("tab-" + saved)) show(saved); } catch (e) {}
-  if (KEY) {
-    loadFeedback();
-    setInterval(refresh, 10000);
-  }
+  try { var saved = sessionStorage.getItem("teera-admin-page"); if (saved && $("page-" + saved)) show(saved); } catch (e) {}
+  loadFeedback();
+  setInterval(refresh, 10000);
 })();
 </script>
 </body>

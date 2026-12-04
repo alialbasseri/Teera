@@ -36,6 +36,9 @@ data class PlayerRow(
     val banReason: String = "",
     val reachable: Boolean = false,
     val device: String = "",
+    val cups: Int = 0,
+    val streak: Int = 0,
+    val email: String = "",
 )
 
 /** A room as the developer's page shows it, live. */

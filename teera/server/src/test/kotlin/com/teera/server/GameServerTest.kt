@@ -617,7 +617,7 @@ class RoomLinkTest {
         assertEquals(403, wrong.status.value)
         assertTrue("الباسورد غلط" in wrong.bodyAsText() && "فاتحين اللعبة" !in wrong.bodyAsText())
         val page = client.get("/admin?key=secret123").bodyAsText()
-        assertTrue("طيرة · الأرقام" in page && "فاتحين اللعبة" in page)
+        assertTrue("طيرة · لوحة التحكم" in page && "فاتحين اللعبة" in page)
         // A stray space from copying the password still opens it.
         assertTrue("فاتحين اللعبة" in client.get("/admin?key=%20secret123%20").bodyAsText())
     }
