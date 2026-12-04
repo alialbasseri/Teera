@@ -373,6 +373,14 @@ sealed interface ClientMessage {
     data class PushToken(val token: String) : ClientMessage
 
     /** The evening reminders on or off for this player. */
+    /** Keep this player under an email and password, to come back to on any device. */
+    @Serializable @SerialName("saveAccount")
+    data class SaveAccount(val email: String, val password: String) : ClientMessage
+
+    /** Come back to the player kept under this email, on this device. */
+    @Serializable @SerialName("signIn")
+    data class SignIn(val email: String, val password: String) : ClientMessage
+
     @Serializable @SerialName("reminders")
     data class Reminders(val on: Boolean) : ClientMessage
 
@@ -579,6 +587,20 @@ sealed interface ServerMessage {
      */
     @Serializable @SerialName("daily")
     data class Daily(val streak: Int, val cups: Int, val newCup: Boolean = false) : ServerMessage
+
+    /**
+     * The answer to [ClientMessage.SaveAccount] or [ClientMessage.SignIn]: whether it went,
+     * the words to show, and on signing in, the player to be from now on.
+     */
+    @Serializable @SerialName("account")
+    data class AccountAnswer(
+        val ok: Boolean,
+        val words: String,
+        val email: String = "",
+        val playerId: String? = null,
+        val name: String? = null,
+        val avatar: String? = null,
+    ) : ServerMessage
 
     /** A sound of the café around the table, heard by everybody in the room at once (CafeScript). */
     @Serializable @SerialName("cafe")

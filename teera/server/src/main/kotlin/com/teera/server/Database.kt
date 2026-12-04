@@ -15,6 +15,7 @@ import com.teera.core.teamOf
 import com.teera.room.AdminStats
 import com.teera.room.FeedbackItem
 import com.teera.room.PlayerRow
+import com.teera.room.StoredAccount
 import com.teera.room.DayStat
 import com.teera.room.Records
 import java.util.concurrent.ConcurrentHashMap
@@ -76,11 +77,16 @@ class SqlRecords(
     @Volatile
     private var ready = false
 
+    private val creating = Any()
+
     private fun <T> withConnection(block: (Connection) -> T): T {
         source.connection.use { connection ->
-            if (!ready) {
-                createTables(connection)
-                ready = true
+            // One thread makes the tables; a read racing the first write must not try too.
+            if (!ready) synchronized(creating) {
+                if (!ready) {
+                    createTables(connection)
+                    ready = true
+                }
             }
             return block(connection)
         }
@@ -380,6 +386,38 @@ class SqlRecords(
             it.executeUpdate()
         }
         com.teera.core.ServerMessage.Daily(streak, cups, newCup)
+    }
+
+    override suspend fun saveAccount(email: String, playerId: String, secret: String): Boolean = read(false) { db ->
+        val owner = db.prepareStatement("SELECT player_id FROM accounts WHERE email = ?").use {
+            it.setString(1, email)
+            it.executeQuery().use { r -> if (r.next()) r.getString(1) else null }
+        }
+        when (owner) {
+            null -> {
+                // One email per player: a new one replaces the old.
+                db.prepareStatement("DELETE FROM accounts WHERE player_id = ?").use { it.setString(1, playerId); it.executeUpdate() }
+                db.prepareStatement("INSERT INTO accounts (email, player_id, secret, created_at) VALUES (?, ?, ?, ?)").use {
+                    it.setString(1, email); it.setString(2, playerId); it.setString(3, secret); it.setLong(4, clock())
+                    it.executeUpdate()
+                }
+                true
+            }
+            playerId -> {
+                db.prepareStatement("UPDATE accounts SET secret = ? WHERE email = ?").use { it.setString(1, secret); it.setString(2, email); it.executeUpdate() }
+                true
+            }
+            else -> false
+        }
+    }
+
+    override suspend fun account(email: String): StoredAccount? = read(null) { db ->
+        db.prepareStatement(
+            "SELECT a.player_id, a.secret, COALESCE(p.name, ''), COALESCE(p.avatar, '') FROM accounts a LEFT JOIN players p ON p.id = a.player_id WHERE a.email = ?",
+        ).use {
+            it.setString(1, email)
+            it.executeQuery().use { r -> if (r.next()) StoredAccount(r.getString(1), r.getString(2), r.getString(3), r.getString(4)) else null }
+        }
     }
 
     override suspend fun cupsOf(playerIds: Collection<String>): Map<String, Int> = read(emptyMap()) { db ->
@@ -940,6 +978,14 @@ class SqlRecords(
         /** The tables, made if they are not there yet. Plain SQL that Postgres and H2 both read. */
         fun createTables(db: Connection) {
             db.createStatement().use { sql ->
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS accounts (
+                        email VARCHAR(120) PRIMARY KEY,
+                        player_id VARCHAR(64) NOT NULL,
+                        secret VARCHAR(200) NOT NULL,
+                        created_at BIGINT NOT NULL
+                    )""",
+                )
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS players (
                         id VARCHAR(64) PRIMARY KEY,

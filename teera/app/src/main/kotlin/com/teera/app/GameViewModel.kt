@@ -99,6 +99,10 @@ data class UiState(
     val adShowing: Boolean = false,
     /** Today's first visit: the run of days and the cups, shown once. */
     val daily: ServerMessage.Daily? = null,
+    /** The email this player is kept under, if they saved an account. */
+    val accountEmail: String? = null,
+    /** Waiting on the server about the account. */
+    val accountBusy: Boolean = false,
     /** Rooms this phone asked to come into from the list, by ref, still waiting. */
     val askedRooms: Set<String> = emptySet(),
     /** People asking to come into this room, for somebody here to answer. */
@@ -183,13 +187,14 @@ val DEFAULT_SERVER: String = AppInfo.SERVER_URL
 class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     /** Stable across reinstalls of the process, so a reconnect finds its seat again. */
-    private val playerId: String = prefs.getString(KEY_ID, null) ?: randomId().also {
+    private var playerId: String = prefs.getString(KEY_ID, null) ?: randomId().also {
         prefs.edit().putString(KEY_ID, it).apply()
     }
 
     private val _state = MutableStateFlow(
         UiState(
             myId = playerId,
+            accountEmail = prefs.getString(KEY_ACCOUNT, null),
             playerName = prefs.getString(KEY_NAME, null) ?: "Player",
             serverUrl = prefs.getString(KEY_SERVER, null) ?: DEFAULT_SERVER,
             lastRoom = prefs.getString(KEY_LAST_ROOM, null),
@@ -254,6 +259,53 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     /** The ad was skipped or watched to the end: on to the next game if that was the tap. */
     fun dailySeen() = _state.update { it.copy(daily = null) }
+
+    // -- the account: this player kept under an email, to come back to anywhere ----------
+
+    fun saveAccount(email: String, password: String) {
+        if (presence == null) startPresence()
+        _state.update { it.copy(accountBusy = true) }
+        presence?.send(ClientMessage.SaveAccount(email.trim(), password))
+    }
+
+    fun signIn(email: String, password: String) {
+        if (presence == null) startPresence()
+        _state.update { it.copy(accountBusy = true) }
+        presence?.send(ClientMessage.SignIn(email.trim(), password))
+    }
+
+    /**
+     * The server's answer. Signing in to another player makes this device that player: their
+     * id, name and picture, and everything the server keeps for them follows.
+     */
+    private fun onAccount(answer: ServerMessage.AccountAnswer) {
+        if (answer.ok && answer.email.isNotEmpty()) prefs.edit().putString(KEY_ACCOUNT, answer.email).apply()
+        val becoming = answer.playerId?.takeIf { answer.ok && it != playerId }
+        if (becoming != null) {
+            leave()
+            stopPresence()
+            playerId = becoming
+            prefs.edit().putString(KEY_ID, becoming).apply()
+            answer.name?.takeIf { it.isNotBlank() }?.let { prefs.edit().putString(KEY_NAME, it).apply() }
+            answer.avatar?.takeIf { it.isNotBlank() && it != "photo" }?.let { prefs.edit().putString(KEY_AVATAR, it).apply() }
+            _state.update {
+                it.copy(
+                    myId = becoming,
+                    playerName = answer.name?.takeIf { n -> n.isNotBlank() } ?: it.playerName,
+                    avatar = answer.avatar?.takeIf { a -> a.isNotBlank() && a != "photo" } ?: it.avatar,
+                    record = null,
+                )
+            }
+            startPresence()
+        }
+        _state.update {
+            it.copy(
+                accountBusy = false,
+                notice = answer.words,
+                accountEmail = if (answer.ok && answer.email.isNotEmpty()) answer.email else it.accountEmail,
+            )
+        }
+    }
 
     fun adDone() {
         _state.update { it.copy(adShowing = false) }
@@ -591,6 +643,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
 
+            is ServerMessage.AccountAnswer -> onAccount(message)
+
             is ServerMessage.LiveGames -> _state.update { it.copy(liveGames = message.games, liveHidden = message.hidden) }
 
             is ServerMessage.LeaderboardIs, is ServerMessage.MatchIs, is ServerMessage.TournamentIs -> onPresence(message)
@@ -905,6 +959,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private fun onPresence(message: ServerMessage) {
         when (message) {
             is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
+            is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.Online -> _state.update { it.copy(online = message.playerIds.toSet()) }
             is ServerMessage.PlayerFound -> {
                 val id = message.playerId
@@ -1248,6 +1303,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         /** How long the table waits on one player before somebody yawns. */
         const val YAWN_AFTER_MS = 15_000L
         const val KEY_ID = "playerId"
+        const val KEY_ACCOUNT = "accountEmail"
         const val KEY_NAME = "playerName"
         const val KEY_SERVER = "serverUrl"
         const val KEY_LAST_ROOM = "lastRoom"

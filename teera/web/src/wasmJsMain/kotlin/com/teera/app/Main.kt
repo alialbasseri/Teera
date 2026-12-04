@@ -299,6 +299,10 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onBones = viewModel::chooseBones,
                     reminders = state.reminders,
                     onReminders = viewModel::setReminders,
+                    accountEmail = state.accountEmail,
+                    accountBusy = state.accountBusy,
+                    onSaveAccount = viewModel::saveAccount,
+                    onSignIn = viewModel::signIn,
                     onRanking = viewModel::showRanking,
                 )
 

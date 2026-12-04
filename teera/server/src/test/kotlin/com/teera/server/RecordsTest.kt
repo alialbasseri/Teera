@@ -19,6 +19,7 @@ import io.ktor.websocket.send
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -51,11 +52,12 @@ private fun playOut(room: Room, vararg humans: String): List<Room.Happening> {
  * TEERA_TEST_DATABASE_URL names one.
  */
 class RecordsTest {
-    private fun h2(): SqlRecords = SqlRecords(
-        JdbcDataSource().apply {
+    private fun h2(clock: (() -> Long)? = null): SqlRecords {
+        val source = JdbcDataSource().apply {
             setURL("jdbc:h2:mem:${UUID.randomUUID()};MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
-        },
-    )
+        }
+        return if (clock == null) SqlRecords(source) else SqlRecords(source, clock = clock)
+    }
 
     private fun databases(): List<Pair<String, SqlRecords>> = listOfNotNull(
         "h2" to h2(),
@@ -183,6 +185,51 @@ class RecordsTest {
             val winner = board.players.first { it.playerId == ali || it.playerId == sara }.playerId
             val record = assertNotNull(runBlocking { records.recordOf(winner) }, label)
             assertTrue("أول فوز" in record.badges, label)
+        }
+    }
+
+    @Test
+    fun `a player kept under an email is found again by it, and nobody can take the email`() {
+        val records = h2()
+        records.playerSeen("ali", "Ali", "p:3")
+        records.playerSeen("sara", "Sara", "")
+        records.flush()
+        val secret = com.teera.room.Accounts.secretOf("domino7")
+        runBlocking {
+            assertTrue(records.saveAccount("ali@example.com", "ali", secret))
+            assertFalse(records.saveAccount("ali@example.com", "sara", secret), "somebody else's email")
+            val kept = assertNotNull(records.account("ali@example.com"))
+            assertEquals("ali" to "Ali", kept.playerId to kept.name)
+            assertTrue(com.teera.room.Accounts.matches("domino7", kept.secret))
+            assertFalse(com.teera.room.Accounts.matches("domino8", kept.secret))
+            // A new email for the same player replaces the old one.
+            assertTrue(records.saveAccount("ali@new.com", "ali", secret))
+            assertNull(records.account("ali@example.com"))
+        }
+        assertEquals("ali@x.iq", com.teera.room.Accounts.cleanEmail("  Ali@X.iq "))
+        assertNull(com.teera.room.Accounts.cleanEmail("not an email"))
+    }
+
+    @Test
+    fun `coming back each day builds a run, and a full week wins a cup`() {
+        var now = java.time.ZonedDateTime.of(2026, 12, 1, 12, 0, 0, 0, SqlRecords.ZONE).toInstant().toEpochMilli()
+        val records = h2(clock = { now })
+        records.playerSeen("ali", "Ali", "")
+        records.flush()
+        runBlocking {
+            assertEquals(1, assertNotNull(records.dailyVisit("ali")).streak)
+            assertNull(records.dailyVisit("ali"), "once a day")
+            var last: com.teera.core.ServerMessage.Daily? = null
+            repeat(6) { now += 24L * 3600 * 1000; last = records.dailyVisit("ali") }
+            assertEquals(7, last!!.streak)
+            assertTrue(last!!.newCup)
+            assertEquals(1, last!!.cups)
+            assertEquals(mapOf("ali" to 1), records.cupsOf(listOf("ali", "sara")))
+            // A day missed starts the run again; the cup stays.
+            now += 2 * 24L * 3600 * 1000
+            val after = assertNotNull(records.dailyVisit("ali"))
+            assertEquals(1, after.streak)
+            assertEquals(1, after.cups)
         }
     }
 

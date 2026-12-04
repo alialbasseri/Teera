@@ -24,6 +24,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.background
@@ -59,6 +61,11 @@ fun ProfileScreen(
     onBones: (com.teera.app.ui.theme.BoneStyle) -> Unit = {},
     reminders: Boolean = true,
     onReminders: (Boolean) -> Unit = {},
+    /** The email this player is kept under, if any; saving it, or signing in to another. */
+    accountEmail: String? = null,
+    accountBusy: Boolean = false,
+    onSaveAccount: (email: String, password: String) -> Unit = { _, _ -> },
+    onSignIn: (email: String, password: String) -> Unit = { _, _ -> },
 ) {
     WalnutRoom {
         Column(Modifier.fillMaxSize()) {
@@ -162,6 +169,8 @@ fun ProfileScreen(
                         modifier = Modifier.testTag("reminders"),
                     )
                 }
+                Spacer(Modifier.height(14.dp))
+                AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn)
                 Spacer(Modifier.height(18.dp))
                 GoldButton("تمام", onClose)
                 Spacer(Modifier.height(24.dp))
@@ -231,5 +240,74 @@ private fun LooksPicker(
                 Text(style.label, color = if (chosen) Felt.GoldLit else Felt.Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
+    }
+}
+
+/**
+ * Keep this player under an email and a password, to find them again on any phone,
+ * iPhone, computer or browser; or sign in to one kept already.
+ */
+@Composable
+private fun AccountBox(
+    email: String?,
+    busy: Boolean,
+    onSave: (String, String) -> Unit,
+    onSignIn: (String, String) -> Unit,
+) {
+    var signingIn by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var typedEmail by androidx.compose.runtime.remember(email) { androidx.compose.runtime.mutableStateOf(email.orEmpty()) }
+    var password by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+    ) {
+        Text(if (signingIn) "ادخل لحسابك" else "حسابك", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+        Text(
+            when {
+                signingIn -> "يرجعلك اسمك وسجلّك وترتيبك وكؤوسك على هذا الجهاز"
+                email != null -> "محفوظ على $email: ادخل بيه من أي جهاز"
+                else -> "احفظ حسابك بإيميل ورمز، حتى إذا بدلت التليفون أو لعبت من الكمبيوتر يرجعلك كلشي"
+            },
+            color = Felt.Muted,
+            style = MaterialTheme.typography.labelSmall,
+        )
+        androidx.compose.material3.OutlinedTextField(
+            value = typedEmail,
+            onValueChange = { typedEmail = it.take(120) },
+            label = { Text("الإيميل") },
+            singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth().testTag("account-email"),
+        )
+        androidx.compose.material3.OutlinedTextField(
+            value = password,
+            onValueChange = { password = it.take(64) },
+            label = { Text("الرمز (6 حروف أو أكثر)") },
+            singleLine = true,
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
+            modifier = Modifier.fillMaxWidth().testTag("account-password"),
+        )
+        val ready = !busy && typedEmail.contains('@') && password.length >= 6
+        BrassButton(
+            when {
+                busy -> "لحظة…"
+                signingIn -> "ادخل"
+                email != null -> "غيّر الرمز"
+                else -> "احفظ حسابي"
+            },
+            { if (ready) { if (signingIn) onSignIn(typedEmail, password) else onSave(typedEmail, password); password = "" } },
+            modifier = Modifier.fillMaxWidth().testTag("account-go"),
+        )
+        Text(
+            if (signingIn) "ما عندك حساب؟ احفظ هذا" else "عندك حساب من جهاز ثاني؟ ادخل بيه",
+            color = Felt.Brass,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { signingIn = !signingIn }.padding(6.dp).testTag("account-switch"),
+        )
     }
 }

@@ -31,6 +31,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import org.slf4j.LoggerFactory
 
 private val log = LoggerFactory.getLogger("GameServer")
@@ -223,6 +225,7 @@ fun Application.gameServer(
             var appVersion = 0
             // The build as the books keep it, platform included (see [IOS_BUILD_BASE]).
             var bookedVersion = 0
+            var wrongPasswords = 0
             var device = ""
             // Problems and suggestions sent recently, so one phone cannot flood the inbox.
             val feedbackSent = ArrayDeque<Long>()
@@ -445,6 +448,46 @@ fun Application.gameServer(
                         is ClientMessage.PushToken -> if (message.token.length in 20..4096) pusher.remember(me!!, message.token)
                         is ClientMessage.Reminders -> records.setReminders(me!!, message.on)
 
+                        is ClientMessage.SaveAccount -> {
+                            val email = Accounts.cleanEmail(message.email)
+                            val problem = Accounts.passwordProblem(message.password)
+                            val answer = when {
+                                email == null -> ServerMessage.AccountAnswer(false, "الإيميل مو مضبوط")
+                                problem != null -> ServerMessage.AccountAnswer(false, problem)
+                                else -> {
+                                    val secret = withContext(Dispatchers.Default) { Accounts.secretOf(message.password) }
+                                    if (records.saveAccount(email, me!!, secret)) {
+                                        ServerMessage.AccountAnswer(true, "انحفظ حسابك على $email. بأي جهاز ادخل بيه ويرجعلك كلشي", email = email)
+                                    } else {
+                                        ServerMessage.AccountAnswer(false, "هذا الإيميل مستعمل لحساب ثاني")
+                                    }
+                                }
+                            }
+                            trySend(answer)
+                        }
+
+                        is ClientMessage.SignIn -> {
+                            // A handful of wrong passwords, then nothing more from this connection.
+                            if (wrongPasswords >= MAX_WRONG_PASSWORDS) {
+                                trySend(ServerMessage.AccountAnswer(false, "حاولت هواية، سكّر اللعبة وحاول بعدين"))
+                                return@consumeEach
+                            }
+                            val email = Accounts.cleanEmail(message.email)
+                            val kept = email?.let { records.account(it) }
+                            val right = kept != null && withContext(Dispatchers.Default) { Accounts.matches(message.password, kept.secret) }
+                            if (kept == null || !right) {
+                                wrongPasswords++
+                                trySend(ServerMessage.AccountAnswer(false, "الإيميل أو الرمز غلط"))
+                            } else {
+                                trySend(
+                                    ServerMessage.AccountAnswer(
+                                        true, "هلا ${kept.name}! رجعلك حسابك", email = email!!,
+                                        playerId = kept.playerId, name = kept.name, avatar = kept.avatar,
+                                    ),
+                                )
+                            }
+                        }
+
                         is ClientMessage.PlayingSolo ->
                             if (message.on) registry.solo[me!!] = this else registry.solo.remove(me!!, this)
 
@@ -601,6 +644,9 @@ const val WEB_BUILD_BASE = 30_000
 /** The first app build that can ask to come into a room from the list. */
 const val ASK_TO_JOIN_APP = 28
 
+/** Wrong passwords a connection may try before it is refused. */
+const val MAX_WRONG_PASSWORDS = 5
+
 /** How long before a request to come in may be sent again. */
 private const val ASK_AGAIN_MS = 60_000L
 
@@ -705,7 +751,8 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.Hello, is ClientMessage.CreateRoom, is ClientMessage.JoinRoom,
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
         ClientMessage.MyRecord, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
-        is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.CreateTournament,
+        is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo,
+        is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin -> null
     }

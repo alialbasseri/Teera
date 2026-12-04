@@ -21,6 +21,12 @@ interface Records {
      */
     suspend fun dailyVisit(playerId: String): com.teera.core.ServerMessage.Daily? = null
 
+    /** Keeps [playerId] under [email] with its password's [secret]; false if the email is somebody else's. */
+    suspend fun saveAccount(email: String, playerId: String, secret: String): Boolean = false
+
+    /** The player kept under [email] and its password's secret, and their name and picture. */
+    suspend fun account(email: String): StoredAccount? = null
+
     /** Cups won by each of [playerIds] who has any. */
     suspend fun cupsOf(playerIds: Collection<String>): Map<String, Int> = emptyMap()
 
@@ -82,3 +88,6 @@ interface Records {
         val NONE = object : Records {}
     }
 }
+
+/** A player kept under an email (Accounts). */
+data class StoredAccount(val playerId: String, val secret: String, val name: String, val avatar: String)
