@@ -76,6 +76,8 @@ fun BoardView(
     quarterTurns: Int = 0,
     /** Things on the table under the bones (a tea glass, a coffee cup): above the felt, below every tile. */
     decor: @Composable BoxScope.() -> Unit = {},
+    /** The tile arriving won the game: it is slammed down, the hardest knock of all. */
+    slam: Boolean = false,
 ) {
     val untouched = BoardLayout.compute(board)
     val layout = untouched.turned(quarterTurns)
@@ -94,13 +96,13 @@ fun BoardView(
             flight.snapTo(0f)
             impact.snapTo(1f)
             flight.animateTo(1f, tween(440, easing = FastOutSlowInEasing))
-            if (arrival.domino.isDouble) {
+            if (arrival.domino.isDouble || slam) {
                 impact.snapTo(0f)
                 impact.animateTo(1f, tween(IMPACT_MS, easing = androidx.compose.animation.core.LinearEasing))
             }
         }
     }
-    val knock = 1.8f
+    val knock = if (slam) 3.2f else 1.8f
 
     // Two fingers pinch the table closer, as with a photo, when a long game has made the
     // bones small; they also slide it about while it is close. One finger stays for play.

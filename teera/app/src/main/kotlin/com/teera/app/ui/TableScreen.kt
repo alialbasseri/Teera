@@ -341,6 +341,9 @@ fun TableScreen(
                 liveArms = selected?.let { armsFor(view, it).toSet() } ?: emptySet(),
                 onArmTapped = tapArm,
                 arrival = arrivalOf(view),
+                // The last tile of a game won by going out is slammed down.
+                slam = (view.phase == com.teera.core.Phase.GAME_OVER || view.phase == com.teera.core.Phase.MATCH_OVER) &&
+                    view.lastGame?.end == com.teera.core.GameEnd.X,
                 // Seen from this player's chair: their own side of the double faces them.
                 quarterTurns = view.yourSeat,
             )
@@ -349,6 +352,9 @@ fun TableScreen(
 
 
             Celebration(view, visible = over && !showSummary, modifier = Modifier.fillMaxSize())
+
+            // «دورك!» slides in over the table when the turn comes round to this player.
+            TurnBanner(view, Modifier.align(Alignment.TopCenter).padding(top = 18.dp))
 
             // Sounds and faces show over the edge of the table nearest whoever sent them.
             // The table keeps its size, so a long line never nudges it aside.
@@ -1982,4 +1988,38 @@ internal fun teeraWord(spots: Int): String = when (spots) {
     1 -> "بواحد"
     2 -> "باثنين"
     else -> "بثلاثة"
+}
+
+/**
+ * «دورك!»: a banner that drops in when the turn comes to this player and lifts away after a
+ * moment, so a turn is never missed while looking away. Not for watchers.
+ */
+@Composable
+private fun TurnBanner(view: PlayerView, modifier: Modifier = Modifier) {
+    val mine = view.isYourMove && !view.spectating
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(mine, view.gameNumber, view.board.size) {
+        if (mine) {
+            shown = true
+            delay(1_300)
+        }
+        shown = false
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = shown,
+        enter = androidx.compose.animation.slideInVertically { -it } + androidx.compose.animation.fadeIn() +
+            androidx.compose.animation.scaleIn(initialScale = 0.8f),
+        exit = androidx.compose.animation.slideOutVertically { -it } + androidx.compose.animation.fadeOut(),
+        modifier = modifier,
+    ) {
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(18.dp))
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Felt.GoldLit, Felt.Brass)))
+                .border(1.5.dp, Felt.Ink.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                .padding(horizontal = 26.dp, vertical = 8.dp),
+        ) {
+            Text("دورك!", color = Felt.Ink, style = MaterialTheme.typography.titleLarge)
+        }
+    }
 }
