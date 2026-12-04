@@ -362,6 +362,35 @@ class SqlRecords(
         }
     }
 
+    override suspend fun dailyVisit(playerId: String): com.teera.core.ServerMessage.Daily? = read(null) { db ->
+        val today = dayOf(clock())
+        val yesterday = java.time.LocalDate.parse(today).minusDays(1).toString()
+        val row = db.prepareStatement("SELECT COALESCE(streak, 0), COALESCE(best_streak, 0), COALESCE(cups, 0), streak_day FROM players WHERE id = ?").use {
+            it.setString(1, playerId)
+            it.executeQuery().use { r -> if (r.next()) listOf(r.getInt(1), r.getInt(2), r.getInt(3)) to r.getString(4) else null }
+        } ?: return@read null
+        val (numbers, lastDay) = row
+        if (lastDay == today) return@read null
+        val streak = if (lastDay == yesterday) numbers[0] + 1 else 1
+        // A cup for every full week running.
+        val newCup = streak % DAYS_FOR_A_CUP == 0
+        val cups = numbers[2] + if (newCup) 1 else 0
+        db.prepareStatement("UPDATE players SET streak = ?, best_streak = ?, cups = ?, streak_day = ? WHERE id = ?").use {
+            it.setInt(1, streak); it.setInt(2, maxOf(streak, numbers[1])); it.setInt(3, cups); it.setString(4, today); it.setString(5, playerId)
+            it.executeUpdate()
+        }
+        com.teera.core.ServerMessage.Daily(streak, cups, newCup)
+    }
+
+    override suspend fun cupsOf(playerIds: Collection<String>): Map<String, Int> = read(emptyMap()) { db ->
+        if (playerIds.isEmpty()) return@read emptyMap()
+        val marks = playerIds.joinToString(",") { "?" }
+        db.prepareStatement("SELECT id, cups FROM players WHERE cups > 0 AND id IN ($marks)").use {
+            playerIds.forEachIndexed { i, id -> it.setString(i + 1, id) }
+            it.executeQuery().use { r -> buildMap { while (r.next()) put(r.getString(1), r.getInt(2)) } }
+        }
+    }
+
     override suspend fun players(query: String, limit: Int): List<PlayerRow> = read(emptyList()) { db ->
         val all = db.prepareStatement(
             """SELECT p.id, p.name, p.first_seen, p.last_seen, COALESCE(p.app_version, 0),
@@ -961,6 +990,10 @@ class SqlRecords(
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS banned BOOLEAN")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS ban_reason VARCHAR(200)")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS device VARCHAR(80)")
+                sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS streak INT")
+                sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS best_streak INT")
+                sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS cups INT")
+                sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS streak_day VARCHAR(10)")
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS feedback (
                         id VARCHAR(36) PRIMARY KEY,
@@ -1050,3 +1083,6 @@ class SqlRecords(
 
 /** How many days back the developer's page gets day by day. */
 private const val STAT_DAYS = 90
+
+/** Days running that win a cup (كاس). */
+const val DAYS_FOR_A_CUP = 7

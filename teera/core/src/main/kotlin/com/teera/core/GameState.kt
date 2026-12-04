@@ -19,6 +19,8 @@ data class Seat(
     val standIn: String? = null,
     /** Whether this person's microphone is on, so the table can see who can hear them talk back. */
     val micOn: Boolean = false,
+    /** Cups won by coming back seven days running (كاس), shown beside the name to everybody. */
+    val cups: Int = 0,
 )
 
 /** Everything a player can be asked to do. */

@@ -15,6 +15,15 @@ interface Records {
     /** Somebody opened the app and said hello, from app build [appVersion] (0 if too old to say). */
     fun playerSeen(playerId: String, name: String, avatar: String, appVersion: Int = 0, device: String = "") {}
 
+    /**
+     * The player opened the app today: their run of days and cups. Null if they already
+     * came today, or there are no books to count in.
+     */
+    suspend fun dailyVisit(playerId: String): com.teera.core.ServerMessage.Daily? = null
+
+    /** Cups won by each of [playerIds] who has any. */
+    suspend fun cupsOf(playerIds: Collection<String>): Map<String, Int> = emptyMap()
+
     /** A player turned the evening reminders off, or back on. */
     fun setReminders(playerId: String, on: Boolean) {}
 

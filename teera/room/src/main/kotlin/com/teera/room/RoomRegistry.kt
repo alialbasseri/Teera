@@ -71,6 +71,9 @@ class RoomRegistry(
     /** Somebody with the app open: in a room or just on the menu. */
     class Present(val name: String, val avatar: String, val sessions: MutableSet<WebSocketSession>)
 
+    /** Cups of the people who have come by since the server started, by player id. */
+    val cups = ConcurrentHashMap<String, Int>()
+
     /** Everyone connected, by player id, so friends can find and invite each other. */
     val online = ConcurrentHashMap<String, Present>()
 
@@ -99,6 +102,7 @@ class RoomRegistry(
         var code = newCode()
         while (rooms.containsKey(code)) code = newCode()
         val holder = Holder(Room(code, hostId, rules, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }))
+        holder.room.cupsOf = { cups[it] ?: 0 }
         rooms[code] = holder
         return holder
     }

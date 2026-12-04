@@ -87,3 +87,27 @@ class AdminState {
         )
     }
 }
+
+/**
+ * Tells every phone that can be reached that a new version is out, once per version: the
+ * first time a server running it starts with the books awake. Nothing is sent without the
+ * books (no way to remember it was sent), so a restart never sends it twice.
+ */
+object ReleaseNews {
+    const val KEY = "announcedVersion"
+
+    /** The words of the notification for [version]. */
+    fun words(version: String): Pair<String, String> =
+        "طيرة $version نزلت! 🎉" to "حدّث هسه: صوت مصلاوي، جو المقهى، الطيرة بثلاثة، وأشياء هواية جديدة"
+
+    /** Sends it if this version was not announced yet; how many it went to, or null if not now. */
+    suspend fun announce(records: Records, pusher: Pusher, admin: AdminState, version: String = LATEST_APP_NAME): Int? {
+        val saved = records.loadSettings()
+        if (saved.isEmpty() || saved[KEY] == version) return null
+        records.saveSetting(KEY, version)
+        val (title, body) = words(version)
+        val everyone = records.pushable().filter { !admin.isBanned(it) }
+        everyone.forEach { pusher.notify(it, title, body, mapOf("update" to version)) }
+        return everyone.size
+    }
+}

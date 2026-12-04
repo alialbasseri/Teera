@@ -93,6 +93,9 @@ fun MenuScreen(
     /** The ranking, from the trophy in the corner. */
     onRanking: () -> Unit = {},
     avatar: @Composable (size: Dp) -> Unit = { size -> Initial(playerName, size) },
+    /** Today's first visit: the run of days and the cups, shown once. */
+    daily: com.teera.core.ServerMessage.Daily? = null,
+    onDailySeen: () -> Unit = {},
 ) {
     var code by remember { mutableStateOf("") }
     var wifiOpen by remember { mutableStateOf(false) }
@@ -298,6 +301,7 @@ fun MenuScreen(
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = onNameChange)
+    else if (daily != null) DailyDialog(daily, onDailySeen)
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
         LevelDialog(
@@ -540,6 +544,50 @@ private fun NameDialog(onName: (String) -> Unit) {
                 modifier = Modifier.fillMaxWidth().testTag("name-first"),
             )
             GoldButton(if (ok) "يلا" else "اكتب اسمك", { if (ok) onName(typed.trim()) }, Modifier.testTag("name-ok"))
+        }
+    }
+}
+
+/** Days running in a week, for the cup. */
+private const val CUP_WEEK = 7
+
+/** The first visit of the day: how many days running, the week's progress to a cup, and a cup won. */
+@Composable
+private fun DailyDialog(daily: com.teera.core.ServerMessage.Daily, onClose: () -> Unit) {
+    val inWeek = if (daily.newCup) CUP_WEEK else daily.streak % CUP_WEEK
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
+        Plaque {
+            Text(
+                if (daily.newCup) "ربحت كاس! 🏆" else if (daily.streak <= 1) "هلا بيك 👋" else "يومك الـ${daily.streak} بالتوالي 🔥",
+                color = Felt.Brass,
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                repeat(CUP_WEEK) { day ->
+                    val done = day < inWeek
+                    Box(
+                        Modifier
+                            .size(30.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (done) Felt.Brass else Color(0x99120B05))
+                            .border(1.dp, Felt.Brass.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(if (day == CUP_WEEK - 1) "🏆" else "${day + 1}", color = if (done) Felt.Ink else Felt.Parchment, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+            Text(
+                when {
+                    daily.newCup -> "كمّلت أسبوع كامل! صار عندك ${daily.cups} ${if (daily.cups == 1) "كاس" else "كؤوس"}، تبين يم اسمك للكل."
+                    else -> "ادخل كل يوم: سبع أيام ورا بعض تربح كاس يبين يم اسمك للكل. باقيلك ${CUP_WEEK - inWeek}."
+                },
+                color = Felt.Parchment,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            GoldButton("يلا نلعب", onClose, Modifier.testTag("daily-ok"))
         }
     }
 }

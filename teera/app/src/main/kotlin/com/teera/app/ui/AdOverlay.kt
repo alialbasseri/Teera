@@ -58,6 +58,7 @@ fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit) {
     val frames = remember(packed) { packed?.let(::unpackFrames) }
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
     var elapsed by remember { mutableStateOf(0L) }
+    var ended by remember { mutableStateOf(false) }
     val openUri = LocalUriHandler.current
 
     DisposableEffect(Unit) {
@@ -76,7 +77,9 @@ fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit) {
             com.teera.app.Pictures.decode(all.frames[index])?.let { frame = it }
             delay(1000L / all.fps / 2)
         }
-        onDone()
+        // The last picture stays, with the way to the app and the way on: it never just vanishes.
+        com.teera.app.Pictures.decode(all.frames.last())?.let { frame = it }
+        ended = true
     }
 
     Box(
@@ -104,10 +107,10 @@ fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 AdButton("نزّله هسه", lit = true, tag = "ad-open") { openUri.openUri(AD_URL) }
                 val left = ((SKIP_AFTER_MS - elapsed + 999) / 1000).coerceAtLeast(0)
-                if (left > 0) {
-                    AdButton("تخطّى بعد $left", lit = false, tag = "ad-wait") {}
-                } else {
-                    AdButton("تخطّى", lit = false, tag = "ad-skip") { onDone() }
+                when {
+                    ended -> AdButton("كمّل", lit = false, tag = "ad-skip") { onDone() }
+                    left > 0 -> AdButton("تخطّى بعد $left", lit = false, tag = "ad-wait") {}
+                    else -> AdButton("تخطّى", lit = false, tag = "ad-skip") { onDone() }
                 }
             }
         }

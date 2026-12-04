@@ -212,22 +212,14 @@ fun LobbyScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                SeatChair(room, (mySeat + 2) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
-                Spacer(Modifier.height(CHAIR_GAP))
-                // The side chairs line their pictures up with the middle of the table, and
-                // whatever they carry underneath (the host's buttons) hangs below, so the
-                // table sits the same distance from all four.
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    SeatChair(room, (mySeat + 1) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick, modifier = Modifier.padding(top = SIDE_CHAIR_DROP))
+                // The table with a chair on each side, every picture the same distance from it.
+                AroundTable {
                     RoundTable(Modifier.size(TABLE_SIZE))
-                    SeatChair(room, (mySeat + 3) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick, modifier = Modifier.padding(top = SIDE_CHAIR_DROP))
+                    SeatChair(room, (mySeat + 2) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick, labelsAbove = true)
+                    SeatChair(room, (mySeat + 1) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
+                    SeatChair(room, (mySeat + 3) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
+                    SeatChair(room, mySeat, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
                 }
-                Spacer(Modifier.height(CHAIR_GAP))
-                SeatChair(room, mySeat, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
             }
             }
 
@@ -361,6 +353,8 @@ private fun SeatChair(
     speaking: Set<Int> = emptySet(),
     onKick: ((String) -> Unit)? = null,
     avatar: @Composable (Seat?, androidx.compose.ui.unit.Dp) -> Unit = { seat, size -> Initial(seat?.name.orEmpty(), size) },
+    /** The chair across the table: its words above the picture, so the picture sits by the table. */
+    labelsAbove: Boolean = false,
 ) {
     val info: Seat? = room.seats.firstOrNull { it.seat == seat }
     val human = !info?.playerId.isNullOrEmpty() && info?.isBot != true
@@ -376,12 +370,13 @@ private fun SeatChair(
             .testTag("seat-$seat"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val picture: @Composable () -> Unit = {
         // The ring is drawn past the chair's edge rather than making the chair bigger.
-        Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-        if (seat in speaking) SpeakingHalo(60.dp, Modifier.requiredSize(60.dp))
+        Box(Modifier.size(CHAIR_PICTURE), contentAlignment = Alignment.Center) {
+        if (seat in speaking) SpeakingHalo(CHAIR_PICTURE + 8.dp, Modifier.requiredSize(CHAIR_PICTURE + 8.dp))
         Box(
             Modifier
-                .size(52.dp)
+                .size(CHAIR_PICTURE)
                 .clip(CircleShape)
                 .background(if (empty) Color(0x66120B05) else Felt.Lapis),
             contentAlignment = Alignment.Center,
@@ -404,14 +399,16 @@ private fun SeatChair(
                     style = MaterialTheme.typography.titleLarge,
                 )
             } else {
-                Box(Modifier.size(46.dp).clip(CircleShape), contentAlignment = Alignment.Center) { avatar(info, 46.dp) }
+                Box(Modifier.size(CHAIR_PICTURE - 6.dp).clip(CircleShape), contentAlignment = Alignment.Center) { avatar(info, CHAIR_PICTURE - 6.dp) }
             }
         }
         }
+        }
+        val words: @Composable () -> Unit = {
         Text(
             when {
                 mine -> "أنت"
-                human -> info?.name.orEmpty()
+                human -> info?.name.orEmpty() + cupsMark(info?.cups ?: 0)
                 bot -> "بوت"
                 else -> "فاضي"
             },
@@ -453,6 +450,8 @@ private fun SeatChair(
                     .padding(horizontal = 6.dp, vertical = 2.dp),
             )
         }
+        }
+        if (labelsAbove) { words(); picture() } else { picture(); words() }
     }
 }
 
@@ -478,10 +477,41 @@ private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> 
     }
 }
 
-private val TABLE_SIZE = 118.dp
+private val TABLE_SIZE = 132.dp
 
-/** Between the table and the chairs above and below it. */
-private val CHAIR_GAP = 12.dp
+/** A chair's picture. */
+private val CHAIR_PICTURE = 60.dp
 
-/** How far the side chairs sit down, so their pictures (52 dp) centre on the table. */
-private val SIDE_CHAIR_DROP = (TABLE_SIZE - 52.dp) / 2
+/** Between the table and each chair's picture. */
+private val CHAIR_GAP = 10.dp
+
+/**
+ * The table in the middle and its four chairs: across (labels above it), this side and that,
+ * and the player's own. Each picture sits [CHAIR_GAP] from the table's edge whatever words
+ * hang off it, so the four are spaced alike; the side chairs' pictures are level with the
+ * table's middle. Children in order: table, across, start side, end side, own.
+ */
+@Composable
+private fun AroundTable(content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val (table, across, start, end, own) = measurables.map { it.measure(loose) }
+        val gap = CHAIR_GAP.roundToPx()
+        val picture = CHAIR_PICTURE.roundToPx()
+        val tableTop = across.height + gap
+        val tableBottom = tableTop + table.height
+        val middleY = tableTop + table.height / 2
+        val sideTop = middleY - picture / 2
+        val height = maxOf(tableBottom + gap + own.height, sideTop + start.height, sideTop + end.height)
+        val width = constraints.maxWidth
+        val tableLeft = (width - table.width) / 2
+        layout(width, height) {
+            table.placeRelative(tableLeft, tableTop)
+            across.placeRelative((width - across.width) / 2, 0)
+            own.placeRelative((width - own.width) / 2, tableBottom + gap)
+            // The side pictures' near edges [gap] from the table, as above and below.
+            start.placeRelative((tableLeft - gap - (start.width + picture) / 2).coerceAtLeast(0), sideTop)
+            end.placeRelative((tableLeft + table.width + gap - (end.width - picture) / 2).coerceAtMost(width - end.width), sideTop)
+        }
+    }
+}

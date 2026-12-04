@@ -197,6 +197,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])
                     },
+                    daily = state.daily,
+                    onDailySeen = viewModel::dailySeen,
                 )
 
                 Screen.Rules -> RulesScreen(onClose = viewModel::closeRules, onTutorial = viewModel::showTutorial)

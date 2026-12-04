@@ -97,6 +97,8 @@ data class UiState(
     val liveHidden: Int = 0,
     /** The ad between games is up (ui/AdOverlay.kt). */
     val adShowing: Boolean = false,
+    /** Today's first visit: the run of days and the cups, shown once. */
+    val daily: ServerMessage.Daily? = null,
     /** Rooms this phone asked to come into from the list, by ref, still waiting. */
     val askedRooms: Set<String> = emptySet(),
     /** People asking to come into this room, for somebody here to answer. */
@@ -223,26 +225,43 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     /** Games ended since the ad last showed. */
     private var gamesSinceAd = 0
 
+    /** The ad plays at the next "next game" tap. */
+    private var adDue = false
+
+    /** The tap that brought the ad up was for the next game, which follows the ad. */
+    private var nextAfterAd = false
+
     /**
-     * The ad shows as a game ends, every [com.teera.app.ui.AD_EVERY_GAMES] games, and never
-     * keeps a player from their turn: it closes if the next game comes to them.
+     * Every [com.teera.app.ui.AD_EVERY_GAMES] games the ad becomes due; it plays when the
+     * player taps for the next game, never over the game's summary. It never keeps a player
+     * from their turn: if the next game is dealt by somebody else and comes to them, it closes.
      */
     private fun adBetweenGames(before: PlayerView?, view: PlayerView) {
         if (_state.value.adShowing && view.isYourMove) {
+            nextAfterAd = false
             _state.update { it.copy(adShowing = false) }
             return
         }
         val ended = view.phase == com.teera.core.Phase.GAME_OVER || view.phase == com.teera.core.Phase.MATCH_OVER
         val wasEnded = before?.let { it.gameNumber == view.gameNumber && (it.phase == com.teera.core.Phase.GAME_OVER || it.phase == com.teera.core.Phase.MATCH_OVER) } == true
-        if (!ended || wasEnded || view.spectating || testMode()) return
+        if (!ended || wasEnded || view.spectating) return
         gamesSinceAd++
         if (gamesSinceAd >= com.teera.app.ui.AD_EVERY_GAMES) {
             gamesSinceAd = 0
-            _state.update { it.copy(adShowing = true) }
+            adDue = true
         }
     }
 
-    fun adDone() = _state.update { it.copy(adShowing = false) }
+    /** The ad was skipped or watched to the end: on to the next game if that was the tap. */
+    fun dailySeen() = _state.update { it.copy(daily = null) }
+
+    fun adDone() {
+        _state.update { it.copy(adShowing = false) }
+        if (nextAfterAd) {
+            nextAfterAd = false
+            client?.send(ClientMessage.NextGame)
+        }
+    }
 
     /**
      * Somebody yawns when the table has waited a long while on one player. Only the wait
@@ -570,6 +589,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.CafeSound -> _reactions.tryEmit(com.teera.app.sound.Reaction(cafe = listOf(message.name)))
 
+            is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
+
             is ServerMessage.LiveGames -> _state.update { it.copy(liveGames = message.games, liveHidden = message.hidden) }
 
             is ServerMessage.LeaderboardIs, is ServerMessage.MatchIs, is ServerMessage.TournamentIs -> onPresence(message)
@@ -605,7 +626,19 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     fun play(move: Move) = client?.send(ClientMessage.MakeMove(move))
 
-    fun nextGame() = client?.send(ClientMessage.NextGame)
+    /**
+     * "The next game": when the ad is due it plays first, and the next game follows it
+     * ([adDone]); otherwise straight on.
+     */
+    fun nextGame() {
+        if (adDue && !testMode()) {
+            adDue = false
+            nextAfterAd = true
+            _state.update { it.copy(adShowing = true) }
+            return
+        }
+        client?.send(ClientMessage.NextGame)
+    }
 
     fun takeSeat(seat: Int) = client?.send(ClientMessage.TakeSeat(seat))
 
@@ -871,6 +904,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     private fun onPresence(message: ServerMessage) {
         when (message) {
+            is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
             is ServerMessage.Online -> _state.update { it.copy(online = message.playerIds.toSet()) }
             is ServerMessage.PlayerFound -> {
                 val id = message.playerId

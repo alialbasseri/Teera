@@ -47,6 +47,9 @@ fun main() {
         repeat(3) {
             kotlinx.coroutines.delay(60_000)
             runCatching { admin.load(records) }
+            // A new version deployed: everybody hears of it once, as soon as the books are awake.
+            runCatching { com.teera.room.ReleaseNews.announce(records, pusher, admin) }
+                .getOrNull()?.let { LoggerFactory.getLogger("Main").info("new version announced to {}", it) }
         }
     }
     // The evening reminders need the books (who to reach, what they were sent) and notifications.

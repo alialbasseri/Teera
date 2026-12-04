@@ -304,6 +304,14 @@ fun Application.gameServer(
                             bookedVersion = booked
                             device = message.device.take(80)
                             records.playerSeen(playerId!!, name, avatar, booked, device)
+                            // A day's visit: the run of days, and a cup for each full week.
+                            val visitor = playerId!!
+                            launch {
+                                records.dailyVisit(visitor)?.let { daily ->
+                                    registry.cups[visitor] = daily.cups
+                                    trySend(daily)
+                                } ?: records.cupsOf(listOf(visitor))[visitor]?.let { registry.cups[visitor] = it }
+                            }
                             send(Protocol.encode(ServerMessage.Welcome(playerId!!)))
                             when {
                                 // Apps before 1.4.1 cannot show an update window, but they do

@@ -72,7 +72,7 @@ fun SeatAtTable(
     val name = when {
         info == null || info.name.isBlank() -> "لاعب"
         info.isBot -> "بوت"
-        else -> info.name.trim()
+        else -> info.name.trim() + cupsMark(info.cups)
     }
     val acting = seat == view.actingSeat
     val partner = teamOf(seat) == view.yourTeam
@@ -318,4 +318,11 @@ fun Initial(name: String, size: Dp) {
             style = MaterialTheme.typography.titleMedium,
         )
     }
+}
+
+/** A player's cups after their name, for all to see: " 🏆" or " 🏆3". */
+internal fun cupsMark(cups: Int): String = when {
+    cups <= 0 -> ""
+    cups == 1 -> " 🏆"
+    else -> " 🏆$cups"
 }

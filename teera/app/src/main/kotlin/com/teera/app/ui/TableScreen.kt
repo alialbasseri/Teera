@@ -368,7 +368,8 @@ fun TableScreen(
             }
 
         }
-        Seated(3, Side.LEFT, Modifier.fillMaxHeight()) { CoffeeCup(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)) }
+        // Across the corner from the tea, so the two are not on one side.
+        Seated(3, Side.LEFT, Modifier.fillMaxHeight()) { CoffeeCup(Modifier.align(Alignment.TopCenter).padding(top = 12.dp)) }
         }
 
         Hand(
@@ -459,7 +460,8 @@ fun TableScreen(
     }
     }
 
-    if (over && showSummary) GameSummary(view, steps, onNextGame, onLeave, onBackToLobby)
+    // Not under the ad: the ad plays over the table alone, then the next game comes.
+    if (over && showSummary && !ad) GameSummary(view, steps, onNextGame, onLeave, onBackToLobby)
     if (scoresOpen) ScoreSheet(view, onClose = { scoresOpen = false })
 
     // The rules, over the table, without leaving it.

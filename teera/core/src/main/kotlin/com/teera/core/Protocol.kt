@@ -572,6 +572,14 @@ sealed interface ServerMessage {
     @Serializable @SerialName("update")
     data class UpdateAvailable(val versionCode: Int, val versionName: String, val url: String, val required: Boolean = false) : ServerMessage
 
+    /**
+     * The first time today this player opened the app: how many days running they have
+     * come, the cups won so far (one for every seven days running), and whether this
+     * visit won one.
+     */
+    @Serializable @SerialName("daily")
+    data class Daily(val streak: Int, val cups: Int, val newCup: Boolean = false) : ServerMessage
+
     /** A sound of the café around the table, heard by everybody in the room at once (CafeScript). */
     @Serializable @SerialName("cafe")
     data class CafeSound(val name: String) : ServerMessage

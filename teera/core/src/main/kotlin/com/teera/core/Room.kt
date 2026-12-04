@@ -320,12 +320,15 @@ class Room(
         return Output.VIEW
     }
 
+    /** A player's cups, as the server knows them (none on a phone's own table). */
+    var cupsOf: (String) -> Int = { 0 }
+
     private fun seatList(): List<Seat> = (0 until Pack.PLAYERS).map { seat ->
         val member = members.values.firstOrNull { it.seat == seat }
         when {
             member != null -> Seat(
                 seat, member.playerId, member.name, isBot = false, connected = member.connected, avatar = member.avatar,
-                micOn = member.connected && member.playerId in micsOn,
+                micOn = member.connected && member.playerId in micsOn, cups = cupsOf(member.playerId),
             )
             bots.containsKey(seat) -> Seat(seat, "bot-$seat", "Bot ${seat + 1}", isBot = true)
             else -> Seat(seat, "", "", isBot = false, connected = false)
@@ -782,6 +785,7 @@ class Room(
                 avatar = member?.avatar ?: seat.avatar,
                 standIn = standIns[seat.seat]?.let { watchers[it]?.name },
                 micOn = member?.connected == true && member.playerId in micsOn,
+                cups = member?.let { cupsOf(it.playerId) } ?: 0,
             )
         }
         val shared = showingSeats()
@@ -860,20 +864,51 @@ class Room(
      * onto somebody stuck comes with "ابلع", the way it would across a real table, and a
      * bot that wins the game says so.
      */
-    fun botBanter(): Output {
+    fun botBanter(random: kotlin.random.Random = kotlin.random.Random): Output {
         val state = game ?: return Output.NOTHING
         if (bantered === state) return Output.NOTHING
         bantered = state
+        // Bots still in their chairs (nobody playing for them), and what each has said this move.
+        fun isBot(seat: Int) = bots.containsKey(seat) && members.values.none { it.seat == seat && it.connected } && !standIns.containsKey(seat)
         val said = mutableListOf<Pair<String, ServerMessage>>()
+        val spoke = HashSet<Int>()
+        fun say(seat: Int, emote: Emote) {
+            if (!isBot(seat) || !spoke.add(seat) || spoke.size > 2) return
+            said += botEmote(seat, emote).direct
+        }
+        fun anyOf(vararg emotes: Emote) = emotes[random.nextInt(emotes.size)]
+        fun opponentsOf(seat: Int) = (0 until Pack.PLAYERS).filter { teamOf(it) != teamOf(seat) }.shuffled(random)
         for (event in state.events) {
-            val out = when (event) {
-                is GameEvent.Gave -> botEmote(event.from, Emote.GULP)
-                is GameEvent.GameEnded -> event.result.winnerSeat?.let { winner ->
-                    botEmote(winner, if (event.result.end == GameEnd.TEERA) Emote.AFYA else Emote.SHEEL)
-                } ?: Output.NOTHING
-                else -> Output.NOTHING
+            when (event) {
+                // Pushing a tile onto somebody stuck: "ابلع", as across a real table.
+                is GameEvent.Gave -> say(event.from, Emote.GULP)
+                // Somebody stuck: one across the table may rub it in.
+                is GameEvent.Stuck -> if (random.nextInt(100) < 55) {
+                    opponentsOf(event.seat).firstOrNull(::isBot)?.let { say(it, anyOf(Emote.KHATLA, Emote.BAS_QALEEL, Emote.FACE_SMIRK, Emote.FACE_ROFL)) }
+                }
+                // A double slapped down is worth a look.
+                is GameEvent.Played -> if (event.domino.isDouble && random.nextInt(100) < 35) {
+                    say(event.seat, anyOf(Emote.FACE_COOL, Emote.FACE_MUSCLE, Emote.FACE_FIRE, Emote.MALYAN))
+                }
+                is GameEvent.GameEnded -> {
+                    val winner = event.result.winnerSeat
+                    if (winner != null) {
+                        // The winner, or the winner's partner, says so; a loser may sigh.
+                        val side = (0 until Pack.PLAYERS).filter { teamOf(it) == teamOf(winner) }
+                        val proud = side.firstOrNull { it == winner && isBot(it) } ?: side.firstOrNull(::isBot)
+                        proud?.let {
+                            say(it, when (event.result.end) {
+                                GameEnd.TEERA -> anyOf(Emote.AFYA, Emote.MALYAN)
+                                else -> anyOf(Emote.SHEEL, Emote.AFYA, Emote.FACE_CLAP, Emote.FACE_JOY)
+                            })
+                        }
+                        if (random.nextInt(100) < 50) {
+                            opponentsOf(winner).firstOrNull(::isBot)?.let { say(it, anyOf(Emote.SAD, Emote.FACE_CRY, Emote.FACE_STEAM, Emote.NO_WAY)) }
+                        }
+                    }
+                }
+                else -> Unit
             }
-            said += out.direct
         }
         return if (said.isEmpty()) Output.NOTHING else Output(direct = said)
     }

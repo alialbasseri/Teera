@@ -86,19 +86,21 @@ fun BoardView(
 
     // A laid tile travels from the hand that played it, turning as it lands.
     val flight = remember { Animatable(1f) }
-    // Then it lands: the table takes the knock (harder for a double, slapped down as they
-    // are), and dust puffs from under the tile.
+    // Then it lands. Only a strong move shakes the table: a double, slapped down as they are.
+    // Every other tile just lands, so the knock means something when it comes.
     val impact = remember { Animatable(1f) }
     LaunchedEffect(arrival, board.size) {
         if (arrival != null) {
             flight.snapTo(0f)
             impact.snapTo(1f)
             flight.animateTo(1f, tween(440, easing = FastOutSlowInEasing))
-            impact.snapTo(0f)
-            impact.animateTo(1f, tween(IMPACT_MS, easing = androidx.compose.animation.core.LinearEasing))
+            if (arrival.domino.isDouble) {
+                impact.snapTo(0f)
+                impact.animateTo(1f, tween(IMPACT_MS, easing = androidx.compose.animation.core.LinearEasing))
+            }
         }
     }
-    val knock = if (arrival?.domino?.isDouble == true) 2.2f else 1f
+    val knock = 1.8f
 
     // Two fingers pinch the table closer, as with a photo, when a long game has made the
     // bones small; they also slide it about while it is close. One finger stays for play.
