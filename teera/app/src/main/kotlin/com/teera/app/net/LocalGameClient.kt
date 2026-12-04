@@ -103,27 +103,8 @@ class LocalGameClient(
         publish(output)
     }
 
-    /**
-     * Bots talk too. Pushing a tile onto somebody who is stuck comes with "ابلع", the way
-     * it would across a real table, and losing a game gets a sigh.
-     */
-    private fun banter() {
-        val state = room.game ?: return
-        val mySeat = room.seatOf(playerId) ?: return
-        for (event in state.events) {
-            when (event) {
-                is GameEvent.Gave ->
-                    if (event.to == mySeat) publish(room.botEmote(event.from, Emote.GULP))
-                is GameEvent.GameEnded -> {
-                    val winner = event.result.winnerSeat ?: continue
-                    if (winner != mySeat && teamOf(winner) != teamOf(mySeat)) {
-                        publish(room.botEmote(winner, Emote.SHEEL))
-                    }
-                }
-                else -> Unit
-            }
-        }
-    }
+    /** Bots talk too (Room.botBanter), the same here as in a room on the server. */
+    private fun banter() = publish(room.botBanter())
 
     override fun close() {
         ticker?.cancel()

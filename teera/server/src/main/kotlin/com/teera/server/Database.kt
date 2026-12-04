@@ -104,16 +104,18 @@ class SqlRecords(
     /** Days a player's opening of the app is already counted for, so each counts once a day. */
     private val visitsCounted = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
 
-    override fun playerSeen(playerId: String, name: String, avatar: String, appVersion: Int) = write("player") { db ->
+    override fun playerSeen(playerId: String, name: String, avatar: String, appVersion: Int, device: String) = write("player") { db ->
         val now = clock()
-        val updated = db.prepareStatement("UPDATE players SET name = ?, avatar = ?, last_seen = ?, app_version = ? WHERE id = ?").use {
-            it.setString(1, name); it.setString(2, avatar); it.setLong(3, now); it.setInt(4, appVersion); it.setString(5, playerId)
+        val updated = db.prepareStatement(
+            "UPDATE players SET name = ?, avatar = ?, last_seen = ?, app_version = ?, device = COALESCE(NULLIF(?, ''), device) WHERE id = ?",
+        ).use {
+            it.setString(1, name); it.setString(2, avatar); it.setLong(3, now); it.setInt(4, appVersion); it.setString(5, device); it.setString(6, playerId)
             it.executeUpdate()
         }
         if (updated == 0) {
-            db.prepareStatement("INSERT INTO players (id, name, avatar, first_seen, last_seen, app_version) VALUES (?, ?, ?, ?, ?, ?)").use {
+            db.prepareStatement("INSERT INTO players (id, name, avatar, first_seen, last_seen, app_version, device) VALUES (?, ?, ?, ?, ?, ?, ?)").use {
                 it.setString(1, playerId); it.setString(2, name); it.setString(3, avatar)
-                it.setLong(4, now); it.setLong(5, now); it.setInt(6, appVersion)
+                it.setLong(4, now); it.setLong(5, now); it.setInt(6, appVersion); it.setString(7, device)
                 it.executeUpdate()
             }
         }
@@ -191,7 +193,8 @@ class SqlRecords(
     private fun readAdmin(db: Connection): AdminStats {
         val now = clock()
         val today = dayOf(now)
-        val since = now - 15L * 24 * 3600 * 1000
+        // Ninety days back, so the page can add up any day, week or month in that time.
+        val since = now - (STAT_DAYS + 1L) * 24 * 3600 * 1000
         val month = now - 30L * 24 * 3600 * 1000
         fun count(sql: String, vararg args: Any): Int = db.prepareStatement(sql).use {
             args.forEachIndexed { i, a -> if (a is Long) it.setLong(i + 1, a) else it.setString(i + 1, a.toString()) }
@@ -242,7 +245,7 @@ class SqlRecords(
             it.setLong(1, since)
             it.executeQuery().use { row -> while (row.next()) newByDay.merge(dayOf(row.getLong(1)), 1, Int::plus) }
         }
-        val days = (13 downTo 0).map { back ->
+        val days = (STAT_DAYS - 1 downTo 0).map { back ->
             val day = dayOf(now - back * 24L * 3600 * 1000)
             val ofDay = matches.filter { dayOf(it.started) == day }
             DayStat(
@@ -303,8 +306,9 @@ class SqlRecords(
 
     override fun saveFeedback(item: FeedbackItem, image: ByteArray?) = write("feedback") { db ->
         db.prepareStatement(
-            "INSERT INTO feedback (id, player_id, name, kind, body, app_version, room_code, at_ms, done, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, FALSE, ?)",
+            "INSERT INTO feedback (id, player_id, name, kind, body, app_version, room_code, at_ms, done, image, device) VALUES (?, ?, ?, ?, ?, ?, ?, ?, FALSE, ?, ?)",
         ).use {
+            it.setString(10, item.device)
             if (image == null) it.setNull(9, Types.VARCHAR) else it.setString(9, java.util.Base64.getEncoder().encodeToString(image))
             it.setString(1, item.id); it.setString(2, item.playerId); it.setString(3, item.name.take(48))
             it.setString(4, item.kind); it.setString(5, item.text); it.setInt(6, item.appVersion)
@@ -316,7 +320,7 @@ class SqlRecords(
 
     override suspend fun feedback(limit: Int): List<FeedbackItem> = read(emptyList()) { db ->
         db.prepareStatement(
-            "SELECT id, player_id, name, kind, body, app_version, room_code, at_ms, done, CASE WHEN image IS NULL THEN 0 ELSE 1 END FROM feedback ORDER BY at_ms DESC",
+            "SELECT id, player_id, name, kind, body, app_version, room_code, at_ms, done, CASE WHEN image IS NULL THEN 0 ELSE 1 END, COALESCE(device, '') FROM feedback ORDER BY at_ms DESC",
         ).use {
             it.maxRows = limit
             it.executeQuery().use { row ->
@@ -327,6 +331,7 @@ class SqlRecords(
                             kind = row.getString(4), text = row.getString(5), appVersion = row.getInt(6),
                             roomCode = row.getString(7), atEpochMs = row.getLong(8), done = row.getBoolean(9),
                             hasImage = row.getInt(10) == 1,
+                            device = row.getString(11),
                         ),
                     )
                 }
@@ -362,7 +367,8 @@ class SqlRecords(
             """SELECT p.id, p.name, p.first_seen, p.last_seen, COALESCE(p.app_version, 0),
                       CASE WHEN p.push_token IS NULL THEN 0 ELSE 1 END,
                       CASE WHEN p.banned = TRUE THEN 1 ELSE 0 END, COALESCE(p.ban_reason, ''),
-                      (SELECT COUNT(*) FROM match_seats s WHERE s.player_id = p.id)
+                      (SELECT COUNT(*) FROM match_seats s WHERE s.player_id = p.id),
+                      COALESCE(p.device, '')
                FROM players p ORDER BY p.last_seen DESC""",
         ).use {
             it.maxRows = 5_000
@@ -374,6 +380,7 @@ class SqlRecords(
                             firstSeen = row.getLong(3), lastSeen = row.getLong(4), appVersion = row.getInt(5),
                             reachable = row.getInt(6) == 1, banned = row.getInt(7) == 1, banReason = row.getString(8),
                             matches = row.getInt(9),
+                            device = row.getString(10),
                         ),
                     )
                 }
@@ -721,12 +728,17 @@ class SqlRecords(
         return Leaderboard(
             titles = titles,
             players = standings.entries
-                .sortedWith(compareByDescending<Map.Entry<String, Ranking.Standing>> { it.value.rating }.thenByDescending { it.value.wins })
+                .sortedWith(
+                    compareByDescending<Map.Entry<String, Ranking.Standing>> { it.value.matches >= Ranking.MIN_MATCHES }
+                        .thenByDescending { it.value.rating }
+                        .thenByDescending { it.value.wins },
+                )
                 .take(LEADERBOARD_SIZE)
                 .map { (id, s) -> RankedPlayer(id, name(id), avatar(id), Ranking.shown(s.rating), s.matches, s.wins) },
             pairs = pairs.entries
                 .sortedWith(
-                    compareByDescending<Map.Entry<Pair<String, String>, Ranking.PairStanding>> { it.value.wins.toDouble() / it.value.matches }
+                    compareByDescending<Map.Entry<Pair<String, String>, Ranking.PairStanding>> { it.value.matches >= Ranking.MIN_PAIR_MATCHES }
+                        .thenByDescending { it.value.wins.toDouble() / it.value.matches }
                         .thenByDescending { it.value.matches },
                 )
                 .take(LEADERBOARD_SIZE)
@@ -948,6 +960,7 @@ class SqlRecords(
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS reminders_off BOOLEAN")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS banned BOOLEAN")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS ban_reason VARCHAR(200)")
+                sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS device VARCHAR(80)")
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS feedback (
                         id VARCHAR(36) PRIMARY KEY,
@@ -961,6 +974,7 @@ class SqlRecords(
                         done BOOLEAN NOT NULL DEFAULT FALSE)""",
                 )
                 sql.execute("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS image TEXT")
+                sql.execute("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS device VARCHAR(80)")
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS settings (
                         setting VARCHAR(40) PRIMARY KEY,
@@ -1033,3 +1047,6 @@ class SqlRecords(
         }
     }
 }
+
+/** How many days back the developer's page gets day by day. */
+private const val STAT_DAYS = 90

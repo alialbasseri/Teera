@@ -115,6 +115,17 @@ class SoundEngine(private val prefs: IosPrefs) {
         },
     )
 
+    private var adSound: AVAudioPlayer? = null
+
+    /** The ad's sound between games (ui/AdOverlay.kt), on with it and off when it ends. */
+    fun adAudio(on: Boolean) {
+        adSound?.stop()
+        adSound = if (on && effectsOn) player("ad_audio")?.apply { play() } else null
+    }
+
+    /** A sound of the café the server sent to the whole table. */
+    fun cafeSound(name: String) = cafe.heard(name)
+
     /** At the table the music plays and the café is open; anywhere else, neither. */
     fun table(on: Boolean) {
         atTable = on

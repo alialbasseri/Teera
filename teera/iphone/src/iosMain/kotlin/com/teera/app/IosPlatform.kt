@@ -66,8 +66,8 @@ typealias PhotoSource = ByteArray
 
 object AppInfo {
     /** The iPhone build number the server books (as 10000 + this). Up by one each release. */
-    const val VERSION_CODE = 2
-    const val VERSION_NAME = "1.9.0"
+    const val VERSION_CODE = 3
+    const val VERSION_NAME = "2.0.0"
     const val SERVER_URL = "wss://teera-xfvr.onrender.com/ws"
     const val PLATFORM = "ios"
 
@@ -233,3 +233,28 @@ object FullScreen {
     const val supported = false
     fun toggle() = Unit
 }
+
+/** The screen stays lit while this is shown (the table): a turn can take a while to come round. */
+@Composable
+fun KeepScreenOn() {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        platform.UIKit.UIApplication.sharedApplication.idleTimerDisabled = true
+        onDispose { platform.UIKit.UIApplication.sharedApplication.idleTimerDisabled = false }
+    }
+}
+
+/** The iPhone's model and iOS version, for the developer's numbers. */
+fun deviceName(): String = runCatching {
+    val machine = kotlinx.cinterop.memScoped {
+        val info = kotlinx.cinterop.alloc<platform.posix.utsname>()
+        platform.posix.uname(info.ptr)
+        info.machine.toKString()
+    }
+    "$machine · iOS ${platform.UIKit.UIDevice.currentDevice.systemVersion}"
+}.getOrDefault("iPhone")
+
+/** The ad's frames (ui/AdOverlay.kt), read from the app once it is shown; null while loading. */
+@Composable
+fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteArray?>(null) {
+    value = kotlinx.coroutines.withContext(Dispatchers.IO) { bundled("Ad", "ad_frames", "bin") }
+}.value

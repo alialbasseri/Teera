@@ -67,8 +67,17 @@ class VoiceChat(app: PlatformApp) {
 
     // -- this iPhone talking ------------------------------------------------------
 
+    /** The engine is being swapped (mic on or off). */
+    @Volatile
+    private var switching = false
+
     fun setMic(on: Boolean) = lock.locked {
         if (on == _micOn.value) return@locked
+        switching = true
+        try { swapEngine(on) } finally { switching = false }
+    }
+
+    private fun swapEngine(on: Boolean) {
         // Voices start afresh in the new mode; the next packet from each brings theirs back.
         stopEngine()
         if (on && allowed) {
@@ -186,6 +195,8 @@ class VoiceChat(app: PlatformApp) {
     }
 
     fun receive(relayed: ByteArray) = lock.locked {
+        // Not while the engine is being swapped for the mic: the next packet brings the voice back.
+        if (switching) return@locked
         if (!_hearing.value) return@locked
         val heard = VoiceWire.unpack(relayed) ?: return@locked
         if (heard.seat in mutedSeats) return@locked
@@ -212,6 +223,7 @@ class VoiceChat(app: PlatformApp) {
         private val player = AVAudioPlayerNode()
         private var queued = 0
         private var started = false
+        private var stopped = false
 
         init {
             engine.attachNode(player)
@@ -229,14 +241,21 @@ class VoiceChat(app: PlatformApp) {
                 val channel = buffer.floatChannelData?.get(0) ?: break
                 for (i in samples.indices) channel[i] = samples[i] / 32768f
                 queued++
+                // Told on the audio thread when the buffer has played. It must never wait for
+                // the lock there: turning the mic on stops every player while holding the lock,
+                // and a stopping player waits for this, so both would wait for ever (the voices
+                // went quiet and the game froze). The rest happens on the main thread after.
                 player.scheduleBuffer(buffer) {
-                    lock.locked {
-                        queued--
-                        if (queued == 0 && inbox.size() == 0) {
-                            started = false
-                            lit(false)
-                        } else {
-                            feed()
+                    platform.darwin.dispatch_async(platform.darwin.dispatch_get_main_queue()) {
+                        lock.locked {
+                            if (stopped) return@locked
+                            queued--
+                            if (queued == 0 && inbox.size() == 0) {
+                                started = false
+                                lit(false)
+                            } else {
+                                feed()
+                            }
                         }
                     }
                 }
@@ -250,6 +269,7 @@ class VoiceChat(app: PlatformApp) {
         private fun lit(on: Boolean) = _speaking.update { if (on) it + seat else it - seat }
 
         fun stop() {
+            stopped = true
             player.stop()
             lit(false)
         }

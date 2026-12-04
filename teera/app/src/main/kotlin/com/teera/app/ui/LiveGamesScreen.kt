@@ -47,6 +47,8 @@ fun LiveGamesScreen(
     onAsk: (LiveGame) -> Unit = {},
     /** Rooms already asked into, by ref, waiting on an answer. */
     asked: Set<String> = emptySet(),
+    /** Tables being played that are hidden from the list: only their number shows. */
+    hidden: Int = 0,
 ) {
     WalnutRoom {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
@@ -68,6 +70,14 @@ fun LiveGamesScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp),
             )
+            if (hidden > 0) {
+                Text(
+                    if (hidden == 1) "اكو طاولة وحدة مخفية" else "اكو $hidden طاولات مخفية",
+                    color = Felt.Muted,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).testTag("hidden-tables"),
+                )
+            }
             if (games.isEmpty()) {
                 Column(
                     Modifier.fillMaxWidth().padding(top = 40.dp),

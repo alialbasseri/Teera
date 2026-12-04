@@ -179,6 +179,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
             reaction.cues.forEach(engine::play)
             reaction.lines.forEach { engine.say(it.key, it.text) }
             reaction.mood?.let(engine::setMood)
+            reaction.cafe.forEach(engine::cafeSound)
         }
     }
 
@@ -209,7 +210,13 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
         }
     }
 
-    Scaffold { padding ->
+    // Behind the notch and the home bar: the wood of the café, not the felt's colour.
+    Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.background(
+            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Felt.RailTop, Felt.Rail, Felt.RailFoot)),
+        ),
+    ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (state.screen) {
                 Screen.Menu -> MenuScreen(
@@ -217,7 +224,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onNameChange = viewModel::setName,
                     onHost = viewModel::hostOnline,
                     onJoin = viewModel::join,
-                    onSolo = { level -> viewModel.playOffline(level) },
+                    onSolo = { level, rules -> viewModel.playOffline(level, rules) },
                     connecting = state.connecting,
                     onHostWifi = viewModel::hostOnWifi,
                     wifiTables = state.wifiTables,
@@ -278,6 +285,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
 
                 Screen.Live -> com.teera.app.ui.LiveGamesScreen(
                     games = state.liveGames,
+                    hidden = state.liveHidden,
                     onWatch = viewModel::watchLive,
                     onClose = viewModel::closeLive,
                     onAsk = viewModel::askToJoin,
@@ -363,6 +371,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                 Screen.Table -> state.view?.let { view ->
                     TableScreen(
                         view = view,
+                        ad = state.adShowing,
+                        onAdDone = viewModel::adDone,
                         onMove = viewModel::play,
                         onNextGame = viewModel::nextGame,
                         onBackToLobby = viewModel::backToLobby,
@@ -376,6 +386,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                             onMusic = { on -> sound?.musicOn = on; musicOn = on },
                             cafeOn = cafeOn,
                             onCafe = { on -> sound?.cafeOn = on; cafeOn = on },
+                            onAd = { on -> sound?.adAudio(on) },
                         ),
                         talk = talk,
                         avatarFor = { seat, size -> seatPicture(view.seatInfo(seat), size) },
@@ -394,7 +405,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                         onSwap = { seated, watcher -> viewModel.swap(seated, watcher) },
                         onFeedback = if (state.offline) null else { kind: String, text: String, image: android.graphics.Bitmap? -> viewModel.sendFeedback(kind, text, image) },
                         onLock = { locked -> viewModel.setLocked(locked) },
-                        blocked = state.blocked.keys,
+                        blocked = state.blocked,
                         onBlock = { id, name, block -> if (block) viewModel.block(id, name) else viewModel.unblock(id) },
                         onVoteTarget = { yes -> viewModel.voteTarget(yes) },
                         onVoteAlert = { yes -> viewModel.voteAlert(yes) },

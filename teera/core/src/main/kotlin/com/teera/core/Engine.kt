@@ -341,7 +341,10 @@ object Engine {
         // Rule 18: handing over your last tile empties your hand, which wins the game.
         // Rule 20: and if what is left weighs a spot or nothing, the teera is on offer,
         // so a player can hand over the heavy tile and fly on the light one.
-        return MoveOutcome.Ok(afterShedding(given, rescuer, next))
+        // Handing over your last tile wins the game there and then (rule 18), before the
+        // stuck player could lay it; so it is not counted against them as if they held it.
+        val uncounted = if (hand.size == 1) stuck to move.domino else null
+        return MoveOutcome.Ok(afterShedding(given, rescuer, next, uncounted))
     }
 
     private fun applyPlayFor(state: GameState, rescuer: Int, move: Move.PlayFor): MoveOutcome {
@@ -387,9 +390,9 @@ object Engine {
      * over: an empty hand wins, a hand down to the table's teera limit may call teera (rule 20),
      * and otherwise play moves on.
      */
-    private fun afterShedding(state: GameState, seat: Int, nextTurn: Int): GameState {
+    private fun afterShedding(state: GameState, seat: Int, nextTurn: Int, uncounted: Pair<Int, Domino>? = null): GameState {
         val hand = state.handOf(seat)
-        if (hand.isEmpty()) return endGame(state, GameEnd.X, seat)
+        if (hand.isEmpty()) return endGame(state, GameEnd.X, seat, uncounted)
 
         if (hand.pipTotal() <= state.rules.teeraLimit) {
             return state.copy(
@@ -440,8 +443,11 @@ object Engine {
      * Scoring runs backwards in Teera: what a team takes is added to it, and reaching
      * the target loses. The X is simply a negative take.
      */
-    private fun endGame(state: GameState, end: GameEnd, winnerSeat: Int?): GameState {
-        val pips = (0 until Pack.PLAYERS).map { state.handOf(it).pipTotal() }
+    private fun endGame(state: GameState, end: GameEnd, winnerSeat: Int?, uncounted: Pair<Int, Domino>? = null): GameState {
+        // [uncounted]: a tile just handed to a seat as the game ended, which it never held to play.
+        val pips = (0 until Pack.PLAYERS).map { seat ->
+            state.handOf(seat).pipTotal() - (uncounted?.takeIf { it.first == seat }?.second?.pips ?: 0)
+        }
         val scored = intArrayOf(0, 0)
 
         if (winnerSeat != null) {

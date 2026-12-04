@@ -213,15 +213,20 @@ fun LobbyScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 SeatChair(room, (mySeat + 2) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
+                Spacer(Modifier.height(CHAIR_GAP))
+                // The side chairs line their pictures up with the middle of the table, and
+                // whatever they carry underneath (the host's buttons) hangs below, so the
+                // table sits the same distance from all four.
                 Row(
                     Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Top,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    SeatChair(room, (mySeat + 1) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
-                    RoundTable(Modifier.size(118.dp))
-                    SeatChair(room, (mySeat + 3) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
+                    SeatChair(room, (mySeat + 1) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick, modifier = Modifier.padding(top = SIDE_CHAIR_DROP))
+                    RoundTable(Modifier.size(TABLE_SIZE))
+                    SeatChair(room, (mySeat + 3) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick, modifier = Modifier.padding(top = SIDE_CHAIR_DROP))
                 }
+                Spacer(Modifier.height(CHAIR_GAP))
                 SeatChair(room, mySeat, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
             }
             }
@@ -289,7 +294,7 @@ fun LobbyScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            if (limit == 1) "بواحد" else "باثنين",
+                            teeraWord(limit),
                             color = if (chosen) Felt.Ink else Felt.Parchment,
                             style = MaterialTheme.typography.labelLarge,
                         )
@@ -472,3 +477,11 @@ private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> 
         }
     }
 }
+
+private val TABLE_SIZE = 118.dp
+
+/** Between the table and the chairs above and below it. */
+private val CHAIR_GAP = 12.dp
+
+/** How far the side chairs sit down, so their pictures (52 dp) centre on the table. */
+private val SIDE_CHAIR_DROP = (TABLE_SIZE - 52.dp) / 2

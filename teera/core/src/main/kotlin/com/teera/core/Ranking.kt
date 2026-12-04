@@ -13,6 +13,15 @@ import kotlin.math.roundToInt
  */
 object Ranking {
     const val START = 1000
+
+    /**
+     * Matches a player needs before their rating stands among the ranked: three lucky wins
+     * should not put a newcomer above someone with thirty. Newer players are listed after.
+     */
+    const val MIN_MATCHES = 10
+
+    /** The same for a pair of partners. */
+    const val MIN_PAIR_MATCHES = 5
     private const val K = 32.0
 
     /** A finished match as the ranking needs it: who sat where (null for a bot), and who lost. */

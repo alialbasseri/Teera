@@ -105,7 +105,7 @@ class WebSocketGameClient(
         }
         // The line queues anything sent before it opens, in order. The hello has to be
         // first in that queue: the server refuses everything until it has one.
-        fresh.send(encode(ClientMessage.Hello(playerName, playerId, avatar = avatar, photo = photo, appVersion = com.teera.app.AppInfo.VERSION_CODE, platform = com.teera.app.AppInfo.PLATFORM)))
+        fresh.send(encode(ClientMessage.Hello(playerName, playerId, avatar = avatar, photo = photo, appVersion = com.teera.app.AppInfo.VERSION_CODE, platform = com.teera.app.AppInfo.PLATFORM, device = com.teera.app.deviceName())))
         roomRequest?.let { fresh.send(encode(it)) }
         pending.forEach { fresh.send(it) }
         pending.clear()

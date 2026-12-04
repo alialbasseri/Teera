@@ -162,6 +162,17 @@ class SoundEngine(private val context: Context) {
         },
     )
 
+    private var adSound: MediaPlayer? = null
+
+    /** The ad's sound between games (ui/AdOverlay.kt), on with it and off when it ends. */
+    fun adAudio(on: Boolean) {
+        adSound?.run { runCatching { stop() }; release() }
+        adSound = if (on && effectsOn) MediaPlayer.create(context, R.raw.ad_audio)?.apply { start() } else null
+    }
+
+    /** A sound of the café the server sent to the whole table. */
+    fun cafeSound(name: String) = cafe.heard(name)
+
     /** At the table the music plays and the café is open; anywhere else, neither. */
     fun table(on: Boolean) {
         atTable = on

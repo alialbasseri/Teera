@@ -18,6 +18,7 @@ private fun jsPlay(src: String, volume: Double): Unit =
 private fun jsMusic(src: String, volume: Double): JsAny =
     js("(() => { const a = new Audio(src); a.loop = true; a.volume = volume; a.play().catch(() => {}); return a; })()")
 private fun jsStop(audio: JsAny): Unit = js("{ try { audio.pause(); } catch (e) {} }")
+private fun jsNoLoop(audio: JsAny): Unit = js("{ try { audio.loop = false; } catch (e) {} }")
 /**
  * Plays the game in a browser: the same sounds as the phone (AAC, which every browser
  * plays) and the game's own recorded voice for the spoken lines.
@@ -97,6 +98,17 @@ class SoundEngine(private val prefs: WebPrefs) {
             murmur = if (on) jsMusic(src("amb_cafe"), Cafe.MURMUR_LEVEL.toDouble()) else null
         },
     )
+
+    private var adSound: JsAny? = null
+
+    /** The ad's sound between games (ui/AdOverlay.kt), on with it and off when it ends. */
+    fun adAudio(on: Boolean) {
+        adSound?.let(::jsStop)
+        adSound = if (on && effectsOn) jsMusic(src("ad_audio"), 1.0).also { jsNoLoop(it) } else null
+    }
+
+    /** A sound of the café the server sent to the whole table. */
+    fun cafeSound(name: String) = cafe.heard(name)
 
     /** At the table the music plays and the café is open; anywhere else, neither. */
     fun table(on: Boolean) {

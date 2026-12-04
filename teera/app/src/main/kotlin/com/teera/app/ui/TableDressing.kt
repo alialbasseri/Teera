@@ -27,17 +27,24 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.sin
 
 /**
- * What sits on a café table besides the game: a glass of tea on its saucer in one corner,
- * a small cup of coffee in the other, and now and then a breath of hookah smoke drifting
- * across. Drawn under the board, so a long line of bones always covers it.
+ * Now and then a breath of hookah smoke drifting across the table. Drawn under the board,
+ * and see-through, so it never hides a bone.
  */
 @Composable
 fun BoxScope.TableDressing() {
-    Box(Modifier.matchParentSize()) {
-        Canvas(Modifier.align(Alignment.BottomStart).padding(28.dp).size(46.dp, 54.dp)) { teaGlass() }
-        Canvas(Modifier.align(Alignment.TopEnd).padding(28.dp).size(50.dp, 40.dp)) { coffeeCup() }
-        Smoke(Modifier.fillMaxSize())
-    }
+    Smoke(Modifier.matchParentSize())
+}
+
+/** A glass of tea on its saucer, set on the wood beside the table, never on the felt. */
+@Composable
+fun TeaGlass(modifier: Modifier = Modifier) {
+    Canvas(modifier.size(40.dp, 47.dp)) { teaGlass() }
+}
+
+/** A small cup of coffee, set on the wood beside the table. */
+@Composable
+fun CoffeeCup(modifier: Modifier = Modifier) {
+    Canvas(modifier.size(46.dp, 37.dp)) { coffeeCup() }
 }
 
 private val Saucer = Color(0xFFEDE6D6)

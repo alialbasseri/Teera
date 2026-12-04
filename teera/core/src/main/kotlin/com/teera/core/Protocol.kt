@@ -225,6 +225,8 @@ sealed interface ClientMessage {
         val appVersion: Int = 0,
         /** "android", "ios" or "windows": build numbers and updates are each platform's own. */
         val platform: String = "android",
+        /** The make and system of the device ("Samsung SM-A546E · Android 14"), for the developer's numbers. */
+        val device: String = "",
     ) : ClientMessage
 
     @Serializable @SerialName("createRoom")
@@ -451,6 +453,8 @@ enum class Emote {
     LAW_ATEEQ,
     /** "عفية" */
     AFYA,
+    /** "وحّد المقامات" */
+    MAQAMAT,
 
     // Faces: a picture over the seat rather than a sound. Older phones cannot read these
     // and pass over them.
@@ -462,7 +466,7 @@ enum class Emote {
 
     companion object {
         /** What the soundboard offers, in order. */
-        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, CHAT, DRUMROLL, SAD)
+        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, MAQAMAT, CHAT, DRUMROLL, SAD)
 
         /** The faces tray, in order. */
         val FACES = listOf(
@@ -568,8 +572,16 @@ sealed interface ServerMessage {
     @Serializable @SerialName("update")
     data class UpdateAvailable(val versionCode: Int, val versionName: String, val url: String, val required: Boolean = false) : ServerMessage
 
+    /** A sound of the café around the table, heard by everybody in the room at once (CafeScript). */
+    @Serializable @SerialName("cafe")
+    data class CafeSound(val name: String) : ServerMessage
+
     @Serializable @SerialName("liveGames")
-    data class LiveGames(val games: List<LiveGame>) : ServerMessage
+    data class LiveGames(
+        val games: List<LiveGame>,
+        /** Tables being played that their players keep out of the list: only how many. */
+        val hidden: Int = 0,
+    ) : ServerMessage
 
     /** A tournament as it stands; null if there is no such tournament. */
     @Serializable @SerialName("tournament")

@@ -111,6 +111,26 @@ fun Application.gameServer(
                         }
                     }
                     if (output != Room.Output.NOTHING) publish(holder, output, records)
+                    // The café around a match in play: the server picks each moment, so
+                    // everybody at the table hears the man at the next table shout together.
+                    val playing = holder.room.game?.let { it.phase != Phase.MATCH_OVER } == true
+                    if (!playing) {
+                        holder.nextCafeAt = 0L
+                    } else if (holder.nextCafeAt == 0L) {
+                        holder.nextCafeAt = now + com.teera.core.CafeScript.firstGap()
+                    } else if (now >= holder.nextCafeAt) {
+                        holder.nextCafeAt = now + com.teera.core.CafeScript.nextGap()
+                        val moment = com.teera.core.CafeScript.next()
+                        if (moment.isNotEmpty()) launch {
+                            var at = 0L
+                            for (sound in moment) {
+                                delay(sound.afterMs - at)
+                                at = sound.afterMs
+                                val message = ServerMessage.CafeSound(sound.name)
+                                holder.sessions.values.forEach { it.trySend(message) }
+                            }
+                        }
+                    }
                     // The table is waiting on somebody who is not looking: call them back,
                     // once while they are gone (not once a turn), and not again for a while.
                     holder.calledBack.removeIf { !holder.room.isAbsent(it) }
@@ -203,6 +223,7 @@ fun Application.gameServer(
             var appVersion = 0
             // The build as the books keep it, platform included (see [IOS_BUILD_BASE]).
             var bookedVersion = 0
+            var device = ""
             // Problems and suggestions sent recently, so one phone cannot flood the inbox.
             val feedbackSent = ArrayDeque<Long>()
 
@@ -281,7 +302,8 @@ fun Application.gameServer(
                                 else -> message.appVersion
                             }
                             bookedVersion = booked
-                            records.playerSeen(playerId!!, name, avatar, booked)
+                            device = message.device.take(80)
+                            records.playerSeen(playerId!!, name, avatar, booked, device)
                             send(Protocol.encode(ServerMessage.Welcome(playerId!!)))
                             when {
                                 // Apps before 1.4.1 cannot show an update window, but they do
@@ -291,6 +313,20 @@ fun Application.gameServer(
                                     ServerMessage.UpdateAvailable(
                                         LatestApp.code, LatestApp.name, APK_URL,
                                         required = message.appVersion < admin.minimumApp(),
+                                    ),
+                                )
+                                // The iPhone and Windows apps are told by their own build numbers,
+                                // and sent to the page that installs them.
+                                message.platform == "ios" && message.appVersion < LATEST_IOS_BUILD -> trySend(
+                                    ServerMessage.UpdateAvailable(
+                                        LATEST_IOS_BUILD, LATEST_APP_NAME, "$SITE_URL/ios",
+                                        required = message.appVersion < MIN_IOS_BUILD,
+                                    ),
+                                )
+                                message.platform == "windows" && message.appVersion < LATEST_WINDOWS_BUILD -> trySend(
+                                    ServerMessage.UpdateAvailable(
+                                        LATEST_WINDOWS_BUILD, LATEST_APP_NAME, "$SITE_URL/windows",
+                                        required = message.appVersion < MIN_WINDOWS_BUILD,
                                     ),
                                 )
                             }
@@ -372,6 +408,7 @@ fun Application.gameServer(
                                     kind = kind,
                                     text = text,
                                     appVersion = bookedVersion,
+                                    device = device,
                                     roomCode = message.roomCode?.take(8),
                                     atEpochMs = now,
                                     hasImage = picture != null,
@@ -453,14 +490,13 @@ fun Application.gameServer(
                             ServerMessage.MatchIs(message.matchId, records.matchDetail(message.matchId.take(36))),
                         )
                         // Apps that can ask to come in see every room; older ones only the open ones.
+                        // Open tables are listed for anyone; hidden ones are only counted.
                         ClientMessage.ListLiveGames -> {
-                            val everyRoom = appVersion >= ASK_TO_JOIN_APP
+                            val every = registry.all().mapNotNull { h -> h.lock.withLock { h.room.liveGame(true, h.ref) } }
                             trySend(
                                 ServerMessage.LiveGames(
-                                    registry.all()
-                                        .mapNotNull { h -> h.lock.withLock { h.room.liveGame(everyRoom, h.ref) } }
-                                        .sortedWith(compareByDescending<com.teera.core.LiveGame> { it.open }.thenByDescending { it.started })
-                                        .take(50),
+                                    every.filter { it.open }.sortedByDescending { it.started }.take(50),
+                                    hidden = every.count { !it.open },
                                 ),
                             )
                         }
@@ -696,6 +732,8 @@ private suspend fun publish(holder: RoomRegistry.Holder, output: Room.Output, re
         for ((target, session) in holder.sessions) {
             room.viewFor(target)?.let { session.trySend(ServerMessage.GameUpdate(it)) }
         }
+        // The bots in a room of friends answer the table as they do on a phone's own table.
+        for ((target, message) in room.botBanter().direct) holder.sessions[target]?.trySend(message)
     }
     if (room.game?.phase == Phase.MATCH_OVER) holder.lastActivity = System.currentTimeMillis()
 }

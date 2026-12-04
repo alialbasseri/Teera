@@ -47,6 +47,10 @@ class RoomRegistry(
         @Volatile
         var matchId: String? = null
 
+        /** When the café around this table next makes a sound (CafeScript); 0 until a match is on. */
+        @Volatile
+        var nextCafeAt: Long = 0L
+
         /** Bot moves are spaced out so the table reads at human speed. */
         @Volatile
         var nextBotMoveAt: Long = 0L

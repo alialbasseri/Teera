@@ -68,7 +68,7 @@ fun MenuScreen(
     onHost: () -> Unit,
     onJoin: (String) -> Unit,
     /** A game against bots, at the level picked. */
-    onSolo: (com.teera.core.Difficulty) -> Unit,
+    onSolo: (com.teera.core.Difficulty, com.teera.core.Rules) -> Unit,
     connecting: Boolean,
     onHostWifi: () -> Unit = {},
     wifiTables: List<WifiTable> = emptyList(),
@@ -296,10 +296,12 @@ fun MenuScreen(
     }
 
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
+    // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
+    if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = onNameChange)
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
         LevelDialog(
-            onPick = { level -> pickingLevel = false; onSolo(level) },
+            onPick = { level, rules -> pickingLevel = false; onSolo(level, rules) },
             onClose = { pickingLevel = false },
         )
     }
@@ -457,9 +459,17 @@ private fun CreditLine(lead: String, name: String, open: () -> Unit) {
 
 /** How hard the bots play: picked before each game against them. */
 @Composable
-private fun LevelDialog(onPick: (com.teera.core.Difficulty) -> Unit, onClose: () -> Unit) {
+private fun LevelDialog(onPick: (com.teera.core.Difficulty, com.teera.core.Rules) -> Unit, onClose: () -> Unit) {
+    var target by remember { mutableStateOf(com.teera.core.Rules.DEFAULT.target) }
+    var teera by remember { mutableStateOf(1) }
+    val rules = com.teera.core.Rules.DEFAULT.copy(target = target, teeraLimit = teera)
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
         Plaque {
+            Text("المباراة لـ", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
+            ChoiceRow(listOf(151, 201, 251, 301), target, { it.toString() }, "target") { target = it }
+            Text("الطيرة", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
+            ChoiceRow(com.teera.core.Rules.TEERA_LIMITS, teera, ::teeraWord, "teera") { teera = it }
+            Spacer(Modifier.height(6.dp))
             Text("شگد تريدها صعبة؟", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
             listOf(
                 Triple(com.teera.core.Difficulty.EASY, "سهل", "البوت يلعب على البركة، زين للتعلّم"),
@@ -468,13 +478,68 @@ private fun LevelDialog(onPick: (com.teera.core.Difficulty) -> Unit, onClose: ()
             ).forEach { (level, name, line) ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     if (level == com.teera.core.Difficulty.NORMAL) {
-                        GoldButton(name, { onPick(level) }, Modifier.testTag("level-${level.name}"))
+                        GoldButton(name, { onPick(level, rules) }, Modifier.testTag("level-${level.name}"))
                     } else {
-                        BrassButton(name, { onPick(level) }, modifier = Modifier.fillMaxWidth().testTag("level-${level.name}"))
+                        BrassButton(name, { onPick(level, rules) }, modifier = Modifier.fillMaxWidth().testTag("level-${level.name}"))
                     }
                     Text(line, color = Felt.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 2.dp))
                 }
             }
+        }
+    }
+}
+
+/** A row of small choices, the chosen one lit. */
+@Composable
+private fun <T> ChoiceRow(options: List<T>, chosen: T, label: (T) -> String, tag: String, onChoose: (T) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+        options.forEach { option ->
+            val lit = option == chosen
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (lit) Felt.Brass else Color(0x99120B05))
+                    .border(1.dp, Felt.Brass.copy(alpha = if (lit) 0.9f else 0.5f), RoundedCornerShape(10.dp))
+                    .clickable { onChoose(option) }
+                    .padding(horizontal = 12.dp, vertical = 5.dp)
+                    .testTag("$tag-$option"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label(option), color = if (lit) Felt.Ink else Felt.Parchment, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+/** A name the table cannot call anybody by: empty, or the one the app starts with. */
+internal fun needsName(name: String): Boolean = name.trim().let { it.length < 2 || it.equals("Player", ignoreCase = true) || it == "لاعب" }
+
+/** Asks for a name before anything else; it cannot be put off. */
+@Composable
+private fun NameDialog(onName: (String) -> Unit) {
+    var typed by remember { mutableStateOf("") }
+    val ok = !needsName(typed)
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = {},
+        properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+    ) {
+        Plaque {
+            Text("شنو اسمك؟", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "حتى جماعتك يعرفونك بالطاولة وبالترتيب",
+                color = Felt.Parchment,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            OutlinedTextField(
+                value = typed,
+                onValueChange = { typed = it.take(16) },
+                label = { Text("اسمك") },
+                singleLine = true,
+                colors = brassField(),
+                modifier = Modifier.fillMaxWidth().testTag("name-first"),
+            )
+            GoldButton(if (ok) "يلا" else "اكتب اسمك", { if (ok) onName(typed.trim()) }, Modifier.testTag("name-ok"))
         }
     }
 }

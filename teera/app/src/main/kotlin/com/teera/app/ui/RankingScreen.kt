@@ -137,7 +137,10 @@ fun RankingScreen(
                             names = listOf(player.name),
                             mine = player.playerId == myId,
                             big = "${player.rating}",
-                            small = "${player.matches} مباراة · ${player.wins} فوز",
+                            small = "${player.matches} مباراة · ${player.wins} فوز" +
+                                if (player.matches < com.teera.core.Ranking.MIN_MATCHES) {
+                                    " · باقيله ${com.teera.core.Ranking.MIN_MATCHES - player.matches} حتى يدخل الترتيب"
+                                } else "",
                         )
                     }
                 } else {

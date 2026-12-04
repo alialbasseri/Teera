@@ -1,6 +1,8 @@
 package com.teera.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -235,15 +237,28 @@ internal object Pictures {
 object FullScreen {
     const val supported = true
 
-    /** The game's window, once it is open. */
-    var state: androidx.compose.ui.window.WindowState? = null
+    /**
+     * Whether the game fills the screen. Windows keeps a window's frame even in full
+     * screen, so the window is opened afresh without its frame (Main.kt) when this is on.
+     */
+    var on by androidx.compose.runtime.mutableStateOf(false)
 
     fun toggle() {
-        val window = state ?: return
-        window.placement = if (window.placement == androidx.compose.ui.window.WindowPlacement.Fullscreen) {
-            androidx.compose.ui.window.WindowPlacement.Maximized
-        } else {
-            androidx.compose.ui.window.WindowPlacement.Fullscreen
-        }
+        on = !on
     }
 }
+
+/** A computer's own power settings decide when its screen sleeps. */
+@Composable
+fun KeepScreenOn() = Unit
+
+/** The computer's system, for the developer's numbers. */
+fun deviceName(): String = "${System.getProperty("os.name")} ${System.getProperty("os.version")}".trim()
+
+/** The ad's frames (ui/AdOverlay.kt), read from the app once it is shown; null while loading. */
+@Composable
+fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteArray?>(null) {
+    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching { FullScreen::class.java.getResourceAsStream("/ad/ad_frames.bin")?.use { it.readBytes() } }.getOrNull()
+    }
+}.value

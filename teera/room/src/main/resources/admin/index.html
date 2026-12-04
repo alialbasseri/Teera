@@ -84,6 +84,9 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
   .charts{grid-template-columns:2fr 1fr}
   .charts .wide{grid-column:1/-1}
 }
+  .periods { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .periods .btn.on { background: #d9b166; color: #1b120a; }
+  .periods .range input { background: #1b120a; color: #f3e6c8; border: 1px solid #6b5230; border-radius: 8px; padding: 4px 6px; }
 </style>
 </head>
 <body>
@@ -109,6 +112,18 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
   <div class="grid" id="nowCards"></div>
   <h2>اليوم</h2>
   <div class="grid" id="todayCards"></div>
+  <h2>فترة تختارها</h2>
+  <div class="periods">
+    <button class="btn" data-period="yesterday">البارحة</button>
+    <button class="btn" data-period="week">هذا الأسبوع</button>
+    <button class="btn" data-period="7">آخر 7 أيام</button>
+    <button class="btn" data-period="month">هذا الشهر</button>
+    <button class="btn" data-period="30">آخر 30 يوم</button>
+    <button class="btn" data-period="90">آخر 90 يوم</button>
+    <span class="range">من <input type="date" id="periodFrom"> لـ <input type="date" id="periodTo"></span>
+  </div>
+  <div class="grid" id="periodCards"></div>
+  <p class="note" id="periodNote"></p>
   <h2>آخر أسبوعين</h2>
   <div class="charts">
     <div class="card wide"><div class="chartbox"><canvas id="daysChart"></canvas></div></div>
@@ -184,6 +199,7 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
 <div class="toast" id="toast"></div>
 
 <script>
+
     /** A build as the server books it: 10000+n iPhone, 20000+n Windows, 30000+n web, else Android. */
     function build(n) {
       return n >= 30000 ? "ويب " + (n - 30000) : n >= 20000 ? "Windows " + (n - 20000) : n >= 10000 ? "iPhone " + (n - 10000) : "Android " + n;
@@ -197,6 +213,45 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
   var nf = new Intl.NumberFormat("ar-IQ-u-nu-latn");
   var n = function (v) { return nf.format(v || 0); };
   var hours = function (m) { return m < 60 ? n(m) + " د" : (m / 60).toFixed(1) + " س"; };
+  // -- any period, added up from the days the server sends (up to 90, Baghdad's calendar) --
+  var allDays = [];
+  var period = "week";
+  function isoDay(d) { return d.toISOString().slice(0, 10); }
+  function periodRange() {
+    var today = allDays.length ? allDays[allDays.length - 1].day : isoDay(new Date());
+    var t = new Date(today + "T12:00:00Z");
+    function back(n) { var d = new Date(t); d.setUTCDate(d.getUTCDate() - n); return isoDay(d); }
+    if (period === "yesterday") return [back(1), back(1), "البارحة"];
+    // The week starts on Saturday, as it does in Iraq.
+    if (period === "week") return [back((t.getUTCDay() + 1) % 7), today, "هذا الأسبوع"];
+    if (period === "month") return [today.slice(0, 8) + "01", today, "هذا الشهر"];
+    if (period === "custom") return [$("periodFrom").value || today, $("periodTo").value || today, "الفترة اللي اخترتها"];
+    return [back(+period - 1), today, "آخر " + period + " يوم"];
+  }
+  function drawPeriod() {
+    if (!$("periodCards")) return;
+    var r = periodRange(), from = r[0], to = r[1];
+    var sel = allDays.filter(function (d) { return d.day >= from && d.day <= to; });
+    var sum = function (k) { return sel.reduce(function (a, d) { return a + (d[k] || 0); }, 0); };
+    var days = Math.max(1, sel.length);
+    $("periodCards").innerHTML =
+      card(n(sum("matches")), "مباريات") + card(n(sum("games")), "گيمات") + card(hours(sum("minutes")), "وقت اللعب") +
+      card(n(sum("newPlayers")), "لاعبين جدد") +
+      card(n(Math.round(sum("opened") / days)), "يفتحون باليوم", "بالمعدل") +
+      card(n(Math.round(sum("played") / days)), "يلعبون باليوم", "بالمعدل") +
+      card(n(Math.max.apply(null, sel.map(function (d) { return d.opened; }).concat([0]))), "أعلى يوم فتحوا");
+    $("periodNote").textContent = r[2] + ": من " + from + " لـ " + to + " · " + sel.length + " يوم";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-period]"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-period") === period);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var p = e.target && e.target.getAttribute && e.target.getAttribute("data-period");
+    if (p) { period = p; drawPeriod(); }
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target && (e.target.id === "periodFrom" || e.target.id === "periodTo")) { period = "custom"; drawPeriod(); }
+  });
   var ago = function (ms) {
     var s = Math.max(0, (Date.now() - ms) / 1000);
     if (s < 90) return "هسه";
@@ -265,7 +320,9 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
       card(n(s.totalPlayers), "لاعب") + card(n(s.totalMatches), "مباراة") + card(n(s.totalGames), "گيم") +
       card(n(s.averageMatchMinutes) + " د", "معدل المباراة") + card(n(s.reachable), "توصلهم الإشعارات") + card(n(s.tournaments), "بطولة");
 
-    var days = s.days || [];
+    allDays = s.days || [];
+    drawPeriod();
+    var days = allDays.slice(-14);
     chart("daysChart", {
       type: "bar",
       data: {
@@ -364,7 +421,8 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
         var tags = [
           p.banned ? '<span class="tag red">محظور' + (p.banReason ? ": " + esc(p.banReason) : "") + '</span>' : "",
           p.reachable ? '<span class="tag blue">إشعارات</span>' : "",
-          (p.appVersion ? '<span class="tag' + (p.appVersion >= 10000 ? ' blue' : '') + '">' + build(p.appVersion) + '</span>' : '<span class="tag">قديمة</span>')
+          (p.appVersion ? '<span class="tag' + (p.appVersion >= 10000 ? ' blue' : '') + '">' + build(p.appVersion) + '</span>' : '<span class="tag">قديمة</span>') +
+          (p.device ? ' <span class="tag" dir="ltr">' + esc(p.device) + '</span>' : "")
         ].join(" ");
         var action = p.banned
           ? '<button class="btn" data-unban="' + esc(p.id) + '">شيل الحظر</button>'
@@ -409,7 +467,7 @@ th{color:var(--muted);font-weight:normal;font-size:12px}
     $("feedList").innerHTML = shown.length ? shown.map(function (f) {
       var kind = f.kind === "idea" ? '<span class="tag green">اقتراح</span>' : '<span class="tag red">مشكلة</span>';
       return '<div class="item' + (f.done ? " done" : "") + '"><div class="row">' + kind + '<span class="t">' + esc(f.name) + '</span>' +
-        '<span class="m">' + ago(f.atEpochMs) + (f.appVersion ? " · " + build(f.appVersion) : "") + (f.roomCode ? ' · غرفة <span dir="ltr">' + esc(f.roomCode) + '</span>' : "") + '</span>' +
+        '<span class="m">' + ago(f.atEpochMs) + (f.appVersion ? " · " + build(f.appVersion) : "") + (f.device ? ' · <span dir="ltr">' + esc(f.device) + '</span>' : "") + (f.roomCode ? ' · غرفة <span dir="ltr">' + esc(f.roomCode) + '</span>' : "") + '</span>' +
         '<span class="spacer"></span>' +
         (f.done ? '<button class="btn" data-undone="' + f.id + '">رجّعها</button>' : '<button class="btn gold" data-done="' + f.id + '">تم ✓</button>') +
         '<button class="btn red" data-del="' + f.id + '">احذف</button></div>' +

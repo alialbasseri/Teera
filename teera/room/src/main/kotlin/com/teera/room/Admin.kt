@@ -18,6 +18,8 @@ data class FeedbackItem(
     val done: Boolean = false,
     /** A picture came with it; the page fetches it separately. */
     val hasImage: Boolean = false,
+    /** The device it was sent from. */
+    val device: String = "",
 )
 
 /** A player as the developer's page lists them. */
@@ -33,6 +35,7 @@ data class PlayerRow(
     val banned: Boolean,
     val banReason: String = "",
     val reachable: Boolean = false,
+    val device: String = "",
 )
 
 /** A room as the developer's page shows it, live. */

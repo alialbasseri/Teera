@@ -93,6 +93,10 @@ data class UiState(
     val matchLoading: Boolean = false,
     /** Games being played that their players let anyone watch. */
     val liveGames: List<com.teera.core.LiveGame> = emptyList(),
+    /** Tables being played but kept out of the list by their players. */
+    val liveHidden: Int = 0,
+    /** The ad between games is up (ui/AdOverlay.kt). */
+    val adShowing: Boolean = false,
     /** Rooms this phone asked to come into from the list, by ref, still waiting. */
     val askedRooms: Set<String> = emptySet(),
     /** People asking to come into this room, for somebody here to answer. */
@@ -215,6 +219,30 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private var lastView: PlayerView? = null
 
     private var yawn: Job? = null
+
+    /** Games ended since the ad last showed. */
+    private var gamesSinceAd = 0
+
+    /**
+     * The ad shows as a game ends, every [com.teera.app.ui.AD_EVERY_GAMES] games, and never
+     * keeps a player from their turn: it closes if the next game comes to them.
+     */
+    private fun adBetweenGames(before: PlayerView?, view: PlayerView) {
+        if (_state.value.adShowing && view.isYourMove) {
+            _state.update { it.copy(adShowing = false) }
+            return
+        }
+        val ended = view.phase == com.teera.core.Phase.GAME_OVER || view.phase == com.teera.core.Phase.MATCH_OVER
+        val wasEnded = before?.let { it.gameNumber == view.gameNumber && (it.phase == com.teera.core.Phase.GAME_OVER || it.phase == com.teera.core.Phase.MATCH_OVER) } == true
+        if (!ended || wasEnded || view.spectating || testMode()) return
+        gamesSinceAd++
+        if (gamesSinceAd >= com.teera.app.ui.AD_EVERY_GAMES) {
+            gamesSinceAd = 0
+            _state.update { it.copy(adShowing = true) }
+        }
+    }
+
+    fun adDone() = _state.update { it.copy(adShowing = false) }
 
     /**
      * Somebody yawns when the table has waited a long while on one player. Only the wait
@@ -371,8 +399,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     /** A table against bots, refereed in this process. */
-    fun playOffline(difficulty: Difficulty = Difficulty.NORMAL) {
-        val rules = _state.value.draftRules
+    fun playOffline(difficulty: Difficulty = Difficulty.NORMAL, rules: Rules = _state.value.draftRules) {
         attach(LocalGameClient(scope, playerId, _state.value.playerName, rules, avatar = _state.value.avatar))
         _state.update { it.copy(offline = true, connecting = false) }
         // The developer's page counts who is playing the bots; nothing about the game is sent.
@@ -472,6 +499,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 if (!repeat) {
                     _reactions.tryEmit(react(before, message.view))
                     yawnIfSlow(message.view)
+                    adBetweenGames(before, message.view)
                     explainDeal(before, message.view)?.let { text -> _state.update { it.copy(notice = text) } }
                 }
                 // Everybody at the table hears when their game goes on or off the list.
@@ -540,7 +568,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.UpdateAvailable -> offerUpdate(message)
 
-            is ServerMessage.LiveGames -> _state.update { it.copy(liveGames = message.games) }
+            is ServerMessage.CafeSound -> _reactions.tryEmit(com.teera.app.sound.Reaction(cafe = listOf(message.name)))
+
+            is ServerMessage.LiveGames -> _state.update { it.copy(liveGames = message.games, liveHidden = message.hidden) }
 
             is ServerMessage.LeaderboardIs, is ServerMessage.MatchIs, is ServerMessage.TournamentIs -> onPresence(message)
 
@@ -858,7 +888,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 else it.copy(invite = message)
             }
             is ServerMessage.UpdateAvailable -> offerUpdate(message)
-            is ServerMessage.LiveGames -> _state.update { it.copy(liveGames = message.games) }
+            is ServerMessage.LiveGames -> _state.update { it.copy(liveGames = message.games, liveHidden = message.hidden) }
             is ServerMessage.LeaderboardIs -> _state.update {
                 it.copy(leaderboard = message.board ?: it.leaderboard, leaderboardLoading = false, recordKept = message.board != null)
             }

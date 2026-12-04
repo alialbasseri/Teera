@@ -23,6 +23,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -125,6 +126,8 @@ data class SoundSettings(
     /** The café around the table (الهوسة). */
     val cafeOn: Boolean = true,
     val onCafe: (Boolean) -> Unit = {},
+    /** The ad's sound, on and off with it. */
+    val onAd: (Boolean) -> Unit = {},
 )
 
 /**
@@ -136,6 +139,9 @@ data class SoundSettings(
 @Composable
 fun TableScreen(
     view: PlayerView,
+    /** The ad between games is showing (AdOverlay); [onAdDone] when it ends or is skipped. */
+    ad: Boolean = false,
+    onAdDone: () -> Unit = {},
     onMove: (Move) -> Unit,
     onNextGame: () -> Unit,
     /** After the match: the whole table back to the room's lobby for another. */
@@ -168,7 +174,7 @@ fun TableScreen(
     onFeedback: ((kind: String, text: String, image: com.teera.app.Picture?) -> Unit)? = null,
     onLock: ((Boolean) -> Unit)? = null,
     /** Blocking, kept on this phone: who is blocked, and blocking or unblocking somebody. */
-    blocked: Set<String> = emptySet(),
+    blocked: Map<String, String> = emptyMap(),
     onBlock: ((id: String, name: String, block: Boolean) -> Unit)? = null,
     /** "ناخذ خاوة" on the other team; null where there is nobody to vote (bots). */
     onRaiseAlert: (() -> Unit)? = null,
@@ -227,6 +233,16 @@ fun TableScreen(
     var scoresOpen by remember { mutableStateOf(false) }
     var feedbackOpen by remember { mutableStateOf(false) }
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
+    if (ad) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = {},
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+            ),
+        ) { AdOverlay(onDone = onAdDone, audio = sound.onAd) }
+    }
 
     // The game ends with a moment, and only then the sums.
     val over = view.phase == Phase.GAME_OVER || view.phase == Phase.MATCH_OVER
@@ -241,6 +257,8 @@ fun TableScreen(
 
     // The phone's back gesture is easy to make by accident: ask, as the menu's button does.
     com.teera.app.BackPress(enabled = !over && !view.spectating) { confirmLeave = true }
+    // The screen stays lit at the table: waiting on the others is part of the game.
+    com.teera.app.KeepScreenOn()
 
     // A stand-in plays somebody else's chair; they can hand it back.
     val standingIn = !view.spectating && view.seatInfo(view.yourSeat)?.standIn != null
@@ -279,6 +297,10 @@ fun TableScreen(
             onBlock?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let {
                 MenuOption("احظر واحد…") { picking = PeopleAction.BLOCK }
             },
+            // Everybody this phone has blocked, here or not, can be let back in from the table.
+            onBlock?.takeIf { blocked.isNotEmpty() }?.let {
+                MenuOption("شيل الحظر عن واحد…") { picking = PeopleAction.UNBLOCK }
+            },
             onListed?.takeIf { !view.spectating && onChat != null }?.let { set ->
                 MenuOption(if (view.listed) "لعبتنا تبين للكل" else "خلي لعبتنا تبين للكل", lit = view.listed) { set(!view.listed) }
             },
@@ -298,17 +320,19 @@ fun TableScreen(
         val speaking = talk?.speaking.orEmpty()
         fun seatAt(offset: Int) = (view.yourSeat + offset) % 4
         @Composable
-        fun Seated(offset: Int, side: Side, modifier: Modifier = Modifier) {
+        fun Seated(offset: Int, side: Side, modifier: Modifier = Modifier, beside: @Composable BoxScope.() -> Unit = {}) {
             val seat = seatAt(offset)
             Box(modifier, contentAlignment = Alignment.Center) {
                 SeatAtTable(view, seat, side, speaking = seat in speaking, avatar = { size -> avatarFor(seat, size) })
+                beside()
             }
         }
         Seated(2, Side.TOP, Modifier.fillMaxWidth())
         if (view.spectators.isNotEmpty()) Watchers(view, speaking)
 
         Row(Modifier.weight(1f).fillMaxWidth()) {
-        Seated(1, Side.RIGHT, Modifier.fillMaxHeight())
+        // Tea and coffee stand on the wood either side of the table, clear of the bones.
+        Seated(1, Side.RIGHT, Modifier.fillMaxHeight()) { TeaGlass(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)) }
         Box(Modifier.weight(1f).fillMaxHeight()) {
             BoardView(
                 board = view.board,
@@ -344,7 +368,7 @@ fun TableScreen(
             }
 
         }
-        Seated(3, Side.LEFT, Modifier.fillMaxHeight())
+        Seated(3, Side.LEFT, Modifier.fillMaxHeight()) { CoffeeCup(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)) }
         }
 
         Hand(
@@ -365,7 +389,18 @@ fun TableScreen(
         SwapPicker(view.seats, view.spectators, onSwap = { a, b -> onSwap?.invoke(a, b) }, onClose = { picking = null })
     }
 
-    picking?.takeIf { it != PeopleAction.SWAP }?.let { action ->
+    if (picking == PeopleAction.UNBLOCK) {
+        PeopleDialog(
+            title = "شيل الحظر عن منو؟",
+            note = "يرجعلك صوته وكتابته وعزايمه.",
+            people = blocked.entries.map { it.key to it.value },
+            label = { "شيل الحظر" },
+            onPick = { id, name -> onBlock?.invoke(id, name, false); picking = null },
+            onClose = { picking = null },
+        )
+    }
+
+    picking?.takeIf { it != PeopleAction.SWAP && it != PeopleAction.UNBLOCK }?.let { action ->
         PeopleDialog(
             title = if (action == PeopleAction.KICK) "طلّع منو؟" else "احظر منو؟",
             note = if (action == PeopleAction.KICK) "يطلع من الغرفة وما يرجع إلا بعزيمة. إذا جان يلعب، يكمل بوت بكرسيه."
@@ -740,6 +775,7 @@ private fun Emote.words(): String = when (this) {
     Emote.MUKHRIJ -> "مخرج جيبلي النعال"
     Emote.LAW_ATEEQ -> "لو اطيق اقوم دقوم"
     Emote.AFYA -> "عفية!"
+    Emote.MAQAMAT -> "وحّد المقامات"
     else -> ""
 }
 
@@ -897,7 +933,7 @@ private fun Prompt(
         when {
             view.phase == Phase.TEERA_OFFER && view.isYourMove -> Panel {
                 Text(
-                    when (view.handPips) { 0 -> "تقدر تطير بصفر"; 1 -> "تقدر تطير بواحد"; else -> "تقدر تطير باثنين" },
+                    if (view.handPips == 0) "تقدر تطير بصفر" else "تقدر تطير ${teeraWord(view.handPips)}",
                     color = Felt.Brass,
                     style = MaterialTheme.typography.titleLarge,
                 )
@@ -1564,7 +1600,7 @@ private fun TargetVotePanel(view: PlayerView, vote: com.teera.core.TargetVote, o
     }
 }
 
-private enum class PeopleAction { KICK, BLOCK, SWAP }
+private enum class PeopleAction { KICK, BLOCK, UNBLOCK, SWAP }
 
 /** The other people here, players and watchers, by id and name; no bots. */
 internal fun PlayerView.others(myId: String): List<Pair<String, String>> =
@@ -1672,6 +1708,7 @@ private fun Emote.label(): String = when (this) {
     Emote.MUKHRIJ -> "مخرج جيبلي النعال"
     Emote.LAW_ATEEQ -> "لو اطيق اقوم دقوم"
     Emote.AFYA -> "عفية"
+    Emote.MAQAMAT -> "وحّد المقامات"
     else -> ""
 }
 
@@ -1930,8 +1967,17 @@ internal fun PlayerView.openChairs(): List<Int> = (0 until 4).filter { seat ->
 internal fun PlayerView.seatName(seat: Int): String {
     val info = seatInfo(seat)
     return when {
+        // Somebody playing the chair for a bot or a dropped player: it is them the table sees.
+        info?.standIn?.isNotBlank() == true -> info.standIn!!.trim()
         info == null || info.name.isBlank() -> "لاعب"
         info.isBot -> "البوت"
         else -> info.name.trim()
     }
+}
+
+/** How a teera of [spots] is said: بواحد، باثنين، بثلاثة. */
+internal fun teeraWord(spots: Int): String = when (spots) {
+    1 -> "بواحد"
+    2 -> "باثنين"
+    else -> "بثلاثة"
 }

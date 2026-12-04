@@ -86,12 +86,19 @@ fun BoardView(
 
     // A laid tile travels from the hand that played it, turning as it lands.
     val flight = remember { Animatable(1f) }
+    // Then it lands: the table takes the knock (harder for a double, slapped down as they
+    // are), and dust puffs from under the tile.
+    val impact = remember { Animatable(1f) }
     LaunchedEffect(arrival, board.size) {
         if (arrival != null) {
             flight.snapTo(0f)
+            impact.snapTo(1f)
             flight.animateTo(1f, tween(440, easing = FastOutSlowInEasing))
+            impact.snapTo(0f)
+            impact.animateTo(1f, tween(IMPACT_MS, easing = androidx.compose.animation.core.LinearEasing))
         }
     }
+    val knock = if (arrival?.domino?.isDouble == true) 2.2f else 1f
 
     // Two fingers pinch the table closer, as with a photo, when a long game has made the
     // bones small; they also slide it about while it is close. One finger stays for play.
@@ -168,10 +175,14 @@ fun BoardView(
                 .fillMaxSize()
                 .graphicsLayer {
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
-                    scaleX = zoom
-                    scaleY = zoom
-                    translationX = pan.x
-                    translationY = pan.y
+                    // The knock: a quick shudder that dies away, and a breath of give in the felt.
+                    val k = impact.value
+                    val shake = if (k < 1f) kotlin.math.sin(k * kotlin.math.PI.toFloat() * 7f) * (1f - k) * 3.2f * knock * density.density else 0f
+                    val give = if (k < 1f) 1f - 0.012f * knock * kotlin.math.sin(k * kotlin.math.PI.toFloat()) else 1f
+                    scaleX = zoom * give
+                    scaleY = zoom * give
+                    translationX = pan.x + shake
+                    translationY = pan.y + shake * 0.45f
                 },
         ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -228,6 +239,29 @@ fun BoardView(
                     // Lifted while it travels, so it reads as in the hand and then down.
                     scale = 1f + 0.28f * (1f - t),
                 )
+            }
+
+            // Dust from under the tile just laid: a ring that spreads and fades, and specks.
+            val landed = arriving
+            val k = impact.value
+            if (landed != null && k < 1f) {
+                val at = frame.pointOf(landed.centreX, landed.centreY)
+                val reach = BoardLayout.TILE_LENGTH * frame.unit * (0.55f + 0.6f * k) * (if (knock > 1f) 1.25f else 1f)
+                drawCircle(
+                    color = androidx.compose.ui.graphics.Color(0xFFF3E6C8).copy(alpha = 0.32f * (1f - k)),
+                    radius = reach,
+                    center = at,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f * (1f - k) + 0.5f),
+                )
+                repeat(DUST_SPECKS) { i ->
+                    val angle = (i * 360f / DUST_SPECKS + landed.centreX * 37f) * (kotlin.math.PI.toFloat() / 180f)
+                    val r = reach * (0.55f + 0.5f * ((i * 7) % 5) / 5f)
+                    drawCircle(
+                        color = androidx.compose.ui.graphics.Color(0xFFE8DCC0).copy(alpha = 0.55f * (1f - k)),
+                        radius = (2.2f + (i % 3)) * (1f - 0.5f * k) * density.density,
+                        center = Offset(at.x + kotlin.math.cos(angle) * r, at.y + kotlin.math.sin(angle) * r - 6f * k * density.density),
+                    )
+                }
             }
         }
 
@@ -383,3 +417,9 @@ enum class SeatSpot {
 
 /** A tile that has just gone down, and where it came from. */
 data class Arrival(val domino: com.teera.core.Domino, val from: SeatSpot)
+
+/** How long the table takes the knock of a tile landing. */
+private const val IMPACT_MS = 380
+
+/** Specks of dust thrown up round a tile as it lands. */
+private const val DUST_SPECKS = 10

@@ -29,7 +29,7 @@ data class Rules(
     val games: Int = 0,
     /**
      * Rule 20: a hand left weighing this much or less may fly. 1 is the house rule
-     * (طيرة بواحد); a table may agree on 2 before the deal (طيرة باثنين).
+     * (طيرة بواحد); a table may agree on 2 or 3 before the deal (طيرة باثنين، بثلاثة).
      */
     val teeraLimit: Int = 1,
 ) {
@@ -40,7 +40,7 @@ data class Rules(
         if (target < 1) add("target must be a positive score")
         if (alertsPerPenalty < 1) add("alertsPerPenalty must be at least 1")
         if (games !in 0..50) add("games must be between 0 and 50")
-        if (teeraLimit !in TEERA_LIMITS) add("teeraLimit must be 1 or 2")
+        if (teeraLimit !in TEERA_LIMITS) add("teeraLimit must be 1, 2 or 3")
     }
 
     companion object {
@@ -48,7 +48,7 @@ data class Rules(
         val TARGETS = listOf(201, 251)
 
         /** How light a hand may fly: with one spot, or with two. */
-        val TEERA_LIMITS = listOf(1, 2)
+        val TEERA_LIMITS = listOf(1, 2, 3)
 
         /** The other way to play a match: a set number of games. */
         const val GAMES = 10

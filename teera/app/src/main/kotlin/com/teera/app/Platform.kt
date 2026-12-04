@@ -190,3 +190,31 @@ object FullScreen {
     const val supported = false
     fun toggle() = Unit
 }
+
+/** The screen stays lit while this is shown (the table): a turn can take a while to come round. */
+@Composable
+fun KeepScreenOn() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+}
+
+/** This phone's make, model and Android version, for the developer's numbers. */
+fun deviceName(): String = runCatching {
+    val make = android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+    val model = android.os.Build.MODEL.removePrefix(android.os.Build.MANUFACTURER).trim()
+    "$make $model · Android ${android.os.Build.VERSION.RELEASE}"
+}.getOrDefault("Android")
+
+/** The ad's frames (ui/AdOverlay.kt), read from the app once it is shown; null while loading. */
+@Composable
+fun rememberAdFrames(): ByteArray? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return androidx.compose.runtime.produceState<ByteArray?>(null) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { context.resources.openRawResource(R.raw.ad_frames).use { it.readBytes() } }.getOrNull()
+        }
+    }.value
+}

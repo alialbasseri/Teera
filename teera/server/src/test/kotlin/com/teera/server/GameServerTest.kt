@@ -341,17 +341,27 @@ class RoomLinkTest {
     }
 
     @Test
-    fun `the iPhone app is never offered the Android update nor turned away as old`() = testApplication {
+    fun `the iPhone app is offered its own update, never the Android one, and never turned away`() = testApplication {
         application { gameServer() }
         val ws = createClient { install(WebSockets) }
         val phone = ws.webSocketSession("/ws")
         phone.say(ClientMessage.Hello("Ali", playerId = "ali-ios", appVersion = 1, platform = "ios"))
         phone.await<ServerMessage.Welcome>()
+        val offer = phone.await<ServerMessage.UpdateAvailable>()
+        assertTrue(offer.url.endsWith("/ios") && !offer.url.endsWith(".apk"), "sent to the iPhone page: ${offer.url}")
+        assertEquals(com.teera.room.LATEST_IOS_BUILD, offer.versionCode)
+        // Still let in: the room comes straight back, no "your version is old".
         phone.say(ClientMessage.CreateRoom(Rules.DEFAULT))
-        // The room comes straight back: no "your version is old", no APK to download.
+        phone.await<ServerMessage.RoomUpdate>()
+
+        // An iPhone on the newest build hears nothing about updates.
+        val current = ws.webSocketSession("/ws")
+        current.say(ClientMessage.Hello("Sara", playerId = "sara-ios", appVersion = com.teera.room.LATEST_IOS_BUILD, platform = "ios"))
+        current.await<ServerMessage.Welcome>()
+        current.say(ClientMessage.CreateRoom(Rules.DEFAULT))
         val first = withTimeout(10_000) {
             while (true) {
-                val frame = phone.incoming.receive() as? Frame.Text ?: continue
+                val frame = current.incoming.receive() as? Frame.Text ?: continue
                 val message = Protocol.decodeServer(frame.readText())
                 if (message !is ServerMessage.Pong) return@withTimeout message
             }
@@ -392,7 +402,7 @@ class RoomLinkTest {
     }
 
     @Test
-    fun `a listed game shows to anybody asking, and they can come in and watch it`() = testApplication {
+    fun `a game shows to anybody asking unless its players hide it, and then it is only counted`() = testApplication {
         application { gameServer() }
         val ws = createClient { install(WebSockets) }
 
@@ -409,9 +419,13 @@ class RoomLinkTest {
         val passerBy = ws.webSocketSession("/ws")
         passerBy.say(ClientMessage.Hello("Hassan", appVersion = 99))
         passerBy.await<ServerMessage.Welcome>()
+
+        host.say(ClientMessage.SetListed(false))
+        host.await<ServerMessage.GameUpdate> { !it.view.listed }
         passerBy.say(ClientMessage.ListLiveGames)
-        val hidden = passerBy.await<ServerMessage.LiveGames>().games.single()
-        assertTrue(!hidden.open && hidden.code.isEmpty(), "not listed yet: shown, but only to ask into")
+        val hidden = passerBy.await<ServerMessage.LiveGames>()
+        assertTrue(hidden.games.isEmpty(), "a hidden game is not shown")
+        assertEquals(1, hidden.hidden, "only counted")
 
         host.say(ClientMessage.SetListed(true))
         host.await<ServerMessage.GameUpdate> { it.view.listed }
@@ -486,7 +500,7 @@ class RoomLinkTest {
     }
 
     @Test
-    fun `a room nobody listed shows by name without its code, and comes in on a yes`() = testApplication {
+    fun `a room waiting for players shows by its name and code, for anybody to come in`() = testApplication {
         application { gameServer() }
         val ws = createClient { install(WebSockets) }
         val ali = ws.webSocketSession("/ws")
@@ -496,30 +510,15 @@ class RoomLinkTest {
         ali.say(ClientMessage.RenameRoom("گعدة الجمعة"))
         assertEquals("گعدة الجمعة", ali.await<ServerMessage.RoomUpdate> { it.room.name == "گعدة الجمعة" }.room.name)
 
-        // An older app cannot ask, so it does not see the room at all.
-        val old = ws.webSocketSession("/ws")
-        old.say(ClientMessage.Hello("Omar", playerId = "omar", appVersion = 27))
-        old.say(ClientMessage.ListLiveGames)
-        assertTrue(old.await<ServerMessage.LiveGames>().games.isEmpty())
-
         val sara = ws.webSocketSession("/ws")
         sara.say(ClientMessage.Hello("Sara", playerId = "sara", appVersion = 99))
         sara.say(ClientMessage.ListLiveGames)
         val listed = sara.await<ServerMessage.LiveGames>().games.single()
         assertEquals("گعدة الجمعة", listed.name)
-        assertEquals("", listed.code, "the code is not given away")
-        assertTrue(!listed.open && !listed.started && listed.freeChairs == 3)
+        assertEquals(code, listed.code)
+        assertTrue(listed.open && !listed.started && listed.freeChairs == 3)
 
-        sara.say(ClientMessage.AskToJoin(listed.ref))
-        val asked = ali.await<ServerMessage.JoinAsked>()
-        assertEquals("sara" to "Sara", asked.playerId to asked.name)
-        ali.say(ClientMessage.AnswerJoin("sara", yes = true))
-        val answer = sara.await<ServerMessage.JoinAnswer>()
-        assertTrue(answer.yes)
-        assertEquals(code, answer.code)
-        assertEquals("Ali", answer.by)
-
-        sara.say(ClientMessage.JoinRoom(answer.code!!))
+        sara.say(ClientMessage.JoinRoom(listed.code))
         sara.await<ServerMessage.RoomUpdate> { it.room.seats.any { s -> s.name == "Sara" } }
     }
 

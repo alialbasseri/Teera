@@ -54,8 +54,8 @@ private fun pageSecure(): Boolean = js("location.protocol === 'https:'")
 
 object AppInfo {
     /** The web build number the server books (as 30000 + this). Up by one each release. */
-    const val VERSION_CODE = 2
-    const val VERSION_NAME = "1.9.0"
+    const val VERSION_CODE = 3
+    const val VERSION_NAME = "2.0.0"
 
     /**
      * The game's own server when the page comes from it (/play); the live one when it is
@@ -275,3 +275,35 @@ object FullScreen {
     const val supported = true
     fun toggle() = jsToggleFullScreen()
 }
+
+private fun jsWakeLock(): JsAny? = js(
+    "(() => { const h = { lock: null }; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { h.lock = l; }).catch(() => {}); } catch (e) {} return h; })()",
+)
+private fun jsWakeRelease(holder: JsAny): Unit = js("{ try { if (holder.lock) holder.lock.release(); } catch (e) {} }")
+
+/** The phone or computer keeps its screen lit while the table is shown, where the browser allows it. */
+@Composable
+fun KeepScreenOn() {
+    DisposableEffect(Unit) {
+        val holder = jsWakeLock()
+        onDispose { holder?.let(::jsWakeRelease) }
+    }
+}
+
+private fun jsUserAgent(): String = js("navigator.userAgent || ''")
+
+/** The browser and the system it runs on, for the developer's numbers. */
+fun deviceName(): String {
+    val agent = jsUserAgent()
+    val browser = listOf("Edg/" to "Edge", "OPR/" to "Opera", "Firefox/" to "Firefox", "CriOS/" to "Chrome", "Chrome/" to "Chrome", "Safari/" to "Safari")
+        .firstOrNull { agent.contains(it.first) }?.second ?: "متصفح"
+    val system = listOf("iPhone" to "iPhone", "iPad" to "iPad", "Android" to "Android", "Windows" to "Windows", "Mac OS" to "Mac", "Linux" to "Linux")
+        .firstOrNull { agent.contains(it.first) }?.second ?: ""
+    return "$browser · $system".trim(' ', '·')
+}
+
+/** The ad's frames (ui/AdOverlay.kt), fetched once it is shown; null while loading. */
+@Composable
+fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteArray?>(null) {
+    value = fetchBytes("ad/ad_frames.bin")
+}.value

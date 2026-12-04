@@ -13,6 +13,8 @@ data class Reaction(
     val cues: List<Cue> = emptyList(),
     val lines: List<Line> = emptyList(),
     val mood: Mood? = null,
+    /** A sound of the café the server sent to the whole table (CafeScript). */
+    val cafe: List<String> = emptyList(),
 )
 
 /**
@@ -105,6 +107,7 @@ fun react(emote: Emote): Reaction = when (emote) {
     Emote.MUKHRIJ -> Reaction(lines = listOf(Line("mukhrij", "مخرج جيبلي النعال")))
     Emote.LAW_ATEEQ -> Reaction(lines = listOf(Line("law_ateeq", "لو اطيق اقوم دقوم")))
     Emote.AFYA -> Reaction(lines = listOf(Line("afya", "عفية")))
+    Emote.MAQAMAT -> Reaction(lines = listOf(Line("maqamat", "وحّد المقامات")))
     // Faces are seen, not heard.
     Emote.FACE_JOY, Emote.FACE_ROFL, Emote.FACE_SMIRK, Emote.FACE_COOL, Emote.FACE_THINK, Emote.FACE_EYES,
     Emote.FACE_SCREAM, Emote.FACE_CRY, Emote.FACE_STEAM, Emote.FACE_CLAP, Emote.FACE_MUSCLE, Emote.FACE_FIRE,

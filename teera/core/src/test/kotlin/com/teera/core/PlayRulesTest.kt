@@ -173,9 +173,9 @@ class RescueTest {
         assertEquals(2, result.winnerSeat)
         assertTrue(after.handOf(2).isEmpty())
         assertEquals(-25, result.scored[0], "the X takes 25 off seat 2's team")
-        // Seat 1 holds 1|4, and seat 3 holds 4|4 and 5|5 plus the 4|6 just pushed on them:
-        // handing over your last tile wins the game and weighs the other team down with it.
-        assertEquals(5 + 8 + 10 + 10, result.scored[1])
+        // Seat 1 holds 1|4 and seat 3 holds 4|4 and 5|5. The 4|6 handed over never counts
+        // against seat 3: the game was won before they could lay it.
+        assertEquals(5 + 8 + 10, result.scored[1])
     }
 }
 
@@ -302,9 +302,10 @@ class EndingTest {
     }
 
     @Test
-    fun `the teera limit is one or two`() {
+    fun `the teera limit is one, two or three`() {
         assertTrue(Rules.DEFAULT.copy(teeraLimit = 2).validate().isEmpty())
-        assertTrue(Rules.DEFAULT.copy(teeraLimit = 3).validate().isNotEmpty())
+        assertTrue(Rules.DEFAULT.copy(teeraLimit = 3).validate().isEmpty())
+        assertTrue(Rules.DEFAULT.copy(teeraLimit = 4).validate().isNotEmpty())
     }
 
     @Test

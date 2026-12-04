@@ -137,7 +137,7 @@ class Screenshots {
     @Test
     fun menu() = shoot("menu") {
         MenuScreen(
-            "علي", {}, {}, {}, {}, connecting = false,
+            "علي", {}, {}, {}, { _, _ -> }, connecting = false,
             wifiTables = listOf(com.teera.app.net.WifiTable("سارة", "192.168.1.7", 8765, "KHAN")),
             hasInternetServer = true,
             lastRoom = "KHAN",
@@ -148,7 +148,7 @@ class Screenshots {
     @Test
     @Config(sdk = [34], qualifiers = "w360dp-h740dp-xxhdpi", fontScale = 1.3f)
     fun menuLargeText() = shoot("menu-large-text") {
-        MenuScreen("علي", {}, {}, {}, {}, connecting = false, lastRoom = "KHAN")
+        MenuScreen("علي", {}, {}, {}, { _, _ -> }, connecting = false, lastRoom = "KHAN")
     }
 
     private val sampleBoard = com.teera.core.Leaderboard(
@@ -261,14 +261,14 @@ class Screenshots {
     @Test
     @Config(sdk = [34], qualifiers = "w392dp-h780dp-xxhdpi")
     fun menuRejoin() = shoot("menu-rejoin") {
-        MenuScreen("علي", {}, {}, {}, {}, connecting = false, lastRoom = "QCNU", liveCount = 2, friendsOnline = 1)
+        MenuScreen("علي", {}, {}, {}, { _, _ -> }, connecting = false, lastRoom = "QCNU", liveCount = 2, friendsOnline = 1)
     }
 
     /** A short phone, text up a little, a room to go back to: still one screen, nothing scrolls. */
     @Test
     @Config(sdk = [34], qualifiers = "w360dp-h680dp-xxhdpi", fontScale = 1.15f)
     fun menuShortPhone() = shoot("menu-short-phone") {
-        MenuScreen("علي", {}, {}, {}, {}, connecting = false, lastRoom = "QCNU", liveCount = 2)
+        MenuScreen("علي", {}, {}, {}, { _, _ -> }, connecting = false, lastRoom = "QCNU", liveCount = 2)
     }
 
     /** A "ناخذ خاوة" being voted on, this player not having answered yet. */

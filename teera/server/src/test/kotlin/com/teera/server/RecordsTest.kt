@@ -202,7 +202,7 @@ class RecordsTest {
         assertEquals(1, stats.playedToday)
         assertTrue(stats.gamesToday > 0)
         assertEquals(mapOf(25 to 1, 22 to 1), stats.versions)
-        assertEquals(14, stats.days.size)
+        assertEquals(90, stats.days.size, "ninety days, so the page can add up any week or month")
     }
 
     @Test

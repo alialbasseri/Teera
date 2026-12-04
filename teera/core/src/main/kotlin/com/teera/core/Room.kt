@@ -233,8 +233,11 @@ class Room(
 
     // -- the list of games being played ------------------------------------------
 
-    /** Whether anyone may find this table in the list and watch it. Any one player may say so. */
-    var listed: Boolean = false
+    /**
+     * Whether anyone may find this table in the list and watch it: so by default, and any
+     * one player may hide it. A hidden table is only counted in the list, never shown.
+     */
+    var listed: Boolean = true
         private set
 
     fun setListed(playerId: String, listed: Boolean): Output {
@@ -847,6 +850,32 @@ class Room(
         val shown = if (watcher != null) ServerMessage.EmoteShown(ServerMessage.EmoteShown.WATCHER_SEAT, emote, from = watcher)
         else ServerMessage.EmoteShown(seat!!, emote)
         return Output(direct = humanIds().map { it to shown })
+    }
+
+    /** The table the bots last answered, so one move is never answered twice. */
+    private var bantered: Any? = null
+
+    /**
+     * Bots talk too, on a phone's own table and in a room of friends alike. Pushing a tile
+     * onto somebody stuck comes with "ابلع", the way it would across a real table, and a
+     * bot that wins the game says so.
+     */
+    fun botBanter(): Output {
+        val state = game ?: return Output.NOTHING
+        if (bantered === state) return Output.NOTHING
+        bantered = state
+        val said = mutableListOf<Pair<String, ServerMessage>>()
+        for (event in state.events) {
+            val out = when (event) {
+                is GameEvent.Gave -> botEmote(event.from, Emote.GULP)
+                is GameEvent.GameEnded -> event.result.winnerSeat?.let { winner ->
+                    botEmote(winner, if (event.result.end == GameEnd.TEERA) Emote.AFYA else Emote.SHEEL)
+                } ?: Output.NOTHING
+                else -> Output.NOTHING
+            }
+            said += out.direct
+        }
+        return if (said.isEmpty()) Output.NOTHING else Output(direct = said)
     }
 
     /** A bot's turn at the soundboard, so an offline table is not silent company. */

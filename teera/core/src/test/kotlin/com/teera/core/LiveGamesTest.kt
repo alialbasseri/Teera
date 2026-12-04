@@ -16,22 +16,22 @@ class LiveGamesTest {
     }
 
     @Test
-    fun `a table is not in the list until a player puts it there, and any one of them can`() {
+    fun `a table is in the list until a player hides it, and any one of them can`() {
         val room = dealt()
-        assertNull(room.liveGame())
+        val listed = assertNotNull(room.liveGame(), "tables are open to watchers unless hidden")
+        assertEquals(listOf("Ali", "Sara", "Omar", "بوت"), listed.names)
         room.join("w", "Hassan")
-        room.setListed("w", true)
-        assertNull(room.liveGame(), "a watcher cannot list somebody else's game")
+        room.setListed("w", false)
+        assertTrue(assertNotNull(room.liveGame()).open, "a watcher cannot hide somebody else's game")
+        assertEquals(1, assertNotNull(room.liveGame()).watchers)
 
-        room.setListed("c", true)
-        val live = assertNotNull(room.liveGame())
-        assertEquals(listOf("Ali", "Sara", "Omar", "بوت"), live.names)
-        assertEquals(1, live.watchers)
-        assertTrue(room.viewFor("a")!!.listed, "everyone at the table can see it is listed")
+        room.setListed("c", false)
+        assertNull(room.liveGame(), "hidden: an older list does not show it")
+        assertFalse(assertNotNull(room.liveGame(everyRoom = true)).open, "the server only counts it")
+        assertFalse(room.viewFor("a")!!.listed, "everyone at the table can see it is hidden")
 
-        room.setListed("a", false)
-        assertNull(room.liveGame())
-        assertFalse(room.viewFor("b")!!.listed)
+        room.setListed("b", true)
+        assertTrue(room.viewFor("b")!!.listed)
     }
 
     @Test

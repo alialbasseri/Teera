@@ -13,7 +13,7 @@ import com.teera.core.Room
  */
 interface Records {
     /** Somebody opened the app and said hello, from app build [appVersion] (0 if too old to say). */
-    fun playerSeen(playerId: String, name: String, avatar: String, appVersion: Int = 0) {}
+    fun playerSeen(playerId: String, name: String, avatar: String, appVersion: Int = 0, device: String = "") {}
 
     /** A player turned the evening reminders off, or back on. */
     fun setReminders(playerId: String, on: Boolean) {}

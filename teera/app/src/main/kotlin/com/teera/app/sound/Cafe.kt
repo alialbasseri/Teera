@@ -1,6 +1,6 @@
 package com.teera.app.sound
 
-import kotlin.random.Random
+import com.teera.core.CafeScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -10,10 +10,11 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * The café around the table (الهوسة): a murmur that never stops, and now and then a
- * hookah, a tea glass, somebody at another table calling «طيرة», or a man losing his
- * temper. None of it follows this table's game, so it gives nothing away about anybody's
- * tiles; it only makes the room feel full.
+ * The café around the table (الهوسة): a murmur that never stops, and the moments of
+ * [CafeScript] over it. In a room on the server the server picks the moments and every
+ * phone at the table plays each one as it arrives ([heard]), so everybody hears the man at
+ * the next table lose his temper together. With no server picking (a table against the
+ * bots, or on the Wi-Fi) this phone picks them itself.
  *
  * Each platform's sound engine hands over how to [play] one recording at a level and how
  * to [loop] the murmur, and says when the café opens and closes.
@@ -24,53 +25,51 @@ class Cafe(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var running: Job? = null
+    private var open = false
+
+    /** When the server last sent a moment; while it keeps sending, this phone picks none. */
+    private var serverAt = 0L
 
     fun open() {
         if (running?.isActive == true) return
+        open = true
         loop(true)
         running = scope.launch {
-            delay(Random.nextLong(6_000, 14_000))
+            delay(CafeScript.firstGap())
             while (isActive) {
-                happen()
-                delay(Random.nextLong(MIN_GAP_MS, MAX_GAP_MS))
+                if (com.teera.app.uptimeMillis() - serverAt > SERVER_QUIET_MS) happen(CafeScript.next())
+                delay(CafeScript.nextGap())
             }
         }
     }
 
     fun close() {
+        open = false
         running?.cancel()
         running = null
         loop(false)
     }
 
-    private suspend fun happen() {
-        val roll = Random.nextInt(100)
-        when {
-            roll < 40 -> play(FAR_LINES.random(), FAR_LEVEL)
-            roll < 60 -> play("amb_hookah", THING_LEVEL)
-            roll < 80 -> play("amb_tea", THING_LEVEL)
-            roll < 88 -> {
-                // A man at another table loses his temper: a fist on the table, then words.
-                play("far_slam", FAR_LEVEL)
-                delay(450)
-                play(ANGRY.random(), FAR_LEVEL)
-            }
-            else -> Unit // a quiet spell
+    /** A moment the server sent to the whole table. */
+    fun heard(name: String) {
+        serverAt = com.teera.app.uptimeMillis()
+        if (open) play(name, CafeScript.level(name))
+    }
+
+    private suspend fun happen(moment: List<CafeScript.Sound>) {
+        var at = 0L
+        for (sound in moment) {
+            delay(sound.afterMs - at)
+            at = sound.afterMs
+            play(sound.name, CafeScript.level(sound.name))
         }
     }
 
     companion object {
         /** The murmur's level under everything else. */
         const val MURMUR_LEVEL = 0.22f
-        private const val FAR_LEVEL = 0.55f
-        private const val THING_LEVEL = 0.35f
-        private const val MIN_GAP_MS = 12_000L
-        private const val MAX_GAP_MS = 32_000L
 
-        private val FAR_LINES = listOf(
-            "far_teera", "far_barto", "far_sadd", "far_tilab_tinti",
-            "far_ablaa", "far_afya", "far_sheel", "far_khatla",
-        )
-        private val ANGRY = listOf("far_angry_1", "far_angry_2", "far_angry_3")
+        /** Longer than the server's longest gap: past this, the server has stopped picking. */
+        private const val SERVER_QUIET_MS = CafeScript.MAX_GAP_MS + 20_000L
     }
 }
