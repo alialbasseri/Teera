@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -142,7 +143,7 @@ private fun androidx.compose.ui.window.FrameWindowScope.TitleBar(
         ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.foundation.window.WindowDraggableArea(
+        WindowDraggableArea(
             Modifier.weight(1f).fillMaxSize().pointerInput(Unit) { detectTapGestures(onDoubleTap = { onMaximize() }) },
         ) {
             androidx.compose.foundation.layout.Row(
