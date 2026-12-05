@@ -1,0 +1,66 @@
+package com.teera.room
+
+import kotlinx.serialization.Serializable
+
+/** One day's numbers, by Baghdad's calendar. */
+@Serializable
+data class DayStat(
+    val day: String,
+    /** People who opened the app that day. */
+    val opened: Int,
+    /** People who sat in a match started that day. */
+    val played: Int,
+    val matches: Int,
+    val games: Int,
+    val minutes: Int,
+    /** People seen for the first time that day. */
+    val newPlayers: Int = 0,
+)
+
+/** What the developer wants to know: who comes, who plays, for how long, on which app. */
+@Serializable
+data class AdminStats(
+    val totalPlayers: Int,
+    val newToday: Int,
+    val openedToday: Int,
+    val playedToday: Int,
+    val matchesToday: Int,
+    val finishedToday: Int,
+    val gamesToday: Int,
+    val minutesToday: Int,
+    val totalMatches: Int,
+    val totalGames: Int,
+    val averageMatchMinutes: Int,
+    /** Oldest first. */
+    val days: List<DayStat>,
+    /** App build → people seen in the last 30 days on it. */
+    val versions: Map<Int, Int>,
+    /** Name → matches in the last 30 days. */
+    val topPlayers: List<Pair<String, Int>>,
+    /** People a reminder can reach (a phone address, reminders on). */
+    val reachable: Int,
+    val remindersToday: Int,
+    val tournaments: Int,
+    /** Matches started today in each hour, midnight first (Baghdad). */
+    val hours: List<Int> = emptyList(),
+    /** Matches started in the last 30 days by weekday (Saturday first) and hour: 7 × 24. */
+    val heat: List<Int> = emptyList(),
+    /** People seen in the last 30 days, by platform: android, ios, windows, web. */
+    val platforms: Map<String, Int> = emptyMap(),
+    /** The commonest devices among people seen in the last 30 days. */
+    val devices: List<Pair<String, Int>> = emptyList(),
+    /** How the games of the last 30 days ended: X, TEERA, BLOCKED. */
+    val ends: Map<String, Int> = emptyMap(),
+    /** Distinct people who opened the app today, in the last 7 days and in the last 30. */
+    val dau: Int = 0,
+    val wau: Int = 0,
+    val mau: Int = 0,
+    /** Of the people new in the last 30 days, the share (%) back the next day, and within a week. */
+    val retentionDay1: Int = 0,
+    val retentionWeek: Int = 0,
+    /** Players kept under an email, and cups won by everybody. */
+    val accounts: Int = 0,
+    val cups: Int = 0,
+    /** The longest runs of days going on now: name → days. */
+    val streaks: List<Pair<String, Int>> = emptyList(),
+)

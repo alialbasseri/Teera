@@ -1,0 +1,153 @@
+package com.teera.app.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.teera.app.ui.theme.Felt
+import kotlinx.coroutines.delay
+
+/** Where the ad's «نزّله هسه» goes. */
+const val AD_URL = "https://silencer.techvisi0n.com"
+
+/** The ad shows after this many games, counted across matches. */
+const val AD_EVERY_GAMES = 3
+
+/** How long before the ad may be skipped. */
+private const val SKIP_AFTER_MS = 5_000L
+
+/**
+ * The ad between games: Messenger Silencer, a vertical video played as its frames (JPEGs at
+ * 12 a second, packed by the build into ad_frames.bin) with its sound beside them, so the
+ * same few lines play it on a phone, an iPhone, a computer and in a browser. It can be
+ * skipped after five seconds, and ends by itself.
+ *
+ * [audio] starts (true) and stops (false) the ad's sound on this device.
+ */
+@Composable
+fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit) {
+    val packed = com.teera.app.rememberAdFrames()
+    val frames = remember(packed) { packed?.let(::unpackFrames) }
+    var frame by remember { mutableStateOf<ImageBitmap?>(null) }
+    var elapsed by remember { mutableStateOf(0L) }
+    var ended by remember { mutableStateOf(false) }
+    val openUri = LocalUriHandler.current
+
+    DisposableEffect(Unit) {
+        onDispose { audio(false) }
+    }
+    LaunchedEffect(frames) {
+        val all = frames ?: return@LaunchedEffect
+        if (all.frames.isEmpty()) { onDone(); return@LaunchedEffect }
+        audio(true)
+        val start = com.teera.app.uptimeMillis()
+        val length = all.frames.size * 1000L / all.fps
+        while (true) {
+            elapsed = com.teera.app.uptimeMillis() - start
+            if (elapsed >= length) break
+            val index = (elapsed * all.fps / 1000).toInt().coerceIn(0, all.frames.size - 1)
+            com.teera.app.Pictures.decode(all.frames[index])?.let { frame = it }
+            delay(1000L / all.fps / 2)
+        }
+        // The last picture stays, with the way to the app and the way on: it never just vanishes.
+        com.teera.app.Pictures.decode(all.frames.last())?.let { frame = it }
+        ended = true
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xF2000000))
+            // Taps on the dimmed table do nothing while the ad is up.
+            .clickable(enabled = true, onClick = {})
+            .testTag("ad"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxHeight().padding(vertical = 12.dp)) {
+            Text("إعلان", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+            Box(
+                Modifier
+                    .weight(1f)
+                    .aspectRatio(9f / 16f)
+                    .padding(vertical = 6.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color.Black)
+                    .clickable { openUri.openUri(AD_URL) },
+            ) {
+                frame?.let { Image(it, contentDescription = "إعلان Messenger Silencer", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                AdButton("نزّله هسه", lit = true, tag = "ad-open") { openUri.openUri(AD_URL) }
+                val left = ((SKIP_AFTER_MS - elapsed + 999) / 1000).coerceAtLeast(0)
+                when {
+                    ended -> AdButton("كمّل", lit = false, tag = "ad-skip") { onDone() }
+                    left > 0 -> AdButton("تخطّى بعد $left", lit = false, tag = "ad-wait") {}
+                    else -> AdButton("تخطّى", lit = false, tag = "ad-skip") { onDone() }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdButton(text: String, lit: Boolean, tag: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (lit) Felt.Brass else Color(0x99120B05))
+            .border(1.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 8.dp)
+            .testTag(tag),
+    ) {
+        Text(text, color = if (lit) Felt.Ink else Felt.Parchment, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** The packed ad: "TEAD", frames a second, frame count, then each JPEG after its length. */
+private class AdFrames(val fps: Int, val frames: List<ByteArray>)
+
+private fun unpackFrames(bytes: ByteArray): AdFrames? = runCatching {
+    fun u16(at: Int) = ((bytes[at].toInt() and 0xFF) shl 8) or (bytes[at + 1].toInt() and 0xFF)
+    fun u32(at: Int) = (u16(at) shl 16) or u16(at + 2)
+    if (bytes.size < 10 || bytes.decodeToString(0, 4) != "TEAD") return null
+    val fps = u16(4).coerceIn(1, 60)
+    val count = u16(6)
+    var at = 10
+    val frames = ArrayList<ByteArray>(count)
+    repeat(count) {
+        val length = u32(at)
+        at += 4
+        frames += bytes.copyOfRange(at, at + length)
+        at += length
+    }
+    AdFrames(fps, frames)
+}.getOrNull()
