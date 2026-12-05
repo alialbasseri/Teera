@@ -289,6 +289,9 @@ textarea{min-height:90px;resize:vertical}
     <!-- ================= ads ================= -->
     <section class="page" id="page-ads">
       <div class="head"><h1>الإعلانات</h1><button class="btn" id="adsRefresh">حدّث</button><button class="btn gold" id="adNew">+ إعلان جديد</button></div>
+      <div class="card" style="margin-bottom:14px"><h3>الإعلان اللي داخل اللعبة <span class="note">Messenger Silencer، يطلع كل 3 گيمات · ينحسب من النسخة الجاية</span></h3>
+        <div class="grid kpis" id="inGameCards"></div></div>
+      <h3 style="margin:6px 0 10px;color:var(--gold-hi)">إعلانات طيرة برّا (روابط التتبع)</h3>
       <div class="grid kpis six" id="adCards"></div>
       <div class="card" style="margin-top:14px"><h3>من شاف الإعلان لين لعب <span class="note">كل الإعلانات سوة</span></h3><div class="rows" id="adFunnel"></div></div>
       <div class="card" style="padding:4px 8px;overflow-x:auto;margin-top:14px">
@@ -813,8 +816,15 @@ textarea{min-height:90px;resize:vertical}
   var AD_PLATFORM = { facebook: "فيسبوك", instagram: "إنستغرام", tiktok: "تيك توك", google: "گوگل", snapchat: "سناب", other: "غيرها" };
   function pct(a, b) { return b > 0 ? (a * 100 / b).toFixed(a * 100 / b < 10 ? 1 : 0) + "%" : ""; }
   function adLink(code) { return location.origin + "/a/" + code; }
-  function loadAds() { api("/ads").then(function (r) { ads = r.ads || []; drawAds(); }).catch(function () {}); }
+  var inGame = {};
+  function loadAds() { api("/ads").then(function (r) { ads = r.ads || []; inGame = r.inGame || {}; drawAds(); }).catch(function () {}); }
   function drawAds() {
+    var g = inGame;
+    $("inGameCards").innerHTML = [["شافوه", g.seenPeople, g.seenTimes, 0], ["شافوه كامل", g.fullPeople, g.fullTimes, g.seenPeople],
+      ["ضغطوا «نزّله هسه»", g.clickPeople, g.clickTimes, g.seenPeople]].map(function (c) {
+      return '<div class="kpi"><b>' + n(c[1]) + "</b><span>" + c[0] + ' (لاعب)</span><small style="display:block;color:var(--muted)">' +
+        n(c[2]) + " مرة" + (c[3] ? " · " + pct(c[1], c[3]) + " من اللي شافوه" : "") + "</small></div>";
+    }).join("");
     function total(k) { return ads.reduce(function (a, r) { return a + (k === "views" || k === "fullViews" ? (r.ad[k] || 0) : (r[k] || 0)); }, 0); }
     var steps = [["شافوه", total("views")], ["شافوه كامل", total("fullViews")], ["ضغطوا", total("clicks")],
       ["نزّلوا", total("downloads")], ["نصّبوا", total("installs")], ["لعبوا", total("played")]];

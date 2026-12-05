@@ -142,6 +142,8 @@ fun TableScreen(
     /** The ad between games is showing (AdOverlay); [onAdDone] when it ends or is skipped. */
     ad: Boolean = false,
     onAdDone: () -> Unit = {},
+    /** The ad's steps (seen, full, click), for the developer's ads page. */
+    onAdStep: (String) -> Unit = {},
     onMove: (Move) -> Unit,
     onNextGame: () -> Unit,
     /** After the match: the whole table back to the room's lobby for another. */
@@ -241,7 +243,7 @@ fun TableScreen(
                 dismissOnBackPress = false,
                 dismissOnClickOutside = false,
             ),
-        ) { AdOverlay(onDone = onAdDone, audio = sound.onAd) }
+        ) { AdOverlay(onDone = onAdDone, audio = sound.onAd, onStep = onAdStep) }
     }
 
     // The game ends with a moment, and only then the sums.

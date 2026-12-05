@@ -396,6 +396,13 @@ sealed interface ClientMessage {
     @Serializable @SerialName("solo")
     data class PlayingSolo(val on: Boolean) : ClientMessage
 
+    /**
+     * The ad between games: [step] is "seen" when it starts, "full" when it played to its
+     * end, "click" when its link was opened. For the developer's ads page.
+     */
+    @Serializable @SerialName("adSeen")
+    data class AdSeen(val step: String) : ClientMessage
+
     /** The app went out of sight (or came back), so the table may need to call them back. */
     @Serializable @SerialName("away")
     data class Away(val away: Boolean) : ClientMessage

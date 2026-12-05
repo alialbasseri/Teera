@@ -53,7 +53,7 @@ private const val SKIP_AFTER_MS = 5_000L
  * [audio] starts (true) and stops (false) the ad's sound on this device.
  */
 @Composable
-fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit) {
+fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit, onStep: (String) -> Unit = {}) {
     val packed = com.teera.app.rememberAdFrames()
     val frames = remember(packed) { packed?.let(::unpackFrames) }
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -68,6 +68,7 @@ fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit) {
         val all = frames ?: return@LaunchedEffect
         if (all.frames.isEmpty()) { onDone(); return@LaunchedEffect }
         audio(true)
+        onStep("seen")
         val start = com.teera.app.uptimeMillis()
         val length = all.frames.size * 1000L / all.fps
         while (true) {
@@ -80,6 +81,7 @@ fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit) {
         // The last picture stays, with the way to the app and the way on: it never just vanishes.
         com.teera.app.Pictures.decode(all.frames.last())?.let { frame = it }
         ended = true
+        onStep("full")
     }
 
     Box(
@@ -100,12 +102,12 @@ fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit) {
                     .padding(vertical = 6.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(Color.Black)
-                    .clickable { openUri.openUri(AD_URL) },
+                    .clickable { onStep("click"); openUri.openUri(AD_URL) },
             ) {
                 frame?.let { Image(it, contentDescription = "إعلان Messenger Silencer", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                AdButton("نزّله هسه", lit = true, tag = "ad-open") { openUri.openUri(AD_URL) }
+                AdButton("نزّله هسه", lit = true, tag = "ad-open") { onStep("click"); openUri.openUri(AD_URL) }
                 val left = ((SKIP_AFTER_MS - elapsed + 999) / 1000).coerceAtLeast(0)
                 when {
                     ended -> AdButton("كمّل", lit = false, tag = "ad-skip") { onDone() }

@@ -510,6 +510,10 @@ fun Application.gameServer(
                         }
                         is ClientMessage.PushToken -> if (message.token.length in 20..4096) pusher.remember(me!!, message.token)
                         is ClientMessage.Reminders -> records.setReminders(me!!, message.on)
+                        // The in-game ad: one row per step, counted per player on the ads page.
+                        is ClientMessage.AdSeen -> if (message.step in IN_GAME_AD_STEPS) {
+                            records.adEvent(message.step, IN_GAME_AD, me!!, platform.ifBlank { "android" }, me)
+                        }
 
                         is ClientMessage.SaveAccount -> {
                             val email = Accounts.cleanEmail(message.email)
@@ -839,7 +843,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.Hello, is ClientMessage.CreateRoom, is ClientMessage.JoinRoom,
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
         ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
-        is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo,
+        is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.AdSeen,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin -> null

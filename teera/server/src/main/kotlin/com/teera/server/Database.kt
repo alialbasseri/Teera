@@ -725,9 +725,9 @@ class SqlRecords(
     override suspend fun adCounts(): List<AdCount> = read(emptyList()) { db ->
         buildList {
             db.prepareStatement(
-                """SELECT campaign, kind, COUNT(DISTINCT CASE WHEN kind = 'install' THEN player_id ELSE visitor END)
+                """SELECT campaign, kind, COUNT(DISTINCT CASE WHEN kind = 'install' THEN player_id ELSE visitor END), COUNT(*)
                    FROM ad_events GROUP BY campaign, kind""",
-            ).use { it.executeQuery().use { r -> while (r.next()) add(AdCount(r.getString(1), r.getString(2), r.getInt(3))) } }
+            ).use { it.executeQuery().use { r -> while (r.next()) add(AdCount(r.getString(1), r.getString(2), r.getInt(3), r.getInt(4))) } }
             db.prepareStatement(
                 """SELECT e.campaign, COUNT(DISTINCT e.player_id) FROM ad_events e
                    WHERE e.kind = 'install' AND EXISTS (SELECT 1 FROM match_seats s WHERE s.player_id = e.player_id)

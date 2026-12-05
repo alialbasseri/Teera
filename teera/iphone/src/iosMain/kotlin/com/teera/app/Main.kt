@@ -337,6 +337,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                         view = view,
                         ad = state.adShowing,
                         onAdDone = viewModel::adDone,
+                        onAdStep = viewModel::adStep,
                         onMove = viewModel::play,
                         onNextGame = viewModel::nextGame,
                         onBackToLobby = viewModel::backToLobby,

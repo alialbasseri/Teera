@@ -379,6 +379,14 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         }
     }
 
+    /** Tells the server the ad was seen, watched to the end, or clicked (the developer's ads page). */
+    fun adStep(step: String) {
+        // The internet link, also while playing bots on the phone.
+        if (testMode()) return
+        val link = presence
+        if (link != null) link.send(ClientMessage.AdSeen(step)) else client?.send(ClientMessage.AdSeen(step))
+    }
+
     fun adDone() {
         _state.update { it.copy(adShowing = false) }
         if (nextAfterAd) {

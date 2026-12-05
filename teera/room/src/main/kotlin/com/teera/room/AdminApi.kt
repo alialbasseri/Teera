@@ -235,7 +235,10 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
 
     // -- ads: each with its link, from seen to installed (Ads.kt) -------------------------
 
-    suspend fun adsAnswer(): AdsAnswer = AdsAnswer(Ads.rows(Ads.parse(records.loadSettings()[Ads.KEY]), records.adCounts()))
+    suspend fun adsAnswer(): AdsAnswer {
+        val counts = records.adCounts()
+        return AdsAnswer(Ads.rows(Ads.parse(records.loadSettings()[Ads.KEY]), counts), Ads.inGame(counts))
+    }
 
     get("/ads") {
         if (!call.allowed()) return@get

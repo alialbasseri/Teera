@@ -32,7 +32,7 @@ data class AdCampaign(
 
 /** One step of the way from an ad to a player: people who [kind] (click, download, install, played) from [campaign]. */
 @Serializable
-data class AdCount(val campaign: String, val kind: String, val people: Int)
+data class AdCount(val campaign: String, val kind: String, val people: Int, val times: Int = 0)
 
 /** An ad and what came of it, for the page. */
 @Serializable
@@ -46,7 +46,19 @@ data class AdRow(
 )
 
 @Serializable
-data class AdsAnswer(val ads: List<AdRow>)
+data class AdsAnswer(val ads: List<AdRow>, val inGame: InGameAd = InGameAd())
+
+/** The ad shown inside the game between games (AdOverlay), as the ads page names it. */
+const val IN_GAME_AD = "ingame"
+val IN_GAME_AD_STEPS = setOf("seen", "full", "click")
+
+/** The in-game ad: people and times it was seen, watched to the end, and clicked. */
+@Serializable
+data class InGameAd(
+    val seenPeople: Int = 0, val seenTimes: Int = 0,
+    val fullPeople: Int = 0, val fullTimes: Int = 0,
+    val clickPeople: Int = 0, val clickTimes: Int = 0,
+)
 
 object Ads {
     /** The settings key the ads are kept under. */
@@ -100,6 +112,15 @@ object Ads {
             a.contains("Windows") -> "windows"
             else -> "other"
         }
+    }
+
+    fun inGame(counts: List<AdCount>): InGameAd {
+        fun c(kind: String) = counts.firstOrNull { it.campaign == IN_GAME_AD && it.kind == kind }
+        return InGameAd(
+            c("seen")?.people ?: 0, c("seen")?.times ?: 0,
+            c("full")?.people ?: 0, c("full")?.times ?: 0,
+            c("click")?.people ?: 0, c("click")?.times ?: 0,
+        )
     }
 
     /** Each ad with its counts, newest ad first. */

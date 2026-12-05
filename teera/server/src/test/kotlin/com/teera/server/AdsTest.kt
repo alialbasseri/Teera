@@ -111,4 +111,27 @@ class AdsTest {
         // Without the password: nothing.
         assertEquals(403, client.get("/admin/api/ads").status.value)
     }
+
+    @Test
+    fun `the in-game ad's steps reach the ads page, per player and per time`() = testApplication {
+        val books = books()
+        application { gameServer(records = books, adminKey = key) }
+        val ws = createClient { install(WebSockets) }.webSocketSession("/ws")
+        ws.send(Protocol.encode(ClientMessage.Hello("A", playerId = "pa", appVersion = 99, platform = "android")))
+        withTimeout(10_000) {
+            while (true) {
+                val frame = ws.incoming.receive() as? Frame.Text ?: continue
+                if (Protocol.decodeServer(frame.readText()) is ServerMessage.Welcome) break
+            }
+        }
+        listOf("seen", "full", "seen", "click", "nonsense").forEach { ws.send(Protocol.encode(ClientMessage.AdSeen(it))) }
+        kotlinx.coroutines.delay(400)
+        books.flush()
+        val answer = client.get("/admin/api/ads") { header("X-Admin-Key", key) }.bodyAsText()
+        val g = Protocol.json.parseToJsonElement(answer).jsonObject["inGame"]!!.jsonObject
+        assertEquals(1, g["seenPeople"]!!.jsonPrimitive.int)
+        assertEquals(2, g["seenTimes"]!!.jsonPrimitive.int)
+        assertEquals(1, g["fullPeople"]!!.jsonPrimitive.int)
+        assertEquals(1, g["clickTimes"]!!.jsonPrimitive.int)
+    }
 }
