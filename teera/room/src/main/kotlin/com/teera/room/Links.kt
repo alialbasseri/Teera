@@ -51,6 +51,13 @@ fun Route.roomLinks(live: () -> LiveCount = { LiveCount(0, 0) }) {
     get("/ios") {
         call.respondText(iosPage(siteBase(call.request.host())), ContentType.Text.Html)
     }
+    get("/privacy") {
+        call.respondText(privacyPage(), ContentType.Text.Html)
+    }
+    // Facebook asks for a page saying how to delete one's data: the same page, at its part.
+    get("/delete-data") {
+        call.respondRedirect("/privacy#delete")
+    }
     get("/ios.ipa") {
         call.respondRedirect(IOS_URL)
     }

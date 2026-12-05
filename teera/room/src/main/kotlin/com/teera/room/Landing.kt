@@ -61,3 +61,10 @@ private val iosTemplate: String by lazy {
 
 /** How to put the game on an iPhone without the App Store: Sideloadly with one's own Apple ID. */
 fun iosPage(base: String): String = iosTemplate.replace("{{BASE}}", esc(base))
+
+private val privacyTemplate: String by lazy {
+    LatestApp::class.java.getResourceAsStream("/site/privacy.html")!!.use { it.readBytes().decodeToString() }
+}
+
+/** What the game keeps and how to have it deleted (also the page Google and Facebook link to). */
+fun privacyPage(): String = privacyTemplate

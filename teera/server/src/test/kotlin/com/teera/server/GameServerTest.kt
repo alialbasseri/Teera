@@ -639,6 +639,13 @@ class RoomLinkTest {
     }
 
     @Test
+    fun `the privacy page says what is kept and how to delete it`() = testApplication {
+        application { gameServer() }
+        val page = client.get("/privacy").bodyAsText()
+        assertTrue("سياسة الخصوصية" in page && "Privacy Policy" in page && "id=\"delete\"" in page)
+    }
+
+    @Test
     fun `the download page hands out the latest build`() = testApplication {
         application { gameServer() }
         val page = client.get("/download").bodyAsText()
