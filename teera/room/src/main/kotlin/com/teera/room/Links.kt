@@ -183,11 +183,11 @@ const val SITE_URL = "https://teera-xfvr.onrender.com"
 
 /** The newest iPhone build (AppInfo.VERSION_CODE in teera/iphone), and the oldest still allowed to play. */
 const val LATEST_IOS_BUILD = 4
-const val MIN_IOS_BUILD = 3
+const val MIN_IOS_BUILD = 4
 
 /** The newest Windows build (windowsBuild in teera/desktop), and the oldest still allowed to play. */
 const val LATEST_WINDOWS_BUILD = 5
-const val MIN_WINDOWS_BUILD = 4
+const val MIN_WINDOWS_BUILD = 5
 
 /**
  * The oldest build allowed at a table: 1.4.1 and later show the update window, so they hear
