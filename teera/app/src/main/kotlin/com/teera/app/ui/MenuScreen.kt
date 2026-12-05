@@ -96,6 +96,13 @@ fun MenuScreen(
     /** Today's first visit: the run of days and the cups, shown once. */
     daily: com.teera.core.ServerMessage.Daily? = null,
     onDailySeen: () -> Unit = {},
+    /** This player, to find them among the longest runs of days. */
+    myId: String = "",
+    /** Asked once after the update: keep this player under an account. */
+    askToLink: Boolean = false,
+    onLinkGoogle: (() -> Unit)? = null,
+    onLinkFacebook: (() -> Unit)? = null,
+    onLinkAnswered: () -> Unit = {},
 ) {
     var code by remember { mutableStateOf("") }
     var wifiOpen by remember { mutableStateOf(false) }
@@ -301,7 +308,15 @@ fun MenuScreen(
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = onNameChange)
-    else if (daily != null) DailyDialog(daily, onDailySeen)
+    else if (daily != null) DailyPage(daily, myId, onDailySeen)
+    else if (askToLink) {
+        LinkDialog(
+            onGoogle = onLinkGoogle?.let { go -> { onLinkAnswered(); go() } },
+            onFacebook = onLinkFacebook?.let { go -> { onLinkAnswered(); go() } },
+            onEmail = { onLinkAnswered(); onProfile() },
+            onLater = onLinkAnswered,
+        )
+    }
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
         LevelDialog(
@@ -548,46 +563,50 @@ private fun NameDialog(onName: (String) -> Unit) {
     }
 }
 
-/** Days running in a week, for the cup. */
-private const val CUP_WEEK = 7
-
-/** The first visit of the day: how many days running, the week's progress to a cup, and a cup won. */
+/**
+ * Once, after the update: keep this player under Google, Facebook or an email and a
+ * password, so a lost or changed phone never loses the name, the record and the cups.
+ */
 @Composable
-private fun DailyDialog(daily: com.teera.core.ServerMessage.Daily, onClose: () -> Unit) {
-    val inWeek = if (daily.newCup) CUP_WEEK else daily.streak % CUP_WEEK
-    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
+private fun LinkDialog(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?, onEmail: () -> Unit, onLater: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onLater) {
         Plaque {
+            Text("احفظ حسابك 🔒", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
             Text(
-                if (daily.newCup) "ربحت كاس! 🏆" else if (daily.streak <= 1) "هلا بيك 👋" else "يومك الـ${daily.streak} بالتوالي 🔥",
-                color = Felt.Brass,
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-                repeat(CUP_WEEK) { day ->
-                    val done = day < inWeek
-                    Box(
-                        Modifier
-                            .size(30.dp)
-                            .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(if (done) Felt.Brass else Color(0x99120B05))
-                            .border(1.dp, Felt.Brass.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(if (day == CUP_WEEK - 1) "🏆" else "${day + 1}", color = if (done) Felt.Ink else Felt.Parchment, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-            Text(
-                when {
-                    daily.newCup -> "كمّلت أسبوع كامل! صار عندك ${daily.cups} ${if (daily.cups == 1) "كاس" else "كؤوس"}، تبين يم اسمك للكل."
-                    else -> "ادخل كل يوم: سبع أيام ورا بعض تربح كاس يبين يم اسمك للكل. باقيلك ${CUP_WEEK - inWeek}."
-                },
+                "اربط لاعبك بحساب حتى إذا بدلت التليفون أو لعبت من الكمبيوتر يرجعلك اسمك وسجلّك وترتيبك وكؤوسك.",
                 color = Felt.Parchment,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.padding(vertical = 8.dp),
             )
-            GoldButton("يلا نلعب", onClose, Modifier.testTag("daily-ok"))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                onGoogle?.let { LinkChoice("ادخل بـ Google", Color.White, Color(0xFF1F1F1F), "link-google", it) }
+                onFacebook?.let { LinkChoice("ادخل بـ Facebook", Color(0xFF1877F2), Color.White, "link-facebook", it) }
+                LinkChoice("بإيميل ورمز", Felt.Brass, Felt.Ink, "link-email", onEmail)
+                Text(
+                    "بعدين",
+                    color = Felt.Muted,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = onLater).padding(8.dp).testTag("link-later"),
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun LinkChoice(text: String, fill: Color, ink: Color, tag: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(fill)
+            .clickable(onClick = onClick)
+            .padding(vertical = 11.dp)
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = ink, style = MaterialTheme.typography.labelLarge)
     }
 }

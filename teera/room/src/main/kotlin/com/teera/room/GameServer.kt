@@ -50,6 +50,9 @@ private const val IDLE_ROOM_MS = 30 * 60 * 1000L
 /** At least this long between two call-backs to the same player. */
 private const val CALL_BACK_GAP_MS = 10 * 60 * 1000L
 
+/** How many players the day's page shows with their runs of days. */
+private const val TOP_STREAKS = 10
+
 /** How often the cloud server looks for a newer app. */
 private const val LATEST_CHECK_MS = 5 * 60 * 1000L
 
@@ -314,7 +317,7 @@ fun Application.gameServer(
                             launch {
                                 records.dailyVisit(visitor)?.let { daily ->
                                     registry.cups[visitor] = daily.cups
-                                    trySend(daily)
+                                    trySend(daily.copy(top = records.topStreaks(TOP_STREAKS)))
                                 } ?: records.cupsOf(listOf(visitor))[visitor]?.let { registry.cups[visitor] = it }
                             }
                             send(Protocol.encode(ServerMessage.Welcome(playerId!!)))

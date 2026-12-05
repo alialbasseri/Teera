@@ -230,6 +230,28 @@ class RecordsTest {
             val after = assertNotNull(records.dailyVisit("ali"))
             assertEquals(1, after.streak)
             assertEquals(1, after.cups)
+            assertEquals(7, after.best, "the longest run is remembered")
+        }
+    }
+
+    @Test
+    fun `the day's page lists the longest runs going, and not a run already broken`() {
+        var now = java.time.ZonedDateTime.of(2026, 12, 1, 12, 0, 0, 0, SqlRecords.ZONE).toInstant().toEpochMilli()
+        val records = h2(clock = { now })
+        records.playerSeen("ali", "Ali", "p:1")
+        records.playerSeen("sara", "Sara", "p:2")
+        records.playerSeen("omar", "Omar", "p:3")
+        records.flush()
+        runBlocking {
+            repeat(5) { records.dailyVisit("ali"); records.dailyVisit("sara"); now += 24L * 3600 * 1000 }
+            records.dailyVisit("ali")
+            records.dailyVisit("omar")
+            assertEquals(listOf("ali" to 6, "sara" to 5, "omar" to 1), records.topStreaks(10).map { it.playerId to it.streak })
+            assertEquals("Ali", records.topStreaks(1).single().name)
+            // Two days later Sara's run is over; Ali's and Omar's too, nobody came.
+            now += 2 * 24L * 3600 * 1000
+            records.dailyVisit("sara")
+            assertEquals(listOf("sara" to 1), records.topStreaks(10).map { it.playerId to it.streak })
         }
     }
 

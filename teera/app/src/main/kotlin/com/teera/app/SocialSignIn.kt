@@ -64,7 +64,9 @@ class SocialSignIn(private val activity: ComponentActivity) {
                 override fun onError(error: FacebookException) = stopped("ما اشتغل الدخول بفيسبوك: ${error.message}")
             },
         )
-        login.logIn(activity, facebookCallbacks, listOf("public_profile", "email"))
+        // "email" waits until the Facebook app has that permission added (Meta: Use cases → Permissions);
+        // meanwhile the player is kept under their Facebook id.
+        login.logIn(activity, facebookCallbacks, listOf("public_profile"))
     }
 
     /** Facebook's SDK starts only once the server has said which app and client token. */

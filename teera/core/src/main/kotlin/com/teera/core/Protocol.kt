@@ -594,7 +594,15 @@ sealed interface ServerMessage {
      * visit won one.
      */
     @Serializable @SerialName("daily")
-    data class Daily(val streak: Int, val cups: Int, val newCup: Boolean = false) : ServerMessage
+    data class Daily(
+        val streak: Int,
+        val cups: Int,
+        val newCup: Boolean = false,
+        /** The longest run this player ever had. */
+        val best: Int = 0,
+        /** The players with the longest runs going now, for the day's page (Streaks). */
+        val top: List<StreakRow> = emptyList(),
+    ) : ServerMessage
 
     /**
      * The answer to [ClientMessage.SaveAccount] or [ClientMessage.SignIn]: whether it went,
@@ -748,3 +756,7 @@ data class MatchSummary(
     /** Which chair this player had in it. */
     val seat: Int = 0,
 )
+
+/** A player on the day's page: how many days running they have come. */
+@Serializable
+data class StreakRow(val playerId: String, val name: String, val avatar: String, val streak: Int)

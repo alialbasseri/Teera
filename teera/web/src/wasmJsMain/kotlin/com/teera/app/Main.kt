@@ -223,6 +223,9 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     },
                     daily = state.daily,
                     onDailySeen = viewModel::dailySeen,
+                    myId = state.myId,
+                    askToLink = state.askToLink,
+                    onLinkAnswered = viewModel::linkAsked,
                 )
 
                 Screen.Rules -> RulesScreen(onClose = viewModel::closeRules, onTutorial = viewModel::showTutorial)

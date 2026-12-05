@@ -452,7 +452,21 @@ class SqlRecords(
             it.setInt(1, streak); it.setInt(2, maxOf(streak, numbers[1])); it.setInt(3, cups); it.setString(4, today); it.setString(5, playerId)
             it.executeUpdate()
         }
-        com.teera.core.ServerMessage.Daily(streak, cups, newCup)
+        com.teera.core.ServerMessage.Daily(streak, cups, newCup, best = maxOf(streak, numbers[1]))
+    }
+
+    override suspend fun topStreaks(limit: Int): List<com.teera.core.StreakRow> = read(emptyList()) { db ->
+        val yesterday = java.time.LocalDate.parse(dayOf(clock())).minusDays(1).toString()
+        db.prepareStatement(
+            """SELECT id, COALESCE(name, ''), COALESCE(avatar, ''), streak FROM players
+               WHERE streak > 0 AND streak_day >= ? ORDER BY streak DESC, best_streak DESC, id LIMIT ?""",
+        ).use {
+            it.setString(1, yesterday)
+            it.setInt(2, limit)
+            it.executeQuery().use { r ->
+                buildList { while (r.next()) add(com.teera.core.StreakRow(r.getString(1), r.getString(2), r.getString(3), r.getInt(4))) }
+            }
+        }
     }
 
     override suspend fun saveAccount(email: String, playerId: String, secret: String): Boolean = read(false) { db ->

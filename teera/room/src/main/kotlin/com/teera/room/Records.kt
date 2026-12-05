@@ -30,6 +30,9 @@ interface Records {
     /** Cups won by each of [playerIds] who has any. */
     suspend fun cupsOf(playerIds: Collection<String>): Map<String, Int> = emptyMap()
 
+    /** The longest runs of days going now (came today or yesterday), longest first. */
+    suspend fun topStreaks(limit: Int): List<com.teera.core.StreakRow> = emptyList()
+
     /** A player turned the evening reminders off, or back on. */
     fun setReminders(playerId: String, on: Boolean) {}
 

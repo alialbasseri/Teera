@@ -103,6 +103,8 @@ data class UiState(
     val accountEmail: String? = null,
     /** Waiting on the server about the account. */
     val accountBusy: Boolean = false,
+    /** Ask this player, once, to keep their player under an account. */
+    val askToLink: Boolean = false,
     /** Google and Facebook sign-in, when the server can check them (Android only so far). */
     val signInKeys: ServerMessage.SignInKeys? = null,
     /** Rooms this phone asked to come into from the list, by ref, still waiting. */
@@ -197,6 +199,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         UiState(
             myId = playerId,
             accountEmail = prefs.getString(KEY_ACCOUNT, null),
+            // Once, after this update: everybody without an account is asked to keep one.
+            askToLink = prefs.getString(KEY_ACCOUNT, null) == null && !prefs.getBoolean(KEY_LINK_ASKED, false) && !testMode(),
             playerName = prefs.getString(KEY_NAME, null) ?: "Player",
             serverUrl = prefs.getString(KEY_SERVER, null) ?: DEFAULT_SERVER,
             lastRoom = prefs.getString(KEY_LAST_ROOM, null),
@@ -283,6 +287,12 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         presence?.send(ClientMessage.SignInWith(provider, token))
     }
 
+    /** The question to keep an account was answered (or put off): it is not asked again. */
+    fun linkAsked() {
+        prefs.edit().putBoolean(KEY_LINK_ASKED, true).apply()
+        _state.update { it.copy(askToLink = false) }
+    }
+
     /** Signing in with Google or Facebook stopped on the phone (cancelled, or no account there). */
     fun socialSignInStopped(words: String?) =
         _state.update { it.copy(accountBusy = false, notice = words ?: it.notice) }
@@ -316,6 +326,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 accountBusy = false,
                 notice = answer.words,
                 accountEmail = if (answer.ok && answer.email.isNotEmpty()) answer.email else it.accountEmail,
+                askToLink = it.askToLink && !(answer.ok && answer.email.isNotEmpty()),
             )
         }
     }
@@ -1319,6 +1330,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val YAWN_AFTER_MS = 15_000L
         const val KEY_ID = "playerId"
         const val KEY_ACCOUNT = "accountEmail"
+        const val KEY_LINK_ASKED = "linkAsked"
         const val KEY_NAME = "playerName"
         const val KEY_SERVER = "serverUrl"
         const val KEY_LAST_ROOM = "lastRoom"

@@ -125,6 +125,16 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
     // Google and Facebook sign-in, run from this activity (SocialSignIn).
     val signIn = remember(context) { (context as? ComponentActivity)?.let(::SocialSignIn) }
     val social = androidx.compose.runtime.rememberCoroutineScope()
+    val googleSignIn: (() -> Unit)? = signIn?.let { si ->
+        state.signInKeys?.takeIf { it.googleClientId.isNotBlank() }?.let { keys ->
+            { social.launch { si.google(keys, { viewModel.signInWith("google", it) }, viewModel::socialSignInStopped) } }
+        }
+    }
+    val facebookSignIn: (() -> Unit)? = signIn?.let { si ->
+        state.signInKeys?.takeIf { it.facebookAppId.isNotBlank() }?.let { keys ->
+            { si.facebook(keys, { viewModel.signInWith("facebook", it) }, viewModel::socialSignInStopped) }
+        }
+    }
 
     // Table talk: the mic needs asking for the first time, and only then.
     val micOn by viewModel.voice.micOn.collectAsStateWithLifecycle()
@@ -251,6 +261,11 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     },
                     daily = state.daily,
                     onDailySeen = viewModel::dailySeen,
+                    myId = state.myId,
+                    askToLink = state.askToLink,
+                    onLinkAnswered = viewModel::linkAsked,
+                    onLinkGoogle = googleSignIn,
+                    onLinkFacebook = facebookSignIn,
                 )
 
                 Screen.Rules -> RulesScreen(onClose = viewModel::closeRules, onTutorial = viewModel::showTutorial)
@@ -337,12 +352,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     accountBusy = state.accountBusy,
                     onSaveAccount = viewModel::saveAccount,
                     onSignIn = viewModel::signIn,
-                    onGoogle = signIn?.let { si -> state.signInKeys?.takeIf { it.googleClientId.isNotBlank() }?.let { keys ->
-                        { social.launch { si.google(keys, { viewModel.signInWith("google", it) }, viewModel::socialSignInStopped) } }
-                    } },
-                    onFacebook = signIn?.let { si -> state.signInKeys?.takeIf { it.facebookAppId.isNotBlank() }?.let { keys ->
-                        { si.facebook(keys, { viewModel.signInWith("facebook", it) }, viewModel::socialSignInStopped) }
-                    } },
+                    onGoogle = googleSignIn,
+                    onFacebook = facebookSignIn,
                     onRanking = viewModel::showRanking,
                 )
 
