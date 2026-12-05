@@ -337,7 +337,7 @@ class RoomLinkTest {
         newer.say(ClientMessage.Hello("Sara", appVersion = 1))
         val offer = newer.await<ServerMessage.UpdateAvailable>()
         assertEquals(com.teera.room.LatestApp.code, offer.versionCode)
-        assertEquals(com.teera.room.APK_URL, offer.url)
+        assertEquals(com.teera.room.apkUrl(), offer.url)
     }
 
     @Test
@@ -663,7 +663,7 @@ class RoomLinkTest {
         val noFollow = createClient { followRedirects = false }
         val apk = noFollow.get("/teera.apk")
         assertEquals(302, apk.status.value)
-        assertEquals(com.teera.room.APK_URL, apk.headers["Location"])
+        assertEquals(com.teera.room.apkUrl(), apk.headers["Location"])
         // Three ways in: Android, iPhone (a page on installing it) and Windows.
         assertTrue("href=\"/ios\"" in page && "href=\"/windows\"" in page)
         assertTrue(noFollow.get("/windows").headers["Location"].orEmpty().endsWith(".msi"))

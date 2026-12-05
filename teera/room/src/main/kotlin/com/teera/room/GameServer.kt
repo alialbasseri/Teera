@@ -380,7 +380,7 @@ fun Application.gameServer(
                                 tooOld -> refuseOld()
                                 !ios && message.appVersion < LatestApp.code -> trySend(
                                     ServerMessage.UpdateAvailable(
-                                        LatestApp.code, LatestApp.name, APK_URL,
+                                        LatestApp.code, LatestApp.name, apkUrl(),
                                         required = message.appVersion < admin.minimumApp(),
                                     ),
                                 )

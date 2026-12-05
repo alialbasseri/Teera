@@ -43,7 +43,7 @@ fun Route.roomLinks(live: () -> LiveCount = { LiveCount(0, 0) }) {
         call.respondBytes(bytes, type)
     }
     get("/teera.apk") {
-        call.respondRedirect(APK_URL)
+        call.respondRedirect(apkUrl())
     }
     get("/windows") {
         call.respondRedirect(WindowsDownload.url())
@@ -202,6 +202,12 @@ const val MIN_APP_VERSION = 0
  * The latest build, kept in the repository at a fixed path so this address never changes:
  * putting a new teera.apk there is all a release needs.
  */
+/**
+ * [APK_URL] with the newest build's number on it, so a phone's browser never hands back a
+ * copy of an older APK it kept from before.
+ */
+fun apkUrl(): String = "$APK_URL?v=${LatestApp.code}"
+
 const val APK_URL =
     "https://raw.githubusercontent.com/alialbasseri/johnny-five/claude/android-domino-multiplayer-0drvhg/teera/downloads/teera.apk"
 
