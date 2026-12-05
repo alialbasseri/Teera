@@ -287,6 +287,27 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         presence?.send(ClientMessage.SignInWith(provider, token))
     }
 
+    /** The key of a Google or Facebook sign-in going on in the browser, until the server answers. */
+    private var browserKey: String? = null
+
+    /**
+     * Google or Facebook where the game has no sign-in of its own (Windows, the web, the iPhone):
+     * the server's page to open in the browser, or null without an internet server. The app
+     * waits on the key over its connection; the page hands the token to the server under it.
+     */
+    fun browserSignIn(provider: String): String? {
+        val url = _state.value.serverUrl
+        if (!url.startsWith("wss://")) return null
+        val host = url.removePrefix("wss://").substringBefore('/')
+        val letters = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"
+        val key = (1..40).map { letters[kotlin.random.Random.nextInt(letters.length)] }.joinToString("")
+        browserKey = key
+        if (presence == null) startPresence()
+        _state.update { it.copy(accountBusy = true) }
+        presence?.send(ClientMessage.SignInWith("browser", key))
+        return "https://$host/signin?p=$provider&k=$key"
+    }
+
     /** The question to keep an account was answered (or put off): it is not asked again. */
     fun linkAsked() {
         prefs.edit().putBoolean(KEY_LINK_ASKED, true).apply()
@@ -317,6 +338,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
      * id, name and picture, and everything the server keeps for them follows.
      */
     private fun onAccount(answer: ServerMessage.AccountAnswer) {
+        browserKey = null
         if (answer.ok && answer.email.isNotEmpty()) prefs.edit().putString(KEY_ACCOUNT, answer.email).apply()
         val becoming = answer.playerId?.takeIf { answer.ok && it != playerId }
         if (becoming != null) {
@@ -981,6 +1003,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         pushToken { token -> presence?.send(ClientMessage.PushToken(token)) }
         // The server keeps this player's choice about reminders; say it on every connection.
         link.send(ClientMessage.Reminders(_state.value.reminders))
+        // Back from the browser with the connection made afresh: wait on the sign-in again.
+        browserKey?.let { link.send(ClientMessage.SignInWith("browser", it)) }
         if (_state.value.offline && client != null) link.send(ClientMessage.PlayingSolo(true))
         onlinePoll = scope.launch {
             while (true) {

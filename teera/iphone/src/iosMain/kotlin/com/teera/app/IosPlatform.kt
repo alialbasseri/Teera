@@ -70,8 +70,8 @@ typealias PhotoSource = ByteArray
 
 object AppInfo {
     /** The iPhone build number the server books (as 10000 + this). Up by one each release. */
-    const val VERSION_CODE = 3
-    const val VERSION_NAME = "2.0.0"
+    const val VERSION_CODE = 4
+    const val VERSION_NAME = "2.0.1"
     const val SERVER_URL = "wss://teera-xfvr.onrender.com/ws"
     const val PLATFORM = "ios"
 

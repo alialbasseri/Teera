@@ -153,6 +153,12 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.json(ListSerializer(PlayerRow.serializer()), rows)
     }
 
+    // Who signed in, how and when: Google, Facebook or email, and the tries that failed.
+    get("/signins") {
+        if (!call.allowed()) return@get
+        call.json(ListSerializer(SignInRow.serializer()), records.signIns(limit = 500))
+    }
+
     post("/players/{id}/ban") {
         if (!call.allowed()) return@post
         val id = call.parameters["id"].orEmpty()

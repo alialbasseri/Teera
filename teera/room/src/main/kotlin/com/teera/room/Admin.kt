@@ -43,6 +43,23 @@ data class PlayerRow(
     val profile: String = "",
 )
 
+/**
+ * One sign-in or try, for the developer's sign-in page: when, who, how ([method]: google,
+ * facebook or email), under which account, whether it worked, and from what.
+ */
+@Serializable
+data class SignInRow(
+    val at: Long,
+    val playerId: String,
+    val name: String,
+    val method: String,
+    val account: String,
+    val ok: Boolean,
+    val platform: String = "",
+    val device: String = "",
+    val note: String = "",
+)
+
 /** A room as the developer's page shows it, live. */
 @Serializable
 data class RoomRow(

@@ -15,6 +15,7 @@ import com.teera.core.teamOf
 import com.teera.room.AdminStats
 import com.teera.room.FeedbackItem
 import com.teera.room.PlayerRow
+import com.teera.room.SignInRow
 import com.teera.room.StoredAccount
 import com.teera.room.DayStat
 import com.teera.room.Records
@@ -497,6 +498,36 @@ class SqlRecords(
     override fun saveProfile(email: String, profile: String) = write("profile") { db ->
         db.prepareStatement("UPDATE accounts SET profile = ? WHERE email = ?").use {
             it.setString(1, profile.take(200)); it.setString(2, email); it.executeUpdate()
+        }
+    }
+
+    override fun signedIn(row: SignInRow) = write("sign-in") { db ->
+        db.prepareStatement(
+            "INSERT INTO signins (at_ms, player_id, name, method, account, ok, platform, device, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        ).use {
+            it.setLong(1, row.at); it.setString(2, row.playerId.take(64)); it.setString(3, row.name.take(48))
+            it.setString(4, row.method.take(12)); it.setString(5, row.account.take(120)); it.setBoolean(6, row.ok)
+            it.setString(7, row.platform.take(12)); it.setString(8, row.device.take(80)); it.setString(9, row.note.take(120))
+            it.executeUpdate()
+        }
+    }
+
+    override suspend fun signIns(limit: Int): List<SignInRow> = read(emptyList()) { db ->
+        db.prepareStatement(
+            "SELECT at_ms, player_id, name, method, account, ok, platform, device, note FROM signins ORDER BY at_ms DESC",
+        ).use {
+            it.maxRows = limit
+            it.executeQuery().use { r ->
+                buildList {
+                    while (r.next()) add(
+                        SignInRow(
+                            at = r.getLong(1), playerId = r.getString(2), name = r.getString(3), method = r.getString(4),
+                            account = r.getString(5), ok = r.getBoolean(6), platform = r.getString(7),
+                            device = r.getString(8), note = r.getString(9),
+                        ),
+                    )
+                }
+            }
         }
     }
 
@@ -1180,6 +1211,19 @@ class SqlRecords(
                         sent_at BIGINT NOT NULL,
                         PRIMARY KEY (player_id, on_day, slot))""",
                 )
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS signins (
+                        at_ms BIGINT NOT NULL,
+                        player_id VARCHAR(64) NOT NULL,
+                        name VARCHAR(48) NOT NULL,
+                        method VARCHAR(12) NOT NULL,
+                        account VARCHAR(120) NOT NULL,
+                        ok BOOLEAN NOT NULL,
+                        platform VARCHAR(12) NOT NULL,
+                        device VARCHAR(80) NOT NULL,
+                        note VARCHAR(120) NOT NULL)""",
+                )
+                sql.execute("CREATE INDEX IF NOT EXISTS signins_at ON signins (at_ms)")
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS tournaments (
                         id VARCHAR(12) PRIMARY KEY,

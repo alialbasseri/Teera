@@ -137,6 +137,7 @@ textarea{min-height:90px;resize:vertical}
     <button class="nav on" data-page="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>نظرة عامة</button>
     <button class="nav" data-page="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>مباشر<span class="count" id="liveCount" hidden></span></button>
     <button class="nav" data-page="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>اللاعبين</button>
+    <button class="nav" data-page="signins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>الدخول</button>
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
     <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
@@ -229,6 +230,26 @@ textarea{min-height:90px;resize:vertical}
       </div>
     </section>
 
+    <!-- ================= sign-ins ================= -->
+    <section class="page" id="page-signins">
+      <div class="head"><h1>متابعة الدخول</h1><span class="note" id="signinsNote"></span></div>
+      <div class="grid kpis" id="signinCards"></div>
+      <div class="toolbar">
+        <input type="search" id="signinSearch" placeholder="اسم أو إيميل…">
+        <select id="signinFilter">
+          <option value="">الكل</option><option value="google">Google</option><option value="facebook">Facebook</option>
+          <option value="email">إيميل ورمز</option><option value="failed">اللي ما زبطت</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn" id="signinRefresh">حدّث</button>
+      </div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto">
+        <table id="signinsTable"><thead><tr>
+          <th>الوقت</th><th>اللاعب</th><th>الطريقة</th><th>الحساب</th><th>النتيجة</th><th class="hide-sm">من وين</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
     <!-- ================= reports ================= -->
     <section class="page" id="page-reports">
       <div class="head"><h1>الإبلاغات والاقتراحات</h1></div>
@@ -317,6 +338,7 @@ textarea{min-height:90px;resize:vertical}
     document.querySelectorAll("section.page").forEach(function (s) { s.classList.toggle("on", s.id === "page-" + p); });
     if (p === "live") loadRooms();
     if (p === "players") loadPlayers();
+    if (p === "signins") loadSignins();
     if (p === "reports") loadFeedback();
     try { sessionStorage.setItem("teera-admin-page", p); } catch (e) {}
   }
@@ -511,6 +533,44 @@ textarea{min-height:90px;resize:vertical}
     if (close && confirm("تسد الغرفة " + close + "؟")) api("/rooms/" + close + "/close", {}).then(function () { toast("انسدت"); loadRooms(); refresh(); });
   });
   $("liveRefresh").addEventListener("click", loadRooms);
+
+  // ---- sign-ins ------------------------------------------------------------------
+  var signins = [];
+  var METHOD = { google: "Google", facebook: "Facebook", email: "إيميل ورمز" };
+  var METHOD_TAG = { google: "green", facebook: "blue", email: "" };
+  function loadSignins() {
+    api("/signins").then(function (rows) { signins = rows; drawSignins(); }).catch(function () {});
+  }
+  function drawSignins() {
+    var day = Date.now() - 864e5, week = Date.now() - 7 * 864e5;
+    function count(f) { return signins.filter(f).length; }
+    var cards = [
+      ["دخلوا اليوم", count(function (r) { return r.ok && r.at > day; })],
+      ["Google (7 أيام)", count(function (r) { return r.ok && r.method === "google" && r.at > week; })],
+      ["Facebook (7 أيام)", count(function (r) { return r.ok && r.method === "facebook" && r.at > week; })],
+      ["إيميل (7 أيام)", count(function (r) { return r.ok && r.method === "email" && r.at > week; })],
+      ["ما زبطت (7 أيام)", count(function (r) { return !r.ok && r.at > week; })],
+    ];
+    $("signinCards").innerHTML = cards.map(function (c) { return '<div class="kpi"><b>' + n(c[1]) + "</b><span>" + c[0] + "</span></div>"; }).join("");
+    var f = $("signinFilter").value, q = $("signinSearch").value.trim().toLowerCase();
+    var rows = signins.filter(function (r) {
+      if (f === "failed" && r.ok) return false;
+      if (METHOD[f] && r.method !== f) return false;
+      if (q && (r.name + " " + r.account).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $("signinsNote").textContent = n(rows.length) + " من " + n(signins.length) + " · الضيوف (بلا دخول) بصفحة اللاعبين";
+    $("signinsTable").tBodies[0].innerHTML = rows.map(function (r) {
+      return "<tr><td title=\"" + esc(new Date(r.at).toLocaleString("ar-IQ")) + "\">" + ago(r.at) + "</td><td><b>" + esc(r.name) + "</b></td>" +
+        '<td><span class="tag ' + (METHOD_TAG[r.method] || "") + '">' + esc(METHOD[r.method] || r.method) + "</span></td>" +
+        '<td dir="ltr">' + esc(r.account) + "</td>" +
+        "<td>" + (r.ok ? '<span class="tag green">✓ ' : '<span class="tag red">✗ ') + esc(r.note || "") + "</span></td>" +
+        '<td class="hide-sm">' + esc(PLATFORM[r.platform] || r.platform || "") + (r.device ? ' <span class="m" dir="ltr">' + esc(r.device) + "</span>" : "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="6" class="empty">بعد ماكو أحد دخل</td></tr>';
+  }
+  $("signinFilter").addEventListener("change", drawSignins);
+  $("signinSearch").addEventListener("input", drawSignins);
+  $("signinRefresh").addEventListener("click", loadSignins);
 
   // ---- players -------------------------------------------------------------------
   var players = [], sortKey = "lastSeen", sortDir = -1, searchTimer = null;

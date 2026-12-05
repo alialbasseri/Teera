@@ -111,6 +111,10 @@ fun main() {
 @Composable
 fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
     val state by viewModel.state.collectAsState()
+    // Google and Facebook: their own buttons on the server's page in the browser (BrowserSignIn).
+    fun browser(provider: String): () -> Unit = { viewModel.browserSignIn(provider)?.let { url -> jsOpen(url) } }
+    val googleSignIn = state.signInKeys?.takeIf { it.googleClientId.isNotBlank() }?.let { browser("google") }
+    val facebookSignIn = state.signInKeys?.takeIf { it.facebookAppId.isNotBlank() }?.let { browser("facebook") }
     val snackbars = remember { SnackbarHostState() }
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -228,6 +232,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onLinkAnswered = viewModel::linkAsked,
                     onLinkEmail = viewModel::linkByEmail,
                     linkBusy = state.accountBusy,
+                    onLinkGoogle = googleSignIn,
+                    onLinkFacebook = facebookSignIn,
                 )
 
                 Screen.Rules -> RulesScreen(onClose = viewModel::closeRules, onTutorial = viewModel::showTutorial)
@@ -308,6 +314,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     accountBusy = state.accountBusy,
                     onSaveAccount = viewModel::saveAccount,
                     onSignIn = viewModel::signIn,
+                    onGoogle = googleSignIn,
+                    onFacebook = facebookSignIn,
                     onRanking = viewModel::showRanking,
                 )
 

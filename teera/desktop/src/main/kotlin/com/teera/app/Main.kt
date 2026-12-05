@@ -1,6 +1,14 @@
 package com.teera.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,7 +62,8 @@ fun main() {
     val model = GameViewModel(app)
     val sound = SoundEngine(app.prefs)
     application {
-        // Full screen is a window of its own, without the frame Windows would keep around it.
+        // Never Windows' own light frame: the game draws its own wooden bar (TitleBar) with the
+        // same three buttons, and full screen (F11) has no bar at all.
         val full = FullScreen.on
         key(full) {
         val windowState = rememberWindowState(
@@ -63,7 +72,7 @@ fun main() {
             size = DpSize(1200.dp, 800.dp),
         )
         Window(
-            undecorated = full,
+            undecorated = true,
             onCloseRequest = {
                 model.leave()
                 model.close()
@@ -86,21 +95,100 @@ fun main() {
         ) {
             LaunchedEffect(Unit) {
                 window.minimumSize = java.awt.Dimension(900, 640)
+                // A frameless window filling the screen stops at the taskbar, as a framed one does.
+                window.maximizedBounds = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
                 DesktopWindow.current = window
                 // While the window is open, friends see this player online and can invite them.
                 model.setForeground(true)
             }
             TeeraTheme(dark = true) {
-                TeeraApp(sound, model)
+                androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(Felt.RailTop)) {
+                    if (!full) TitleBar(
+                        maximized = windowState.placement == WindowPlacement.Maximized,
+                        onMinimize = { windowState.isMinimized = true },
+                        onMaximize = {
+                            windowState.placement =
+                                if (windowState.placement == WindowPlacement.Maximized) WindowPlacement.Floating else WindowPlacement.Maximized
+                        },
+                        onClose = {
+                            model.leave()
+                            model.close()
+                            sound.release()
+                            exitApplication()
+                        },
+                    )
+                    Box(Modifier.weight(1f)) { TeeraApp(sound, model) }
+                }
             }
         }
         }
     }
 }
 
+/**
+ * The window's top: the café's wood instead of Windows' light frame. Drag it to move the
+ * window, double-click it to fill the screen or not; minimise, maximise and close at the end.
+ */
+@Composable
+private fun androidx.compose.ui.window.FrameWindowScope.TitleBar(
+    maximized: Boolean,
+    onMinimize: () -> Unit,
+    onMaximize: () -> Unit,
+    onClose: () -> Unit,
+) {
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth().height(34.dp).background(
+            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Felt.RailTop, Felt.Rail)),
+        ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.window.WindowDraggableArea(
+            Modifier.weight(1f).fillMaxSize().pointerInput(Unit) { detectTapGestures(onDoubleTap = { onMaximize() }) },
+        ) {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.foundation.Image(
+                    painterResource("icon.png"), null,
+                    Modifier.size(20.dp),
+                )
+                Text(
+                    "طيرة",
+                    color = Felt.Parchment,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+            }
+        }
+        TitleButton("—", Color(0x33FFFFFF), onMinimize)
+        TitleButton(if (maximized) "❐" else "☐", Color(0x33FFFFFF), onMaximize)
+        TitleButton("✕", Color(0xFFC42B1C), onClose)
+    }
+}
+
+@Composable
+private fun TitleButton(mark: String, hover: Color, onClick: () -> Unit) {
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    Box(
+        Modifier.width(46.dp).fillMaxSize()
+            .background(if (hovered) hover else Color.Transparent)
+            .hoverable(source)
+            .clickable(interactionSource = source, indication = null, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(mark, color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+    }
+}
+
 @Composable
 fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
     val state by viewModel.state.collectAsState()
+    // Google and Facebook: their own buttons on the server's page in the browser (BrowserSignIn).
+    fun browser(provider: String): () -> Unit = { viewModel.browserSignIn(provider)?.let { url -> runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(url)) } } }
+    val googleSignIn = state.signInKeys?.takeIf { it.googleClientId.isNotBlank() }?.let { browser("google") }
+    val facebookSignIn = state.signInKeys?.takeIf { it.facebookAppId.isNotBlank() }?.let { browser("facebook") }
     val snackbars = remember { SnackbarHostState() }
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -217,6 +305,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onLinkAnswered = viewModel::linkAsked,
                     onLinkEmail = viewModel::linkByEmail,
                     linkBusy = state.accountBusy,
+                    onLinkGoogle = googleSignIn,
+                    onLinkFacebook = facebookSignIn,
                 )
 
                 Screen.Rules -> RulesScreen(onClose = viewModel::closeRules, onTutorial = viewModel::showTutorial)
@@ -297,6 +387,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     accountBusy = state.accountBusy,
                     onSaveAccount = viewModel::saveAccount,
                     onSignIn = viewModel::signIn,
+                    onGoogle = googleSignIn,
+                    onFacebook = facebookSignIn,
                     onRanking = viewModel::showRanking,
                 )
 

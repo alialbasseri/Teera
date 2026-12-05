@@ -27,6 +27,12 @@ interface Records {
     /** What the sign-in's provider said about the person kept under [email] (Identity.profile); must return at once. */
     fun saveProfile(email: String, profile: String) {}
 
+    /** Somebody signed in, or tried to (the developer's sign-in page); must return at once. */
+    fun signedIn(row: SignInRow) {}
+
+    /** Sign-ins, newest first. */
+    suspend fun signIns(limit: Int = 300): List<SignInRow> = emptyList()
+
     /** The player kept under [email] and its password's secret, and their name and picture. */
     suspend fun account(email: String): StoredAccount? = null
 

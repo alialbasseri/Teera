@@ -180,6 +180,9 @@ fun Application.gameServer(
             )
         })
 
+        // Google and Facebook in the browser, for Windows, the web and the iPhone.
+        browserSignIn { identities.keys }
+
         // The developer's numbers, behind a password kept in Render.
         get("/admin") {
             val key = adminKey?.trim().orEmpty()
@@ -232,6 +235,7 @@ fun Application.gameServer(
             var bookedVersion = 0
             var wrongPasswords = 0
             var device = ""
+            var platform = ""
             // Problems and suggestions sent recently, so one phone cannot flood the inbox.
             val feedbackSent = ArrayDeque<Long>()
 
@@ -245,6 +249,51 @@ fun Application.gameServer(
             )
 
             val voiceAllowance = VoiceAllowance()
+
+            /** One line on the developer's sign-in page (SignInRow). */
+            fun logSignIn(method: String, account: String, ok: Boolean, note: String = "") = records.signedIn(
+                SignInRow(System.currentTimeMillis(), playerId.orEmpty(), name, method, account.take(120), ok, platform, device.take(80), note.take(120)),
+            )
+
+            /** Google or Facebook vouched for somebody, or did not: answered like a password sign-in. */
+            suspend fun signInWith(provider: String, token: String) {
+                if (wrongPasswords >= MAX_WRONG_PASSWORDS) {
+                    trySend(ServerMessage.AccountAnswer(false, "حاولت هواية، سكّر اللعبة وحاول بعدين"))
+                    return
+                }
+                val who = if (token.length in 20..8192) identities.check(provider, token) else null
+                if (who == null) {
+                    wrongPasswords++
+                    logSignIn(provider, "", false, "ما انقبل")
+                    trySend(ServerMessage.AccountAnswer(false, "ما گدرنا نتأكد من الحساب، حاول مرة ثانية"))
+                    return
+                }
+                val kept = records.account(who.key)
+                when {
+                    // Kept already, on this device or another: be that player.
+                    kept != null -> {
+                        logSignIn(provider, who.shown, true, "رجع لحسابه")
+                        trySend(
+                            ServerMessage.AccountAnswer(
+                                true, "هلا ${kept.name.ifBlank { who.name }}! رجعلك حسابك", email = who.shown,
+                                playerId = kept.playerId, name = kept.name, avatar = kept.avatar,
+                            ),
+                        )
+                    }
+                    // New: this player is kept under it from now on. No password can
+                    // open it ("social:" never matches a password's hash).
+                    records.saveAccount(who.key, playerId!!, "social:$provider") -> {
+                        logSignIn(provider, who.shown, true, "حساب جديد")
+                        trySend(ServerMessage.AccountAnswer(true, "انحفظ حسابك على ${who.shown}. بأي جهاز ادخل بيه ويرجعلك كلشي", email = who.shown))
+                    }
+                    else -> {
+                        logSignIn(provider, who.shown, false, "ما انحفظ")
+                        trySend(ServerMessage.AccountAnswer(false, "ما انحفظ الحساب، حاول بعدين"))
+                    }
+                }
+                // Kept on the account, fresh each sign-in (a player can take a permission back).
+                if (who.profile.isNotBlank()) records.saveProfile(who.key, who.profile)
+            }
 
             try {
                 incoming.consumeEach { frame ->
@@ -293,6 +342,7 @@ fun Application.gameServer(
                             // The iPhone and Windows apps count their own builds and are updated
                             // their own way: never measured against Android's numbers, never sent the APK.
                             val ios = message.platform != "android"
+                            platform = message.platform.take(12)
                             tooOld = !ios && message.appVersion < OLDEST_PLAYABLE_APP
                             appVersion = if (ios) LatestApp.code else message.appVersion
                             if (admin.isBanned(playerId)) {
@@ -463,6 +513,7 @@ fun Application.gameServer(
                                 else -> {
                                     val secret = withContext(Dispatchers.Default) { Accounts.secretOf(message.password) }
                                     if (records.saveAccount(email, me!!, secret)) {
+                                        logSignIn("email", email, true, "حفظ حساب")
                                         ServerMessage.AccountAnswer(true, "انحفظ حسابك على $email. بأي جهاز ادخل بيه ويرجعلك كلشي", email = email)
                                     } else {
                                         ServerMessage.AccountAnswer(false, "هذا الإيميل مستعمل لحساب ثاني")
@@ -483,8 +534,10 @@ fun Application.gameServer(
                             val right = kept != null && withContext(Dispatchers.Default) { Accounts.matches(message.password, kept.secret) }
                             if (kept == null || !right) {
                                 wrongPasswords++
+                                logSignIn("email", email ?: message.email.take(60), false, if (kept == null) "ماكو حساب بهذا الإيميل" else "رمز غلط")
                                 trySend(ServerMessage.AccountAnswer(false, "الإيميل أو الرمز غلط"))
                             } else {
+                                logSignIn("email", email!!, true, "رجع لحسابه")
                                 trySend(
                                     ServerMessage.AccountAnswer(
                                         true, "هلا ${kept.name}! رجعلك حسابك", email = email!!,
@@ -494,35 +547,20 @@ fun Application.gameServer(
                             }
                         }
 
-                        is ClientMessage.SignInWith -> {
-                            if (wrongPasswords >= MAX_WRONG_PASSWORDS) {
-                                trySend(ServerMessage.AccountAnswer(false, "حاولت هواية، سكّر اللعبة وحاول بعدين"))
-                                return@consumeEach
+                        is ClientMessage.SignInWith -> if (message.provider == "browser") {
+                            // Windows, the web and the iPhone sign in on a page of this server in
+                            // the browser (BrowserSignIn); the app waits here for what it hands over.
+                            val key = message.token
+                            if (BrowserSignIn.validKey(key)) launch {
+                                val handed = BrowserSignIn.await(key)
+                                if (handed == null) {
+                                    trySend(ServerMessage.AccountAnswer(false, "ما كمّلت الدخول بالمتصفح. حاول مرة ثانية"))
+                                } else {
+                                    signInWith(handed.first, handed.second)
+                                }
                             }
-                            val who = if (message.token.length in 20..8192) identities.check(message.provider, message.token) else null
-                            if (who == null) {
-                                wrongPasswords++
-                                trySend(ServerMessage.AccountAnswer(false, "ما گدرنا نتأكد من الحساب، حاول مرة ثانية"))
-                                return@consumeEach
-                            }
-                            val kept = records.account(who.key)
-                            when {
-                                // Kept already, on this device or another: be that player.
-                                kept != null -> trySend(
-                                    ServerMessage.AccountAnswer(
-                                        true, "هلا ${kept.name.ifBlank { who.name }}! رجعلك حسابك", email = who.shown,
-                                        playerId = kept.playerId, name = kept.name, avatar = kept.avatar,
-                                    ),
-                                )
-                                // New: this player is kept under it from now on. No password can
-                                // open it ("social:" never matches a password's hash).
-                                records.saveAccount(who.key, me!!, "social:${message.provider}") -> trySend(
-                                    ServerMessage.AccountAnswer(true, "انحفظ حسابك على ${who.shown}. بأي جهاز ادخل بيه ويرجعلك كلشي", email = who.shown),
-                                )
-                                else -> trySend(ServerMessage.AccountAnswer(false, "ما انحفظ الحساب، حاول بعدين"))
-                            }
-                            // Kept on the account, fresh each sign-in (a player can take a permission back).
-                            if (who.profile.isNotBlank()) records.saveProfile(who.key, who.profile)
+                        } else {
+                            signInWith(message.provider, message.token)
                         }
 
                         is ClientMessage.PlayingSolo ->

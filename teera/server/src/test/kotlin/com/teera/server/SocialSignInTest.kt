@@ -9,6 +9,10 @@ import com.teera.room.Records
 import com.teera.room.StoredAccount
 import com.teera.room.gameServer
 import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
@@ -161,5 +165,45 @@ class SocialSignInTest {
         phone.send(Protocol.encode(ClientMessage.SignInWith("facebook", "good-facebook-token-0123456789")))
         assertTrue(phone.next<ServerMessage.AccountAnswer>().ok)
         assertEquals("ذكر · 21+", records.profiles["ali@example.com"])
+    }
+
+    @Test
+    fun `Windows, the web and the iPhone sign in on the server's page and the app is told`() = testApplication {
+        val records = object : Records {
+            val kept = KeptAccounts()
+            val log = java.util.concurrent.CopyOnWriteArrayList<com.teera.room.SignInRow>()
+            override suspend fun saveAccount(email: String, playerId: String, secret: String) = kept.saveAccount(email, playerId, secret)
+            override suspend fun account(email: String) = kept.account(email)
+            override fun signedIn(row: com.teera.room.SignInRow) { log += row }
+        }
+        application { gameServer(records = records, identities = FakeGoogle) }
+        val ws = createClient { install(WebSockets) }
+        val key = "Kq8" + "x".repeat(30) + "Z7"
+
+        // The page: Google's button with our client, and nothing without a proper key.
+        val page = client.get("/signin?p=google&k=$key").bodyAsText()
+        assertTrue("web-client" in page && "accounts.google.com/gsi/client" in page)
+        assertFalse("accounts.google.com" in client.get("/signin?p=google&k=short").bodyAsText())
+
+        val pc = ws.webSocketSession("/ws")
+        pc.send(Protocol.encode(ClientMessage.Hello("Ali", appVersion = 99, platform = "windows")))
+        pc.next<ServerMessage.Welcome>()
+        pc.send(Protocol.encode(ClientMessage.SignInWith("browser", key)))
+
+        val handed = client.post("/signin/hand") {
+            setBody(io.ktor.http.content.TextContent("k=$key&p=google&t=good-google-token-0123456789", io.ktor.http.ContentType.Application.FormUrlEncoded))
+        }
+        assertEquals(io.ktor.http.HttpStatusCode.OK, handed.status)
+        assertTrue(pc.next<ServerMessage.AccountAnswer>().ok)
+        assertTrue(records.kept.accounts.containsKey("ali@gmail.com"))
+        // On the developer's sign-in page: Google, from Windows, worked.
+        val row = records.log.single()
+        assertEquals("google", row.method); assertEquals("windows", row.platform); assertTrue(row.ok)
+
+        // The same key cannot be used twice.
+        val again = client.post("/signin/hand") {
+            setBody(io.ktor.http.content.TextContent("k=$key&p=google&t=good-google-token-0123456789", io.ktor.http.ContentType.Application.FormUrlEncoded))
+        }
+        assertEquals(io.ktor.http.HttpStatusCode.BadRequest, again.status)
     }
 }

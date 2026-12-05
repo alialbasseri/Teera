@@ -28,6 +28,13 @@ data class Release(val version: String, val date: String, val notes: List<String
 /** Everything each version brought. Add the new version at the top when bumping it. */
 val CHANGELOG = listOf(
     Release(
+        "2.0.1", "2026-12-05",
+        listOf(
+            "🖥️ الويندوز: شلنا الإطار الأبيض، صار شريط خشبي بلون اللعبة (تسحبه، تصغّر، تكبّر، تسكّر)",
+            "🔐 الدخول بـ Google و Facebook صار بالويندوز والويب والآيفون، يفتحلك صفحة بالمتصفح وترجع للعبة داخل",
+        ),
+    ),
+    Release(
         "2.0.0", "2026-12-04",
         listOf(
             "🔥 ادخل كل يوم: ألقاب وشارات من «زبون جديد» لحد «سلطان الطيرة»، وكاس كل أسبوع، وقائمة أطول السلاسل",

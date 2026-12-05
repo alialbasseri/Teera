@@ -175,18 +175,18 @@ const val VERSION_URL =
     "https://raw.githubusercontent.com/alialbasseri/johnny-five/claude/android-domino-multiplayer-0drvhg/teera/downloads/version.json"
 
 /** The build at [APK_URL] when the server was last deployed; [LatestApp] keeps up after that. */
-const val LATEST_APP_VERSION = 32
-const val LATEST_APP_NAME = "2.0.0"
+const val LATEST_APP_VERSION = 33
+const val LATEST_APP_NAME = "2.0.1"
 
 /** The game's own address, for links the apps open. */
 const val SITE_URL = "https://teera-xfvr.onrender.com"
 
 /** The newest iPhone build (AppInfo.VERSION_CODE in teera/iphone), and the oldest still allowed to play. */
-const val LATEST_IOS_BUILD = 3
+const val LATEST_IOS_BUILD = 4
 const val MIN_IOS_BUILD = 3
 
 /** The newest Windows build (windowsBuild in teera/desktop), and the oldest still allowed to play. */
-const val LATEST_WINDOWS_BUILD = 4
+const val LATEST_WINDOWS_BUILD = 5
 const val MIN_WINDOWS_BUILD = 4
 
 /**
