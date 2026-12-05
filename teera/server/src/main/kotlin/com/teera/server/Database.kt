@@ -435,15 +435,17 @@ class SqlRecords(
         }
     }
 
-    override suspend fun dailyVisit(playerId: String): com.teera.core.ServerMessage.Daily? = read(null) { db ->
+    // In the writes' queue, after the playerSeen of the same hello: somebody new has a row
+    // by then, so their first day counts (and the day's page shows) at once.
+    override suspend fun dailyVisit(playerId: String): com.teera.core.ServerMessage.Daily? = queued(null) { db ->
         val today = dayOf(clock())
         val yesterday = java.time.LocalDate.parse(today).minusDays(1).toString()
         val row = db.prepareStatement("SELECT COALESCE(streak, 0), COALESCE(best_streak, 0), COALESCE(cups, 0), streak_day FROM players WHERE id = ?").use {
             it.setString(1, playerId)
             it.executeQuery().use { r -> if (r.next()) listOf(r.getInt(1), r.getInt(2), r.getInt(3)) to r.getString(4) else null }
-        } ?: return@read null
+        } ?: return@queued null
         val (numbers, lastDay) = row
-        if (lastDay == today) return@read null
+        if (lastDay == today) return@queued null
         val streak = if (lastDay == yesterday) numbers[0] + 1 else 1
         // A cup for every full week running.
         val newCup = streak % DAYS_FOR_A_CUP == 0
@@ -590,6 +592,16 @@ class SqlRecords(
     }
 
     /** A read for the developer's page: off the game's threads, and empty rather than failing. */
+    /** A read that waits for every write queued before it. */
+    private suspend fun <T> queued(fallback: T, block: (Connection) -> T): T = withContext(Dispatchers.IO) {
+        try {
+            writer.submit(java.util.concurrent.Callable { withConnection(block) }).get(30, TimeUnit.SECONDS)
+        } catch (e: Exception) {
+            log.warn("could not read for the page: {}", e.message)
+            fallback
+        }
+    }
+
     private suspend fun <T> read(fallback: T, block: (Connection) -> T): T = withContext(Dispatchers.IO) {
         try {
             withConnection(block)

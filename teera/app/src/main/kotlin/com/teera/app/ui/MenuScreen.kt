@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -103,6 +104,9 @@ fun MenuScreen(
     onLinkGoogle: (() -> Unit)? = null,
     onLinkFacebook: (() -> Unit)? = null,
     onLinkAnswered: () -> Unit = {},
+    onLinkEmail: () -> Unit = { onLinkAnswered(); onProfile() },
+    /** Waiting on Google, Facebook or the server while signing in. */
+    linkBusy: Boolean = false,
 ) {
     var code by remember { mutableStateOf("") }
     var wifiOpen by remember { mutableStateOf(false) }
@@ -303,20 +307,15 @@ fun MenuScreen(
               }
             }
         }
+        // The sign-in page, over everything, before the name, the day's page or the lesson.
+        if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy)
     }
 
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
-    if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = onNameChange)
+    if (askToLink) Unit
+    else if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = onNameChange)
     else if (daily != null) DailyPage(daily, myId, onDailySeen)
-    else if (askToLink) {
-        LinkDialog(
-            onGoogle = onLinkGoogle?.let { go -> { onLinkAnswered(); go() } },
-            onFacebook = onLinkFacebook?.let { go -> { onLinkAnswered(); go() } },
-            onEmail = { onLinkAnswered(); onProfile() },
-            onLater = onLinkAnswered,
-        )
-    }
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
         LevelDialog(
@@ -564,33 +563,44 @@ private fun NameDialog(onName: (String) -> Unit) {
 }
 
 /**
- * Once, after the update: keep this player under Google, Facebook or an email and a
- * password, so a lost or changed phone never loses the name, the record and the cups.
+ * The first page after opening the app, once: sign in with Google, Facebook or an email,
+ * so a player on a new phone gets their name, record and cups back, and anybody else keeps
+ * theirs from now on. "أنا جديد / بعدين" goes on without.
  */
 @Composable
-private fun LinkDialog(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?, onEmail: () -> Unit, onLater: () -> Unit) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onLater) {
-        Plaque {
-            Text("احفظ حسابك 🔒", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
+private fun BoxScope.LinkPage(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?, onEmail: () -> Unit, onLater: () -> Unit, busy: Boolean) {
+    Column(
+        Modifier
+            .matchParentSize()
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xF21E130A), Color(0xF20F2A1C))))
+            .clickable(enabled = true, onClick = {})
+            .padding(horizontal = 28.dp)
+            .testTag("link-page"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    ) {
+        Text("طيرة", color = Felt.Brass, style = MaterialTheme.typography.displaySmall)
+        Text("ادخل حسابك", color = Felt.Parchment, style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "إذا لعبت قبل، يرجعلك اسمك وسجلّك وترتيبك وكؤوسك. وإذا جديد، ينحفظ لاعبك حتى ما يضيع إذا بدلت التليفون.",
+            color = Felt.Muted,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        Spacer(Modifier.height(6.dp))
+        if (busy) {
+            androidx.compose.material3.CircularProgressIndicator(color = Felt.Brass, modifier = Modifier.size(36.dp))
+        } else {
+            onGoogle?.let { LinkChoice("ادخل بـ Google", Color.White, Color(0xFF1F1F1F), "link-google", it) }
+            onFacebook?.let { LinkChoice("ادخل بـ Facebook", Color(0xFF1877F2), Color.White, "link-facebook", it) }
+            LinkChoice("بإيميل ورمز", Felt.Brass, Felt.Ink, "link-email", onEmail)
             Text(
-                "اربط لاعبك بحساب حتى إذا بدلت التليفون أو لعبت من الكمبيوتر يرجعلك اسمك وسجلّك وترتيبك وكؤوسك.",
+                "أنا جديد، بعدين",
                 color = Felt.Parchment,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelLarge,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.padding(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = onLater).padding(10.dp).testTag("link-later"),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                onGoogle?.let { LinkChoice("ادخل بـ Google", Color.White, Color(0xFF1F1F1F), "link-google", it) }
-                onFacebook?.let { LinkChoice("ادخل بـ Facebook", Color(0xFF1877F2), Color.White, "link-facebook", it) }
-                LinkChoice("بإيميل ورمز", Felt.Brass, Felt.Ink, "link-email", onEmail)
-                Text(
-                    "بعدين",
-                    color = Felt.Muted,
-                    style = MaterialTheme.typography.labelLarge,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = onLater).padding(8.dp).testTag("link-later"),
-                )
-            }
         }
     }
 }

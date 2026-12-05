@@ -264,6 +264,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     myId = state.myId,
                     askToLink = state.askToLink,
                     onLinkAnswered = viewModel::linkAsked,
+                    onLinkEmail = viewModel::linkByEmail,
+                    linkBusy = state.accountBusy,
                     onLinkGoogle = googleSignIn,
                     onLinkFacebook = facebookSignIn,
                 )

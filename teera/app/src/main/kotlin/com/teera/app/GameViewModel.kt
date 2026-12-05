@@ -291,6 +291,21 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun linkAsked() {
         prefs.edit().putBoolean(KEY_LINK_ASKED, true).apply()
         _state.update { it.copy(askToLink = false) }
+        lessonIfNew()
+    }
+
+    /** Signing in by email and password: the account part of the profile. */
+    fun linkByEmail() {
+        prefs.edit().putBoolean(KEY_LINK_ASKED, true).apply()
+        _state.update { it.copy(askToLink = false) }
+        showProfile()
+    }
+
+    /** Somebody new, past the sign-in page: the lesson, as before. */
+    private fun lessonIfNew() {
+        if (!prefs.getBoolean(KEY_TUTORIAL_SEEN, false) && !testMode() && _state.value.screen == Screen.Menu) {
+            _state.update { it.copy(screen = Screen.Tutorial) }
+        }
     }
 
     /** Signing in with Google or Facebook stopped on the phone (cancelled, or no account there). */
@@ -328,6 +343,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 accountEmail = if (answer.ok && answer.email.isNotEmpty()) answer.email else it.accountEmail,
                 askToLink = it.askToLink && !(answer.ok && answer.email.isNotEmpty()),
             )
+        }
+        if (answer.ok && answer.email.isNotEmpty() && !prefs.getBoolean(KEY_LINK_ASKED, false)) {
+            // Answered from the sign-in page: a player found again has seen the lesson.
+            prefs.edit().putBoolean(KEY_LINK_ASKED, true).apply()
+            if (becoming != null) prefs.edit().putBoolean(KEY_TUTORIAL_SEEN, true).apply() else lessonIfNew()
         }
     }
 
@@ -930,7 +950,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         runCatching { com.teera.app.ui.theme.Looks.felt = com.teera.app.ui.theme.FeltStyle.valueOf(prefs.getString(KEY_FELT, null) ?: "GREEN") }
         runCatching { com.teera.app.ui.theme.Looks.bones = com.teera.app.ui.theme.BoneStyle.valueOf(prefs.getString(KEY_BONES, null) ?: "IVORY") }
         // Somebody new starts with the lesson (never in a test, which drives the menu itself).
-        if (!prefs.getBoolean(KEY_TUTORIAL_SEEN, false) && !testMode()) {
+        // Asked to sign in first: a player coming back on a new phone gets their own back
+        // before any lesson; the lesson follows for somebody new.
+        if (!prefs.getBoolean(KEY_TUTORIAL_SEEN, false) && !testMode() && !_state.value.askToLink) {
             _state.update { it.copy(screen = Screen.Tutorial) }
         }
     }

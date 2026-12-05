@@ -235,6 +235,14 @@ class RecordsTest {
     }
 
     @Test
+    fun `somebody new gets their first day at once, without waiting for the books`() {
+        val records = h2()
+        records.playerSeen("new", "New", "")
+        // No flush: the hello's daily visit follows its playerSeen straight away.
+        assertEquals(1, runBlocking { records.dailyVisit("new") }?.streak)
+    }
+
+    @Test
     fun `the day's page lists the longest runs going, and not a run already broken`() {
         var now = java.time.ZonedDateTime.of(2026, 12, 1, 12, 0, 0, 0, SqlRecords.ZONE).toInstant().toEpochMilli()
         val records = h2(clock = { now })
