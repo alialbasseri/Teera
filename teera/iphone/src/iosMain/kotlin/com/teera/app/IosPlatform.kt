@@ -12,6 +12,10 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.toKString
 import kotlinx.cinterop.readBytes
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.CoroutineDispatcher
@@ -245,8 +249,8 @@ fun KeepScreenOn() {
 
 /** The iPhone's model and iOS version, for the developer's numbers. */
 fun deviceName(): String = runCatching {
-    val machine = kotlinx.cinterop.memScoped {
-        val info = kotlinx.cinterop.alloc<platform.posix.utsname>()
+    val machine = memScoped {
+        val info = alloc<platform.posix.utsname>()
         platform.posix.uname(info.ptr)
         info.machine.toKString()
     }
