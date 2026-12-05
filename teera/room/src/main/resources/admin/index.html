@@ -127,6 +127,7 @@ textarea{min-height:90px;resize:vertical}
   .bar-row{grid-template-columns:1fr 2fr 40px}
   .hide-sm{display:none}
 }
+ .who{font-size:12px;opacity:.7;margin-top:3px}
 </style>
 </head>
 <body>
@@ -536,7 +537,8 @@ textarea{min-height:90px;resize:vertical}
     document.querySelectorAll("#playersTable th").forEach(function (th) { th.classList.toggle("sorted", th.dataset.k === sortKey); });
     $("playersTable").tBodies[0].innerHTML = rows.map(function (p) {
       return "<tr><td><b>" + esc(p.name) + "</b>" + (p.banned ? ' <span class="tag red">محظور' + (p.banReason ? ": " + esc(p.banReason) : "") + "</span>" : "") +
-        (p.email ? ' <span class="tag blue" title="' + esc(p.email) + '">حساب</span>' : "") + (p.reachable ? ' <span class="tag green">إشعارات</span>' : "") + "</td>" +
+        (p.email ? ' <span class="tag blue" title="' + esc(p.email) + '">حساب</span>' : "") + (p.reachable ? ' <span class="tag green">إشعارات</span>' : "") +
+        (p.profile ? '<div class="who" title="من فيسبوك">' + esc(p.profile) + "</div>" : "") + "</td>" +
         '<td dir="ltr">' + esc(p.code) + "</td><td>" + n(p.matches) + "</td><td>" + (p.cups ? "🏆" + p.cups : "") + '</td><td class="hide-sm">' + (p.streak > 1 ? "🔥" + p.streak : "") + "</td>" +
         "<td>" + (p.appVersion ? '<span class="tag">' + build(p.appVersion) + "</span>" : '<span class="tag">قديمة</span>') + '</td><td class="hide-sm" dir="ltr">' + esc(p.device || "") + "</td>" +
         "<td>" + ago(p.lastSeen) + '</td><td class="hide-sm">' + date(p.firstSeen) + "</td><td>" +
@@ -554,9 +556,9 @@ textarea{min-height:90px;resize:vertical}
     if (unban) api("/players/" + encodeURIComponent(unban) + "/unban", {}).then(function () { toast("انشال الحظر"); loadPlayers(); });
   });
   $("exportCsv").addEventListener("click", function () {
-    var head = ["name", "code", "matches", "cups", "streak", "build", "device", "email", "lastSeen", "firstSeen", "banned"];
+    var head = ["name", "code", "matches", "cups", "streak", "build", "device", "email", "facebook", "lastSeen", "firstSeen", "banned"];
     var lines = [head.join(",")].concat(shownPlayers().map(function (p) {
-      return [p.name, p.code, p.matches, p.cups, p.streak, p.appVersion ? build(p.appVersion) : "", p.device, p.email, new Date(p.lastSeen).toISOString(), new Date(p.firstSeen).toISOString(), p.banned]
+      return [p.name, p.code, p.matches, p.cups, p.streak, p.appVersion ? build(p.appVersion) : "", p.device, p.email, p.profile, new Date(p.lastSeen).toISOString(), new Date(p.firstSeen).toISOString(), p.banned]
         .map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
     }));
     var a = document.createElement("a");

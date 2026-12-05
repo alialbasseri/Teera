@@ -627,6 +627,12 @@ sealed interface ServerMessage {
         val googleClientId: String = "",
         val facebookAppId: String = "",
         val facebookClientToken: String = "",
+        /**
+         * What Facebook's login asks for besides public_profile and email (such as
+         * user_age_range), set on the server so a permission Meta has not granted the
+         * app can be dropped without a new app.
+         */
+        val facebookPermissions: List<String> = emptyList(),
     ) : ServerMessage
 
     /** A sound of the café around the table, heard by everybody in the room at once (CafeScript). */

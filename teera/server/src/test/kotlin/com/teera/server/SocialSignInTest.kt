@@ -110,4 +110,56 @@ class SocialSignInTest {
         app = """{"id":"999"}"""
         assertNull(identities.check("facebook", "t"))
     }
+
+    @Test
+    fun `Facebook's gender, age range and home town are kept for the admin when given, and nothing breaks without them`() = runBlocking {
+        var me = """{"id":"42","name":"Ali","email":"ali@example.com","gender":"male","age_range":{"min":21},"hometown":{"id":"1","name":"Baghdad, Iraq"}}"""
+        var extraRefused = false
+        val identities = SocialIdentities(
+            facebookClientToken = "client",
+            facebookPermissions = "user_age_range, user_gender,user_hometown,BAD;one",
+            fetch = { url ->
+                when {
+                    "/app?" in url -> """{"id":"$FACEBOOK_APP_ID"}"""
+                    extraRefused && "gender" in url -> null
+                    else -> me
+                }
+            },
+        )
+        assertEquals(listOf("user_age_range", "user_gender", "user_hometown"), identities.keys.facebookPermissions)
+        assertEquals("ذكر · 21+ · Baghdad, Iraq", identities.check("facebook", "t")?.profile)
+
+        me = """{"id":"42","name":"Ali","email":"ali@example.com","age_range":{"min":18,"max":20}}"""
+        assertEquals("18–20", identities.check("facebook", "t")?.profile)
+
+        // Not allowed, or Meta took the permissions away: the sign-in still works, with nothing more.
+        me = """{"id":"42","name":"Ali","email":"ali@example.com"}"""
+        extraRefused = true
+        val plain = identities.check("facebook", "t")
+        assertEquals("ali@example.com", plain?.key)
+        assertEquals("", plain?.profile)
+        assertEquals(emptyList(), SocialIdentities(facebookClientToken = "client").keys.facebookPermissions)
+    }
+
+    @Test
+    fun `what Facebook said is kept on the account at each sign-in`() = testApplication {
+        val records = object : Records {
+            val profiles = mutableMapOf<String, String>()
+            val kept = KeptAccounts()
+            override suspend fun saveAccount(email: String, playerId: String, secret: String) = kept.saveAccount(email, playerId, secret)
+            override suspend fun account(email: String) = kept.account(email)
+            override fun saveProfile(email: String, profile: String) { profiles[email] = profile }
+        }
+        val facebook = object : Identities {
+            override val keys = ServerMessage.SignInKeys(facebookAppId = "1", facebookClientToken = "c")
+            override suspend fun check(provider: String, token: String) = Identity("ali@example.com", "Ali", profile = "ذكر · 21+")
+        }
+        application { gameServer(records = records, identities = facebook) }
+        val phone = createClient { install(WebSockets) }.webSocketSession("/ws")
+        phone.send(Protocol.encode(ClientMessage.Hello("Ali", appVersion = 99)))
+        phone.next<ServerMessage.Welcome>()
+        phone.send(Protocol.encode(ClientMessage.SignInWith("facebook", "good-facebook-token-0123456789")))
+        assertTrue(phone.next<ServerMessage.AccountAnswer>().ok)
+        assertEquals("ذكر · 21+", records.profiles["ali@example.com"])
+    }
 }

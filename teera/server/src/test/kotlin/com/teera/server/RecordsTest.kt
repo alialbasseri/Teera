@@ -381,7 +381,12 @@ class RecordsTest {
             books.flush()
             assertTrue(books.feedback().first { it.id == "f-$stamp" }.done, which)
 
+            assertTrue(books.saveAccount("fb-$stamp@example.com", "p-$stamp", "social:facebook"), which)
+            books.saveProfile("fb-$stamp@example.com", "ذكر · 21+ · Baghdad")
+            books.flush()
+
             val row = books.players("hassan $stamp").single()
+            assertEquals("ذكر · 21+ · Baghdad", row.profile, which)
             assertEquals(27, row.appVersion, which)
             assertTrue(row.banned, which)
             assertEquals(row, books.players(row.code).single(), "found by the short code too ($which)")

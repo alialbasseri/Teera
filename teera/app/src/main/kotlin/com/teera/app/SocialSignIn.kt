@@ -65,7 +65,7 @@ class SocialSignIn(private val activity: ComponentActivity) {
             },
         )
         // The email keeps one player whether they come by Facebook, Google or a password.
-        login.logIn(activity, facebookCallbacks, listOf("public_profile", "email"))
+        login.logIn(activity, facebookCallbacks, (listOf("public_profile", "email") + keys.facebookPermissions).distinct())
     }
 
     /** Facebook's SDK starts only once the server has said which app and client token. */

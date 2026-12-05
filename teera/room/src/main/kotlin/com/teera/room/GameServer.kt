@@ -521,6 +521,8 @@ fun Application.gameServer(
                                 )
                                 else -> trySend(ServerMessage.AccountAnswer(false, "ما انحفظ الحساب، حاول بعدين"))
                             }
+                            // Kept on the account, fresh each sign-in (a player can take a permission back).
+                            if (who.profile.isNotBlank()) records.saveProfile(who.key, who.profile)
                         }
 
                         is ClientMessage.PlayingSolo ->

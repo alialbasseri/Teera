@@ -494,6 +494,12 @@ class SqlRecords(
         }
     }
 
+    override fun saveProfile(email: String, profile: String) = write("profile") { db ->
+        db.prepareStatement("UPDATE accounts SET profile = ? WHERE email = ?").use {
+            it.setString(1, profile.take(200)); it.setString(2, email); it.executeUpdate()
+        }
+    }
+
     override suspend fun account(email: String): StoredAccount? = read(null) { db ->
         db.prepareStatement(
             "SELECT a.player_id, a.secret, COALESCE(p.name, ''), COALESCE(p.avatar, '') FROM accounts a LEFT JOIN players p ON p.id = a.player_id WHERE a.email = ?",
@@ -519,7 +525,8 @@ class SqlRecords(
                       CASE WHEN p.banned = TRUE THEN 1 ELSE 0 END, COALESCE(p.ban_reason, ''),
                       (SELECT COUNT(*) FROM match_seats s WHERE s.player_id = p.id),
                       COALESCE(p.device, ''), COALESCE(p.cups, 0), COALESCE(p.streak, 0),
-                      COALESCE((SELECT a.email FROM accounts a WHERE a.player_id = p.id), '')
+                      COALESCE((SELECT a.email FROM accounts a WHERE a.player_id = p.id), ''),
+                      COALESCE((SELECT a.profile FROM accounts a WHERE a.player_id = p.id), '')
                FROM players p ORDER BY p.last_seen DESC""",
         ).use {
             it.maxRows = 5_000
@@ -535,6 +542,7 @@ class SqlRecords(
                             cups = row.getInt(11),
                             streak = row.getInt(12),
                             email = row.getString(13),
+                            profile = row.getString(14),
                         ),
                     )
                 }
@@ -1128,6 +1136,7 @@ class SqlRecords(
                         PRIMARY KEY (match_id, game_number))""",
                 )
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS push_token VARCHAR(512)")
+                sql.execute("ALTER TABLE accounts ADD COLUMN IF NOT EXISTS profile VARCHAR(200)")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS app_version INT")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS reminders_off BOOLEAN")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS banned BOOLEAN")

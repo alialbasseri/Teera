@@ -39,6 +39,8 @@ data class PlayerRow(
     val cups: Int = 0,
     val streak: Int = 0,
     val email: String = "",
+    /** Gender, age range and home town from Facebook, when the player allowed them. */
+    val profile: String = "",
 )
 
 /** A room as the developer's page shows it, live. */

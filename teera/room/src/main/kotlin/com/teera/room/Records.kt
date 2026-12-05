@@ -24,6 +24,9 @@ interface Records {
     /** Keeps [playerId] under [email] with its password's [secret]; false if the email is somebody else's. */
     suspend fun saveAccount(email: String, playerId: String, secret: String): Boolean = false
 
+    /** What the sign-in's provider said about the person kept under [email] (Identity.profile); must return at once. */
+    fun saveProfile(email: String, profile: String) {}
+
     /** The player kept under [email] and its password's secret, and their name and picture. */
     suspend fun account(email: String): StoredAccount? = null
 
