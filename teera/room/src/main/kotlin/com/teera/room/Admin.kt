@@ -96,22 +96,29 @@ class AdminState {
 /**
  * Tells every phone that can be reached that a new version is out, once per version: the
  * first time a server running it starts with the books awake. Nothing is sent without the
- * books (no way to remember it was sent), so a restart never sends it twice.
+ * books (no way to remember it was sent), so a restart never sends it twice. The books count
+ * as awake once they name anybody to reach: a database where nothing was ever set on the
+ * developer's page has no settings at all, and must still hear of the new version.
  */
 object ReleaseNews {
     const val KEY = "announcedVersion"
 
-    /** The words of the notification for [version]. */
-    fun words(version: String): Pair<String, String> =
-        "طيرة $version نزلت! 🎉" to "حدّث هسه: صوت مصلاوي، جو المقهى، الطيرة بثلاثة، وأشياء هواية جديدة"
+    /** The words of the notification for [version]: the first of its notes, when version.json has them. */
+    fun words(version: String, notes: List<String> = LatestApp.notes): Pair<String, String> {
+        val news = notes.firstOrNull()?.let { "، وبيها: $it" }.orEmpty().take(140)
+        return "طيرة $version نزلت! 🎉" to "حدّث هسه من اللعبة$news"
+    }
 
     /** Sends it if this version was not announced yet; how many it went to, or null if not now. */
     suspend fun announce(records: Records, pusher: Pusher, admin: AdminState, version: String = LATEST_APP_NAME): Int? {
         val saved = records.loadSettings()
-        if (saved.isEmpty() || saved[KEY] == version) return null
+        if (saved[KEY] == version) return null
+        val reachable = records.pushable()
+        // Neither settings nor anybody to reach: the books are asleep, or there is nobody to tell.
+        if (saved.isEmpty() && reachable.isEmpty()) return null
         records.saveSetting(KEY, version)
         val (title, body) = words(version)
-        val everyone = records.pushable().filter { !admin.isBanned(it) }
+        val everyone = reachable.filter { !admin.isBanned(it) }
         everyone.forEach { pusher.notify(it, title, body, mapOf("update" to version)) }
         return everyone.size
     }

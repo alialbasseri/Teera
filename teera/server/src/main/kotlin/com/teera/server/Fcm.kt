@@ -60,7 +60,7 @@ class FcmPusher(
 
     private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
     private val sender = ThreadPoolExecutor(
-        1, 1, 0, TimeUnit.MILLISECONDS, LinkedBlockingQueue(1_000),
+        1, 1, 0, TimeUnit.MILLISECONDS, LinkedBlockingQueue(50_000),
         { task -> Thread(task, "push").apply { isDaemon = true } },
         ThreadPoolExecutor.DiscardPolicy(),
     )
