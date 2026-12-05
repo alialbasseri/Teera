@@ -103,6 +103,8 @@ data class UiState(
     val accountEmail: String? = null,
     /** Waiting on the server about the account. */
     val accountBusy: Boolean = false,
+    /** Google and Facebook sign-in, when the server can check them (Android only so far). */
+    val signInKeys: ServerMessage.SignInKeys? = null,
     /** Rooms this phone asked to come into from the list, by ref, still waiting. */
     val askedRooms: Set<String> = emptySet(),
     /** People asking to come into this room, for somebody here to answer. */
@@ -273,6 +275,17 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         _state.update { it.copy(accountBusy = true) }
         presence?.send(ClientMessage.SignIn(email.trim(), password))
     }
+
+    /** Google or Facebook handed this phone [token]: the server checks it and answers like [signIn]. */
+    fun signInWith(provider: String, token: String) {
+        if (presence == null) startPresence()
+        _state.update { it.copy(accountBusy = true) }
+        presence?.send(ClientMessage.SignInWith(provider, token))
+    }
+
+    /** Signing in with Google or Facebook stopped on the phone (cancelled, or no account there). */
+    fun socialSignInStopped(words: String?) =
+        _state.update { it.copy(accountBusy = false, notice = words ?: it.notice) }
 
     /**
      * The server's answer. Signing in to another player makes this device that player: their
@@ -644,6 +657,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
 
             is ServerMessage.AccountAnswer -> onAccount(message)
+            is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
 
             is ServerMessage.LiveGames -> _state.update { it.copy(liveGames = message.games, liveHidden = message.hidden) }
 
@@ -960,6 +974,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         when (message) {
             is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
             is ServerMessage.AccountAnswer -> onAccount(message)
+            is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
             is ServerMessage.Online -> _state.update { it.copy(online = message.playerIds.toSet()) }
             is ServerMessage.PlayerFound -> {
                 val id = message.playerId

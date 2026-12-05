@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +67,9 @@ fun ProfileScreen(
     accountBusy: Boolean = false,
     onSaveAccount: (email: String, password: String) -> Unit = { _, _ -> },
     onSignIn: (email: String, password: String) -> Unit = { _, _ -> },
+    /** Signing in with Google or Facebook; null where this device cannot offer it. */
+    onGoogle: (() -> Unit)? = null,
+    onFacebook: (() -> Unit)? = null,
 ) {
     WalnutRoom {
         Column(Modifier.fillMaxSize()) {
@@ -170,7 +174,7 @@ fun ProfileScreen(
                     )
                 }
                 Spacer(Modifier.height(14.dp))
-                AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn)
+                AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn, onGoogle, onFacebook)
                 Spacer(Modifier.height(18.dp))
                 GoldButton("تمام", onClose)
                 Spacer(Modifier.height(24.dp))
@@ -253,6 +257,8 @@ private fun AccountBox(
     busy: Boolean,
     onSave: (String, String) -> Unit,
     onSignIn: (String, String) -> Unit,
+    onGoogle: (() -> Unit)?,
+    onFacebook: (() -> Unit)?,
 ) {
     var signingIn by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var typedEmail by androidx.compose.runtime.remember(email) { androidx.compose.runtime.mutableStateOf(email.orEmpty()) }
@@ -275,6 +281,20 @@ private fun AccountBox(
             color = Felt.Muted,
             style = MaterialTheme.typography.labelSmall,
         )
+        if (onGoogle != null || onFacebook != null) {
+            androidx.compose.foundation.layout.Row(
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                onGoogle?.let { go ->
+                    SocialButton("ادخل بـ Google", Color.White, Color(0xFF1F1F1F), "account-google", busy, go, Modifier.weight(1f))
+                }
+                onFacebook?.let { go ->
+                    SocialButton("ادخل بـ Facebook", Color(0xFF1877F2), Color.White, "account-facebook", busy, go, Modifier.weight(1f))
+                }
+            }
+            Text("أو بإيميل ورمز:", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+        }
         androidx.compose.material3.OutlinedTextField(
             value = typedEmail,
             onValueChange = { typedEmail = it.take(120) },
@@ -309,5 +329,20 @@ private fun AccountBox(
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { signingIn = !signingIn }.padding(6.dp).testTag("account-switch"),
         )
+    }
+}
+
+@Composable
+private fun SocialButton(text: String, fill: Color, ink: Color, tag: String, busy: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(fill)
+            .clickable(enabled = !busy, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 9.dp)
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = ink, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }

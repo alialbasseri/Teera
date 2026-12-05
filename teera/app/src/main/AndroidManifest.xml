@@ -44,6 +44,15 @@
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/notification" />
 
+        <!-- Facebook's SDK is started by the app once the server has sent its keys, never on its own. -->
+        <provider
+            android:name="com.facebook.internal.FacebookInitProvider"
+            android:authorities="${applicationId}.FacebookInitProvider"
+            tools:node="remove" />
+        <meta-data android:name="com.facebook.sdk.AutoInitEnabled" android:value="false" />
+        <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="false" />
+        <meta-data android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled" android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

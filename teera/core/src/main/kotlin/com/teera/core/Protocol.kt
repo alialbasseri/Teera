@@ -381,6 +381,14 @@ sealed interface ClientMessage {
     @Serializable @SerialName("signIn")
     data class SignIn(val email: String, val password: String) : ClientMessage
 
+    /**
+     * Come back to (or keep) this player under a Google or Facebook account: [provider] is
+     * "google" or "facebook", [token] what that sign-in handed the phone. The server checks
+     * the token with Google or Facebook itself.
+     */
+    @Serializable @SerialName("signInWith")
+    data class SignInWith(val provider: String, val token: String) : ClientMessage
+
     @Serializable @SerialName("reminders")
     data class Reminders(val on: Boolean) : ClientMessage
 
@@ -600,6 +608,17 @@ sealed interface ServerMessage {
         val playerId: String? = null,
         val name: String? = null,
         val avatar: String? = null,
+    ) : ServerMessage
+
+    /**
+     * What a phone needs to offer signing in with Google and Facebook, sent after [Welcome]
+     * when the server can check them. Public values: the apps' ids and Facebook's client token.
+     */
+    @Serializable @SerialName("signInKeys")
+    data class SignInKeys(
+        val googleClientId: String = "",
+        val facebookAppId: String = "",
+        val facebookClientToken: String = "",
     ) : ServerMessage
 
     /** A sound of the café around the table, heard by everybody in the room at once (CafeScript). */

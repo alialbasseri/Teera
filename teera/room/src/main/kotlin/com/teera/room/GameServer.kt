@@ -63,6 +63,8 @@ fun Application.gameServer(
     adminKey: String? = null,
     /** Who is barred and what the developer set; loaded from the books by the caller. */
     admin: AdminState = AdminState(),
+    /** Who checks Google and Facebook sign-ins; none on a phone's Wi-Fi table. */
+    identities: Identities = Identities.NONE,
 ) {
     val tournaments = Tournaments(records)
     // The most people with the app open at once today, for the developer's page.
@@ -316,6 +318,7 @@ fun Application.gameServer(
                                 } ?: records.cupsOf(listOf(visitor))[visitor]?.let { registry.cups[visitor] = it }
                             }
                             send(Protocol.encode(ServerMessage.Welcome(playerId!!)))
+                            identities.keys?.let { trySend(it) }
                             when {
                                 // Apps before 1.4.1 cannot show an update window, but they do
                                 // show the words of an error: that is how they hear of it.
@@ -485,6 +488,35 @@ fun Application.gameServer(
                                         playerId = kept.playerId, name = kept.name, avatar = kept.avatar,
                                     ),
                                 )
+                            }
+                        }
+
+                        is ClientMessage.SignInWith -> {
+                            if (wrongPasswords >= MAX_WRONG_PASSWORDS) {
+                                trySend(ServerMessage.AccountAnswer(false, "حاولت هواية، سكّر اللعبة وحاول بعدين"))
+                                return@consumeEach
+                            }
+                            val who = if (message.token.length in 20..8192) identities.check(message.provider, message.token) else null
+                            if (who == null) {
+                                wrongPasswords++
+                                trySend(ServerMessage.AccountAnswer(false, "ما گدرنا نتأكد من الحساب، حاول مرة ثانية"))
+                                return@consumeEach
+                            }
+                            val kept = records.account(who.key)
+                            when {
+                                // Kept already, on this device or another: be that player.
+                                kept != null -> trySend(
+                                    ServerMessage.AccountAnswer(
+                                        true, "هلا ${kept.name.ifBlank { who.name }}! رجعلك حسابك", email = who.shown,
+                                        playerId = kept.playerId, name = kept.name, avatar = kept.avatar,
+                                    ),
+                                )
+                                // New: this player is kept under it from now on. No password can
+                                // open it ("social:" never matches a password's hash).
+                                records.saveAccount(who.key, me!!, "social:${message.provider}") -> trySend(
+                                    ServerMessage.AccountAnswer(true, "انحفظ حسابك على ${who.shown}. بأي جهاز ادخل بيه ويرجعلك كلشي", email = who.shown),
+                                )
+                                else -> trySend(ServerMessage.AccountAnswer(false, "ما انحفظ الحساب، حاول بعدين"))
                             }
                         }
 
@@ -752,7 +784,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
         ClientMessage.MyRecord, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo,
-        is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.CreateTournament,
+        is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin -> null
     }

@@ -19,6 +19,7 @@ val notOnWeb = listOf(
     "com/teera/app/MainActivity.kt",
     "com/teera/app/Platform.kt",
     "com/teera/app/Push.kt",
+    "com/teera/app/SocialSignIn.kt",
     "com/teera/app/ScreenshotWatch.kt",
     "com/teera/app/net/Lan.kt",
     "com/teera/app/voice/VoiceChat.kt",

@@ -116,6 +116,11 @@ dependencies {
     // Notifications when the app is closed (invitations, your turn). Set up by hand from
     // the project's values in Push.kt rather than the google-services plugin.
     implementation("com.google.firebase:firebase-messaging:24.1.0")
+    // Signing in with Google (Credential Manager) and with Facebook; the server checks both.
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("com.facebook.android:facebook-login:17.0.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

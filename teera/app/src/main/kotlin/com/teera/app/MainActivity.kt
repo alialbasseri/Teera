@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.teera.app.net.Link
+import kotlinx.coroutines.launch
 import com.teera.app.ui.theme.Felt
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -121,6 +122,9 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbars = remember { SnackbarHostState() }
     val context = LocalContext.current
+    // Google and Facebook sign-in, run from this activity (SocialSignIn).
+    val signIn = remember(context) { (context as? ComponentActivity)?.let(::SocialSignIn) }
+    val social = androidx.compose.runtime.rememberCoroutineScope()
 
     // Table talk: the mic needs asking for the first time, and only then.
     val micOn by viewModel.voice.micOn.collectAsStateWithLifecycle()
@@ -333,6 +337,12 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     accountBusy = state.accountBusy,
                     onSaveAccount = viewModel::saveAccount,
                     onSignIn = viewModel::signIn,
+                    onGoogle = signIn?.let { si -> state.signInKeys?.takeIf { it.googleClientId.isNotBlank() }?.let { keys ->
+                        { social.launch { si.google(keys, { viewModel.signInWith("google", it) }, viewModel::socialSignInStopped) } }
+                    } },
+                    onFacebook = signIn?.let { si -> state.signInKeys?.takeIf { it.facebookAppId.isNotBlank() }?.let { keys ->
+                        { si.facebook(keys, { viewModel.signInWith("facebook", it) }, viewModel::socialSignInStopped) }
+                    } },
                     onRanking = viewModel::showRanking,
                 )
 

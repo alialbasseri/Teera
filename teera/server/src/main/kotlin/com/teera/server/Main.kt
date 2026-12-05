@@ -66,6 +66,8 @@ fun main() {
             pusher = pusher,
             adminKey = System.getenv("ADMIN_KEY"),
             admin = admin,
+            // Google and Facebook sign-in; Facebook's needs its client token in Render.
+            identities = SocialIdentities(facebookClientToken = System.getenv("FACEBOOK_CLIENT_TOKEN")),
         )
     }.start(wait = true)
 }
