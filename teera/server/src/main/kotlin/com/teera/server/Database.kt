@@ -18,6 +18,7 @@ import com.teera.room.PlayerRow
 import com.teera.room.SignInRow
 import com.teera.room.StoredAccount
 import com.teera.room.DayStat
+import com.teera.room.DeviceSeen
 import com.teera.room.Records
 import java.util.concurrent.ConcurrentHashMap
 import com.zaxxer.hikari.HikariConfig
@@ -124,6 +125,19 @@ class SqlRecords(
                 it.setString(1, playerId); it.setString(2, name); it.setString(3, avatar)
                 it.setLong(4, now); it.setLong(5, now); it.setInt(6, appVersion); it.setString(7, device)
                 it.executeUpdate()
+            }
+        }
+        // Every device a player opens the app on, for the developer's real-players page.
+        if (device.isNotBlank()) {
+            val known = db.prepareStatement("UPDATE devices SET last_seen = ?, app_version = ? WHERE player_id = ? AND device = ?").use {
+                it.setLong(1, now); it.setInt(2, appVersion); it.setString(3, playerId); it.setString(4, device.take(80))
+                it.executeUpdate()
+            }
+            if (known == 0) {
+                db.prepareStatement("INSERT INTO devices (player_id, device, app_version, first_seen, last_seen) VALUES (?, ?, ?, ?, ?)").use {
+                    it.setString(1, playerId); it.setString(2, device.take(80)); it.setInt(3, appVersion); it.setLong(4, now); it.setLong(5, now)
+                    it.executeUpdate()
+                }
             }
         }
         // Who opened the app which day, for the developer's numbers.
@@ -633,6 +647,24 @@ class SqlRecords(
             db.prepareStatement("INSERT INTO settings (setting, content) VALUES (?, ?)").use {
                 it.setString(1, key); it.setString(2, value)
                 it.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun accountLinks(): List<Pair<String, String>> = read(emptyList()) { db ->
+        db.prepareStatement(
+            """SELECT player_id, email FROM accounts
+               UNION SELECT player_id, account FROM signins WHERE ok = TRUE AND account <> '' AND player_id <> ''""",
+        ).use {
+            it.executeQuery().use { r -> buildList { while (r.next()) add(r.getString(1) to r.getString(2)) } }
+        }
+    }
+
+    override suspend fun devicesSeen(): List<DeviceSeen> = read(emptyList()) { db ->
+        db.prepareStatement("SELECT player_id, device, app_version, first_seen, last_seen FROM devices ORDER BY last_seen DESC").use {
+            it.maxRows = 20_000
+            it.executeQuery().use { r ->
+                buildList { while (r.next()) add(DeviceSeen(r.getString(1), r.getString(2), r.getInt(3), r.getLong(4), r.getLong(5))) }
             }
         }
     }
@@ -1237,6 +1269,15 @@ class SqlRecords(
                         note VARCHAR(120) NOT NULL)""",
                 )
                 sql.execute("CREATE INDEX IF NOT EXISTS signins_at ON signins (at_ms)")
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS devices (
+                        player_id VARCHAR(64) NOT NULL,
+                        device VARCHAR(80) NOT NULL,
+                        app_version INT NOT NULL,
+                        first_seen BIGINT NOT NULL,
+                        last_seen BIGINT NOT NULL,
+                        PRIMARY KEY (player_id, device))""",
+                )
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS tournaments (
                         id VARCHAR(12) PRIMARY KEY,

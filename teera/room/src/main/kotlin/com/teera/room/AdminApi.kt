@@ -153,6 +153,57 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.json(ListSerializer(PlayerRow.serializer()), rows)
     }
 
+    // -- real people: every id on one account counted once, tests apart -----------------
+
+    suspend fun people(): PeopleAnswer {
+        val saved = records.loadSettings()
+        val players = records.players("", limit = 5_000).map { row ->
+            if (admin.isBanned(row.id)) row.copy(banned = true) else row
+        }
+        return groupPeople(
+            players, records.accountLinks(), records.devicesSeen(),
+            marked = TestMarks.idsOf(saved[TestMarks.TEST_KEY]),
+            unmarked = TestMarks.idsOf(saved[TestMarks.NOT_TEST_KEY]),
+        )
+    }
+
+    get("/people") {
+        if (!call.allowed()) return@get
+        call.json(PeopleAnswer.serializer(), people())
+    }
+
+    // Marks a person as a test, or as real (test=false), whatever the guess said.
+    post("/people/{id}/test") {
+        if (!call.allowed()) return@post
+        val id = call.parameters["id"].orEmpty()
+        val test = call.request.queryParameters["test"]?.toBooleanStrictOrNull() ?: true
+        val person = people().people.firstOrNull { id in it.ids }
+            ?: return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
+        val saved = records.loadSettings()
+        // Books asleep: saving now would wipe every other mark.
+        if (saved.isEmpty() && records.pushable().isEmpty()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
+        val marked = TestMarks.idsOf(saved[TestMarks.TEST_KEY]) - person.ids.toSet()
+        val unmarked = TestMarks.idsOf(saved[TestMarks.NOT_TEST_KEY]) - person.ids.toSet()
+        records.saveSetting(TestMarks.TEST_KEY, (if (test) marked + person.id else marked).joinToString(","))
+        records.saveSetting(TestMarks.NOT_TEST_KEY, (if (test) unmarked else unmarked + person.id).joinToString(","))
+        call.ok()
+    }
+
+    // A notification to one person, on every phone of theirs that can get one.
+    post("/people/{id}/push") {
+        if (!call.allowed()) return@post
+        val body = call.body()
+        val title = body?.text("title", 60).orEmpty()
+        val words = body?.text("body", 200).orEmpty()
+        val id = call.parameters["id"].orEmpty()
+        if (title.isEmpty() || words.isEmpty() || id.isBlank()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
+        val ids = people().people.firstOrNull { id in it.ids }?.ids ?: listOf(id)
+        val reach = records.pushable().toSet()
+        val to = ids.filter { it in reach }
+        to.forEach { context.pusher.notify(it, title, words) }
+        call.ok(""","reached":${to.size}""")
+    }
+
     // Who signed in, how and when: Google, Facebook or email, and the tries that failed.
     get("/signins") {
         if (!call.allowed()) return@get

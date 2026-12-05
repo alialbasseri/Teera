@@ -137,6 +137,7 @@ textarea{min-height:90px;resize:vertical}
     <button class="nav on" data-page="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>نظرة عامة</button>
     <button class="nav" data-page="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>مباشر<span class="count" id="liveCount" hidden></span></button>
     <button class="nav" data-page="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>اللاعبين</button>
+    <button class="nav" data-page="real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7M17 3l2 2 3-3"/></svg>الفعليين</button>
     <button class="nav" data-page="signins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>الدخول</button>
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
@@ -229,6 +230,38 @@ textarea{min-height:90px;resize:vertical}
         </tr></thead><tbody></tbody></table>
       </div>
     </section>
+
+    <!-- ================= real players ================= -->
+    <section class="page" id="page-real">
+      <div class="head"><h1>اللاعبين الفعليين</h1><span class="note" id="realNote"></span><button class="btn" id="realRefresh">حدّث</button></div>
+      <div class="grid kpis" id="realCards"></div>
+      <div class="toolbar">
+        <input type="search" id="realSearch" placeholder="اسم، رمز، إيميل أو جهاز…">
+        <select id="realFilter">
+          <option value="real">الفعليين بس</option><option value="test">التيست بس</option><option value="">الكل</option>
+          <option value="multi">أكثر من جهاز</option><option value="push">توصلهم الإشعارات</option>
+        </select>
+      </div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto">
+        <table id="realTable"><thead><tr>
+          <th>اللاعب</th><th>الحساب</th><th>أجهزته</th><th>مباريات</th><th>آخر مرة</th><th></th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <div class="note" style="margin-top:8px">كل الأجهزة اللي دخلت بنفس الحساب (Google أو Facebook أو إيميل) تنحسب لاعب واحد. الإشعار يوصل بس لتليفونات الأندرويد اللي مفتوح بيها الإشعار.</div>
+    </section>
+
+    <!-- ================= one person's notification ================= -->
+    <div id="pushBox" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none;align-items:center;justify-content:center;padding:16px">
+      <div class="card" style="max-width:420px;width:100%">
+        <h3>إشعار لـ <span id="pushWho"></span></h3>
+        <div class="note" id="pushCan"></div>
+        <div class="toolbar" id="pushPresets" style="flex-wrap:wrap;margin:8px 0"></div>
+        <input class="field" id="onePushTitle" maxlength="60" placeholder="العنوان">
+        <div style="height:8px"></div>
+        <textarea id="onePushBody" maxlength="200" placeholder="الكلام"></textarea>
+        <div class="toolbar" style="margin-top:8px"><button class="btn" id="pushCancel">لا</button><span class="spacer"></span><button class="btn gold" id="pushSend">دز</button></div>
+      </div>
+    </div>
 
     <!-- ================= sign-ins ================= -->
     <section class="page" id="page-signins">
@@ -339,6 +372,7 @@ textarea{min-height:90px;resize:vertical}
     if (p === "live") loadRooms();
     if (p === "players") loadPlayers();
     if (p === "signins") loadSignins();
+    if (p === "real") loadReal();
     if (p === "reports") loadFeedback();
     try { sessionStorage.setItem("teera-admin-page", p); } catch (e) {}
   }
@@ -571,6 +605,81 @@ textarea{min-height:90px;resize:vertical}
   $("signinFilter").addEventListener("change", drawSignins);
   $("signinSearch").addEventListener("input", drawSignins);
   $("signinRefresh").addEventListener("click", loadSignins);
+
+  // ---- real players: one account, one player --------------------------------------
+  var people = { people: [] }, pushTo = null;
+  var PRESETS = [
+    ["نزل إصدار جديد 🎉", "طيرة الجديدة نزلت، حدّث وتعال العب"],
+    ["هاي وينك؟ 👀", "اشتاقيتلك الطاولة! تعال العب گيم"],
+    ["الطاولة تنتظرك 🎯", "ربعك يلعبون هسه، تعال انضم"],
+    ["بطولة الليلة 🏆", "اكو بطولة الليلة، سجّل فريقك"],
+    ["شكراً إلك ❤️", "شكراً لأنك تلعب طيرة، رأيك يهمنا"],
+  ];
+  function loadReal() { api("/people").then(function (r) { people = r; drawReal(); }).catch(function () {}); }
+  function drawReal() {
+    var all = people.people || [];
+    var two = all.filter(function (p) { return !p.test && p.devices.length > 1; }).length;
+    var cards = [
+      ["لاعبين فعليين", people.real], ["نشطين (7 أيام)", people.activeWeek], ["تيست", people.tests],
+      ["عندهم أكثر من جهاز", two], ["سجلات بالسيرفر", people.ids],
+    ];
+    $("realCards").innerHTML = cards.map(function (c) { return '<div class="kpi"><b>' + n(c[1]) + "</b><span>" + c[0] + "</span></div>"; }).join("");
+    var f = $("realFilter").value, q = $("realSearch").value.trim().toLowerCase();
+    var rows = all.filter(function (p) {
+      if (f === "real" && p.test) return false;
+      if (f === "test" && !p.test) return false;
+      if (f === "multi" && p.devices.length < 2) return false;
+      if (f === "push" && !p.reachable) return false;
+      if (q && (p.name + " " + p.code + " " + p.account + " " + p.devices.map(function (d) { return d.device; }).join(" ")).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $("realNote").textContent = n(rows.length) + " من " + n(all.length);
+    $("realTable").tBodies[0].innerHTML = rows.map(function (p) {
+      var devs = p.devices.map(function (d) {
+        return '<div class="m"><span class="tag">' + esc(PLATFORM[d.platform] || d.platform) + "</span> <span dir=\"ltr\">" + esc(d.device || "?") + "</span> · " +
+          (d.appVersion ? build(d.appVersion) : "قديمة") + " · " + ago(d.lastSeen) + "</div>";
+      }).join("") || '<span class="m">ما معروف</span>';
+      return "<tr><td><b>" + esc(p.name) + '</b> <span class="m" dir="ltr">' + esc(p.code) + "</span>" +
+        (p.test ? ' <span class="tag red" title="' + esc(p.testReason) + '">تيست' + (p.testReason ? " · " + esc(p.testReason) : "") + "</span>" : "") +
+        (p.banned ? ' <span class="tag red">محظور</span>' : "") +
+        (p.ids.length > 1 ? '<div class="who">' + n(p.ids.length) + " سجلات انجمعت</div>" : "") + "</td>" +
+        '<td dir="ltr">' + esc(p.account || "ضيف") + "</td><td>" + devs + "</td><td>" + n(p.matches) + "</td>" +
+        '<td title="أول مرة ' + date(p.firstSeen) + '">' + ago(p.lastSeen) + "</td><td style=\"white-space:nowrap\">" +
+        '<button class="btn gold" data-push="' + esc(p.id) + '">🔔 ذكّره</button> ' +
+        (p.test ? '<button class="btn" data-real="' + esc(p.id) + '">مو تيست</button>' : '<button class="btn" data-test="' + esc(p.id) + '">تيست</button>') + "</td></tr>";
+    }).join("") || '<tr><td colspan="6" class="empty">ماكو أحد</td></tr>';
+  }
+  $("realFilter").addEventListener("change", drawReal);
+  $("realSearch").addEventListener("input", drawReal);
+  $("realRefresh").addEventListener("click", loadReal);
+  $("realTable").addEventListener("click", function (e) {
+    var d = e.target.dataset;
+    if (d.test) api("/people/" + encodeURIComponent(d.test) + "/test?test=true", {}).then(function (r) { toast(r.ok ? "صار تيست" : "ما انحفظ"); loadReal(); });
+    if (d.real) api("/people/" + encodeURIComponent(d.real) + "/test?test=false", {}).then(function (r) { toast(r.ok ? "رجع فعلي" : "ما انحفظ"); loadReal(); });
+    if (d.push) {
+      pushTo = (people.people || []).filter(function (p) { return p.id === d.push; })[0];
+      if (!pushTo) return;
+      $("pushWho").textContent = pushTo.name;
+      $("pushCan").textContent = pushTo.reachable ? "يوصله على تليفونه." : "⚠️ ما يوصله: ماعنده أندرويد بيه الإشعارات مفتوحة. تگدر تدز بس ما راح يشوفه.";
+      $("onePushTitle").value = ""; $("onePushBody").value = "";
+      $("pushBox").style.display = "flex";
+    }
+  });
+  $("pushPresets").innerHTML = PRESETS.map(function (p, i) { return '<button class="btn" data-preset="' + i + '">' + esc(p[0]) + "</button>"; }).join("");
+  $("pushPresets").addEventListener("click", function (e) {
+    var p = PRESETS[e.target.dataset.preset];
+    if (p) { $("onePushTitle").value = p[0]; $("onePushBody").value = p[1]; }
+  });
+  function closePush() { $("pushBox").style.display = "none"; pushTo = null; }
+  $("pushCancel").addEventListener("click", closePush);
+  $("pushBox").addEventListener("click", function (e) { if (e.target === $("pushBox")) closePush(); });
+  $("pushSend").addEventListener("click", function () {
+    var title = $("onePushTitle").value.trim(), body = $("onePushBody").value.trim();
+    if (!pushTo || !title || !body) return;
+    api("/people/" + encodeURIComponent(pushTo.id) + "/push", { title: title, body: body }).then(function (r) {
+      toast(r.reached ? "انرسل لـ " + r.reached + " تليفون" : "ما وصل لأي تليفون"); closePush();
+    });
+  });
 
   // ---- players -------------------------------------------------------------------
   var players = [], sortKey = "lastSeen", sortDir = -1, searchTimer = null;

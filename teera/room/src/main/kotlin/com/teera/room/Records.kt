@@ -79,6 +79,12 @@ interface Records {
 
     fun saveSetting(key: String, value: String) {}
 
+    /** Which account each player id signed in to or is kept under: (player id, account). */
+    suspend fun accountLinks(): List<Pair<String, String>> = emptyList()
+
+    /** Every device each player id was seen on. */
+    suspend fun devicesSeen(): List<DeviceSeen> = emptyList()
+
     /** Everyone whose phone can be sent a notification. */
     suspend fun pushable(): List<String> = emptyList()
 
