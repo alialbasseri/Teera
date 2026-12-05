@@ -269,6 +269,9 @@ fun Application.gameServer(
                     return
                 }
                 val kept = records.account(who.key)
+                // Kept on the account, fresh each sign-in (a player can take a permission back);
+                // before the answer, so the account has it by the time the app hears.
+                if (kept != null && who.profile.isNotBlank()) records.saveProfile(who.key, who.profile)
                 when {
                     // Kept already, on this device or another: be that player.
                     kept != null -> {
@@ -283,6 +286,7 @@ fun Application.gameServer(
                     // New: this player is kept under it from now on. No password can
                     // open it ("social:" never matches a password's hash).
                     records.saveAccount(who.key, playerId!!, "social:$provider") -> {
+                        if (who.profile.isNotBlank()) records.saveProfile(who.key, who.profile)
                         logSignIn(provider, who.shown, true, "حساب جديد")
                         trySend(ServerMessage.AccountAnswer(true, "انحفظ حسابك على ${who.shown}. بأي جهاز ادخل بيه ويرجعلك كلشي", email = who.shown))
                     }
@@ -291,8 +295,6 @@ fun Application.gameServer(
                         trySend(ServerMessage.AccountAnswer(false, "ما انحفظ الحساب، حاول بعدين"))
                     }
                 }
-                // Kept on the account, fresh each sign-in (a player can take a permission back).
-                if (who.profile.isNotBlank()) records.saveProfile(who.key, who.profile)
             }
 
             try {
@@ -563,6 +565,12 @@ fun Application.gameServer(
                             signInWith(message.provider, message.token)
                         }
 
+                        // The day's page opened from the menu: the run as it stands, nothing counted.
+                        ClientMessage.AskDaily -> launch {
+                            val now = records.dailyNow(me!!) ?: ServerMessage.Daily(0, 0)
+                            trySend(now.copy(top = records.topStreaks(TOP_STREAKS)))
+                        }
+
                         is ClientMessage.PlayingSolo ->
                             if (message.on) registry.solo[me!!] = this else registry.solo.remove(me!!, this)
 
@@ -825,7 +833,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.SetLocked -> room.setLocked(playerId, message.locked)
         is ClientMessage.Hello, is ClientMessage.CreateRoom, is ClientMessage.JoinRoom,
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
-        ClientMessage.MyRecord, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
+        ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,

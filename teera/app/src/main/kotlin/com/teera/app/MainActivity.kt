@@ -261,6 +261,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     },
                     daily = state.daily,
                     onDailySeen = viewModel::dailySeen,
+                    onDaily = viewModel::showDaily.takeIf { state.hasInternetServer },
                     myId = state.myId,
                     askToLink = state.askToLink,
                     onLinkAnswered = viewModel::linkAsked,

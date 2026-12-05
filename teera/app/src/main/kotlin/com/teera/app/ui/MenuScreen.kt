@@ -97,6 +97,8 @@ fun MenuScreen(
     /** Today's first visit: the run of days and the cups, shown once. */
     daily: com.teera.core.ServerMessage.Daily? = null,
     onDailySeen: () -> Unit = {},
+    /** Opens the day's page (the run of days) again; null where there is no internet server. */
+    onDaily: (() -> Unit)? = null,
     /** This player, to find them among the longest runs of days. */
     myId: String = "",
     /** Asked once after the update: keep this player under an account. */
@@ -132,6 +134,25 @@ fun MenuScreen(
                 androidx.compose.material.icons.Icons.Rounded.EmojiEvents,
                 contentDescription = "الترتيب",
                 tint = Felt.GoldLit,
+            )
+        }
+        // Under it, the run of days: the day's page again, any time.
+        if (onDaily != null) Box(
+            Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 12.dp, top = 66.dp)
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(Color(0xCC120B05))
+                .border(1.dp, Felt.Brass, CircleShape)
+                .clickable(onClick = onDaily)
+                .testTag("daily"),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.Rounded.LocalFireDepartment,
+                contentDescription = "أيامي",
+                tint = Color(0xFFFF9F43),
             )
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {

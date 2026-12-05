@@ -264,6 +264,12 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     /** The ad was skipped or watched to the end: on to the next game if that was the tap. */
+    /** The day's page from the menu: the server answers with the run as it stands. */
+    fun showDaily() {
+        if (presence == null) startPresence()
+        presence?.send(ClientMessage.AskDaily)
+    }
+
     fun dailySeen() = _state.update { it.copy(daily = null) }
 
     // -- the account: this player kept under an email, to come back to anywhere ----------

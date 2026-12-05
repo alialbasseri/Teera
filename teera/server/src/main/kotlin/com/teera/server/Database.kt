@@ -458,6 +458,19 @@ class SqlRecords(
         com.teera.core.ServerMessage.Daily(streak, cups, newCup, best = maxOf(streak, numbers[1]))
     }
 
+    override suspend fun dailyNow(playerId: String): com.teera.core.ServerMessage.Daily? = read(null) { db ->
+        val yesterday = java.time.LocalDate.parse(dayOf(clock())).minusDays(1).toString()
+        db.prepareStatement("SELECT COALESCE(streak, 0), COALESCE(best_streak, 0), COALESCE(cups, 0), streak_day FROM players WHERE id = ?").use {
+            it.setString(1, playerId)
+            it.executeQuery().use { r ->
+                if (!r.next()) return@read com.teera.core.ServerMessage.Daily(0, 0)
+                // A run is still going if the last day counted was today or yesterday.
+                val going = (r.getString(4) ?: "") >= yesterday
+                com.teera.core.ServerMessage.Daily(if (going) r.getInt(1) else 0, r.getInt(3), best = r.getInt(2))
+            }
+        }
+    }
+
     override suspend fun topStreaks(limit: Int): List<com.teera.core.StreakRow> = read(emptyList()) { db ->
         val yesterday = java.time.LocalDate.parse(dayOf(clock())).minusDays(1).toString()
         db.prepareStatement(

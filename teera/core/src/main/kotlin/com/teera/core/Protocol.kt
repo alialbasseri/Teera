@@ -430,6 +430,10 @@ sealed interface ClientMessage {
     /** This player's record from the server's books: totals and their latest matches. */
     @Serializable @SerialName("myRecord")
     data object MyRecord : ClientMessage
+
+    /** The day's page again, any time: the run of days as it stands, answered with [ServerMessage.Daily]. */
+    @Serializable @SerialName("askDaily")
+    data object AskDaily : ClientMessage
 }
 
 /** A player's short code: what friends type to add them. Six letters and digits of their id. */

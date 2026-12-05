@@ -36,6 +36,9 @@ interface Records {
     /** The player kept under [email] and its password's secret, and their name and picture. */
     suspend fun account(email: String): StoredAccount? = null
 
+    /** The run of days as it stands, without counting a visit; null when no books are kept. */
+    suspend fun dailyNow(playerId: String): com.teera.core.ServerMessage.Daily? = null
+
     /** Cups won by each of [playerIds] who has any. */
     suspend fun cupsOf(playerIds: Collection<String>): Map<String, Int> = emptyMap()
 
