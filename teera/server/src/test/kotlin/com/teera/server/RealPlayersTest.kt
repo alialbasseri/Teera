@@ -48,6 +48,22 @@ class RealPlayersTest {
     }
 
     @Test
+    fun `a guest put back on the same phone is the same player, and scripts are tests`() {
+        val players = listOf(
+            row("g1", "Haider", device = "Redmi Note 12", seen = 1),
+            row("g2", "haider", device = "Redmi Note 12", seen = 2),
+            row("g3", "Haider", device = "Galaxy A54", seen = 3),
+            row("probe-1", "Ali", device = "Pixel"),
+            PlayerRow("s1", "s1", "Zed", 1, 1, 0, matches = 0, banned = false),
+        )
+        val answer = groupPeople(players, emptyList(), emptyList())
+        assertEquals(2, answer.people.first { "g1" in it.ids }.ids.size)
+        assertEquals("سكربت", answer.people.first { it.id == "s1" }.testReason)
+        assertTrue(answer.people.first { it.id == "probe-1" }.test)
+        assertEquals(2, answer.real)
+    }
+
+    @Test
     fun `the books keep every device and every sign-in link`() = runBlocking {
         val books = SqlRecords(JdbcDataSource().apply { setURL("jdbc:h2:mem:${UUID.randomUUID()};MODE=PostgreSQL;DB_CLOSE_DELAY=-1") })
         books.playerSeen("p1", "Ali", "", 99, "Pixel 8")

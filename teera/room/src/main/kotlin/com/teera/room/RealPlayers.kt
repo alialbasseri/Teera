@@ -66,7 +66,9 @@ fun platformOfBuild(build: Int): String = when {
     else -> "android"
 }
 
-private val TEST_NAME = Regex("""(?i)\b(test|tester|debug|qa|bot)\b|تست|تجرب|تجريب|اختبار""")
+private val TEST_NAME = Regex("""(?i)test|debug|\bqa\b|\bbot\b|probe|smoke|claude|github|\bci\b|playwright|dummy|تست|تجرب|تجريب|اختبار|فحص""")
+private val TEST_ID = Regex("""(?i)^(test|probe|smoke|bot|ci|claude|check|fake|dummy)[-_]""")
+private val DEFAULT_NAMES = setOf("player", "لاعب", "guest", "ضيف")
 private val TEST_DEVICE = Regex("""(?i)sdk_gphone|emulator|generic_x86|android sdk built|headless|simulator|playwright""")
 
 /**
@@ -104,6 +106,12 @@ fun groupPeople(
         accountOf.putIfAbsent(id, account.trim())
     }
     players.filter { it.email.isNotBlank() }.forEach { union("p:" + it.id, "a:" + it.email.trim().lowercase()) }
+    // Never signed in, but the same name on the same device: the app put back on that phone.
+    players.forEach { p ->
+        val name = p.name.trim().lowercase()
+        if (p.device.isBlank() || name.length < 2 || name in DEFAULT_NAMES) return@forEach
+        union("p:" + p.id, "d:$name|" + p.device.trim().lowercase())
+    }
 
     val devicesOf = devices.groupBy { it.playerId }
     val groups = players.groupBy { find("p:" + it.id) }.values
@@ -130,9 +138,12 @@ fun groupPeople(
             ids.any { it in marked } -> true
             else -> null
         }
+        val played = members.sumOf { it.matches }
         val guess = when {
-            members.any { TEST_NAME.containsMatchIn(it.name) } -> "الاسم"
+            members.any { TEST_NAME.containsMatchIn(it.name) || TEST_ID.containsMatchIn(it.id) } -> "الاسم"
             devs.isNotEmpty() && devs.all { TEST_DEVICE.containsMatchIn(it.device) } -> "محاكي"
+            // The apps always say what device they run on; a script or a test run does not.
+            account.isBlank() && played == 0 && devs.all { it.device.isBlank() } -> "سكربت"
             else -> ""
         }
         val test = hand ?: guess.isNotEmpty()
