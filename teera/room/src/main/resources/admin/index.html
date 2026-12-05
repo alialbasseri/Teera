@@ -114,12 +114,14 @@ textarea{min-height:90px;resize:vertical}
 .toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);background:var(--gold);color:#1b1008;padding:9px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1;transform:translateX(50%) translateY(0)}
 .login{max-width:380px;margin:12vh auto;text-align:center}
+.kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:980px){.kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:980px){.two,.halves,.thirds{grid-template-columns:1fr}}
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
   .range input{width:130px}
   .heat{grid-template-columns:40px repeat(24,minmax(0,1fr));gap:2px}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis,.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}
   aside{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;padding:6px;z-index:10;border-inline-end:0;border-top:1px solid var(--line2);overflow-x:auto}
   .brand,.side-foot{display:none}
   .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 10px;width:auto;flex:1 0 auto;align-items:center}
@@ -139,6 +141,7 @@ textarea{min-height:90px;resize:vertical}
     <button class="nav" data-page="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>اللاعبين</button>
     <button class="nav" data-page="real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7M17 3l2 2 3-3"/></svg>الفعليين</button>
     <button class="nav" data-page="signins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>الدخول</button>
+    <button class="nav" data-page="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/></svg>الإعلانات</button>
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
     <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
@@ -283,6 +286,43 @@ textarea{min-height:90px;resize:vertical}
       </div>
     </section>
 
+    <!-- ================= ads ================= -->
+    <section class="page" id="page-ads">
+      <div class="head"><h1>الإعلانات</h1><button class="btn" id="adsRefresh">حدّث</button><button class="btn gold" id="adNew">+ إعلان جديد</button></div>
+      <div class="grid kpis six" id="adCards"></div>
+      <div class="card" style="margin-top:14px"><h3>من شاف الإعلان لين لعب <span class="note">كل الإعلانات سوة</span></h3><div class="rows" id="adFunnel"></div></div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto;margin-top:14px">
+        <table id="adsTable"><thead><tr>
+          <th>الإعلان</th><th>الرابط</th><th>شافوه</th><th>شافوه كامل</th><th>ضغطوا</th><th>نزّلوا</th><th>نصّبوا</th><th>لعبوا</th><th>الكلفة</th><th></th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <div class="note" style="margin-top:8px;line-height:1.8">
+        • كل إعلان إله رابط خاص، حطه بالإعلان (زر «حمّل» أو «العب هسه»). الرابط يودي لصفحة اللعبة.<br>
+        • <b>شافوه</b> و<b>شافوه كامل</b>: ما يعرفهن غير منصة الإعلان (فيسبوك، تيك توك...). انسخهن من لوحتها ودوس «عدّل».<br>
+        • <b>ضغطوا</b> و<b>نزّلوا</b> و<b>نصّبوا</b> يحسبها السيرفر بنفسه: نصّب = لاعب جديد فتح اللعبة أول مرة خلال 24 ساعة من الضغطة، من نفس الإنترنت ونفس نوع الجهاز. رقم تقريبي، لأن اللي يضغط بالتليفون وينصّب من إنترنت ثاني ما ينحسب.
+      </div>
+    </section>
+
+    <div id="adBox" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none;align-items:center;justify-content:center;padding:16px">
+      <div class="card" style="max-width:420px;width:100%">
+        <h3 id="adBoxTitle">إعلان جديد</h3>
+        <input class="field" id="adName" maxlength="60" placeholder="اسم الإعلان، مثلاً: ريل إنستا كانون الأول">
+        <div style="height:8px"></div>
+        <select class="field" id="adPlatform">
+          <option value="facebook">فيسبوك</option><option value="instagram">إنستغرام</option><option value="tiktok">تيك توك</option>
+          <option value="google">گوگل / يوتيوب</option><option value="snapchat">سناب</option><option value="other">غيرها</option>
+        </select>
+        <div style="height:8px"></div>
+        <div class="toolbar">
+          <label style="flex:1">شافوه<input class="field" id="adViews" type="number" min="0" placeholder="0"></label>
+          <label style="flex:1">شافوه كامل<input class="field" id="adFull" type="number" min="0" placeholder="0"></label>
+        </div>
+        <div style="height:8px"></div>
+        <input class="field" id="adSpend" maxlength="30" placeholder="الكلفة، مثلاً 50$ أو 75 ألف">
+        <div class="toolbar" style="margin-top:10px"><button class="btn" id="adCancel">لا</button><span class="spacer"></span><button class="btn gold" id="adSave">احفظ</button></div>
+      </div>
+    </div>
+
     <!-- ================= reports ================= -->
     <section class="page" id="page-reports">
       <div class="head"><h1>الإبلاغات والاقتراحات</h1></div>
@@ -374,6 +414,7 @@ textarea{min-height:90px;resize:vertical}
     if (p === "signins") loadSignins();
     if (p === "real") loadReal();
     if (p === "reports") loadFeedback();
+    if (p === "ads") loadAds();
     try { sessionStorage.setItem("teera-admin-page", p); } catch (e) {}
   }
 
@@ -765,6 +806,73 @@ textarea{min-height:90px;resize:vertical}
     if (d.done) api("/feedback/" + d.done + "/done?done=true", {}).then(loadFeedback);
     if (d.undone) api("/feedback/" + d.undone + "/done?done=false", {}).then(loadFeedback);
     if (d.del && confirm("تحذفها؟")) api("/feedback/" + d.del + "/delete", {}).then(loadFeedback);
+  });
+
+  // ---- ads: seen, watched, clicked, installed ---------------------------------------
+  var ads = [], adEditing = null;
+  var AD_PLATFORM = { facebook: "فيسبوك", instagram: "إنستغرام", tiktok: "تيك توك", google: "گوگل", snapchat: "سناب", other: "غيرها" };
+  function pct(a, b) { return b > 0 ? (a * 100 / b).toFixed(a * 100 / b < 10 ? 1 : 0) + "%" : ""; }
+  function adLink(code) { return location.origin + "/a/" + code; }
+  function loadAds() { api("/ads").then(function (r) { ads = r.ads || []; drawAds(); }).catch(function () {}); }
+  function drawAds() {
+    function total(k) { return ads.reduce(function (a, r) { return a + (k === "views" || k === "fullViews" ? (r.ad[k] || 0) : (r[k] || 0)); }, 0); }
+    var steps = [["شافوه", total("views")], ["شافوه كامل", total("fullViews")], ["ضغطوا", total("clicks")],
+      ["نزّلوا", total("downloads")], ["نصّبوا", total("installs")], ["لعبوا", total("played")]];
+    $("adCards").innerHTML = steps.map(function (c, i) {
+      var sub = i > 0 && steps[i - 1][1] > 0 ? '<small style="display:block;color:var(--muted)">' + pct(c[1], steps[i - 1][1]) + " من اللي قبله</small>" : "";
+      return '<div class="kpi"><b>' + n(c[1]) + "</b><span>" + c[0] + "</span>" + sub + "</div>";
+    }).join("");
+    var top = Math.max.apply(null, steps.map(function (s) { return s[1]; }).concat([1]));
+    $("adFunnel").innerHTML = steps.map(function (s, i) {
+      return '<div class="bar-row"><span>' + s[0] + '</span><span class="track"><i style="width:' + Math.max(s[1] ? 2 : 0, s[1] * 100 / top) +
+        "%;background:" + COLORS[i % COLORS.length] + '"></i></span><span class="v">' + n(s[1]) + "</span></div>";
+    }).join("");
+    $("adsTable").tBodies[0].innerHTML = ads.map(function (r) {
+      var a = r.ad, money = /([\d.,]+)/.exec(a.spend || ""), each = money && r.installs ? parseFloat(money[1].replace(/,/g, "")) / r.installs : 0;
+      var cost = each ? '<div class="m">' + esc((a.spend || "").replace(money[1], each < 10 ? each.toFixed(2) : Math.round(each))) + " لكل تنصيب</div>" : "";
+      return "<tr><td><b>" + esc(a.name) + '</b><div class="m">' + esc(AD_PLATFORM[a.platform] || a.platform || "") + " · " + date(a.created) + "</div></td>" +
+        '<td><span dir="ltr" class="m">' + esc(adLink(a.code)) + '</span> <button class="btn" data-copy="' + esc(a.code) + '">انسخ</button></td>' +
+        "<td>" + n(a.views) + "</td>" +
+        "<td>" + n(a.fullViews) + ' <span class="m">' + pct(a.fullViews, a.views) + "</span></td>" +
+        "<td>" + n(r.clicks) + ' <span class="m">' + pct(r.clicks, a.views) + "</span></td>" +
+        "<td>" + n(r.downloads) + "</td>" +
+        "<td><b>" + n(r.installs) + '</b> <span class="m">' + pct(r.installs, r.clicks) + "</span></td>" +
+        "<td>" + n(r.played) + "</td>" +
+        "<td>" + esc(a.spend || "") + cost + "</td>" +
+        '<td style="white-space:nowrap"><button class="btn" data-edit="' + esc(a.code) + '">عدّل</button> <button class="btn" data-del="' + esc(a.code) + '">احذف</button></td></tr>';
+    }).join("") || '<tr><td colspan="10" class="empty">ماكو إعلانات بعد. دوس «+ إعلان جديد» وخذ رابطه.</td></tr>';
+  }
+  function openAd(row) {
+    adEditing = row ? row.ad.code : null;
+    var a = row ? row.ad : { name: "", platform: "instagram", views: 0, fullViews: 0, spend: "" };
+    $("adBoxTitle").textContent = row ? "عدّل: " + a.name : "إعلان جديد";
+    $("adName").value = a.name; $("adPlatform").value = a.platform || "other";
+    $("adViews").value = a.views || ""; $("adFull").value = a.fullViews || ""; $("adSpend").value = a.spend || "";
+    $("adBox").style.display = "flex";
+  }
+  function closeAd() { $("adBox").style.display = "none"; adEditing = null; }
+  $("adNew").addEventListener("click", function () { openAd(null); });
+  $("adsRefresh").addEventListener("click", loadAds);
+  $("adCancel").addEventListener("click", closeAd);
+  $("adBox").addEventListener("click", function (e) { if (e.target === $("adBox")) closeAd(); });
+  $("adSave").addEventListener("click", function () {
+    var name = $("adName").value.trim();
+    if (!name) { toast("اكتب اسم"); return; }
+    api("/ads", { code: adEditing || "", name: name, platform: $("adPlatform").value, views: $("adViews").value || "0",
+      fullViews: $("adFull").value || "0", spend: $("adSpend").value.trim() }).then(function (r) {
+      if (!r.ok) { toast("ما انحفظ"); return; }
+      closeAd(); toast("انحفظ · الرابط: /a/" + r.code); setTimeout(loadAds, 600);
+    });
+  });
+  $("adsTable").addEventListener("click", function (e) {
+    var d = e.target.dataset;
+    if (d.copy) {
+      var link = adLink(d.copy);
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { toast("انسخ الرابط"); }, function () { prompt("انسخ الرابط", link); });
+      else prompt("انسخ الرابط", link);
+    }
+    if (d.edit) openAd(ads.filter(function (r) { return r.ad.code === d.edit; })[0]);
+    if (d.del && confirm("تحذف الإعلان؟ رابطه يبطل ينحسب.")) api("/ads/" + d.del + "/delete", {}).then(function () { setTimeout(loadAds, 600); });
   });
 
   // ---- messages and settings ------------------------------------------------------

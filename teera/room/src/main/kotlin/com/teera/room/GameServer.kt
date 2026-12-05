@@ -173,7 +173,10 @@ fun Application.gameServer(
 
         // Rooms still waiting for players. A phone hosting on the Wi-Fi only ever has one,
         // so a friend who typed the host's address can find it without a code.
-        roomLinks(live = {
+        // What the developer's ads link to (Ads.kt).
+        adLinks(records)
+
+        roomLinks(records = records, live = {
             LiveCount(
                 online = registry.online.size,
                 playing = registry.all().count { h -> h.room.game?.let { it.phase != Phase.MATCH_OVER } == true },
@@ -364,6 +367,8 @@ fun Application.gameServer(
                             bookedVersion = booked
                             device = message.device.take(80)
                             records.playerSeen(playerId!!, name, avatar, booked, device)
+                            // A first opening right after a click on an ad: that ad's install.
+                            records.adFollow("install", Ads.visitorOf(call), platform.ifBlank { "android" }, playerId!!)
                             // A day's visit: the run of days, and a cup for each full week.
                             val visitor = playerId!!
                             launch {

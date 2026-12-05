@@ -88,6 +88,21 @@ interface Records {
     /** Everyone whose phone can be sent a notification. */
     suspend fun pushable(): List<String> = emptyList()
 
+    // -- ads: from a click on /a/CODE to a new player (Ads.kt) ----------------------------
+
+    /** Somebody ([visitor], a hash of their address) clicked ad [campaign] on a [device]; must return at once. */
+    fun adEvent(kind: String, campaign: String, visitor: String, device: String, playerId: String = "") {}
+
+    /**
+     * A download ([kind] "download") or a new player's first opening ("install", with
+     * [playerId]) from [visitor]: counted for the ad they clicked within Ads.WINDOW_MS on a
+     * matching device, if any. Must return at once.
+     */
+    fun adFollow(kind: String, visitor: String, platform: String, playerId: String = "") {}
+
+    /** People who clicked, downloaded, installed and played, by ad. */
+    suspend fun adCounts(): List<AdCount> = emptyList()
+
     /** Something happened at a table; [matchId] is the same for one match from start to end. */
     fun happened(matchId: String, roomCode: String, happening: Room.Happening) {}
 

@@ -233,6 +233,51 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.ok()
     }
 
+    // -- ads: each with its link, from seen to installed (Ads.kt) -------------------------
+
+    suspend fun adsAnswer(): AdsAnswer = AdsAnswer(Ads.rows(Ads.parse(records.loadSettings()[Ads.KEY]), records.adCounts()))
+
+    get("/ads") {
+        if (!call.allowed()) return@get
+        call.json(AdsAnswer.serializer(), adsAnswer())
+    }
+
+    // A new ad (no code), or an ad's name and the platform's numbers changed.
+    post("/ads") {
+        if (!call.allowed()) return@post
+        val body = call.body() ?: return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
+        val saved = records.loadSettings()
+        // Books asleep: saving now would wipe every other ad.
+        if (saved.isEmpty() && records.pushable().isEmpty()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
+        val ads = Ads.parse(saved[Ads.KEY])
+        fun number(name: String) = body.text(name, 15).filter { it.isDigit() }.toLongOrNull() ?: 0L
+        val code = Ads.cleanCode(body.text("code", 12))
+        val old = ads.firstOrNull { it.code == code }
+        val name = body.text("name", 60).ifEmpty { old?.name.orEmpty() }
+        if (name.isEmpty()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
+        val ad = AdCampaign(
+            code = old?.code ?: Ads.newCode(ads.map { it.code }.toSet()),
+            name = name,
+            platform = body.text("platform", 16),
+            views = number("views"),
+            fullViews = number("fullViews"),
+            spend = body.text("spend", 30),
+            created = old?.created ?: System.currentTimeMillis(),
+        )
+        records.saveSetting(Ads.KEY, Ads.encode(ads.filter { it.code != ad.code } + ad))
+        call.ok(""","code":"${ad.code}"""")
+    }
+
+    post("/ads/{code}/delete") {
+        if (!call.allowed()) return@post
+        val code = Ads.cleanCode(call.parameters["code"].orEmpty())
+        val saved = records.loadSettings()
+        val ads = Ads.parse(saved[Ads.KEY])
+        if (ads.none { it.code == code }) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
+        records.saveSetting(Ads.KEY, Ads.encode(ads.filter { it.code != code }))
+        call.ok()
+    }
+
     // -- problems and suggestions --------------------------------------------------------
 
     get("/feedback") {

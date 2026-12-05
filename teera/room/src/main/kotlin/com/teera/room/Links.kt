@@ -18,7 +18,7 @@ import io.ktor.server.routing.get
  * belong together. Where it has not checked yet, the link opens this little page, whose
  * button hands the code to the app instead.
  */
-fun Route.roomLinks(live: () -> LiveCount = { LiveCount(0, 0) }) {
+fun Route.roomLinks(records: Records = Records.NONE, live: () -> LiveCount = { LiveCount(0, 0) }) {
     webApp()
     get("/.well-known/assetlinks.json") {
         call.respondText(ASSET_LINKS, ContentType.Application.Json)
@@ -43,9 +43,11 @@ fun Route.roomLinks(live: () -> LiveCount = { LiveCount(0, 0) }) {
         call.respondBytes(bytes, type)
     }
     get("/teera.apk") {
+        call.adDownload(records, "android")
         call.respondRedirect(apkUrl())
     }
     get("/windows") {
+        call.adDownload(records, "windows")
         call.respondRedirect(WindowsDownload.url())
     }
     get("/ios") {
@@ -59,6 +61,7 @@ fun Route.roomLinks(live: () -> LiveCount = { LiveCount(0, 0) }) {
         call.respondRedirect("/privacy#delete")
     }
     get("/ios.ipa") {
+        call.adDownload(records, "ios")
         call.respondRedirect(IOS_URL)
     }
 

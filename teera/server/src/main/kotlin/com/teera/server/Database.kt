@@ -12,7 +12,9 @@ import com.teera.core.PlayerRecord
 import com.teera.core.Protocol
 import com.teera.core.Room
 import com.teera.core.teamOf
+import com.teera.room.AdCount
 import com.teera.room.AdminStats
+import com.teera.room.Ads
 import com.teera.room.FeedbackItem
 import com.teera.room.PlayerRow
 import com.teera.room.SignInRow
@@ -675,6 +677,65 @@ class SqlRecords(
         }
     }
 
+    override fun adEvent(kind: String, campaign: String, visitor: String, device: String, playerId: String) = write("ad $kind") { db ->
+        db.prepareStatement("INSERT INTO ad_events (at_ms, campaign, kind, visitor, device, player_id) VALUES (?, ?, ?, ?, ?, ?)").use {
+            it.setLong(1, clock()); it.setString(2, campaign.take(12)); it.setString(3, kind.take(12))
+            it.setString(4, visitor.take(32)); it.setString(5, device.take(12)); it.setString(6, playerId.take(64))
+            it.executeUpdate()
+        }
+    }
+
+    override fun adFollow(kind: String, visitor: String, platform: String, playerId: String) = write("ad $kind") { db ->
+        val now = clock()
+        if (kind == "install") {
+            // Only a player id seen for the first time just now is a new install, and only once.
+            val firstSeen = db.prepareStatement("SELECT first_seen FROM players WHERE id = ?").use {
+                it.setString(1, playerId)
+                it.executeQuery().use { r -> if (r.next()) r.getLong(1) else null }
+            } ?: return@write
+            if (now - firstSeen > Ads.NEW_PLAYER_MS) return@write
+            val counted = db.prepareStatement("SELECT 1 FROM ad_events WHERE kind = 'install' AND player_id = ?").use {
+                it.setString(1, playerId)
+                it.executeQuery().use { r -> r.next() }
+            }
+            if (counted) return@write
+        }
+        // The latest click from the same address, on the same kind of device (the web plays anywhere).
+        val campaign = db.prepareStatement(
+            """SELECT campaign, device FROM ad_events WHERE kind = 'click' AND visitor = ? AND at_ms >= ?
+               ORDER BY at_ms DESC""",
+        ).use {
+            it.setString(1, visitor); it.setLong(2, now - Ads.WINDOW_MS)
+            it.executeQuery().use { r ->
+                var found: String? = null
+                while (found == null && r.next()) {
+                    val device = r.getString(2)
+                    if (platform == "web" || device == platform || device == "other") found = r.getString(1)
+                }
+                found
+            }
+        } ?: return@write
+        db.prepareStatement("INSERT INTO ad_events (at_ms, campaign, kind, visitor, device, player_id) VALUES (?, ?, ?, ?, ?, ?)").use {
+            it.setLong(1, now); it.setString(2, campaign); it.setString(3, kind.take(12))
+            it.setString(4, visitor.take(32)); it.setString(5, platform.take(12)); it.setString(6, playerId.take(64))
+            it.executeUpdate()
+        }
+    }
+
+    override suspend fun adCounts(): List<AdCount> = read(emptyList()) { db ->
+        buildList {
+            db.prepareStatement(
+                """SELECT campaign, kind, COUNT(DISTINCT CASE WHEN kind = 'install' THEN player_id ELSE visitor END)
+                   FROM ad_events GROUP BY campaign, kind""",
+            ).use { it.executeQuery().use { r -> while (r.next()) add(AdCount(r.getString(1), r.getString(2), r.getInt(3))) } }
+            db.prepareStatement(
+                """SELECT e.campaign, COUNT(DISTINCT e.player_id) FROM ad_events e
+                   WHERE e.kind = 'install' AND EXISTS (SELECT 1 FROM match_seats s WHERE s.player_id = e.player_id)
+                   GROUP BY e.campaign""",
+            ).use { it.executeQuery().use { r -> while (r.next()) add(AdCount(r.getString(1), "played", r.getInt(2))) } }
+        }
+    }
+
     /** A read for the developer's page: off the game's threads, and empty rather than failing. */
     /** A read that waits for every write queued before it. */
     private suspend fun <T> queued(fallback: T, block: (Connection) -> T): T = withContext(Dispatchers.IO) {
@@ -1284,6 +1345,16 @@ class SqlRecords(
                         data TEXT NOT NULL,
                         updated_at BIGINT NOT NULL)""",
                 )
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS ad_events (
+                        at_ms BIGINT NOT NULL,
+                        campaign VARCHAR(12) NOT NULL,
+                        kind VARCHAR(12) NOT NULL,
+                        visitor VARCHAR(32) NOT NULL,
+                        device VARCHAR(12) NOT NULL,
+                        player_id VARCHAR(64) NOT NULL)""",
+                )
+                sql.execute("CREATE INDEX IF NOT EXISTS ad_events_visitor ON ad_events (visitor, at_ms)")
                 sql.execute("CREATE INDEX IF NOT EXISTS match_seats_player ON match_seats (player_id)")
                 sql.execute("CREATE INDEX IF NOT EXISTS matches_started ON matches (started_at)")
             }
