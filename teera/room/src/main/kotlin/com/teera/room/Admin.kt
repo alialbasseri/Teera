@@ -41,6 +41,9 @@ data class PlayerRow(
     val email: String = "",
     /** Gender, age range and home town from Facebook, when the player allowed them. */
     val profile: String = "",
+    /** Sittings at the bots on their own phone, and the minutes they took. */
+    val soloRuns: Int = 0,
+    val soloMinutes: Int = 0,
 )
 
 /**

@@ -15,6 +15,12 @@ data class DayStat(
     val minutes: Int,
     /** People seen for the first time that day. */
     val newPlayers: Int = 0,
+    /** Sittings at the bots on people's own phones, the people at them, and their minutes. */
+    val soloRuns: Int = 0,
+    val soloPlayers: Int = 0,
+    val soloMinutes: Int = 0,
+    /** Matches at the server's tables with at least one bot seated. */
+    val botMatches: Int = 0,
 )
 
 /** What the developer wants to know: who comes, who plays, for how long, on which app. */
@@ -63,4 +69,9 @@ data class AdminStats(
     val cups: Int = 0,
     /** The longest runs of days going on now: name → days. */
     val streaks: List<Pair<String, Int>> = emptyList(),
+    /** Sittings at the bots in all, and their minutes in all. */
+    val totalSoloRuns: Int = 0,
+    val totalSoloMinutes: Int = 0,
+    /** Name → minutes at the bots in the last 30 days. */
+    val topSolo: List<Pair<String, Int>> = emptyList(),
 )

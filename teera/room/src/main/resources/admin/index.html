@@ -138,6 +138,7 @@ textarea{min-height:90px;resize:vertical}
     <div class="brand"><img src="/site/icon.png" alt=""><div><b>طيرة</b><small>لوحة التحكم</small></div></div>
     <button class="nav on" data-page="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>نظرة عامة</button>
     <button class="nav" data-page="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>مباشر<span class="count" id="liveCount" hidden></span></button>
+    <button class="nav" data-page="bots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></svg>ويا البوتات</button>
     <button class="nav" data-page="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>اللاعبين</button>
     <button class="nav" data-page="real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7M17 3l2 2 3-3"/></svg>الفعليين</button>
     <button class="nav" data-page="signins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>الدخول</button>
@@ -186,6 +187,11 @@ textarea{min-height:90px;resize:vertical}
         <div class="card"><h3>المنصات <span class="note">آخر 30 يوم</span></h3><div class="chart small"><canvas id="cPlatforms"></canvas></div></div>
       </div>
 
+      <div class="grid two" style="margin-top:14px">
+        <div class="card"><h3>ويا البوتات يوم بيوم <span class="note">قعدات على أجهزتهم + مباريات بالسيرفر بيها بوت</span></h3><div class="chart"><canvas id="cSolo"></canvas></div></div>
+        <div class="card"><h3>أكثر اللي لعبوا ويا البوتات <span class="note">دقايق، آخر 30 يوم</span></h3><div class="rows" id="topSolo"></div></div>
+      </div>
+
       <div class="card" style="margin-top:14px"><h3>إيمتى يلعبون <span class="note">مباريات آخر 30 يوم حسب اليوم والساعة (بغداد)</span></h3><div class="heat" id="heat"></div></div>
 
       <div class="grid thirds" style="margin-top:14px">
@@ -212,6 +218,25 @@ textarea{min-height:90px;resize:vertical}
       <div class="grid rooms" id="roomList"></div>
     </section>
 
+    <!-- ================= bots ================= -->
+    <section class="page" id="page-bots">
+      <div class="head"><h1>اللعب ويا البوتات</h1><span class="note" id="botsNote"></span><button class="btn" id="botsRefresh">حدّث</button></div>
+      <p class="note">كل قعدة = من يگعد يلعب ويا البوتات على جهازه لحد ما يطلع. تنحسب بس إذا جهازه متصل بالإنترنت، والأقصر من 20 ثانية ما تنحسب.</p>
+      <div class="grid kpis" id="botsCards"></div>
+      <div class="toolbar">
+        <input type="search" id="botsSearch" placeholder="اسم…">
+        <select id="botsFilter">
+          <option value="">كل المنصات</option><option value="android">أندرويد</option><option value="ios">آيفون</option>
+          <option value="windows">ويندوز</option><option value="web">ويب</option>
+        </select>
+      </div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto">
+        <table id="botsTable"><thead><tr>
+          <th>اللاعب</th><th>بدا</th><th>المدة</th><th>النسخة</th><th class="hide-sm">الجهاز</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
     <!-- ================= players ================= -->
     <section class="page" id="page-players">
       <div class="head"><h1>اللاعبين</h1><span class="note" id="playersNote"></span></div>
@@ -227,7 +252,7 @@ textarea{min-height:90px;resize:vertical}
       </div>
       <div class="card" style="padding:4px 8px;overflow-x:auto">
         <table id="playersTable"><thead><tr>
-          <th data-k="name">الاسم</th><th data-k="code">الرمز</th><th data-k="matches">مباريات</th><th data-k="cups">🏆</th>
+          <th data-k="name">الاسم</th><th data-k="code">الرمز</th><th data-k="matches">مباريات</th><th data-k="soloMinutes" title="ويا البوتات: قعدات · وقت">🤖</th><th data-k="cups">🏆</th>
           <th data-k="streak" class="hide-sm">🔥</th><th data-k="appVersion">النسخة</th><th data-k="device" class="hide-sm">الجهاز</th>
           <th data-k="lastSeen">آخر مرة</th><th data-k="firstSeen" class="hide-sm">أول مرة</th><th></th>
         </tr></thead><tbody></tbody></table>
@@ -412,6 +437,7 @@ textarea{min-height:90px;resize:vertical}
     if (p === "live") loadRooms();
     if (p === "players") loadPlayers();
     if (p === "signins") loadSignins();
+    if (p === "bots") loadBots();
     if (p === "real") loadReal();
     if (p === "reports") loadFeedback();
     if (p === "ads") loadAds();
@@ -484,6 +510,7 @@ textarea{min-height:90px;resize:vertical}
     var days = Math.max(1, sel.length), pdays = Math.max(1, prev.length);
     function k(key) { return [sumOf(sel, key), sumOf(prev, key)]; }
     var m = k("matches"), g = k("games"), mi = k("minutes"), nw = k("newPlayers"), op = k("opened"), pl = k("played");
+    var sr = k("soloRuns"), sm = k("soloMinutes"), sp = k("soloPlayers"), bm = k("botMatches");
     $("periodCards").innerHTML =
       card(n(Math.round(op[0] / days)), "يفتحون باليوم", "بالمعدل", prev.length ? change(op[0] / days, op[1] / pdays) : null) +
       card(n(Math.round(pl[0] / days)), "يلعبون باليوم", "بالمعدل", prev.length ? change(pl[0] / days, pl[1] / pdays) : null) +
@@ -491,7 +518,11 @@ textarea{min-height:90px;resize:vertical}
       card(n(m[0]), "مباريات", null, prev.length ? change(m[0], m[1]) : null) +
       card(n(g[0]), "گيمات", null, prev.length ? change(g[0], g[1]) : null) +
       card(hours(mi[0]), "وقت اللعب", null, prev.length ? change(mi[0], mi[1]) : null) +
-      card(n(Math.max.apply(null, sel.map(function (d) { return d.opened; }).concat([0]))), "أعلى يوم", "بعدد اللي فتحوا");
+      card(n(Math.max.apply(null, sel.map(function (d) { return d.opened; }).concat([0]))), "أعلى يوم", "بعدد اللي فتحوا") +
+      card(n(sr[0]), "قعدات ويا البوتات", "على أجهزتهم", prev.length ? change(sr[0], sr[1]) : null) +
+      card(hours(sm[0]), "وقت ويا البوتات", sr[0] ? "معدل القعدة " + n(Math.round(sm[0] / sr[0])) + " د" : null, prev.length ? change(sm[0], sm[1]) : null) +
+      card(n(Math.round(sp[0] / days)), "يلعبون ويا البوتات باليوم", "بالمعدل", prev.length ? change(sp[0] / days, sp[1] / pdays) : null) +
+      card(n(bm[0]), "مباريات بالسيرفر بيها بوت", null, prev.length ? change(bm[0], bm[1]) : null);
     $("rangeNote").textContent = s[2] + ": من " + from + " لـ " + to + " · " + sel.length + " يوم" + (all.length ? " (الأرقام محفوظة لآخر " + all.length + " يوم)" : "");
     document.querySelectorAll("#range .chip").forEach(function (b) { b.classList.toggle("on", b.dataset.r === range); });
 
@@ -511,6 +542,15 @@ textarea{min-height:90px;resize:vertical}
         { label: "مباريات", data: sel.map(function (d) { return d.matches; }), backgroundColor: "#c7a3ff", borderRadius: 5 },
         { label: "گيمات", data: sel.map(function (d) { return d.games; }), backgroundColor: "#ffc36b", borderRadius: 5 },
         { label: "ساعات لعب", type: "line", yAxisID: "h", data: sel.map(function (d) { return +(d.minutes / 60).toFixed(1); }), borderColor: "#ff8a75", backgroundColor: "#ff8a75", tension: .35, pointRadius: 0 }
+      ] },
+      options: { plugins: { legend: { position: "bottom" } }, scales: { x: { grid: { display: false } }, h: { position: "left", grid: { display: false } } } }
+    });
+    chart("cSolo", {
+      type: "bar",
+      data: { labels: labels, datasets: [
+        { label: "قعدات على أجهزتهم", data: sel.map(function (d) { return d.soloRuns || 0; }), backgroundColor: "#6fd3d3", borderRadius: 5 },
+        { label: "مباريات بالسيرفر بيها بوت", data: sel.map(function (d) { return d.botMatches || 0; }), backgroundColor: "#c7a3ff", borderRadius: 5 },
+        { label: "ساعات ويا البوتات", type: "line", yAxisID: "h", data: sel.map(function (d) { return +((d.soloMinutes || 0) / 60).toFixed(1); }), borderColor: "#ff8a75", backgroundColor: "#ff8a75", tension: .35, pointRadius: 0 }
       ] },
       options: { plugins: { legend: { position: "bottom" } }, scales: { x: { grid: { display: false } }, h: { position: "left", grid: { display: false } } } }
     });
@@ -573,10 +613,12 @@ textarea{min-height:90px;resize:vertical}
     bars($("devices"), (s.devices || []).map(function (p) { return [p.first, p.second]; }));
     bars($("topPlayers"), (s.topPlayers || []).map(function (p) { return [p.first, p.second]; }));
     bars($("streaks"), (s.streaks || []).map(function (p) { return [p.first, p.second]; }));
+    bars($("topSolo"), (s.topSolo || []).map(function (p) { return [p.first, p.second]; }));
     $("allCards").innerHTML =
       card(n(s.totalPlayers), "لاعب") + card(n(s.totalMatches), "مباراة") + card(n(s.totalGames), "گيم") +
       card(n(s.averageMatchMinutes) + " د", "معدل المباراة") + card(n(s.reachable), "توصلهم الإشعارات") +
-      card(n(s.accounts || 0), "عندهم حساب") + card(n(s.cups || 0), "كؤوس انربحت") + card(n(s.tournaments), "بطولة");
+      card(n(s.accounts || 0), "عندهم حساب") + card(n(s.cups || 0), "كؤوس انربحت") + card(n(s.tournaments), "بطولة") +
+      card(n(s.totalSoloRuns || 0), "قعدة ويا البوتات") + card(hours(s.totalSoloMinutes || 0), "وقت ويا البوتات");
   }
   function refresh() {
     api("/overview").then(function (o) {
@@ -646,6 +688,39 @@ textarea{min-height:90px;resize:vertical}
   $("signinFilter").addEventListener("change", drawSignins);
   $("signinSearch").addEventListener("input", drawSignins);
   $("signinRefresh").addEventListener("click", loadSignins);
+
+  // ---- games against the bots ------------------------------------------------------
+  var bots = { now: [], ended: [] };
+  function loadBots() { api("/solo").then(function (r) { bots = r; drawBots(); }).catch(function () {}); }
+  function drawBots() {
+    var all = bots.now.map(function (r) { r.live = true; return r; }).concat(bots.ended);
+    var day = Date.now() - 864e5, week = Date.now() - 7 * 864e5;
+    function mins(r) { return Math.floor((r.endedAt - r.startedAt) / 6e4); }
+    function of(since) { return bots.ended.filter(function (r) { return r.startedAt > since; }); }
+    function people(list) { var s = {}; list.forEach(function (r) { s[r.playerId] = 1; }); return Object.keys(s).length; }
+    var d1 = of(day), w = of(week);
+    var wm = w.reduce(function (a, r) { return a + mins(r); }, 0);
+    $("botsCards").innerHTML =
+      card(n(bots.now.length), "يلعبون هسه") + card(n(d1.length), "قعدات آخر 24 ساعة") + card(n(people(d1)), "لاعبين آخر 24 ساعة") +
+      card(n(w.length), "قعدات آخر 7 أيام") + card(hours(wm), "وقت آخر 7 أيام") + card((w.length ? n(Math.round(wm / w.length)) : 0) + " د", "معدل القعدة");
+    var f = $("botsFilter").value, q = $("botsSearch").value.trim().toLowerCase();
+    var rows = all.filter(function (r) {
+      if (f && platformOf(r.appVersion) !== f) return false;
+      if (q && r.name.toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $("botsNote").textContent = n(rows.length) + " قعدة (آخر 500)";
+    $("botsTable").tBodies[0].innerHTML = rows.map(function (r) {
+      return "<tr><td><b>" + esc(r.name) + "</b>" + (r.live ? ' <span class="tag green">هسه يلعب</span>' : "") + "</td>" +
+        '<td title="' + esc(new Date(r.startedAt).toLocaleString("ar-IQ")) + '">' + ago(r.startedAt) + "</td>" +
+        "<td>" + hours(mins(r)) + "</td>" +
+        "<td>" + (r.appVersion ? '<span class="tag">' + build(r.appVersion) + "</span>" : "") + "</td>" +
+        '<td class="hide-sm" dir="ltr">' + esc(r.device || "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="5" class="empty">بعد ماكو قعدات محسوبة</td></tr>';
+  }
+  $("botsFilter").addEventListener("change", drawBots);
+  $("botsSearch").addEventListener("input", drawBots);
+  $("botsRefresh").addEventListener("click", loadBots);
 
   // ---- real players: one account, one player --------------------------------------
   var people = { people: [] }, pushTo = null;
@@ -749,11 +824,11 @@ textarea{min-height:90px;resize:vertical}
       return "<tr><td><b>" + esc(p.name) + "</b>" + (p.banned ? ' <span class="tag red">محظور' + (p.banReason ? ": " + esc(p.banReason) : "") + "</span>" : "") +
         (p.email ? ' <span class="tag blue" title="' + esc(p.email) + '">حساب</span>' : "") + (p.reachable ? ' <span class="tag green">إشعارات</span>' : "") +
         (p.profile ? '<div class="who" title="من فيسبوك">' + esc(p.profile) + "</div>" : "") + "</td>" +
-        '<td dir="ltr">' + esc(p.code) + "</td><td>" + n(p.matches) + "</td><td>" + (p.cups ? "🏆" + p.cups : "") + '</td><td class="hide-sm">' + (p.streak > 1 ? "🔥" + p.streak : "") + "</td>" +
+        '<td dir="ltr">' + esc(p.code) + "</td><td>" + n(p.matches) + "</td><td>" + (p.soloRuns ? n(p.soloRuns) + ' <span class="who">' + hours(p.soloMinutes || 0) + "</span>" : "") + "</td><td>" + (p.cups ? "🏆" + p.cups : "") + '</td><td class="hide-sm">' + (p.streak > 1 ? "🔥" + p.streak : "") + "</td>" +
         "<td>" + (p.appVersion ? '<span class="tag">' + build(p.appVersion) + "</span>" : '<span class="tag">قديمة</span>') + '</td><td class="hide-sm" dir="ltr">' + esc(p.device || "") + "</td>" +
         "<td>" + ago(p.lastSeen) + '</td><td class="hide-sm">' + date(p.firstSeen) + "</td><td>" +
         (p.banned ? '<button class="btn" data-unban="' + esc(p.id) + '">شيل الحظر</button>' : '<button class="btn red" data-ban="' + esc(p.id) + '" data-name="' + esc(p.name) + '">احظر</button>') + "</td></tr>";
-    }).join("") || '<tr><td colspan="10" class="empty">ماكو أحد</td></tr>';
+    }).join("") || '<tr><td colspan="11" class="empty">ماكو أحد</td></tr>';
   }
   document.querySelectorAll("#playersTable th[data-k]").forEach(function (th) {
     th.addEventListener("click", function () { if (sortKey === th.dataset.k) sortDir = -sortDir; else { sortKey = th.dataset.k; sortDir = -1; } drawPlayers(); });

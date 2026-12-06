@@ -18,6 +18,7 @@ import com.teera.room.Ads
 import com.teera.room.FeedbackItem
 import com.teera.room.PlayerRow
 import com.teera.room.SignInRow
+import com.teera.room.SoloRun
 import com.teera.room.StoredAccount
 import com.teera.room.DayStat
 import com.teera.room.DeviceSeen
@@ -268,6 +269,22 @@ class SqlRecords(
             it.setLong(1, since)
             it.executeQuery().use { row -> while (row.next()) newByDay.merge(dayOf(row.getLong(1)), 1, Int::plus) }
         }
+        // Sittings at the bots on people's own phones, and the server's matches with a bot seated.
+        class S(val player: String, val name: String, val started: Long, val minutes: Int)
+        val solos = db.prepareStatement("SELECT player_id, name, started_at, ended_at FROM solo_runs WHERE started_at >= ?").use {
+            it.setLong(1, since)
+            it.executeQuery().use { row ->
+                buildList { while (row.next()) add(S(row.getString(1), row.getString(2), row.getLong(3), ((row.getLong(4) - row.getLong(3)) / 60_000).toInt())) }
+            }
+        }
+        val solosByDay = solos.groupBy { dayOf(it.started) }
+        val botMatchIds = HashSet<String>()
+        db.prepareStatement(
+            "SELECT DISTINCT s.match_id FROM match_seats s JOIN matches m ON m.id = s.match_id WHERE s.is_bot = TRUE AND m.started_at >= ?",
+        ).use {
+            it.setLong(1, since)
+            it.executeQuery().use { row -> while (row.next()) botMatchIds += row.getString(1) }
+        }
         val days = (STAT_DAYS - 1 downTo 0).map { back ->
             val day = dayOf(now - back * 24L * 3600 * 1000)
             val ofDay = matches.filter { dayOf(it.started) == day }
@@ -279,6 +296,10 @@ class SqlRecords(
                 games = gamesByDay[day] ?: 0,
                 minutes = ofDay.sumOf(::minutes),
                 newPlayers = newByDay[day] ?: 0,
+                soloRuns = solosByDay[day].orEmpty().size,
+                soloPlayers = solosByDay[day].orEmpty().map { it.player }.toSet().size,
+                soloMinutes = solosByDay[day].orEmpty().sumOf { it.minutes },
+                botMatches = ofDay.count { it.id in botMatchIds },
             )
         }
         // Today's matches by the hour they started, Baghdad time.
@@ -389,6 +410,11 @@ class SqlRecords(
             remindersToday = count("SELECT COUNT(*) FROM reminders WHERE on_day = ?", today),
             tournaments = count("SELECT COUNT(*) FROM tournaments"),
             hours = hours.toList(),
+            totalSoloRuns = count("SELECT COUNT(*) FROM solo_runs"),
+            totalSoloMinutes = count("SELECT COALESCE(SUM((ended_at - started_at) / 60000), 0) FROM solo_runs"),
+            topSolo = solos.filter { it.started >= month }.groupBy { it.player }
+                .map { (_, runs) -> runs.maxBy { it.started }.name to runs.sumOf { it.minutes } }
+                .sortedByDescending { it.second }.take(10),
         )
     }
 
@@ -560,6 +586,29 @@ class SqlRecords(
         }
     }
 
+    override fun soloPlayed(run: SoloRun) = write("solo") { db ->
+        db.prepareStatement(
+            "INSERT INTO solo_runs (player_id, name, app_version, device, started_at, ended_at) VALUES (?, ?, ?, ?, ?, ?)",
+        ).use {
+            it.setString(1, run.playerId); it.setString(2, run.name.take(48)); it.setInt(3, run.appVersion)
+            it.setString(4, run.device.take(80)); it.setLong(5, run.startedAt); it.setLong(6, run.endedAt)
+            it.executeUpdate()
+        }
+    }
+
+    override suspend fun soloRuns(limit: Int): List<SoloRun> = read(emptyList()) { db ->
+        db.prepareStatement(
+            "SELECT player_id, name, app_version, device, started_at, ended_at FROM solo_runs ORDER BY started_at DESC",
+        ).use {
+            it.maxRows = limit
+            it.executeQuery().use { r ->
+                buildList {
+                    while (r.next()) add(SoloRun(r.getString(1), r.getString(2), r.getInt(3), r.getString(4), r.getLong(5), r.getLong(6)))
+                }
+            }
+        }
+    }
+
     override suspend fun account(email: String): StoredAccount? = read(null) { db ->
         db.prepareStatement(
             "SELECT a.player_id, a.secret, COALESCE(p.name, ''), COALESCE(p.avatar, '') FROM accounts a LEFT JOIN players p ON p.id = a.player_id WHERE a.email = ?",
@@ -586,7 +635,9 @@ class SqlRecords(
                       (SELECT COUNT(*) FROM match_seats s WHERE s.player_id = p.id),
                       COALESCE(p.device, ''), COALESCE(p.cups, 0), COALESCE(p.streak, 0),
                       COALESCE((SELECT a.email FROM accounts a WHERE a.player_id = p.id), ''),
-                      COALESCE((SELECT a.profile FROM accounts a WHERE a.player_id = p.id), '')
+                      COALESCE((SELECT a.profile FROM accounts a WHERE a.player_id = p.id), ''),
+                      (SELECT COUNT(*) FROM solo_runs r WHERE r.player_id = p.id),
+                      (SELECT COALESCE(SUM((r.ended_at - r.started_at) / 60000), 0) FROM solo_runs r WHERE r.player_id = p.id)
                FROM players p ORDER BY p.last_seen DESC""",
         ).use {
             it.maxRows = 5_000
@@ -603,6 +654,8 @@ class SqlRecords(
                             streak = row.getInt(12),
                             email = row.getString(13),
                             profile = row.getString(14),
+                            soloRuns = row.getInt(15),
+                            soloMinutes = row.getInt(16),
                         ),
                     )
                 }
@@ -1354,6 +1407,17 @@ class SqlRecords(
                         device VARCHAR(12) NOT NULL,
                         player_id VARCHAR(64) NOT NULL)""",
                 )
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS solo_runs (
+                        player_id VARCHAR(64) NOT NULL,
+                        name VARCHAR(48) NOT NULL,
+                        app_version INT NOT NULL,
+                        device VARCHAR(80) NOT NULL,
+                        started_at BIGINT NOT NULL,
+                        ended_at BIGINT NOT NULL)""",
+                )
+                sql.execute("CREATE INDEX IF NOT EXISTS solo_runs_started ON solo_runs (started_at)")
+                sql.execute("CREATE INDEX IF NOT EXISTS solo_runs_player ON solo_runs (player_id)")
                 sql.execute("CREATE INDEX IF NOT EXISTS ad_events_visitor ON ad_events (visitor, at_ms)")
                 sql.execute("CREATE INDEX IF NOT EXISTS match_seats_player ON match_seats (player_id)")
                 sql.execute("CREATE INDEX IF NOT EXISTS matches_started ON matches (started_at)")

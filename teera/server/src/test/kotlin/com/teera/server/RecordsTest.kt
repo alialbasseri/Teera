@@ -280,6 +280,56 @@ class RecordsTest {
         assertTrue(stats.gamesToday > 0)
         assertEquals(mapOf(25 to 1, 22 to 1), stats.versions)
         assertEquals(90, stats.days.size, "ninety days, so the page can add up any week or month")
+        assertEquals(1, stats.days.last().botMatches, "the match had bots seated")
+    }
+
+    @Test
+    fun `games against the bots on a phone are counted, timed and listed`() {
+        val records = h2()
+        records.playerSeen("ali", "Ali", "", 25)
+        val now = System.currentTimeMillis()
+        records.soloPlayed(com.teera.room.SoloRun("ali", "Ali", 25, "Pixel", now - 30 * 60_000, now - 10 * 60_000))
+        records.soloPlayed(com.teera.room.SoloRun("ali", "Ali", 25, "Pixel", now - 5 * 60_000, now))
+        records.flush()
+        val stats = assertNotNull(runBlocking { records.adminStats() })
+        val today = stats.days.last()
+        assertEquals(2, today.soloRuns)
+        assertEquals(1, today.soloPlayers)
+        assertEquals(25, today.soloMinutes)
+        assertEquals(2, stats.totalSoloRuns)
+        assertEquals(25, stats.totalSoloMinutes)
+        assertEquals(listOf("Ali" to 25), stats.topSolo)
+        val list = runBlocking { records.soloRuns(10) }
+        assertEquals(listOf(5, 20), list.map { it.minutes }, "newest first")
+        val ali = runBlocking { records.players() }.single { it.id == "ali" }
+        assertEquals(2, ali.soloRuns)
+        assertEquals(25, ali.soloMinutes)
+    }
+
+    @Test
+    fun `a sitting at the bots survives a dropped line, and ends when the line dropped if they never come back`() {
+        var now = 1_000_000L
+        val runs = com.teera.room.SoloRuns(clock = { now }, graceMs = 60_000)
+        runs.satDown("ali", "Ali", 25, "Pixel")
+        now += 5 * 60_000
+        runs.lostTouch("ali")
+        now += 30_000
+        runs.satDown("ali", "Ali", 25, "Pixel") // back in time: the same sitting
+        now += 5 * 60_000
+        assertEquals(listOf(10), runs.gotUp("ali")?.let { listOf(it.minutes) })
+
+        runs.satDown("sara", "Sara", 10025, "iPhone")
+        now += 3 * 60_000
+        runs.lostTouch("sara")
+        now += 30_000
+        assertTrue(runs.expired().isEmpty(), "still waiting for her")
+        now += 60_000
+        val ended = runs.expired().single()
+        assertEquals(3, ended.minutes, "ended when her line dropped")
+
+        runs.satDown("quick", "Quick", 25, "")
+        now += 5_000
+        assertNull(runs.gotUp("quick"), "a tap in and out is not a game")
     }
 
     @Test

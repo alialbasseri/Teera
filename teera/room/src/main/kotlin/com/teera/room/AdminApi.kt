@@ -28,6 +28,10 @@ import kotlinx.serialization.json.jsonPrimitive
 @Serializable
 data class AdminOverview(val live: LiveNow, val stats: AdminStats?, val settings: AdminSettings)
 
+/** The developer's page of games against the bots. */
+@Serializable
+data class SoloPage(val now: List<SoloRun>, val ended: List<SoloRun>)
+
 /** What the page needs to work the server: its rooms, its books, its notifications. */
 class AdminContext(
     val registry: RoomRegistry,
@@ -208,6 +212,12 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
     get("/signins") {
         if (!call.allowed()) return@get
         call.json(ListSerializer(SignInRow.serializer()), records.signIns(limit = 500))
+    }
+
+    // Sittings at the bots on people's own phones: the ones going on now, then the latest ended.
+    get("/solo") {
+        if (!call.allowed()) return@get
+        call.json(SoloPage.serializer(), SoloPage(registry.soloRuns.goingOn(), records.soloRuns(limit = 500)))
     }
 
     post("/players/{id}/ban") {
