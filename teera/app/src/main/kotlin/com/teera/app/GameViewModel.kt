@@ -799,6 +799,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             is ServerMessage.CafeSound -> _reactions.tryEmit(com.teera.app.sound.Reaction(cafe = listOf(message.name)))
 
             is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
+            // The answer to the games against the bots comes on the presence line (onPresence).
+            is ServerMessage.SoloSaved -> Unit
 
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
