@@ -483,6 +483,16 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     // -- a table on the Wi-Fi -------------------------------------------------
 
+    init {
+        // The app died mid-match against the bots: keep what was played, as walked out of.
+        prefs.getString(KEY_SOLO_OPEN, null)?.let { text ->
+            runCatching { com.teera.core.Protocol.json.decodeFromString(com.teera.core.SoloGame.serializer(), text) }.getOrNull()
+        }?.let { open ->
+            prefs.edit().remove(KEY_SOLO_OPEN).apply()
+            if (open.endedAt - open.startedAt >= SOLO_SHORTEST_MS) saveSoloQueue(soloQueue() + open.copy(result = "left"))
+        }
+    }
+
     private val lanHost = LanHost()
     private val beacon = LanBeacon(app)
     private var announcedCode: String? = null
@@ -549,12 +559,78 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         _state.update { it.copy(wifiAddress = null) }
     }
 
+    // -- games against the bots: kept on this phone, internet or not, until the server has them --
+
+    /** The match against the bots going on now, as it stands; also kept in [KEY_SOLO_OPEN] in case the app dies. */
+    private var soloOpen: com.teera.core.SoloGame? = null
+    private var soloDifficulty = Difficulty.NORMAL
+
+    private fun soloQueue(): List<com.teera.core.SoloGame> = prefs.getString(KEY_SOLO_QUEUE, null)?.let { text ->
+        runCatching { com.teera.core.Protocol.json.decodeFromString(SOLO_LIST, text) }.getOrNull()
+    }.orEmpty()
+
+    private fun saveSoloQueue(games: List<com.teera.core.SoloGame>) {
+        prefs.edit().apply {
+            if (games.isEmpty()) remove(KEY_SOLO_QUEUE)
+            else putString(KEY_SOLO_QUEUE, com.teera.core.Protocol.json.encodeToString(SOLO_LIST, games.takeLast(SOLO_KEEP)))
+        }.apply()
+    }
+
+    private fun keepSoloOpen(game: com.teera.core.SoloGame?) {
+        soloOpen = game
+        prefs.edit().apply {
+            if (game == null) remove(KEY_SOLO_OPEN)
+            else putString(KEY_SOLO_OPEN, com.teera.core.Protocol.json.encodeToString(com.teera.core.SoloGame.serializer(), game))
+        }.apply()
+    }
+
+    /** The match against the bots is over (or they got up): into the queue for the server. */
+    private fun finishSolo(result: String) {
+        val open = soloOpen ?: return
+        keepSoloOpen(null)
+        val game = open.copy(endedAt = nowMillis(), result = result)
+        if (game.endedAt - game.startedAt < SOLO_SHORTEST_MS) return
+        saveSoloQueue(soloQueue() + game)
+        sendSoloGames()
+    }
+
+    /** Hands the server what this phone has kept; it answers with what it now has (SoloSaved). */
+    private fun sendSoloGames() {
+        val queue = soloQueue()
+        if (queue.isNotEmpty()) presence?.send(ClientMessage.SoloGames(queue))
+    }
+
+    /** A view of the table against the bots: start the match's record, count its games, see how it ended. */
+    private fun followSolo(before: PlayerView?, view: PlayerView) {
+        if (!_state.value.offline || view.spectating) return
+        val over = view.phase == com.teera.core.Phase.MATCH_OVER
+        val now = nowMillis()
+        val was = soloOpen
+        if (was == null && over) return
+        val team = com.teera.core.teamOf(view.yourSeat)
+        val open = (was ?: com.teera.core.SoloGame(startedAt = now, endedAt = now, difficulty = soloDifficulty.name, target = view.rules.target))
+            .let { it.copy(
+                endedAt = now,
+                games = maxOf(it.games, view.history.size),
+                myScore = view.scores.getOrElse(team) { 0 },
+                theirScore = view.scores.getOrElse(1 - team) { 0 },
+            ) }
+        val newlyEnded = (view.phase == com.teera.core.Phase.GAME_OVER || over) &&
+            before?.let { it.gameNumber == view.gameNumber && it.phase == view.phase } != true
+        // Written down when it starts and after every game, so a dead app loses little.
+        if (was == null || newlyEnded) keepSoloOpen(open) else soloOpen = open
+        if (over) finishSolo(if (view.losingTeam == team) "lost" else "won")
+    }
+
     /** A table against bots, refereed in this process. */
     fun playOffline(difficulty: Difficulty = Difficulty.NORMAL, rules: Rules = _state.value.draftRules) {
+        finishSolo("left")
+        soloDifficulty = difficulty
         attach(LocalGameClient(scope, playerId, _state.value.playerName, rules, avatar = _state.value.avatar))
         _state.update { it.copy(offline = true, connecting = false) }
-        // The developer's page counts who is playing the bots; nothing about the game is sent.
-        presence?.send(ClientMessage.PlayingSolo(true))
+        // The developer's page counts who is playing the bots now; the games themselves are
+        // kept on the phone and sent when there is internet (sendSoloGames).
+        presence?.send(ClientMessage.PlayingSolo(true, keeps = true))
         for (seat in 1 until Pack.PLAYERS) {
             client?.send(ClientMessage.SetBot(seat, enabled = true, difficulty = difficulty))
         }
@@ -651,6 +727,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                     _reactions.tryEmit(react(before, message.view))
                     yawnIfSlow(message.view)
                     adBetweenGames(before, message.view)
+                    followSolo(before, message.view)
                     explainDeal(before, message.view)?.let { text -> _state.update { it.copy(notice = text) } }
                 }
                 // Everybody at the table hears when their game goes on or off the list.
@@ -1019,7 +1096,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         link.send(ClientMessage.Reminders(_state.value.reminders))
         // Back from the browser with the connection made afresh: wait on the sign-in again.
         browserKey?.let { link.send(ClientMessage.SignInWith("browser", it)) }
-        if (_state.value.offline && client != null) link.send(ClientMessage.PlayingSolo(true))
+        if (_state.value.offline && client != null) link.send(ClientMessage.PlayingSolo(true, keeps = true))
+        // Games against the bots played while there was no internet (or not yet heard of).
+        soloQueue().takeIf { it.isNotEmpty() }?.let { link.send(ClientMessage.SoloGames(it)) }
         onlinePoll = scope.launch {
             while (true) {
                 askWhoIsOnline()
@@ -1044,6 +1123,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private fun onPresence(message: ServerMessage) {
         when (message) {
             is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
+            is ServerMessage.SoloSaved -> {
+                val kept = message.startedAt.toSet()
+                saveSoloQueue(soloQueue().filter { it.startedAt !in kept })
+            }
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
             is ServerMessage.Online -> _state.update { it.copy(online = message.playerIds.toSet()) }
@@ -1340,7 +1423,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun leave() {
         // Walking out of a match keeps the chair on the server; keep the way back to it too.
         val keepSeat = _state.value.view?.let { !it.spectating && it.phase != com.teera.core.Phase.MATCH_OVER } == true
-        if (_state.value.offline) presence?.send(ClientMessage.PlayingSolo(false))
+        if (_state.value.offline) {
+            finishSolo("left")
+            presence?.send(ClientMessage.PlayingSolo(false))
+        }
         voice.stopAll()
         listening?.cancel()
         client?.send(ClientMessage.LeaveRoom)
@@ -1396,6 +1482,12 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_LAST_ROOM = "lastRoom"
         const val KEY_AVATAR = "avatar"
         const val KEY_FRIENDS = "friends"
+        const val KEY_SOLO_QUEUE = "soloQueue"
+        const val KEY_SOLO_OPEN = "soloOpen"
+        /** Matches against the bots kept on the phone at most, and the shortest that counts. */
+        const val SOLO_KEEP = 300
+        const val SOLO_SHORTEST_MS = 20_000L
+        private val SOLO_LIST = kotlinx.serialization.builtins.ListSerializer(com.teera.core.SoloGame.serializer())
         const val MAX_FRIENDS = 60
         const val ONLINE_POLL_MS = 15_000L
         const val RECORD_WAIT_MS = 75_000L

@@ -17,6 +17,19 @@ data class SoloRun(
     val device: String,
     val startedAt: Long,
     val endedAt: Long,
+    /**
+     * What the phone told of it, from apps that keep their own books (else the defaults):
+     * games played, "won", "lost" or "left", the scores (player's team, bots across), the
+     * bots' difficulty and the target.
+     */
+    val games: Int = 0,
+    val result: String = "",
+    val myScore: Int = 0,
+    val theirScore: Int = 0,
+    val difficulty: String = "",
+    val target: Int = 0,
+    /** When the server heard of it: well after [endedAt], it was played with no internet. */
+    val sentAt: Long = 0,
 ) {
     val minutes: Int get() = ((endedAt - startedAt) / 60_000).toInt()
 }

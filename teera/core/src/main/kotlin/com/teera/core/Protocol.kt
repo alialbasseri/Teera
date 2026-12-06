@@ -392,9 +392,20 @@ sealed interface ClientMessage {
     @Serializable @SerialName("reminders")
     data class Reminders(val on: Boolean) : ClientMessage
 
-    /** This player has sat down to a game with the bots on their own phone, or got up from it. */
+    /**
+     * This player has sat down to a game with the bots on their own phone, or got up from it.
+     * [keeps]: this app keeps its own books of those games and sends them ([SoloGames]), so
+     * the server only counts who is playing now.
+     */
     @Serializable @SerialName("solo")
-    data class PlayingSolo(val on: Boolean) : ClientMessage
+    data class PlayingSolo(val on: Boolean, val keeps: Boolean = false) : ClientMessage
+
+    /**
+     * Matches against the bots played on this phone, kept on it (with or without internet)
+     * until the server says it has them ([ServerMessage.SoloSaved]). Sending one twice is safe.
+     */
+    @Serializable @SerialName("soloGames")
+    data class SoloGames(val games: List<SoloGame>) : ClientMessage
 
     /**
      * The ad between games: [step] is "seen" when it starts, "full" when it played to its
@@ -604,6 +615,10 @@ sealed interface ServerMessage {
      * come, the cups won so far (one for every seven days running), and whether this
      * visit won one.
      */
+    /** The server has these matches against the bots (by [SoloGame.startedAt]); the phone can forget them. */
+    @Serializable @SerialName("soloSaved")
+    data class SoloSaved(val startedAt: List<Long>) : ServerMessage
+
     @Serializable @SerialName("daily")
     data class Daily(
         val streak: Int,
@@ -777,3 +792,20 @@ data class MatchSummary(
 /** A player on the day's page: how many days running they have come. */
 @Serializable
 data class StreakRow(val playerId: String, val name: String, val avatar: String, val streak: Int)
+
+/**
+ * One sitting at the bots on a player's own phone, for the developer's books: when, how
+ * long, how many games, and how it ended ([result]: "won", "lost", or "left" before the end).
+ * Scores are [myScore] for the player's team and [theirScore] for the bots across the table.
+ */
+@Serializable
+data class SoloGame(
+    val startedAt: Long,
+    val endedAt: Long,
+    val games: Int = 0,
+    val result: String = "left",
+    val myScore: Int = 0,
+    val theirScore: Int = 0,
+    val difficulty: String = "",
+    val target: Int = 0,
+)

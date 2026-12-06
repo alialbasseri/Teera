@@ -270,11 +270,11 @@ class SqlRecords(
             it.executeQuery().use { row -> while (row.next()) newByDay.merge(dayOf(row.getLong(1)), 1, Int::plus) }
         }
         // Sittings at the bots on people's own phones, and the server's matches with a bot seated.
-        class S(val player: String, val name: String, val started: Long, val minutes: Int)
-        val solos = db.prepareStatement("SELECT player_id, name, started_at, ended_at FROM solo_runs WHERE started_at >= ?").use {
+        class S(val player: String, val name: String, val started: Long, val minutes: Int, val result: String)
+        val solos = db.prepareStatement("SELECT player_id, name, started_at, ended_at, COALESCE(result, '') FROM solo_runs WHERE started_at >= ?").use {
             it.setLong(1, since)
             it.executeQuery().use { row ->
-                buildList { while (row.next()) add(S(row.getString(1), row.getString(2), row.getLong(3), ((row.getLong(4) - row.getLong(3)) / 60_000).toInt())) }
+                buildList { while (row.next()) add(S(row.getString(1), row.getString(2), row.getLong(3), ((row.getLong(4) - row.getLong(3)) / 60_000).toInt(), row.getString(5))) }
             }
         }
         val solosByDay = solos.groupBy { dayOf(it.started) }
@@ -299,6 +299,8 @@ class SqlRecords(
                 soloRuns = solosByDay[day].orEmpty().size,
                 soloPlayers = solosByDay[day].orEmpty().map { it.player }.toSet().size,
                 soloMinutes = solosByDay[day].orEmpty().sumOf { it.minutes },
+                soloWon = solosByDay[day].orEmpty().count { it.result == "won" },
+                soloLost = solosByDay[day].orEmpty().count { it.result == "lost" },
                 botMatches = ofDay.count { it.id in botMatchIds },
             )
         }
@@ -587,23 +589,40 @@ class SqlRecords(
     }
 
     override fun soloPlayed(run: SoloRun) = write("solo") { db ->
+        // A phone sends its games again until it hears they are kept: keep each once.
+        val known = db.prepareStatement("SELECT 1 FROM solo_runs WHERE player_id = ? AND started_at = ?").use {
+            it.setString(1, run.playerId); it.setLong(2, run.startedAt)
+            it.executeQuery().use { row -> row.next() }
+        }
+        if (known) return@write
         db.prepareStatement(
-            "INSERT INTO solo_runs (player_id, name, app_version, device, started_at, ended_at) VALUES (?, ?, ?, ?, ?, ?)",
+            """INSERT INTO solo_runs (player_id, name, app_version, device, started_at, ended_at,
+                 games, result, my_score, their_score, difficulty, target, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         ).use {
             it.setString(1, run.playerId); it.setString(2, run.name.take(48)); it.setInt(3, run.appVersion)
             it.setString(4, run.device.take(80)); it.setLong(5, run.startedAt); it.setLong(6, run.endedAt)
+            it.setInt(7, run.games); it.setString(8, run.result.take(8)); it.setInt(9, run.myScore); it.setInt(10, run.theirScore)
+            it.setString(11, run.difficulty.take(8)); it.setInt(12, run.target); it.setLong(13, run.sentAt)
             it.executeUpdate()
         }
     }
 
     override suspend fun soloRuns(limit: Int): List<SoloRun> = read(emptyList()) { db ->
         db.prepareStatement(
-            "SELECT player_id, name, app_version, device, started_at, ended_at FROM solo_runs ORDER BY started_at DESC",
+            """SELECT player_id, name, app_version, device, started_at, ended_at, COALESCE(games, 0), COALESCE(result, ''),
+                      COALESCE(my_score, 0), COALESCE(their_score, 0), COALESCE(difficulty, ''), COALESCE(target, 0), COALESCE(sent_at, 0)
+               FROM solo_runs ORDER BY started_at DESC""",
         ).use {
             it.maxRows = limit
             it.executeQuery().use { r ->
                 buildList {
-                    while (r.next()) add(SoloRun(r.getString(1), r.getString(2), r.getInt(3), r.getString(4), r.getLong(5), r.getLong(6)))
+                    while (r.next()) add(
+                        SoloRun(
+                            r.getString(1), r.getString(2), r.getInt(3), r.getString(4), r.getLong(5), r.getLong(6),
+                            games = r.getInt(7), result = r.getString(8), myScore = r.getInt(9), theirScore = r.getInt(10),
+                            difficulty = r.getString(11), target = r.getInt(12), sentAt = r.getLong(13),
+                        ),
+                    )
                 }
             }
         }
@@ -1416,6 +1435,9 @@ class SqlRecords(
                         started_at BIGINT NOT NULL,
                         ended_at BIGINT NOT NULL)""",
                 )
+                for (column in listOf("games INT", "result VARCHAR(8)", "my_score INT", "their_score INT", "difficulty VARCHAR(8)", "target INT", "sent_at BIGINT")) {
+                    sql.execute("ALTER TABLE solo_runs ADD COLUMN IF NOT EXISTS $column")
+                }
                 sql.execute("CREATE INDEX IF NOT EXISTS solo_runs_started ON solo_runs (started_at)")
                 sql.execute("CREATE INDEX IF NOT EXISTS solo_runs_player ON solo_runs (player_id)")
                 sql.execute("CREATE INDEX IF NOT EXISTS ad_events_visitor ON ad_events (visitor, at_ms)")

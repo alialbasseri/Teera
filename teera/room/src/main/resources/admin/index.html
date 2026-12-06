@@ -221,7 +221,7 @@ textarea{min-height:90px;resize:vertical}
     <!-- ================= bots ================= -->
     <section class="page" id="page-bots">
       <div class="head"><h1>اللعب ويا البوتات</h1><span class="note" id="botsNote"></span><button class="btn" id="botsRefresh">حدّث</button></div>
-      <p class="note">كل قعدة = من يگعد يلعب ويا البوتات على جهازه لحد ما يطلع. تنحسب بس إذا جهازه متصل بالإنترنت، والأقصر من 20 ثانية ما تنحسب.</p>
+      <p class="note">كل قعدة = من يگعد يلعب ويا البوتات على جهازه لحد ما يطلع. النسخ الجديدة تحفظها بالجهاز حتى بدون إنترنت وتدزها من يتصل، ويا النتيجة والصعوبة؛ القديمة تنحسب بس إذا متصل. الأقصر من 20 ثانية ما تنحسب.</p>
       <div class="grid kpis" id="botsCards"></div>
       <div class="toolbar">
         <input type="search" id="botsSearch" placeholder="اسم…">
@@ -232,7 +232,7 @@ textarea{min-height:90px;resize:vertical}
       </div>
       <div class="card" style="padding:4px 8px;overflow-x:auto">
         <table id="botsTable"><thead><tr>
-          <th>اللاعب</th><th>بدا</th><th>المدة</th><th>النسخة</th><th class="hide-sm">الجهاز</th>
+          <th>اللاعب</th><th>بدا</th><th>المدة</th><th>النتيجة</th><th>گيمات</th><th class="hide-sm">الصعوبة</th><th>النسخة</th><th class="hide-sm">الجهاز</th>
         </tr></thead><tbody></tbody></table>
       </div>
     </section>
@@ -694,6 +694,8 @@ textarea{min-height:90px;resize:vertical}
 
   // ---- games against the bots ------------------------------------------------------
   var bots = { now: [], ended: [] };
+  var SOLO_RESULT = { won: ["فاز", "green"], lost: ["خسر", "red"], left: ["طلع بالنص", ""] };
+  var DIFFICULTY = { EASY: "سهل", NORMAL: "عادي", HARD: "صعب" };
   function loadBots() { api("/solo").then(function (r) { bots = r; drawBots(); }).catch(function () {}); }
   function drawBots() {
     var all = bots.now.map(function (r) { r.live = true; return r; }).concat(bots.ended);
@@ -705,7 +707,9 @@ textarea{min-height:90px;resize:vertical}
     var wm = w.reduce(function (a, r) { return a + mins(r); }, 0);
     $("botsCards").innerHTML =
       card(n(bots.now.length), "يلعبون هسه") + card(n(d1.length), "قعدات آخر 24 ساعة") + card(n(people(d1)), "لاعبين آخر 24 ساعة") +
-      card(n(w.length), "قعدات آخر 7 أيام") + card(hours(wm), "وقت آخر 7 أيام") + card((w.length ? n(Math.round(wm / w.length)) : 0) + " د", "معدل القعدة");
+      card(n(w.length), "قعدات آخر 7 أيام") + card(hours(wm), "وقت آخر 7 أيام") + card((w.length ? n(Math.round(wm / w.length)) : 0) + " د", "معدل القعدة") +
+      card((function () { var won = w.filter(function (r) { return r.result === "won"; }).length, lost = w.filter(function (r) { return r.result === "lost"; }).length;
+        return won + lost ? Math.round(won * 100 / (won + lost)) + "%" : "—"; })(), "يغلبون البوتات", "آخر 7 أيام، من المباريات اللي خلصت");
     var f = $("botsFilter").value, q = $("botsSearch").value.trim().toLowerCase();
     var rows = all.filter(function (r) {
       if (f && platformOf(r.appVersion) !== f) return false;
@@ -717,9 +721,13 @@ textarea{min-height:90px;resize:vertical}
       return "<tr><td><b>" + esc(r.name) + "</b>" + (r.live ? ' <span class="tag green">هسه يلعب</span>' : "") + "</td>" +
         '<td title="' + esc(new Date(r.startedAt).toLocaleString("ar-IQ")) + '">' + ago(r.startedAt) + "</td>" +
         "<td>" + hours(mins(r)) + "</td>" +
+        "<td>" + (r.live ? "" : SOLO_RESULT[r.result] ? '<span class="tag ' + SOLO_RESULT[r.result][1] + '">' + SOLO_RESULT[r.result][0] + "</span>" + (r.myScore || r.theirScore ? ' <span class="who" dir="ltr">' + r.myScore + " - " + r.theirScore + "</span>" : "") : "") +
+          (r.sentAt && r.sentAt - r.endedAt > 12e4 ? ' <span class="tag" title="انلعبت بدون إنترنت وانرسلت بعدين">بدون نت</span>' : "") + "</td>" +
+        "<td>" + (r.games ? n(r.games) : "") + "</td>" +
+        '<td class="hide-sm">' + esc(DIFFICULTY[r.difficulty] || "") + "</td>" +
         "<td>" + (r.appVersion ? '<span class="tag">' + build(r.appVersion) + "</span>" : "") + "</td>" +
         '<td class="hide-sm" dir="ltr">' + esc(r.device || "") + "</td></tr>";
-    }).join("") || '<tr><td colspan="5" class="empty">بعد ماكو قعدات محسوبة</td></tr>';
+    }).join("") || '<tr><td colspan="8" class="empty">بعد ماكو قعدات محسوبة</td></tr>';
   }
   $("botsFilter").addEventListener("change", drawBots);
   $("botsSearch").addEventListener("input", drawBots);

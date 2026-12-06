@@ -19,6 +19,9 @@ data class DayStat(
     val soloRuns: Int = 0,
     val soloPlayers: Int = 0,
     val soloMinutes: Int = 0,
+    /** Of those, matches the player won and lost against the bots (newer apps tell). */
+    val soloWon: Int = 0,
+    val soloLost: Int = 0,
     /** Matches at the server's tables with at least one bot seated. */
     val botMatches: Int = 0,
 )

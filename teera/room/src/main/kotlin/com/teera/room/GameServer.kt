@@ -47,6 +47,11 @@ private fun botThink(): Long = BOT_THINK_MS + kotlin.random.Random.nextLong(BOT_
 private const val TICK_MS = 250L
 private const val IDLE_ROOM_MS = 30 * 60 * 1000L
 
+/** Games against the bots taken from a phone in one message, and how old or early one may be. */
+private const val SOLO_GAMES_AT_ONCE = 200
+private const val SOLO_OLDEST_MS = 60L * 24 * 3600 * 1000
+private const val SOLO_CLOCK_SLACK_MS = 24L * 3600 * 1000
+
 /** At least this long between two call-backs to the same player. */
 private const val CALL_BACK_GAP_MS = 10 * 60 * 1000L
 
@@ -584,11 +589,35 @@ fun Application.gameServer(
                         is ClientMessage.PlayingSolo ->
                             if (message.on) {
                                 registry.solo[me!!] = this
-                                registry.soloRuns.satDown(me, name, bookedVersion, device)
+                                // An app that keeps its own books sends the games itself (SoloGames).
+                                if (!message.keeps) registry.soloRuns.satDown(me, name, bookedVersion, device)
                             } else {
                                 registry.solo.remove(me!!, this)
                                 registry.soloRuns.gotUp(me)?.let(records::soloPlayed)
                             }
+
+                        // Games against the bots kept on the phone, maybe played with no internet.
+                        is ClientMessage.SoloGames -> {
+                            val now = System.currentTimeMillis()
+                            val taken = message.games.take(SOLO_GAMES_AT_ONCE).filter { game ->
+                                game.endedAt > game.startedAt && game.endedAt - game.startedAt <= SoloRuns.MAX_MS &&
+                                    game.startedAt > now - SOLO_OLDEST_MS && game.startedAt < now + SOLO_CLOCK_SLACK_MS
+                            }
+                            for (game in taken) {
+                                records.soloPlayed(
+                                    SoloRun(
+                                        playerId = me!!, name = name, appVersion = bookedVersion, device = device,
+                                        startedAt = game.startedAt, endedAt = game.endedAt,
+                                        games = game.games.coerceIn(0, 999), result = game.result.take(8),
+                                        myScore = game.myScore, theirScore = game.theirScore,
+                                        difficulty = game.difficulty.take(8), target = game.target,
+                                        sentAt = now,
+                                    ),
+                                )
+                            }
+                            // Even the ones refused: the phone has no reason to keep sending them.
+                            trySend(ServerMessage.SoloSaved(message.games.take(SOLO_GAMES_AT_ONCE).map { it.startedAt }))
+                        }
 
                         // Tournaments: a bracket of pairs, each match played in its own room.
                         is ClientMessage.CreateTournament -> {
@@ -854,7 +883,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.Hello, is ClientMessage.CreateRoom, is ClientMessage.JoinRoom,
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
         ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
-        is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.AdSeen,
+        is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin -> null
