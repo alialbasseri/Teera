@@ -48,6 +48,12 @@ interface Records {
     /** A player turned the evening reminders off, or back on. */
     fun setReminders(playerId: String, on: Boolean) {}
 
+    /** A sitting at the bots on the player's own phone ended; must return at once. */
+    fun soloPlayed(run: SoloRun) {}
+
+    /** Sittings at the bots, newest first. */
+    suspend fun soloRuns(limit: Int = 300): List<SoloRun> = emptyList()
+
     /** The developer's numbers; null when no books are kept. */
     suspend fun adminStats(): AdminStats? = null
 

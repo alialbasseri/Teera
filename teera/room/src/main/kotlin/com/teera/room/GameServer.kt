@@ -157,6 +157,7 @@ fun Application.gameServer(
                 }
             }
             registry.evictIdle(IDLE_ROOM_MS)
+            registry.soloRuns.expired().forEach(records::soloPlayed)
             val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Baghdad")).toString()
             if (today != peakDay) { peakDay = today; peak = 0 }
             peak = maxOf(peak, registry.online.size)
@@ -581,7 +582,13 @@ fun Application.gameServer(
                         }
 
                         is ClientMessage.PlayingSolo ->
-                            if (message.on) registry.solo[me!!] = this else registry.solo.remove(me!!, this)
+                            if (message.on) {
+                                registry.solo[me!!] = this
+                                registry.soloRuns.satDown(me, name, bookedVersion, device)
+                            } else {
+                                registry.solo.remove(me!!, this)
+                                registry.soloRuns.gotUp(me)?.let(records::soloPlayed)
+                            }
 
                         // Tournaments: a bracket of pairs, each match played in its own room.
                         is ClientMessage.CreateTournament -> {
@@ -707,7 +714,11 @@ fun Application.gameServer(
             } catch (e: Exception) {
                 log.warn("socket failed", e)
             } finally {
-                playerId?.let { registry.left(it, this); registry.solo.remove(it, this) }
+                playerId?.let {
+                    registry.left(it, this)
+                    // Only the connection the sitting was told on: an old socket closing late does not count.
+                    if (registry.solo.remove(it, this)) registry.soloRuns.lostTouch(it)
+                }
                 val current = holder
                 val me = playerId
                 // A phone that reconnected has a new socket at the table by now; the old one
