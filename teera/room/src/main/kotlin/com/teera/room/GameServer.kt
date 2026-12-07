@@ -11,6 +11,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.request.host
+import io.ktor.server.response.header
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
@@ -194,6 +195,7 @@ fun Application.gameServer(
 
         // The developer's numbers, behind a password kept in Render.
         get("/admin") {
+            call.response.header("X-Robots-Tag", "noindex, nofollow")
             val key = adminKey?.trim().orEmpty()
             val given = call.request.queryParameters["key"]?.trim().orEmpty()
             val gate = when {

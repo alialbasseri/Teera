@@ -35,7 +35,7 @@ private val template: String by lazy {
  * The game's page: what it is, pictures, how to install, and the newest build's number
  * and notes. Friends are sent here; its address never changes.
  */
-fun landingPage(base: String, live: LiveCount): String {
+fun landingPage(base: String, live: LiveCount, host: String = ""): String {
     val liveLine = when {
         live.playing > 0 -> "<div class=\"live\"><i></i>هسه ${live.playing} ${if (live.playing == 1) "لعبة ماشية" else "لعبات ماشية"}</div>"
         live.online >= 2 -> "<div class=\"live\"><i></i>هسه ${live.online} فاتحين اللعبة</div>"
@@ -53,6 +53,8 @@ fun landingPage(base: String, live: LiveCount): String {
         .replace("{{VERSION}}", esc(LatestApp.name))
         .replace("{{LIVE}}", liveLine)
         .replace("{{NEWS}}", news)
+        .replace("{{SEO}}", seoHead(host, "/"))
+        .replace("{{SITE}}", SITE_URL)
 }
 
 private val iosTemplate: String by lazy {
@@ -60,11 +62,16 @@ private val iosTemplate: String by lazy {
 }
 
 /** How to put the game on an iPhone without the App Store: Sideloadly with one's own Apple ID. */
-fun iosPage(base: String): String = iosTemplate.replace("{{BASE}}", esc(base))
+fun iosPage(base: String, host: String = ""): String = iosTemplate
+    .replace("{{BASE}}", esc(base))
+    .replace("{{SEO}}", seoHead(host, "/ios"))
+    .replace("{{SITE}}", SITE_URL)
 
 private val privacyTemplate: String by lazy {
     LatestApp::class.java.getResourceAsStream("/site/privacy.html")!!.use { it.readBytes().decodeToString() }
 }
 
 /** What the game keeps and how to have it deleted (also the page Google and Facebook link to). */
-fun privacyPage(): String = privacyTemplate
+fun privacyPage(host: String = ""): String = privacyTemplate
+    .replace("{{SEO}}", seoHead(host, "/privacy"))
+    .replace("{{SITE}}", SITE_URL)

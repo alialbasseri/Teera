@@ -18,6 +18,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.call.body
+import io.ktor.http.HttpHeaders
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.WebSocketSession
@@ -643,6 +644,29 @@ class RoomLinkTest {
         application { gameServer() }
         val page = client.get("/privacy").bodyAsText()
         assertTrue("سياسة الخصوصية" in page && "Privacy Policy" in page && "id=\"delete\"" in page)
+    }
+
+    @Test
+    fun `search engines get a sitemap, robots and one address per page`() = testApplication {
+        application { gameServer() }
+        val live = "teera-xfvr.onrender.com"
+        val robots = client.get("/robots.txt") { header(HttpHeaders.Host, live) }.bodyAsText()
+        assertTrue("Sitemap: ${com.teera.room.SITE_URL}/sitemap.xml" in robots && "Disallow: /admin" in robots, robots)
+        assertTrue("Disallow: /teera.apk" in robots, "crawlers never count as downloads")
+        // Any other address (the test server) asks not to be listed at all.
+        assertTrue("Disallow: /\n" in client.get("/robots.txt").bodyAsText())
+        val map = client.get("/sitemap.xml").bodyAsText()
+        assertTrue("<loc>${com.teera.room.SITE_URL}/</loc>" in map && "/play/</loc>" in map && "/privacy</loc>" in map)
+        for (path in listOf("/", "/ios", "/privacy")) {
+            val page = client.get(path) { header(HttpHeaders.Host, live) }.bodyAsText()
+            assertTrue("rel=\"canonical\"" in page && "index,follow" in page, path)
+            assertTrue("{{" !in page, path)
+        }
+        val home = client.get("/") { header(HttpHeaders.Host, live) }.bodyAsText()
+        assertTrue("\"VideoGame\"" in home && "\"FAQPage\"" in home && com.teera.room.LatestApp.name in home)
+        assertTrue("noindex" in client.get("/").bodyAsText(), "the test server stays out of search")
+        assertTrue("noindex" in client.get("/j/ABCD").bodyAsText())
+        assertEquals(200, client.get("/favicon.ico").status.value)
     }
 
     @Test

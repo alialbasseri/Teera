@@ -20,16 +20,17 @@ import io.ktor.server.routing.get
  */
 fun Route.roomLinks(records: Records = Records.NONE, live: () -> LiveCount = { LiveCount(0, 0) }) {
     webApp()
+    seoRoutes()
     get("/.well-known/assetlinks.json") {
         call.respondText(ASSET_LINKS, ContentType.Application.Json)
     }
 
     // What friends are sent to get the game: the game's own page, always on the newest build.
     get("/") {
-        call.respondText(landingPage(siteBase(call.request.host()), live()), ContentType.Text.Html)
+        call.respondText(landingPage(siteBase(call.request.host()), live(), call.request.host()), ContentType.Text.Html)
     }
     get("/download") {
-        call.respondText(landingPage(siteBase(call.request.host()), live()), ContentType.Text.Html)
+        call.respondText(landingPage(siteBase(call.request.host()), live(), call.request.host()), ContentType.Text.Html)
     }
     get("/site/{file}") {
         val name = call.parameters["file"].orEmpty()
@@ -51,10 +52,10 @@ fun Route.roomLinks(records: Records = Records.NONE, live: () -> LiveCount = { L
         call.respondRedirect(WindowsDownload.url())
     }
     get("/ios") {
-        call.respondText(iosPage(siteBase(call.request.host())), ContentType.Text.Html)
+        call.respondText(iosPage(siteBase(call.request.host()), call.request.host()), ContentType.Text.Html)
     }
     get("/privacy") {
-        call.respondText(privacyPage(), ContentType.Text.Html)
+        call.respondText(privacyPage(call.request.host()), ContentType.Text.Html)
     }
     // Facebook asks for a page saying how to delete one's data: the same page, at its part.
     get("/delete-data") {
@@ -92,6 +93,7 @@ private fun joinPage(code: String): String {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <meta property="og:title" content="تعال نلعب — الغرفة $code">
 <meta property="og:description" content="دوس وادخل الغرفة مباشرة">
 <title>الغرفة $code</title>
