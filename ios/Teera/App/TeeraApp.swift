@@ -1,5 +1,6 @@
 import SwiftUI
 import AVFoundation
+import AuthenticationServices
 import TeeraKit
 
 /// Teera on the iPhone. The game itself is the same Kotlin code as on Android and Windows
@@ -12,6 +13,7 @@ struct TeeraApp: App {
         // Our sounds mix with the player's own music rather than stopping it.
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        MainKt.useAppleSignIn(starter: AppleSignIn.shared)
     }
 
     var body: some Scene {
@@ -35,4 +37,41 @@ struct GameView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+/// Sign in with Apple: Apple's own sheet; its identity token goes to the Kotlin game, which
+/// hands it to the server to check with Apple. Name and email come only the first time.
+final class AppleSignIn: NSObject, AppleSignInStarter, ASAuthorizationControllerDelegate,
+    ASAuthorizationControllerPresentationContextProviding {
+    static let shared = AppleSignIn()
+
+    func start() {
+        let request = ASAuthorizationAppleIDProvider().createRequest()
+        request.requestedScopes = [.fullName, .email]
+        let controller = ASAuthorizationController(authorizationRequests: [request])
+        controller.delegate = self
+        controller.presentationContextProvider = self
+        controller.performRequests()
+    }
+
+    func authorizationController(controller: ASAuthorizationController,
+                                 didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let data = credential.identityToken,
+              let token = String(data: data, encoding: .utf8) else {
+            MainKt.appleSignInStopped()
+            return
+        }
+        MainKt.appleSignedIn(token: token)
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        MainKt.appleSignInStopped()
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.windows.first { $0.isKeyWindow } }
+            .first ?? ASPresentationAnchor()
+    }
 }

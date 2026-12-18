@@ -70,6 +70,28 @@ fun openLink(link: String) {
     codeFromLink(link)?.let(model::openLink)
 }
 
+/**
+ * Sign in with Apple, done by the Swift app with Apple's own sheet (AppleSignIn in
+ * TeeraApp.swift): it hands itself over at start, Kotlin asks it to begin, and it answers
+ * with Apple's identity token, which the server checks with Apple (SocialIdentities).
+ */
+interface AppleSignInStarter {
+    fun start()
+}
+
+private var appleStarter: AppleSignInStarter? = null
+
+@Suppress("unused")
+fun useAppleSignIn(starter: AppleSignInStarter) {
+    appleStarter = starter
+}
+
+@Suppress("unused")
+fun appleSignedIn(token: String) = onMain { model.signInWith("apple", token) }
+
+@Suppress("unused")
+fun appleSignInStopped() = onMain { model.socialSignInStopped(null) }
+
 /** Runs [block] on the main thread (answers from iOS can come on any). */
 fun onMain(block: () -> Unit) = platform.darwin.dispatch_async(platform.darwin.dispatch_get_main_queue()) { block() }
 
@@ -89,6 +111,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
     fun browser(provider: String): () -> Unit = { viewModel.browserSignIn(provider)?.let { url -> NSURL.URLWithString(url)?.let { UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any?>(), completionHandler = null) } } }
     val googleSignIn = state.signInKeys?.takeIf { it.googleClientId.isNotBlank() }?.let { browser("google") }
     val facebookSignIn = state.signInKeys?.takeIf { it.facebookAppId.isNotBlank() }?.let { browser("facebook") }
+    // Offered wherever Google and Facebook are, as Apple asks (guideline 4.8).
+    val appleSignIn: (() -> Unit)? = appleStarter?.takeIf { state.hasInternetServer }?.let { starter -> { starter.start() } }
     val snackbars = remember { SnackbarHostState() }
     /** The iPhone's own share sheet: WhatsApp, Telegram, Messages... */
     @Suppress("UNUSED_PARAMETER")
@@ -211,6 +235,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     linkBusy = state.accountBusy,
                     onLinkGoogle = googleSignIn,
                     onLinkFacebook = facebookSignIn,
+                    onLinkApple = appleSignIn,
                 )
 
                 Screen.Rules -> RulesScreen(onClose = viewModel::closeRules, onTutorial = viewModel::showTutorial)
@@ -268,6 +293,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onClose = viewModel::closeFriends,
                     blocked = state.blocked,
                     onUnblock = viewModel::unblock,
+                    onBlock = viewModel::block,
+                    onReport = (viewModel::report).takeIf { state.hasInternetServer },
                 )
 
                 Screen.Profile -> com.teera.app.ui.ProfileScreen(
@@ -293,6 +320,9 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onSignIn = viewModel::signIn,
                     onGoogle = googleSignIn,
                     onFacebook = facebookSignIn,
+                    onApple = appleSignIn,
+                    onDeleteAccount = (viewModel::deleteAccount).takeIf { state.hasInternetServer },
+                    deleting = state.deleting,
                     onRanking = viewModel::showRanking,
                 )
 
@@ -372,6 +402,9 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                         onLock = { locked -> viewModel.setLocked(locked) },
                         blocked = state.blocked,
                         onBlock = { id, name, block -> if (block) viewModel.block(id, name) else viewModel.unblock(id) },
+                        muted = state.muted,
+                        onMute = viewModel::mute,
+                        onReport = viewModel::report,
                         onVoteTarget = { yes -> viewModel.voteTarget(yes) },
                         onVoteAlert = { yes -> viewModel.voteAlert(yes) },
                         steps = state.steps,

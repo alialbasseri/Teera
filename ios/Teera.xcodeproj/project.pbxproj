@@ -232,6 +232,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Teera/App/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = Teera/App/Teera.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -266,6 +267,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Teera/App/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = Teera/App/Teera.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

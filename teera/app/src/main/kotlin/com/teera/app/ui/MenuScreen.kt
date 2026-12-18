@@ -106,6 +106,8 @@ fun MenuScreen(
     askToLink: Boolean = false,
     onLinkGoogle: (() -> Unit)? = null,
     onLinkFacebook: (() -> Unit)? = null,
+    /** Sign in with Apple: on the iPhone only. */
+    onLinkApple: (() -> Unit)? = null,
     onLinkAnswered: () -> Unit = {},
     onLinkEmail: () -> Unit = { onLinkAnswered(); onProfile() },
     /** Waiting on Google, Facebook or the server while signing in. */
@@ -330,7 +332,7 @@ fun MenuScreen(
             }
         }
         // The sign-in page, over everything, before the name, the day's page or the lesson.
-        if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy)
+        if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy, onLinkApple)
     }
 
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
@@ -590,7 +592,7 @@ private fun NameDialog(onName: (String) -> Unit) {
  * theirs from now on. "أنا جديد / بعدين" goes on without.
  */
 @Composable
-private fun BoxScope.LinkPage(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?, onEmail: () -> Unit, onLater: () -> Unit, busy: Boolean) {
+private fun BoxScope.LinkPage(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?, onEmail: () -> Unit, onLater: () -> Unit, busy: Boolean, onApple: (() -> Unit)? = null) {
     Column(
         Modifier
             .matchParentSize()
@@ -613,6 +615,8 @@ private fun BoxScope.LinkPage(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?
         if (busy) {
             androidx.compose.material3.CircularProgressIndicator(color = Felt.Brass, modifier = Modifier.size(36.dp))
         } else {
+            // Apple's own wording and colours, first and as large as the others (Apple 4.8).
+            onApple?.let { LinkChoice("ادخل بـ Apple", Color.Black, Color.White, "link-apple", it) }
             onGoogle?.let { LinkChoice("ادخل بـ Google", Color.White, Color(0xFF1F1F1F), "link-google", it) }
             onFacebook?.let { LinkChoice("ادخل بـ Facebook", Color(0xFF1877F2), Color.White, "link-facebook", it) }
             LinkChoice("بإيميل ورمز", Felt.Brass, Felt.Ink, "link-email", onEmail)
