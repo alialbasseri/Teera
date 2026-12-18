@@ -6,15 +6,15 @@ plugins {
 
 android {
     namespace = "com.teera.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.teera.app"
         // 26: the room server a phone runs to host on the Wi-Fi needs java.time and NIO.
         minSdk = 26
-        targetSdk = 34
-        versionCode = 33
-        versionName = "2.0.1"
+        targetSdk = 36
+        versionCode = 34
+        versionName = "3.0.0"
 
         // Ali's server on Render (see DEPLOY.md); -Pteera.server=... points a build elsewhere.
         buildConfigField(
