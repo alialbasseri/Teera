@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -34,10 +36,24 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // The Google Play upload key. Kept off the repo: keystore.properties (gitignored)
+        // names the keystore file and its passwords; a machine without it builds an
+        // unsigned release, which Play refuses, rather than one signed with the wrong key.
+        val releaseProps = rootProject.file("keystore.properties")
+        if (releaseProps.exists()) {
+            val p = Properties().apply { releaseProps.inputStream().use(::load) }
+            create("release") {
+                storeFile = file(p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

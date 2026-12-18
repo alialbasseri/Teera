@@ -79,9 +79,19 @@ fun Route.roomLinks(records: Records = Records.NONE, live: () -> LiveCount = { L
 private const val FINGERPRINT =
     "B8:DE:1E:43:0A:91:A3:A3:2C:2E:E3:88:AD:2D:0A:62:81:50:11:A9:6A:77:EA:A5:4B:29:A4:73:D9:7E:42:EC"
 
+/**
+ * The Google Play upload key (D:/Teera/keys, see app/build.gradle.kts). Once Play signs the
+ * app itself, its "App signing key" SHA-256 from the Play Console goes in [PLAY_SIGNING] too,
+ * or links from the chat stop opening the Play build.
+ */
+private const val RELEASE_FINGERPRINT =
+    "B8:D0:23:F1:17:78:98:01:E3:82:89:0A:12:25:D7:45:6E:A5:2D:4F:6B:F2:63:0A:0F:F1:74:30:85:E3:2E:0B"
+private val PLAY_SIGNING: List<String> = emptyList()
+
 private val ASSET_LINKS = listOf("com.teera.app", "com.teera.app.debug").joinToString(",", "[", "]") { pkg ->
+    val prints = (listOf(FINGERPRINT, RELEASE_FINGERPRINT) + PLAY_SIGNING).joinToString(",") { "\"$it\"" }
     """{"relation":["delegate_permission/common.handle_all_urls"],""" +
-        """"target":{"namespace":"android_app","package_name":"$pkg","sha256_cert_fingerprints":["$FINGERPRINT"]}}"""
+        """"target":{"namespace":"android_app","package_name":"$pkg","sha256_cert_fingerprints":[$prints]}}"""
 }
 
 private fun joinPage(code: String): String {

@@ -12,3 +12,7 @@ captures/
 
 # Pictures made for the group chat
 teera-update-*.png
+
+# The Play upload key's passwords (see app/build.gradle.kts); the key lives outside the repo.
+keystore.properties
+*.jks
