@@ -326,6 +326,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onClose = viewModel::closeFriends,
                     blocked = state.blocked,
                     onUnblock = viewModel::unblock,
+                    onBlock = viewModel::block,
+                    onReport = (viewModel::report).takeIf { state.hasInternetServer },
                 )
 
                 Screen.Profile -> com.teera.app.ui.ProfileScreen(
@@ -357,6 +359,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onSignIn = viewModel::signIn,
                     onGoogle = googleSignIn,
                     onFacebook = facebookSignIn,
+                    onDeleteAccount = (viewModel::deleteAccount).takeIf { state.hasInternetServer },
+                    deleting = state.deleting,
                     onRanking = viewModel::showRanking,
                 )
 
@@ -438,6 +442,9 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                         onLock = { locked -> viewModel.setLocked(locked) },
                         blocked = state.blocked,
                         onBlock = { id, name, block -> if (block) viewModel.block(id, name) else viewModel.unblock(id) },
+                        muted = state.muted,
+                        onMute = viewModel::mute,
+                        onReport = viewModel::report,
                         onVoteTarget = { yes -> viewModel.voteTarget(yes) },
                         onVoteAlert = { yes -> viewModel.voteAlert(yes) },
                         steps = state.steps,

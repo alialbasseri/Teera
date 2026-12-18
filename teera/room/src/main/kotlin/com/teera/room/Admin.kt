@@ -9,7 +9,7 @@ data class FeedbackItem(
     val id: String,
     val playerId: String,
     val name: String,
-    /** "problem" or "idea". */
+    /** "problem", "idea", or "player" (a player reported: [about] and [aboutName]). */
     val kind: String,
     val text: String,
     val appVersion: Int,
@@ -20,6 +20,9 @@ data class FeedbackItem(
     val hasImage: Boolean = false,
     /** The device it was sent from. */
     val device: String = "",
+    /** The player reported, for kind "player". */
+    val about: String = "",
+    val aboutName: String = "",
 )
 
 /** A player as the developer's page lists them. */

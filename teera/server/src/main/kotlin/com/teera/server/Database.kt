@@ -424,9 +424,10 @@ class SqlRecords(
 
     override fun saveFeedback(item: FeedbackItem, image: ByteArray?) = write("feedback") { db ->
         db.prepareStatement(
-            "INSERT INTO feedback (id, player_id, name, kind, body, app_version, room_code, at_ms, done, image, device) VALUES (?, ?, ?, ?, ?, ?, ?, ?, FALSE, ?, ?)",
+            "INSERT INTO feedback (id, player_id, name, kind, body, app_version, room_code, at_ms, done, image, device, about, about_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, FALSE, ?, ?, ?, ?)",
         ).use {
             it.setString(10, item.device)
+            it.setString(11, item.about.take(64)); it.setString(12, item.aboutName.take(48))
             if (image == null) it.setNull(9, Types.VARCHAR) else it.setString(9, java.util.Base64.getEncoder().encodeToString(image))
             it.setString(1, item.id); it.setString(2, item.playerId); it.setString(3, item.name.take(48))
             it.setString(4, item.kind); it.setString(5, item.text); it.setInt(6, item.appVersion)
@@ -438,7 +439,7 @@ class SqlRecords(
 
     override suspend fun feedback(limit: Int): List<FeedbackItem> = read(emptyList()) { db ->
         db.prepareStatement(
-            "SELECT id, player_id, name, kind, body, app_version, room_code, at_ms, done, CASE WHEN image IS NULL THEN 0 ELSE 1 END, COALESCE(device, '') FROM feedback ORDER BY at_ms DESC",
+            "SELECT id, player_id, name, kind, body, app_version, room_code, at_ms, done, CASE WHEN image IS NULL THEN 0 ELSE 1 END, COALESCE(device, ''), COALESCE(about, ''), COALESCE(about_name, '') FROM feedback ORDER BY at_ms DESC",
         ).use {
             it.maxRows = limit
             it.executeQuery().use { row ->
@@ -450,6 +451,7 @@ class SqlRecords(
                             roomCode = row.getString(7), atEpochMs = row.getLong(8), done = row.getBoolean(9),
                             hasImage = row.getInt(10) == 1,
                             device = row.getString(11),
+                            about = row.getString(12), aboutName = row.getString(13),
                         ),
                     )
                 }
@@ -470,6 +472,33 @@ class SqlRecords(
         db.prepareStatement("UPDATE feedback SET done = ? WHERE id = ?").use {
             it.setBoolean(1, done); it.setString(2, id)
             it.executeUpdate()
+        }
+    }
+
+    override suspend fun deletePlayer(playerId: String): Boolean = queued(false) { db ->
+        db.autoCommit = false
+        try {
+            fun run(sql: String) = db.prepareStatement(sql).use { it.setString(1, playerId); it.executeUpdate() }
+            run("DELETE FROM accounts WHERE player_id = ?")
+            run("DELETE FROM signins WHERE player_id = ?")
+            run("DELETE FROM visits WHERE player_id = ?")
+            run("DELETE FROM reminders WHERE player_id = ?")
+            run("DELETE FROM devices WHERE player_id = ?")
+            run("DELETE FROM solo_runs WHERE player_id = ?")
+            run("DELETE FROM feedback WHERE player_id = ?")
+            // Others' reports about them stay for the developer, without the name.
+            run("UPDATE feedback SET about = '', about_name = '' WHERE about = ?")
+            run("UPDATE ad_events SET player_id = '' WHERE player_id = ?")
+            // Matches others played stay whole; the seat no longer says who sat in it.
+            run("UPDATE match_seats SET player_id = NULL, name = 'لاعب محذوف' WHERE player_id = ?")
+            run("DELETE FROM players WHERE id = ?")
+            db.commit()
+            true
+        } catch (e: Exception) {
+            db.rollback()
+            throw e
+        } finally {
+            db.autoCommit = true
         }
     }
 
@@ -1369,6 +1398,8 @@ class SqlRecords(
                 )
                 sql.execute("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS image TEXT")
                 sql.execute("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS device VARCHAR(80)")
+                sql.execute("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS about VARCHAR(64)")
+                sql.execute("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS about_name VARCHAR(48)")
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS settings (
                         setting VARCHAR(40) PRIMARY KEY,

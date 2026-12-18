@@ -70,7 +70,14 @@ fun ProfileScreen(
     /** Signing in with Google or Facebook; null where this device cannot offer it. */
     onGoogle: (() -> Unit)? = null,
     onFacebook: (() -> Unit)? = null,
+    /** Sign in with Apple: on the iPhone only. */
+    onApple: (() -> Unit)? = null,
+    /** «حذف الحساب»: null where there is no internet server to delete it from. */
+    onDeleteAccount: (() -> Unit)? = null,
+    deleting: Boolean = false,
 ) {
+    var askDelete by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (askDelete) DeleteAccountDialog(onDelete = { onDeleteAccount?.invoke() }, onClose = { askDelete = false })
     WalnutRoom {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp)) {
@@ -174,9 +181,22 @@ fun ProfileScreen(
                     )
                 }
                 Spacer(Modifier.height(14.dp))
-                AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn, onGoogle, onFacebook)
+                AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn, onGoogle, onFacebook, onApple)
                 Spacer(Modifier.height(18.dp))
                 GoldButton("تمام", onClose)
+                onDeleteAccount?.let {
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        if (deleting) "دا ينحذف…" else "حذف الحساب",
+                        color = Color(0xFFFF8A75),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(enabled = !deleting) { askDelete = true }
+                            .padding(8.dp)
+                            .testTag("ask-delete-account"),
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
             }
         }
@@ -259,6 +279,7 @@ private fun AccountBox(
     onSignIn: (String, String) -> Unit,
     onGoogle: (() -> Unit)?,
     onFacebook: (() -> Unit)?,
+    onApple: (() -> Unit)? = null,
 ) {
     var signingIn by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var typedEmail by androidx.compose.runtime.remember(email) { androidx.compose.runtime.mutableStateOf(email.orEmpty()) }
@@ -281,7 +302,10 @@ private fun AccountBox(
             color = Felt.Muted,
             style = MaterialTheme.typography.labelSmall,
         )
-        if (onGoogle != null || onFacebook != null) {
+        onApple?.let { go ->
+            SocialButton("ادخل بـ Apple", Color.Black, Color.White, "account-apple", busy, go, Modifier.fillMaxWidth())
+        }
+        if (onGoogle != null || onFacebook != null || onApple != null) {
             androidx.compose.foundation.layout.Row(
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),

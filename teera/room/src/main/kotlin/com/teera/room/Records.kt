@@ -71,6 +71,14 @@ interface Records {
 
     fun deleteFeedback(id: String) {}
 
+    /**
+     * Deletes a player for good (the app's «حذف الحساب»): their account and sign-ins, their
+     * row, days, devices, reminders, reports, games against the bots and ad visits. Their
+     * seats in matches others played stay, without their id or name, so the others'
+     * records still add up. True once it is done.
+     */
+    suspend fun deletePlayer(playerId: String): Boolean = true
+
     /** Players, most recently seen first; [query] matches a name or a player's short code. */
     suspend fun players(query: String = "", limit: Int = 100): List<PlayerRow> = emptyList()
 

@@ -357,7 +357,7 @@ textarea{min-height:90px;resize:vertical}
       <div class="toolbar">
         <input type="search" id="reportSearch" placeholder="ابحث بالكلام أو الاسم…">
         <select id="reportState"><option value="open">المفتوحة</option><option value="done">الخلصانة</option><option value="">الكل</option></select>
-        <select id="reportKind"><option value="">مشاكل واقتراحات</option><option value="problem">مشاكل</option><option value="idea">اقتراحات</option></select>
+        <select id="reportKind"><option value="">الكل</option><option value="problem">مشاكل</option><option value="idea">اقتراحات</option><option value="player">إبلاغ عن لاعب</option></select>
       </div>
       <div class="feed" id="feedList"></div>
     </section>
@@ -876,12 +876,14 @@ textarea{min-height:90px;resize:vertical}
     $("feedList").innerHTML = rows.length ? rows.map(function (f) {
       var img = f.hasImage ? '<a href="/admin/api/feedback/' + f.id + "/image?key=" + encodeURIComponent(KEY) + '" target="_blank"><img class="shot" loading="lazy" alt="الصورة" src="/admin/api/feedback/' + f.id + "/image?key=" + encodeURIComponent(KEY) + '"></a>' : "";
       return '<div class="item' + (f.done ? " done" : "") + '"><div>' +
-        '<span class="tag ' + (f.kind === "problem" ? "red" : "blue") + '">' + (f.kind === "problem" ? "مشكلة" : "اقتراح") + "</span> <b>" + esc(f.name) + "</b>" +
+        '<span class="tag ' + (f.kind === "problem" ? "red" : f.kind === "player" ? "gold" : "blue") + '">' + (f.kind === "problem" ? "مشكلة" : f.kind === "player" ? "🚩 إبلاغ عن لاعب" : "اقتراح") + "</span> <b>" + esc(f.name) + "</b>" +
+        (f.kind === "player" ? ' ← على <b>' + esc(f.aboutName || "لاعب محذوف") + "</b>" + (f.about ? ' <span class="m" dir="ltr">' + esc(f.about.slice(0, 8)) + "</span>" : "") : "") +
         '<div class="t">' + esc(f.text) + "</div>" + img +
         '<div class="m">' + ago(f.atEpochMs) + (f.appVersion ? " · " + build(f.appVersion) : "") + (f.device ? ' · <span dir="ltr">' + esc(f.device) + "</span>" : "") +
         (f.roomCode ? ' · غرفة <span dir="ltr">' + esc(f.roomCode) + "</span>" : "") + "</div></div>" +
         '<div style="display:flex;flex-direction:column;gap:6px">' +
         (f.done ? '<button class="btn" data-undone="' + f.id + '">رجّعها</button>' : '<button class="btn gold" data-done="' + f.id + '">خلصت ✓</button>') +
+        (f.kind === "player" && f.about ? '<button class="btn red" data-banp="' + esc(f.about) + '" data-name="' + esc(f.aboutName) + '">احظر اللاعب</button>' : "") +
         '<button class="btn red" data-del="' + f.id + '">احذف</button></div></div>';
     }).join("") : '<div class="empty card">ماكو شي هنا</div>';
   }
@@ -892,6 +894,7 @@ textarea{min-height:90px;resize:vertical}
     if (d.done) api("/feedback/" + d.done + "/done?done=true", {}).then(loadFeedback);
     if (d.undone) api("/feedback/" + d.undone + "/done?done=false", {}).then(loadFeedback);
     if (d.del && confirm("تحذفها؟")) api("/feedback/" + d.del + "/delete", {}).then(loadFeedback);
+    if (d.banp) { var why = prompt("ليش تحظر " + d.name + "؟ (يبين بس هنا)", "إبلاغ"); if (why !== null) api("/players/" + encodeURIComponent(d.banp) + "/ban", { reason: why.trim() }).then(function () { toast("انحظر"); }); }
   });
 
   // ---- ads: seen, watched, clicked, installed ---------------------------------------

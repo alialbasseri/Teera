@@ -178,6 +178,10 @@ fun TableScreen(
     /** Blocking, kept on this phone: who is blocked, and blocking or unblocking somebody. */
     blocked: Map<String, String> = emptyMap(),
     onBlock: ((id: String, name: String, block: Boolean) -> Unit)? = null,
+    /** Muting somebody for now (voice, writing, faces), and reporting them to the developer. */
+    muted: Set<String> = emptySet(),
+    onMute: ((id: String, mute: Boolean) -> Unit)? = null,
+    onReport: ((id: String, name: String, reason: String, text: String, alsoBlock: Boolean) -> Unit)? = null,
     /** "ناخذ خاوة" on the other team; null where there is nobody to vote (bots). */
     onRaiseAlert: (() -> Unit)? = null,
     onVoteAlert: (Boolean) -> Unit = {},
@@ -232,6 +236,7 @@ fun TableScreen(
     var askAlert by remember { mutableStateOf(false) }
     var askTarget by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<PeopleAction?>(null) }
+    var reporting by remember { mutableStateOf<Pair<String, String>?>(null) }
     var scoresOpen by remember { mutableStateOf(false) }
     var feedbackOpen by remember { mutableStateOf(false) }
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
@@ -296,8 +301,14 @@ fun TableScreen(
             onSwap?.takeIf { isHost && onChat != null && view.spectators.isNotEmpty() && !over }?.let {
                 MenuOption("بدّل لاعب ويا متفرج…") { picking = PeopleAction.SWAP }
             },
+            onMute?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let {
+                MenuOption("اكتم واحد…") { picking = PeopleAction.MUTE }
+            },
             onBlock?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let {
                 MenuOption("احظر واحد…") { picking = PeopleAction.BLOCK }
+            },
+            onReport?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let {
+                MenuOption("بلّغ على واحد…") { picking = PeopleAction.REPORT }
             },
             // Everybody this phone has blocked, here or not, can be let back in from the table.
             onBlock?.takeIf { blocked.isNotEmpty() }?.let {
@@ -409,7 +420,38 @@ fun TableScreen(
         )
     }
 
-    picking?.takeIf { it != PeopleAction.SWAP && it != PeopleAction.UNBLOCK }?.let { action ->
+    if (picking == PeopleAction.MUTE) {
+        PeopleDialog(
+            title = "اكتم منو؟",
+            note = "ما تسمع صوته ولا تشوف كتابته ووجوهه لحد ما تسكّر اللعبة. هو ما يدري.",
+            people = view.others(myId),
+            label = { id -> if (id in muted) "رجّع صوته" else "اكتم" },
+            onPick = { id, _ -> onMute?.invoke(id, id !in muted); picking = null },
+            onClose = { picking = null },
+        )
+    }
+
+    if (picking == PeopleAction.REPORT) {
+        PeopleDialog(
+            title = "بلّغ على منو؟",
+            note = "على اللي يسب أو يغش أو اسمه وصورته مسيئة. البلاغ يروح للمطور.",
+            people = view.others(myId),
+            label = { "بلّغ" },
+            onPick = { id, name -> reporting = id to name; picking = null },
+            onClose = { picking = null },
+        )
+    }
+
+    reporting?.let { (id, name) ->
+        ReportDialog(
+            name = name,
+            blocked = id in blocked,
+            onSend = { reason, text, alsoBlock -> onReport?.invoke(id, name, reason, text, alsoBlock) },
+            onClose = { reporting = null },
+        )
+    }
+
+    picking?.takeIf { it == PeopleAction.KICK || it == PeopleAction.BLOCK }?.let { action ->
         PeopleDialog(
             title = if (action == PeopleAction.KICK) "طلّع منو؟" else "احظر منو؟",
             note = if (action == PeopleAction.KICK) "يطلع من الغرفة وما يرجع إلا بعزيمة. إذا جان يلعب، يكمل بوت بكرسيه."
@@ -1610,7 +1652,7 @@ private fun TargetVotePanel(view: PlayerView, vote: com.teera.core.TargetVote, o
     }
 }
 
-private enum class PeopleAction { KICK, BLOCK, UNBLOCK, SWAP }
+private enum class PeopleAction { KICK, BLOCK, UNBLOCK, SWAP, MUTE, REPORT }
 
 /** The other people here, players and watchers, by id and name; no bots. */
 internal fun PlayerView.others(myId: String): List<Pair<String, String>> =

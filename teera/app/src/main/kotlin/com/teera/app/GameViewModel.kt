@@ -118,6 +118,10 @@ data class UiState(
     val reminders: Boolean = true,
     /** People this player blocked, by id, with their names: kept on the phone only. */
     val blocked: Map<String, String> = emptyMap(),
+    /** People muted at the table for now (voice, writing, faces): until the app closes. */
+    val muted: Set<String> = emptySet(),
+    /** «حذف الحساب» asked and the server not answered yet. */
+    val deleting: Boolean = false,
     /** A newer app is out, and this player has not said "later" to it yet. */
     val update: ServerMessage.UpdateAvailable? = null,
     /** Counts screenshots somebody else took of the table; the screen flashes on each. */
@@ -748,6 +752,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
 
             is ServerMessage.EmoteShown -> {
+                if (idAtSeat(_state.value, message.seat).let { it in _state.value.blocked || it in _state.value.muted }) return
                 _reactions.tryEmit(react(message.emote))
                 val shown = ShownEmote(message.seat, message.emote, ++emoteCounter, message.from)
                 _state.update { it.copy(emotes = (it.emotes + shown).takeLast(4)) }
@@ -778,7 +783,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.ChatMessage -> _state.update {
                 // Somebody blocked writes to the table: this phone does not show it.
-                if (idAtSeat(it, message.seat) in it.blocked) it
+                if (idAtSeat(it, message.seat).let { id -> id in it.blocked || id in it.muted }) it
                 else it.copy(chat = (it.chat + ChatLine(message.name, message.text, message.seat, message.atEpochMs)).takeLast(60))
             }
 
@@ -822,7 +827,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.Online, is ServerMessage.PlayerFound,
             is ServerMessage.Invited, is ServerMessage.InviteSent, is ServerMessage.Record,
-            is ServerMessage.FeedbackReceived, is ServerMessage.Announcement, is ServerMessage.JoinAnswer -> onPresence(message)
+            is ServerMessage.FeedbackReceived, is ServerMessage.Announcement, is ServerMessage.JoinAnswer,
+            is ServerMessage.AccountDeleted -> onPresence(message)
 
             is ServerMessage.JoinAsked -> _state.update {
                 if (message.playerId in it.blocked) it
@@ -1177,6 +1183,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 it.copy(notice = if (message.ok) "وصل، شكراً! راح نقراه" else "ما وصل. جرّب بعد شوية")
             }
             is ServerMessage.Announcement -> _state.update { it.copy(announcement = message.text) }
+            is ServerMessage.AccountDeleted -> accountDeleted(message.ok)
             is ServerMessage.JoinAnswer -> {
                 _state.update { it.copy(askedRooms = emptySet()) }
                 val code = message.code
@@ -1324,8 +1331,82 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private fun muteBlocked() {
         val state = _state.value
         val seats = (state.view?.seats.orEmpty() + state.view?.spectators.orEmpty() + state.room?.seats.orEmpty() + state.room?.spectators.orEmpty())
-            .filter { it.playerId in state.blocked }.map { it.seat }.toSet()
+            .filter { it.playerId in state.blocked || it.playerId in state.muted }.map { it.seat }.toSet()
         voice.mutedSeats = seats
+    }
+
+    /** Mutes [playerId] at the table for now: their voice, writing and faces, until the app closes. */
+    fun mute(playerId: String, on: Boolean) {
+        if (playerId.isBlank() || playerId == this.playerId) return
+        _state.update { it.copy(muted = if (on) it.muted + playerId else it.muted - playerId) }
+        muteBlocked()
+    }
+
+    // -- reporting a player, and deleting one's own account ------------------------------
+
+    /** Tells the developer how [playerId] behaves ([com.teera.core.REPORT_REASONS]); blocking them too when asked. */
+    fun report(playerId: String, name: String, reason: String, text: String, alsoBlock: Boolean) {
+        if (playerId.isBlank() || playerId == this.playerId) return
+        if (!_state.value.hasInternetServer) {
+            _state.update { it.copy(notice = "يحتاج نت حتى يوصل") }
+            return
+        }
+        if (presence == null) startPresence()
+        (presence ?: client)?.send(ClientMessage.ReportPlayer(playerId, name, reason, text.trim(), _state.value.room?.code))
+        if (alsoBlock) block(playerId, name)
+    }
+
+    /**
+     * Deletes this player on the server for good, then starts this device afresh as
+     * somebody new: no account, record, people or settings of the old one stay.
+     */
+    fun deleteAccount() {
+        if (!_state.value.hasInternetServer) {
+            _state.update { it.copy(notice = "يحتاج نت حتى ينحذف الحساب") }
+            return
+        }
+        if (presence == null) startPresence()
+        val line = presence ?: run {
+            _state.update { it.copy(notice = "ما گدرنا نوصل للسيرفر. جرّب بعد شوية") }
+            return
+        }
+        leave()
+        _state.update { it.copy(deleting = true) }
+        line.send(ClientMessage.DeleteAccount)
+    }
+
+    private fun accountDeleted(ok: Boolean) {
+        if (!ok) {
+            _state.update { it.copy(deleting = false, notice = "ما انحذف الحساب. جرّب بعد شوية") }
+            return
+        }
+        stopPresence()
+        val fresh = randomId()
+        playerId = fresh
+        prefs.edit().apply {
+            listOf(
+                KEY_ACCOUNT, KEY_NAME, KEY_LAST_ROOM, KEY_AVATAR, KEY_FRIENDS, KEY_SOLO_QUEUE, KEY_SOLO_OPEN,
+                KEY_BLOCKED, KEY_TOURNAMENTS, KEY_LINK_ASKED,
+            ).forEach(::remove)
+            putString(KEY_ID, fresh)
+        }.apply()
+        _state.update {
+            it.copy(
+                myId = fresh,
+                accountEmail = null,
+                playerName = "Player",
+                avatar = "p:${kotlin.random.Random.nextInt(8)}",
+                friends = emptyList(),
+                blocked = emptyMap(),
+                muted = emptySet(),
+                record = null,
+                lastRoom = null,
+                deleting = false,
+                screen = Screen.Menu,
+                notice = "انحذف حسابك وكل شي محفوظ عنه",
+            )
+        }
+        startPresence()
     }
 
     // -- the host's say over the room -------------------------------------------------

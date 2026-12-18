@@ -498,6 +498,54 @@ fun Application.gameServer(
                             trySend(ServerMessage.FeedbackReceived(ok = true))
                         }
 
+                        // A player reported for how they behave: into the developer's «الإبلاغات»,
+                        // under the same limit as problems and suggestions.
+                        is ClientMessage.ReportPlayer -> {
+                            val now = System.currentTimeMillis()
+                            while (feedbackSent.isNotEmpty() && now - feedbackSent.first() > FEEDBACK_WINDOW_MS) feedbackSent.removeFirst()
+                            val reason = com.teera.core.REPORT_REASONS.firstOrNull { it.first == message.reason }
+                                ?: com.teera.core.REPORT_REASONS.last()
+                            val about = message.playerId.take(64)
+                            if (about.isBlank() || about == me || feedbackSent.size >= MAX_FEEDBACK_PER_WINDOW) {
+                                trySend(ServerMessage.FeedbackReceived(ok = false))
+                                return@consumeEach
+                            }
+                            feedbackSent.addLast(now)
+                            val details = message.text.trim().take(MAX_FEEDBACK_CHARS)
+                            records.saveFeedback(
+                                FeedbackItem(
+                                    id = UUID.randomUUID().toString(),
+                                    playerId = me!!,
+                                    name = name,
+                                    kind = "player",
+                                    text = reason.second + if (details.isEmpty()) "" else " — $details",
+                                    appVersion = bookedVersion,
+                                    device = device,
+                                    roomCode = message.roomCode?.take(8),
+                                    atEpochMs = now,
+                                    about = about,
+                                    aboutName = message.name.take(48),
+                                ),
+                            )
+                            trySend(ServerMessage.FeedbackReceived(ok = true))
+                        }
+
+                        // Gone for good: the records first, then whatever this server holds of them.
+                        ClientMessage.DeleteAccount -> {
+                            val who = me!!
+                            // Out of the room as if they had left it: a bot takes the chair.
+                            holder?.let { current ->
+                                current.lock.withLock {
+                                    handleInRoom(current, who, ClientMessage.LeaveRoom)?.let { publish(current, it, records) }
+                                }
+                                current.sessions.remove(who)
+                            }
+                            holder = null
+                            registry.forget(who)
+                            val ok = records.deletePlayer(who)
+                            trySend(ServerMessage.AccountDeleted(ok))
+                        }
+
                         is ClientMessage.Invite -> {
                             val target = registry.online[message.playerId]
                             val code = message.code.uppercase().filter(Char::isLetterOrDigit).take(8)
@@ -886,7 +934,8 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
-        is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin -> null
+        is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
+        is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount -> null
     }
 }
 

@@ -322,6 +322,26 @@ sealed interface ClientMessage {
         val image: String? = null,
     ) : ClientMessage
 
+    /**
+     * A player reported to the developer for how they behave (the stores' rules for games
+     * where people talk): [reason] is one of [REPORT_REASONS]' keys, [text] anything else.
+     */
+    @Serializable @SerialName("reportPlayer")
+    data class ReportPlayer(
+        val playerId: String,
+        val name: String,
+        val reason: String,
+        val text: String = "",
+        val roomCode: String? = null,
+    ) : ClientMessage
+
+    /**
+     * Deletes this player for good: their account, sign-ins, record, days and everything
+     * kept under them. Answered by [ServerMessage.AccountDeleted].
+     */
+    @Serializable @SerialName("deleteAccount")
+    data object DeleteAccount : ClientMessage
+
     /** The host swaps a player (or the bot in a chair, "bot-N") with a watcher. */
     @Serializable @SerialName("swap")
     data class Swap(val seated: String, val watcher: String) : ClientMessage
@@ -552,6 +572,10 @@ sealed interface ServerMessage {
     /** The developer got the problem or suggestion. */
     @Serializable @SerialName("feedbackReceived")
     data class FeedbackReceived(val ok: Boolean) : ServerMessage
+
+    /** [ClientMessage.DeleteAccount] done (or not, when the records could not be reached). */
+    @Serializable @SerialName("accountDeleted")
+    data class AccountDeleted(val ok: Boolean) : ServerMessage
 
     /** A word from the developer to everyone with the app open. */
     @Serializable @SerialName("announcement")
@@ -808,4 +832,13 @@ data class SoloGame(
     val theirScore: Int = 0,
     val difficulty: String = "",
     val target: Int = 0,
+)
+
+/** Why a player can be reported, by key, with what the app shows. */
+val REPORT_REASONS: List<Pair<String, String>> = listOf(
+    "abuse" to "سب أو شتم أو تهديد",
+    "cheat" to "غش أو تلاعب باللعب",
+    "name" to "اسم أو صورة مسيئة",
+    "spam" to "إزعاج أو إعلانات",
+    "other" to "شي ثاني",
 )

@@ -98,6 +98,14 @@ class RoomRegistry(
         }
     }
 
+    /** A deleted player: off the online list, their cups and photo no longer kept. */
+    fun forget(playerId: String) {
+        online.remove(playerId)
+        cups.remove(playerId)
+        solo.remove(playerId)
+        rooms.values.forEach { it.photos.remove(playerId) }
+    }
+
     fun byShortCode(code: String): Pair<String, Present>? =
         online.entries.firstOrNull { com.teera.core.shortCodeOf(it.key) == code.trim().uppercase() }?.toPair()
 

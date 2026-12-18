@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,8 +66,36 @@ fun FriendsScreen(
     /** People this player blocked, and taking a block off. */
     blocked: Map<String, String> = emptyMap(),
     onUnblock: (String) -> Unit = {},
+    /** Blocking a friend, and reporting them to the developer (the flag on their row). */
+    onBlock: ((id: String, name: String) -> Unit)? = null,
+    onReport: ((id: String, name: String, reason: String, text: String, alsoBlock: Boolean) -> Unit)? = null,
 ) {
     var code by remember { mutableStateOf("") }
+    var flagged by remember { mutableStateOf<Friend?>(null) }
+    var reporting by remember { mutableStateOf<Friend?>(null) }
+    flagged?.let { friend ->
+        Dialog(onDismissRequest = { flagged = null }) {
+            Plaque {
+                Text(friend.name, color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
+                onReport?.let { BrassButton("بلّغ عليه", { reporting = friend; flagged = null }, modifier = Modifier.fillMaxWidth()) }
+                onBlock?.takeIf { friend.id !in blocked }?.let { block ->
+                    BrassButton("احظره", { block(friend.id, friend.name); onForget(friend); flagged = null }, modifier = Modifier.fillMaxWidth())
+                }
+                androidx.compose.material3.OutlinedButton(onClick = { flagged = null }) { Text("رجوع", color = Felt.Parchment) }
+            }
+        }
+    }
+    reporting?.let { friend ->
+        ReportDialog(
+            name = friend.name,
+            blocked = friend.id in blocked,
+            onSend = { reason, text, alsoBlock ->
+                onReport?.invoke(friend.id, friend.name, reason, text, alsoBlock)
+                if (alsoBlock) onForget(friend)
+            },
+            onClose = { reporting = null },
+        )
+    }
     WalnutRoom {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -157,6 +186,11 @@ fun FriendsScreen(
                 }
                 items(friends.sortedByDescending { it.id in online }, key = { it.id }) { friend ->
                     FriendRow(friend, friend.id in online) {
+                        if (onReport != null || onBlock != null) {
+                            IconButton(onClick = { flagged = friend }, modifier = Modifier.testTag("flag-${friend.id}")) {
+                                Icon(Icons.Rounded.Flag, contentDescription = "بلّغ أو احظر", tint = Felt.Muted)
+                            }
+                        }
                         IconButton(onClick = { onForget(friend) }) {
                             Icon(Icons.Rounded.Close, contentDescription = "شيله", tint = Felt.Muted)
                         }
