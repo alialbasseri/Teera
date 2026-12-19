@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.teera.app.ui
 
 import androidx.compose.foundation.background
@@ -29,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -142,7 +145,8 @@ fun PagedColumn(
         val foot = PAGE_FOOT.roundToPx()
         val loose = Constraints(maxWidth = width)
         val heights = blocks.mapIndexed { i, block ->
-            subcompose("measure-$i") { Box(Modifier.fillMaxWidth()) { block() } }.maxOfOrNull { it.measure(loose).height } ?: 0
+            // Measured only, never shown: kept out of what screen readers (and tests) see.
+            subcompose("measure-$i") { Block(gap, horizontalAlignment, Modifier.clearAndSetSemantics {}, block) }.maxOfOrNull { it.measure(loose).height } ?: 0
         }
         fun split(limit: Int): List<IntRange> {
             val out = mutableListOf<IntRange>()
@@ -172,13 +176,24 @@ fun PagedColumn(
                         Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(gap),
                         horizontalAlignment = horizontalAlignment,
-                    ) { pages.getOrElse(page) { IntRange.EMPTY }.forEach { blocks[it]() } }
+                    ) { pages.getOrElse(page) { IntRange.EMPTY }.forEach { Block(gap, horizontalAlignment, Modifier, blocks[it]) } }
                 }
                 PageDots(state)
             }
-        }.map { it.measure(Constraints.fixed(width, if (constraints.hasBoundedHeight) room else heights.sum())) }
+        }.map {
+            // One page takes only the room its blocks need; more pages take it all.
+            val content = heights.sum() + gapPx * (blocks.size - 1).coerceAtLeast(0)
+            val tall = if (pages.size > 1 && constraints.hasBoundedHeight) room else minOf(content, room)
+            it.measure(Constraints.fixed(width, maxOf(tall, constraints.minHeight)))
+        }
         layout(width, placeables.maxOfOrNull { it.height } ?: 0) { placeables.forEach { it.place(0, 0) } }
     }
+}
+
+/** One block, measured and shown the same way: a block may hold more than one thing. */
+@Composable
+private fun Block(gap: Dp, align: Alignment.Horizontal, modifier: Modifier, block: @Composable () -> Unit) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap), horizontalAlignment = align) { block() }
 }
 
 /** What goes into a [PagedLazy], said the way a list that scrolled said it. */
