@@ -42,7 +42,30 @@ Ali (2026-12-19) wants to continue everything from Claude Code. Open Claude Code
   - rating prompt
   - invite-a-friend
   - force-Play switch
-- WIP local commit 3db9825: the start of matchmaking and the engagement stats.
+- Local commits on teera-2.0-staging, NOT pushed (teera-test still runs 7faa32c):
+  - 3db9825: start of matchmaking and engagement stats.
+  - 7f466a0: matchmaking finished on the server (last code commit).
+- Done this round (7f466a0, tests pass: server MatchmakingTest 3/3):
+  - «العب ويا ناس» → ClientMessage.FindMatch (all 4 platforms wired via onPlayPeople = viewModel::playPeople).
+  - room/Matchmaker.kt: one queue per level (AppConfig.matchByLevel, off) and a new matchmade room (RoomInfo.matchmade).
+    - Starts at once with 4.
+    - After AppConfig.matchWaitSeconds (default 20), it starts with bots when 2+ are waiting; someone alone waits 2×.
+    - Halfway through the wait, a «تعال العب» push (kind "match", at most once per 3 h per player, 25 per table) goes to pushable people not at a table.
+    - Anyone who comes later (FindMatch or the push's room code) takes a bot's chair mid-game.
+  - Point 2: Room.standIn sends ServerMessage.TableNote «X دخل بدل البوت» to everyone; the app shows it as a notice.
+  - Lobby: a matchmade table has no host controls and shows «ندوّرلك ناس… (n من 4)».
+  - Stats: ClientMessage.AppEvent (push_opened:KIND, review_asked, invite_shared).
+    - FcmPusher counts sent/failed per data["kind"] into ad_events (campaign p-KIND).
+    - Every notify() now carries a kind: turn, room, invite, reminder, admin, update, match.
+    - AdminStats.engagement (Engagement: play minutes, pushes, rating asks, invites, ad clicks/leads, in-game ad).
+- Half-done / not started:
+  - Engagement numbers are computed by the server but NOT yet shown on the admin page (room resources admin index.html).
+  - No D30, session length, install funnel or light/dark yet (point 20).
+  - Matchmaking: no "first random game free, then ad/dinar" yet.
+  - A stand-in in a matchmade room stays a watcher after the match ends.
+  - Not started: home cards touching their frame (Realme), daily login + dinars/missions/chest/streak freeze/league/trophy road/pass, removing «قريباً», notification time windows + smart reminders, and the rest of the missing points.
+  - «فيما بعد»: plays via TTS; the ElevenLabs take (flow r0bwzybhg63BUpbyyWAe) is waiting for Ali's yes to download.
+  - Full test suite not run since 7faa32c; only MatchmakingTest and compiles of server/app/desktop.
 - The audit of the 25 points was sent to Ali. The missing and partial items are listed below.
 
 ## Fix round 1 (do in this order): see design/3.0/FIX-ROUND-1.md
