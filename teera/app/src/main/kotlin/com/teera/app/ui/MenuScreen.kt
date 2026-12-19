@@ -125,7 +125,11 @@ fun MenuScreen(
     /** The winter season so far, and choosing the look (opening one with an ad first). */
     season: com.teera.app.SeasonProgress = com.teera.app.SeasonProgress(),
     onSkin: (com.teera.app.ui.theme.Skin) -> Unit = {},
+    /** Dinars, the store and inviting friends (Money.kt). */
+    money: Money = Money(),
 ) {
+    var invitePage by remember { mutableStateOf(false) }
+    var shopPage by remember { mutableStateOf(false) }
     var wifiOpen by remember { mutableStateOf(false) }
     var changelogOpen by remember { mutableStateOf(false) }
     var feedbackOpen by remember { mutableStateOf(false) }
@@ -153,7 +157,7 @@ fun MenuScreen(
                 maxHeight = h,
                 profile = { m ->
                     ProfileStrip(
-                        playerName, title ?: "بطل الشتاء".takeIf { season.won >= 15 }, level, streak, dinars,
+                        playerName, title ?: "بطل الشتاء".takeIf { season.won >= 15 }, level, streak, dinars ?: money.dinars,
                         framed, onProfile, m, onStreak = onDaily,
                     )
                 },
@@ -217,29 +221,51 @@ fun MenuScreen(
                 onWifi = if (com.teera.app.AppInfo.HAS_WIFI) ({ wifiOpen = true }) else null,
                 onJoin = onJoin,
                 onManageFriends = onFriends,
+                onInvite = { invitePage = true },
             )
         }
+        if (invitePage) InvitePage(money, onBack = { invitePage = false; money.onAnswerSeen() })
+        if (shopPage) ShopPage(money, onBack = { shopPage = false })
         soon?.let { tab -> ComingSoonPage(tab, onBack = { soon = null }) }
         if (eventPage) WinterEventPage(season, onBack = { eventPage = false }, onPlay = { eventPage = false; (onPlayPeople ?: onLive)() })
 
         PillNav(
-            active = soon ?: HomeTab.HOME,
+            active = soon ?: if (shopPage) HomeTab.SHOP else HomeTab.HOME,
             onTab = { tab ->
                 when (tab) {
-                    HomeTab.HOME -> { soon = null; friendsPage = false; eventPage = false }
+                    HomeTab.HOME -> { soon = null; friendsPage = false; eventPage = false; shopPage = false; invitePage = false }
+                    // The store only once the developer switched it on; «قريباً» until then.
+                    HomeTab.SHOP -> if (money.config.purchasesOn) {
+                        friendsPage = false; eventPage = false; soon = null; shopPage = true
+                    } else { friendsPage = false; eventPage = false; soon = tab }
                     HomeTab.LEAGUE -> onRanking()
                     HomeTab.PROFILE -> onProfile()
-                    else -> { friendsPage = false; eventPage = false; soon = tab }
+                    else -> { friendsPage = false; eventPage = false; shopPage = false; soon = tab }
                 }
             },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
 
+        money.walletNote?.let { WalletNote(it, money.onNoteSeen, Modifier.align(Alignment.BottomCenter).padding(bottom = NAV_HEIGHT + 8.dp)) }
+
         // The sign-in page, over everything, before the name, the day's page or the lesson.
         if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy, onLinkApple)
     }
 
-    if (themeOpen) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false })
+    if (themeOpen) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false }, config = money.config)
+    // The game's own ad, watched to its end, opens a look when Google's is not to be had.
+    if (money.houseUnlock != null) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { money.onHouseUnlockDone(false) },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            AdOverlay(
+                onDone = { money.onHouseUnlockDone(true); themeOpen = false },
+                audio = money.onAdAudio,
+                onSkip = { money.onHouseUnlockDone(false) },
+            )
+        }
+    }
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (askToLink) Unit

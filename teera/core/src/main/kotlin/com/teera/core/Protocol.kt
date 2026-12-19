@@ -434,6 +434,21 @@ sealed interface ClientMessage {
     @Serializable @SerialName("adSeen")
     data class AdSeen(val step: String) : ClientMessage
 
+    /** Opens [item] (a look: "WINTER") with dinars, at the price the developer set; answered by [ServerMessage.Wallet]. */
+    @Serializable @SerialName("unlock")
+    data class Unlock(val item: String) : ClientMessage
+
+    /** A friend's code typed in (or the link they sent): they asked this new player to play. */
+    @Serializable @SerialName("useInvite")
+    data class UseInvite(val code: String) : ClientMessage
+
+    /**
+     * Bought in the store ([product], with the store's [token] to check it by). Nothing is
+     * given until the server has checked it with the store.
+     */
+    @Serializable @SerialName("purchased")
+    data class Purchased(val product: String, val token: String, val platform: String) : ClientMessage
+
     /** The app went out of sight (or came back), so the table may need to call them back. */
     @Serializable @SerialName("away")
     data class Away(val away: Boolean) : ClientMessage
@@ -662,6 +677,21 @@ sealed interface ServerMessage {
     @Serializable @SerialName("soloSaved")
     data class SoloSaved(val startedAt: List<Long>) : ServerMessage
 
+    /** The developer's switches for this app: ads, how things open, asking for a rating. */
+    @Serializable @SerialName("config")
+    data class Config(val config: AppConfig) : ServerMessage
+
+    /**
+     * The player's dinars, and what they have opened with them; with [opened] new when it
+     * answers an Unlock, and [note] when there is something to say (a friend played, too few dinars).
+     */
+    @Serializable @SerialName("wallet")
+    data class Wallet(val dinars: Int, val opened: List<String> = emptyList(), val note: String = "") : ServerMessage
+
+    /** The answer to [ClientMessage.UseInvite]: whose code it was, or why it did not go. */
+    @Serializable @SerialName("inviteAnswer")
+    data class InviteAnswer(val ok: Boolean, val words: String) : ServerMessage
+
     @Serializable @SerialName("daily")
     data class Daily(
         val streak: Int,
@@ -861,3 +891,68 @@ val REPORT_REASONS: List<Pair<String, String>> = listOf(
     "spam" to "إزعاج أو إعلانات",
     "other" to "شي ثاني",
 )
+
+/** How a thing in the game opens: by watching an ad, or with dinars. */
+object UnlockMode {
+    const val AD = "ad"
+    const val DINAR = "dinar"
+}
+
+/**
+ * What the developer set for every app, from the admin page: sent on hello. Ads are off until
+ * they are switched on; the ad units are Google's test units until real ones are typed in.
+ */
+@Serializable
+data class AppConfig(
+    /** AdMob at all: off, the game shows only its own ads. */
+    val adsOn: Boolean = false,
+    /** The game's own ads (another app of the developer's, inviting friends) between games. */
+    val houseAdsOn: Boolean = true,
+    val androidRewarded: String = TestAds.ANDROID_REWARDED,
+    val androidInterstitial: String = TestAds.ANDROID_INTERSTITIAL,
+    val iosRewarded: String = TestAds.IOS_REWARDED,
+    val iosInterstitial: String = TestAds.IOS_INTERSTITIAL,
+    /** How each thing opens ([UnlockMode]), by name ("WINTER"); missing is by ad. */
+    val unlock: Map<String, String> = emptyMap(),
+    /** Its price in dinars, when it opens with dinars. */
+    val price: Map<String, Int> = emptyMap(),
+    /** Ask for a rating after every this many matches played to the end; 0 never asks. */
+    val reviewEvery: Int = 3,
+    /** The store: dinar packs and «بلا إعلانات». Off until the stores are set up. */
+    val purchasesOn: Boolean = false,
+    /** Send Android updates to Google Play, not the download page. */
+    val forcePlay: Boolean = false,
+    /** Dinars for the one who invited, once the friend has played a game. */
+    val inviteReward: Int = 200,
+) {
+    fun unlockOf(item: String): String = unlock[item] ?: UnlockMode.AD
+    fun priceOf(item: String): Int = price[item] ?: 500
+}
+
+/**
+ * Google's own test ad units, which show sample ads and never pay (developers.google.com/admob):
+ * safe to tap while the game is being built.
+ */
+object TestAds {
+    const val ANDROID_APP = "ca-app-pub-3940256099942544~3347511713"
+    const val ANDROID_REWARDED = "ca-app-pub-3940256099942544/5224354917"
+    const val ANDROID_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
+    const val IOS_APP = "ca-app-pub-3940256099942544~1458002511"
+    const val IOS_REWARDED = "ca-app-pub-3940256099942544/1712485313"
+    const val IOS_INTERSTITIAL = "ca-app-pub-3940256099942544/4411468910"
+}
+
+/** What the store sells; the same names in Google Play and App Store Connect. */
+object Products {
+    const val DINARS_SMALL = "dinars_1000"
+    const val DINARS_BIG = "dinars_5000"
+    const val NO_ADS = "no_ads"
+    val ALL = listOf(DINARS_SMALL, DINARS_BIG, NO_ADS)
+
+    /** Dinars a pack gives; 0 for what is not a pack. */
+    fun dinarsOf(product: String): Int = when (product) {
+        DINARS_SMALL -> 1000
+        DINARS_BIG -> 5000
+        else -> 0
+    }
+}

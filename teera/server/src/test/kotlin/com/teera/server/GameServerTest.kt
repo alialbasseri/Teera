@@ -53,6 +53,31 @@ class GameServerTest {
     }
 
     @Test
+    fun `every app hears the developer's switches on hello, ads off at first`() = testApplication {
+        val admin = com.teera.room.AdminState()
+        admin.settings = admin.settings.copy(app = com.teera.core.AppConfig(reviewEvery = 5))
+        application { gameServer(admin = admin) }
+        val ws = createClient { install(WebSockets) }
+        val me = ws.webSocketSession("/ws")
+        me.say(ClientMessage.Hello("Ali", appVersion = 99))
+        val config = me.await<ServerMessage.Config>().config
+        assertEquals(5, config.reviewEvery)
+        assertTrue(!config.adsOn && !config.purchasesOn)
+        // Without books, a friend's code finds nobody, and nothing is bought unchecked.
+        me.say(ClientMessage.UseInvite("ZZZZZZ"))
+        assertTrue(!me.await<ServerMessage.InviteAnswer>().ok)
+        me.say(ClientMessage.Purchased(com.teera.core.Products.DINARS_SMALL, "fake", "android"))
+        assertEquals(0, me.await<ServerMessage.Wallet>().dinars)
+    }
+
+    @Test
+    fun `an invite link counts the visit and lands on the download page`() = testApplication {
+        application { gameServer() }
+        val answer = createClient { followRedirects = false }.get("/i/abc123")
+        assertEquals("/download?invite=ABC123", answer.headers["Location"])
+    }
+
+    @Test
     fun `a friend joins with the room code and both see the lobby`() = testApplication {
         application { gameServer() }
         val ws = createClient { install(WebSockets) }

@@ -78,7 +78,13 @@ fun Application.gameServer(
     admin: AdminState = AdminState(),
     /** Who checks Google and Facebook sign-ins; none on a phone's Wi-Fi table. */
     identities: Identities = Identities.NONE,
+    /** Who checks a purchase with Google Play or the App Store; nothing passes until it is set up. */
+    purchaseCheck: PurchaseCheck = PurchaseCheck.NONE,
 ) {
+    // A friend who came by an invite played a game: the one who invited them gets their dinars.
+    registry.onGamePlayed = { players ->
+        launch { payInvites(players, records, registry, pusher, admin.settings.app.inviteReward) }
+    }
     val tournaments = Tournaments(records)
     val auth = adminAuth ?: AdminAuth(legacyKey = adminKey, records = records)
     // Sessions and the door's log, back from the books after a restart (a sleeping database wakes within minutes).
@@ -194,6 +200,7 @@ fun Application.gameServer(
         // so a friend who typed the host's address can find it without a code.
         // What the developer's ads link to (Ads.kt).
         adLinks(records)
+        inviteLinks(records)
         seo()
 
         roomLinks(records = records, live = {
@@ -449,13 +456,20 @@ fun Application.gameServer(
                             }
                             send(Protocol.encode(ServerMessage.Welcome(playerId!!)))
                             identities.keys?.let { trySend(it) }
+                            // The developer's switches (ads, unlocks, ratings), and the player's dinars.
+                            trySend(ServerMessage.Config(admin.settings.app))
+                            launch {
+                                // A new player who opened a friend's invite link: theirs.
+                                records.inviteByVisit(Ads.visitorOf(call), visitor)
+                                records.wallet(visitor)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
+                            }
                             when {
                                 // Apps before 1.4.1 cannot show an update window, but they do
                                 // show the words of an error: that is how they hear of it.
                                 tooOld -> refuseOld()
                                 !ios && message.appVersion < LatestApp.code -> trySend(
                                     ServerMessage.UpdateAvailable(
-                                        LatestApp.code, LatestApp.name, apkUrl(),
+                                        LatestApp.code, LatestApp.name, if (admin.settings.app.forcePlay) PLAY_URL else apkUrl(),
                                         required = message.appVersion < admin.minimumApp(),
                                     ),
                                 )
@@ -629,6 +643,10 @@ fun Application.gameServer(
                         is ClientMessage.PushToken -> if (message.token.length in 20..4096) pusher.remember(me!!, message.token)
                         is ClientMessage.Reminders -> records.setReminders(me!!, message.on)
                         // The in-game ad: one row per step, counted per player on the ads page.
+                        is ClientMessage.Unlock -> launch { unlockWithDinars(message, me!!, records, admin.settings.app) }
+                        is ClientMessage.UseInvite -> launch { useInvite(message, me!!, records, registry) }
+                        is ClientMessage.Purchased -> launch { purchased(message, me!!, records, purchaseCheck) }
+
                         is ClientMessage.AdSeen -> if (message.step in IN_GAME_AD_STEPS) {
                             records.adEvent(message.step, IN_GAME_AD, me!!, platform.ifBlank { "android" }, me)
                         }
@@ -996,6 +1014,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
         ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
+        is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
@@ -1015,7 +1034,11 @@ private suspend fun detach(holder: RoomRegistry.Holder, playerId: String) {
 private suspend fun publish(holder: RoomRegistry.Holder, output: Room.Output, records: Records) {
     val room = holder.room
     for (happening in room.takeHappenings()) {
-        if (happening is Room.Happening.MatchStarted) holder.matchId = UUID.randomUUID().toString()
+        if (happening is Room.Happening.MatchStarted) {
+            holder.matchId = UUID.randomUUID().toString()
+            holder.humans = happening.seats.filter { !it.isBot }.map { it.playerId }
+        }
+        if (happening is Room.Happening.GameFinished && holder.humans.isNotEmpty()) holder.registry?.onGamePlayed?.invoke(holder.humans)
         holder.matchId?.let { records.happened(it, room.code, happening) }
         if (happening is Room.Happening.MatchFinished) holder.onMatchFinished?.invoke(happening.losingTeam)
     }

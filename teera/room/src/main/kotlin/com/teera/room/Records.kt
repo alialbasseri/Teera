@@ -117,6 +117,44 @@ interface Records {
     /** People who clicked, downloaded, installed and played, by ad. */
     suspend fun adCounts(): List<AdCount> = emptyList()
 
+    // -- dinars, what they opened, and friends invited (Wallet.kt) ----------------------
+
+    /** The player's dinars and what they opened with them; null when no books are kept. */
+    suspend fun wallet(playerId: String): Pair<Int, List<String>>? = null
+
+    /** Adds dinars (a friend played, a pack bought); the new count, or null if it did not go. */
+    suspend fun addDinars(playerId: String, dinars: Int): Int? = null
+
+    /** Opens [item] for [price] dinars; the wallet after, or null if they have too few (or no books). */
+    suspend fun buyWithDinars(playerId: String, item: String, price: Int): Pair<Int, List<String>>? = null
+
+    /** Whether the store's [token] was already counted, and counts it now if not. */
+    suspend fun firstUseOfPurchase(token: String, playerId: String, product: String): Boolean = false
+
+    /**
+     * New player [invitee] came by [inviter]'s code; false if they were already invited, are
+     * not new, or asked themselves.
+     */
+    suspend fun saveInvite(invitee: String, inviter: String): Boolean = false
+
+    /**
+     * Of [playerIds] (who just finished a game), those invited and not yet rewarded, each with
+     * who invited them; they count as rewarded from now on.
+     */
+    suspend fun invitesToReward(playerIds: Collection<String>): List<Pair<String, String>> = emptyList()
+
+    /** The player id whose short code is [code], among everyone the books know. */
+    suspend fun playerByCode(code: String): String? = null
+
+    /**
+     * A new player whose phone opened a friend's invite link (/i/CODE) from the same address
+     * within a day: kept as that friend's invite. True if it was.
+     */
+    suspend fun inviteByVisit(visitor: String, invitee: String): Boolean = false
+
+    /** Friends who came by [inviter]'s code, and how many of them played. */
+    suspend fun invitesOf(inviter: String): Pair<Int, Int> = 0 to 0
+
     /** Something happened at a table; [matchId] is the same for one match from start to end. */
     fun happened(matchId: String, roomCode: String, happening: Room.Happening) {}
 

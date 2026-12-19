@@ -1,0 +1,144 @@
+package com.teera.room
+
+import com.teera.core.AppConfig
+import com.teera.core.ClientMessage
+import com.teera.core.Products
+import com.teera.core.Protocol
+import com.teera.core.ServerMessage
+import com.teera.core.UnlockMode
+import io.ktor.server.application.call
+import io.ktor.server.request.header
+import io.ktor.server.response.respondRedirect
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
+import io.ktor.websocket.WebSocketSession
+
+/*
+ * Dinars, what they open, the store, and friends invited. The books keep the dinars (a phone
+ * could say anything); the app only shows them.
+ */
+
+/** Google Play's page for the game, where Android updates go when the developer says so. */
+const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.teera.app"
+
+/** The things that can be opened, by name: the looks. */
+val UNLOCKABLE = setOf("WINTER", "RAMADAN")
+
+/**
+ * Checks a purchase with the store it came from before anything is given. Until the store's
+ * check is set up on the server (a Google Play service account, App Store keys) nothing passes.
+ */
+fun interface PurchaseCheck {
+    suspend fun valid(platform: String, product: String, token: String): Boolean
+
+    companion object {
+        val NONE = PurchaseCheck { _, _, _ -> false }
+    }
+}
+
+object AppSettings {
+    /** The settings key the app's switches are kept under, as JSON. */
+    const val KEY = "appConfig"
+
+    fun parse(saved: String?): AppConfig =
+        runCatching { Protocol.json.decodeFromString(AppConfig.serializer(), saved.orEmpty()) }.getOrDefault(AppConfig())
+
+    fun encode(config: AppConfig): String = Protocol.json.encodeToString(AppConfig.serializer(), config)
+
+    private fun unit(id: String, fallback: String): String =
+        id.trim().takeIf { it.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{6,12}")) } ?: fallback
+
+    /** What came from the page, kept within sense: real-looking ad units, prices and counts in range. */
+    fun clean(c: AppConfig): AppConfig = c.copy(
+        androidRewarded = unit(c.androidRewarded, AppConfig().androidRewarded),
+        androidInterstitial = unit(c.androidInterstitial, AppConfig().androidInterstitial),
+        iosRewarded = unit(c.iosRewarded, AppConfig().iosRewarded),
+        iosInterstitial = unit(c.iosInterstitial, AppConfig().iosInterstitial),
+        unlock = c.unlock.filterKeys { it in UNLOCKABLE }.filterValues { it == UnlockMode.AD || it == UnlockMode.DINAR },
+        price = c.price.filterKeys { it in UNLOCKABLE }.mapValues { (_, v) -> v.coerceIn(1, 100_000) },
+        reviewEvery = c.reviewEvery.coerceIn(0, 50),
+        inviteReward = c.inviteReward.coerceIn(0, 10_000),
+    )
+}
+
+/**
+ * /i/CODE: a friend's invite link. The visit is kept (by a hash of the address, as for ads),
+ * so the friend's first opening from the same place within a day is counted as theirs; then
+ * the game's download page, which shows the code to type in if that does not work.
+ */
+fun Route.inviteLinks(records: Records) {
+    get("/i/{code}") {
+        val code = call.parameters["code"].orEmpty().uppercase().filter { it.isLetterOrDigit() }.take(6)
+        if (code.length == 6) records.adEvent("click", "i-$code", Ads.visitorOf(call), Ads.deviceOf(call.request.header("User-Agent")))
+        call.respondRedirect(if (code.length == 6) "/download?invite=$code" else "/download")
+    }
+}
+
+/** The words a wallet answer carries for each way an unlock can go. */
+internal object WalletWords {
+    const val TOO_FEW = "دنانيرك ما تكفي"
+    const val NO_BOOKS = "ما نكدر نفتحه هسه، جرّب بعدين"
+    const val NOT_CHECKED = "ما كدرنا نتأكد من الشراء، ما انسحب منك شي إذا ما وصل"
+    fun friendPlayed(dinars: Int) = "صديقك لعب أول لعبة! أخذت $dinars دينار 🎉"
+}
+
+/** Opens [message].item with dinars, at the developer's price, and answers with the wallet. */
+internal suspend fun WebSocketSession.unlockWithDinars(message: ClientMessage.Unlock, me: String, records: Records, config: AppConfig) {
+    val item = message.item.take(20)
+    if (item !in UNLOCKABLE || config.unlockOf(item) != UnlockMode.DINAR) return
+    val after = records.buyWithDinars(me, item, config.priceOf(item))
+    if (after != null) {
+        trySend(ServerMessage.Wallet(after.first, after.second))
+    } else {
+        val now = records.wallet(me)
+        trySend(ServerMessage.Wallet(now?.first ?: 0, now?.second.orEmpty(), if (now == null) WalletWords.NO_BOOKS else WalletWords.TOO_FEW))
+    }
+}
+
+/** A friend's code typed in by a new player: kept, if they can still be somebody's invite. */
+internal suspend fun WebSocketSession.useInvite(message: ClientMessage.UseInvite, me: String, records: Records, registry: RoomRegistry) {
+    val code = message.code.uppercase().filter { it.isLetterOrDigit() }.take(6)
+    val inviter = if (code.length == 6) registry.byShortCode(code)?.first ?: records.playerByCode(code) else null
+    val answer = when {
+        inviter == null -> ServerMessage.InviteAnswer(false, "ما لگينا هالكود")
+        inviter == me -> ServerMessage.InviteAnswer(false, "هذا كودك انت")
+        records.saveInvite(me, inviter) -> ServerMessage.InviteAnswer(true, "تمام! من تلعب أول لعبة، صديقك ياخذ هديته")
+        else -> ServerMessage.InviteAnswer(false, "الكود ينكتب بس بأول أسبوع، ومرة وحدة")
+    }
+    trySend(answer)
+}
+
+/** A purchase from the store: checked with the store, counted once, then the dinars given. */
+internal suspend fun WebSocketSession.purchased(message: ClientMessage.Purchased, me: String, records: Records, check: PurchaseCheck) {
+    val product = message.product.take(40)
+    if (product !in Products.ALL) return
+    val ok = check.valid(message.platform.take(12), product, message.token) &&
+        records.firstUseOfPurchase(message.token, me, product)
+    val wallet = records.wallet(me)
+    if (!ok) {
+        trySend(ServerMessage.Wallet(wallet?.first ?: 0, wallet?.second.orEmpty(), WalletWords.NOT_CHECKED))
+        return
+    }
+    val dinars = Products.dinarsOf(product)
+    if (dinars > 0) {
+        val now = records.addDinars(me, dinars) ?: return
+        trySend(ServerMessage.Wallet(now, wallet?.second.orEmpty(), "وصلتك $dinars دينار"))
+    } else {
+        // «بلا إعلانات» is kept as something opened, so it follows the player to a new phone.
+        val after = records.buyWithDinars(me, product, 0) ?: return
+        trySend(ServerMessage.Wallet(after.first, after.second, "انشالت الإعلانات"))
+    }
+}
+
+/** A game finished: anyone at it who came by a friend's invite earns that friend their dinars. */
+internal suspend fun payInvites(players: List<String>, records: Records, registry: RoomRegistry, pusher: Pusher, reward: Int) {
+    if (reward <= 0) return
+    for ((_, inviter) in records.invitesToReward(players)) {
+        val now = records.addDinars(inviter, reward) ?: continue
+        val opened = records.wallet(inviter)?.second.orEmpty()
+        val words = WalletWords.friendPlayed(reward)
+        val online = registry.online[inviter]
+        if (online != null) online.sessions.forEach { it.trySend(ServerMessage.Wallet(now, opened, words)) }
+        else pusher.notify(inviter, "صديقك لعب طيرة!", words)
+    }
+}

@@ -329,12 +329,23 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
 
     post("/settings") {
         if (!call.allowed()) return@post
-        val next = runCatching { Protocol.json.decodeFromString(AdminSettings.serializer(), call.receiveText()) }.getOrNull()
+        val text = call.receiveText()
+        val next = runCatching { Protocol.json.decodeFromString(AdminSettings.serializer(), text) }.getOrNull()
             ?: return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
-        val clean = next.copy(minAppVersion = next.minAppVersion.coerceIn(0, 100_000))
+        // A page that sent no app switches leaves them as they are.
+        val sentApp = runCatching { (Protocol.json.parseToJsonElement(text) as JsonObject).containsKey("app") }.getOrDefault(false)
+        val app = if (sentApp) AppSettings.clean(next.app) else admin.settings.app
+        val clean = next.copy(minAppVersion = next.minAppVersion.coerceIn(0, 100_000), app = app)
+        val changedApp = clean.app != admin.settings.app
         admin.settings = clean
         records.saveSetting("minAppVersion", clean.minAppVersion.toString())
         records.saveSetting("remindersOn", clean.remindersOn.toString())
+        records.saveSetting(AppSettings.KEY, AppSettings.encode(clean.app))
+        // Apps open now hear of it at once; the rest on their next hello.
+        if (changedApp) {
+            val words = ServerMessage.Config(clean.app)
+            registry.online.values.forEach { present -> present.sessions.forEach { it.trySend(words) } }
+        }
         call.ok()
     }
 

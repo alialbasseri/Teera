@@ -230,6 +230,23 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     title = state.record?.titles?.firstOrNull(),
                     season = state.season,
                     onSkin = viewModel::chooseSkin,
+                    money = com.teera.app.ui.Money(
+                        myCode = state.myCode,
+                        dinars = state.dinars,
+                        config = state.config,
+                        inviteAnswer = state.inviteAnswer,
+                        walletNote = state.walletNote,
+                        houseUnlock = state.houseUnlock,
+                        prices = state.prices,
+                        noAds = state.noAds,
+                        onShare = { t -> copy(t, said = "انسخ الرابط. دزّه لصديقك") },
+                        onUseInvite = viewModel::useInvite,
+                        onAnswerSeen = viewModel::inviteAnswerSeen,
+                        onNoteSeen = viewModel::walletNoteSeen,
+                        onHouseUnlockDone = viewModel::houseUnlockDone,
+                        onBuy = viewModel::buy,
+                        onAdAudio = { on -> sound?.adAudio(on) },
+                    ),
                     friendsOnline = state.friends.count { it.id in state.online },
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])

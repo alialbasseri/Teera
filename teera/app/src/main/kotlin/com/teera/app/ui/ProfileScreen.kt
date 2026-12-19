@@ -75,6 +75,8 @@ fun ProfileScreen(
     /** «حذف الحساب»: null where there is no internet server to delete it from. */
     onDeleteAccount: (() -> Unit)? = null,
     deleting: Boolean = false,
+    /** Google's ads consent form again; only where the law wants it. */
+    onAdPrivacy: (() -> Unit)? = null,
 ) {
     var askDelete by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     if (askDelete) DeleteAccountDialog(onDelete = { onDeleteAccount?.invoke() }, onClose = { askDelete = false })
@@ -240,6 +242,14 @@ fun ProfileScreen(
                                 .clickable(enabled = !deleting) { askDelete = true }
                                 .padding(8.dp)
                                 .testTag("ask-delete-account"),
+                        )
+                    }
+                    onAdPrivacy?.let { open ->
+                        Text(
+                            "خيارات خصوصية الإعلانات",
+                            color = Felt.Muted,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = open).padding(8.dp).testTag("ad-privacy"),
                         )
                     }
                     },

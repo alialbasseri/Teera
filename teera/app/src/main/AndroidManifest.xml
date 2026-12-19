@@ -44,6 +44,14 @@
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/notification" />
 
+        <!-- AdMob: started by the app only once the developer switched ads on (Monetize.kt). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+        <meta-data
+            android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
+            android:value="true" />
+
         <!-- Facebook's SDK is started by the app once the server has sent its keys, never on its own. -->
         <provider
             android:name="com.facebook.internal.FacebookInitProvider"

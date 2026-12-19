@@ -90,6 +90,8 @@ data class AdminSettings(
     val minAppVersion: Int = 0,
     /** Whether the evening reminders go out at all. */
     val remindersOn: Boolean = true,
+    /** Every app's switches: ads, how things open, ratings, the store, invites (Wallet.kt). */
+    val app: com.teera.core.AppConfig = com.teera.core.AppConfig(),
 )
 
 /** The live part of the developer's controls: who is barred, and the settings. */
@@ -112,6 +114,7 @@ class AdminState {
         settings = AdminSettings(
             minAppVersion = saved["minAppVersion"]?.toIntOrNull() ?: 0,
             remindersOn = saved["remindersOn"]?.toBooleanStrictOrNull() ?: true,
+            app = AppSettings.parse(saved[AppSettings.KEY]),
         )
     }
 }

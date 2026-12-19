@@ -602,6 +602,7 @@ internal fun FriendsPlayPage(
     onWifi: (() -> Unit)?,
     onJoin: (String) -> Unit,
     onManageFriends: () -> Unit,
+    onInvite: (() -> Unit)? = null,
 ) {
     var code by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
     Box(Modifier.fillMaxSize().background(Color(0xB8120A04))) {
@@ -676,7 +677,16 @@ internal fun FriendsPlayPage(
                         ) { Text("ادخل", color = Home3.GoldInk, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
                     }
                     val online = friends.count { it.online }
-                    Section(if (friends.isEmpty()) "جماعتك" else "جماعتك · $online أونلاين")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { Section(if (friends.isEmpty()) "جماعتك" else "جماعتك · $online أونلاين") }
+                        if (onInvite != null) {
+                            Row(
+                                Modifier.clip(RoundedCornerShape(14.dp)).background(Home3.gold).clickable(onClick = onInvite)
+                                    .padding(horizontal = 12.dp, vertical = 6.dp).testTag("invite"),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) { Text("🎁 ادعي صديق", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        }
+                    }
                     FriendsRow(friends, onManageFriends)
                 }
             }

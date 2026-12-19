@@ -92,6 +92,61 @@ fun appleSignedIn(token: String) = onMain { model.signInWith("apple", token) }
 @Suppress("unused")
 fun appleSignInStopped() = onMain { model.socialSignInStopped(null) }
 
+/**
+ * Google's ads and Apple's rating window, done by the Swift app (Ads.swift): it hands itself
+ * over at start. Swift asks the tracking question (App Tracking Transparency) before it starts
+ * the ads, and only once the developer switched ads on.
+ */
+interface IosAdsBridge {
+    /** Gets ready with these ad units: the tracking question first, then Google's ads. */
+    fun start(rewarded: String, interstitial: String)
+
+    /** Shows the ad if one is loaded; Swift answers with [adRewarded] and [adClosed]. */
+    fun showRewarded(): Boolean
+
+    fun showInterstitial(): Boolean
+
+    /** Apple's own rating window; Apple decides whether it shows. */
+    fun askReview()
+}
+
+private var adsBridge: IosAdsBridge? = null
+private var onAdReward: (() -> Unit)? = null
+private var onAdClosed: (() -> Unit)? = null
+
+@Suppress("unused")
+fun useAds(bridge: IosAdsBridge) {
+    adsBridge = bridge
+    model.ads = IosAds
+    model.reviews = Reviews { bridge.askReview() }
+}
+
+@Suppress("unused")
+fun adRewarded() = onMain { onAdReward?.invoke(); onAdReward = null }
+
+@Suppress("unused")
+fun adClosed() = onMain { onAdClosed?.invoke(); onAdClosed = null; onAdReward = null }
+
+/** The game's side of the Swift ads. */
+private object IosAds : AdNetwork {
+    override fun start(config: com.teera.core.AppConfig) {
+        if (config.adsOn) adsBridge?.start(config.iosRewarded, config.iosInterstitial)
+    }
+
+    override fun showRewarded(config: com.teera.core.AppConfig, onReward: () -> Unit, onDone: () -> Unit): Boolean {
+        val bridge = adsBridge ?: return false
+        onAdReward = onReward
+        onAdClosed = onDone
+        return bridge.showRewarded().also { if (!it) { onAdReward = null; onAdClosed = null } }
+    }
+
+    override fun showInterstitial(config: com.teera.core.AppConfig, onDone: () -> Unit): Boolean {
+        val bridge = adsBridge ?: return false
+        onAdClosed = onDone
+        return bridge.showInterstitial().also { if (!it) onAdClosed = null }
+    }
+}
+
 /** Runs [block] on the main thread (answers from iOS can come on any). */
 fun onMain(block: () -> Unit) = platform.darwin.dispatch_async(platform.darwin.dispatch_get_main_queue()) { block() }
 
@@ -230,6 +285,23 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     title = state.record?.titles?.firstOrNull(),
                     season = state.season,
                     onSkin = viewModel::chooseSkin,
+                    money = com.teera.app.ui.Money(
+                        myCode = state.myCode,
+                        dinars = state.dinars,
+                        config = state.config,
+                        inviteAnswer = state.inviteAnswer,
+                        walletNote = state.walletNote,
+                        houseUnlock = state.houseUnlock,
+                        prices = state.prices,
+                        noAds = state.noAds,
+                        onShare = { t -> copy(t, said = "انسخ الرابط. دزّه لصديقك") },
+                        onUseInvite = viewModel::useInvite,
+                        onAnswerSeen = viewModel::inviteAnswerSeen,
+                        onNoteSeen = viewModel::walletNoteSeen,
+                        onHouseUnlockDone = viewModel::houseUnlockDone,
+                        onBuy = viewModel::buy,
+                        onAdAudio = { on -> sound?.adAudio(on) },
+                    ),
                     friendsOnline = state.friends.count { it.id in state.online },
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])

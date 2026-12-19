@@ -20,7 +20,11 @@ class RoomRegistry(
     private val turnSeconds: Int = 0,
 ) {
 
-    class Holder(val room: Room) {
+    class Holder(val room: Room, val registry: RoomRegistry? = null) {
+        /** The people (not bots) who sat down when the match started, for what a finished game earns. */
+        @Volatile
+        var humans: List<String> = emptyList()
+
         val lock = Mutex()
         val sessions = ConcurrentHashMap<String, WebSocketSession>()
 
@@ -112,11 +116,15 @@ class RoomRegistry(
     fun create(hostId: String, rules: Rules): Holder {
         var code = newCode()
         while (rooms.containsKey(code)) code = newCode()
-        val holder = Holder(Room(code, hostId, rules, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }))
+        val holder = Holder(Room(code, hostId, rules, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }), this)
         holder.room.cupsOf = { cups[it] ?: 0 }
         rooms[code] = holder
         return holder
     }
+
+    /** A game ended at a table with these people at it (Wallet.kt: a friend's invite pays out). */
+    @Volatile
+    var onGamePlayed: (List<String>) -> Unit = {}
 
     fun find(code: String): Holder? = rooms[code.trim().uppercase()]
 
@@ -126,7 +134,7 @@ class RoomRegistry(
     fun reopen(code: String, hostId: String): Holder {
         val key = code.trim().uppercase()
         return rooms.computeIfAbsent(key) {
-            Holder(Room(key, hostId, Rules.DEFAULT, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }))
+            Holder(Room(key, hostId, Rules.DEFAULT, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }), this)
         }
     }
 

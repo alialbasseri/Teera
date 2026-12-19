@@ -397,6 +397,21 @@ textarea{min-height:90px;resize:vertical}
         <div class="setting"><div style="flex:1"><div class="t">أقل نسخة أندرويد مسموحة</div><div class="note">الأقدم منها لازم تحدّث حتى تلعب. 0 يعني حسب version.json.</div></div><input class="field" id="minApp" type="number" min="0" style="width:110px"></div>
         <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveSettings">احفظ</button></div>
       </div>
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 6px">الإعلانات والمتجر والدعوات</h3>
+        <div class="setting"><div style="flex:1"><div class="t">إعلانات جوجل (AdMob)</div><div class="note">طافية: اللعبة تعرض إعلاناتها هي بس. شغّلها بس بعد ما تحط أرقامك الحقيقية وتوافق جوجل.</div></div><label class="switch"><input type="checkbox" id="adsOn"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">إعلاناتنا بين الگيمات</div><div class="note">إعلان تطبيقاتك ودعوة الأصدقاء، من ما يكون إعلان جوجل.</div></div><label class="switch"><input type="checkbox" id="houseAdsOn"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">أندرويد: إعلان المكافأة</div><div class="note">الأرقام اللي تبدي بـ ca-app-pub-3940256099942544 هي أرقام تجربة جوجل.</div></div><input class="field" id="androidRewarded" type="text" style="width:300px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">أندرويد: إعلان بين الگيمات</div><div class="note"></div></div><input class="field" id="androidInterstitial" type="text" style="width:300px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">آيفون: إعلان المكافأة</div><div class="note"></div></div><input class="field" id="iosRewarded" type="text" style="width:300px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">آيفون: إعلان بين الگيمات</div><div class="note"></div></div><input class="field" id="iosInterstitial" type="text" style="width:300px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">ثيم الشتاء ينفتح بـ</div><div class="note">إعلان مكافأة، أو دنانير بالسعر اللي تحطه.</div></div><select class="field" id="unlockWinter" style="width:130px"><option value="ad">إعلان</option><option value="dinar">دنانير</option></select> <input class="field" id="priceWinter" type="number" style="width:90px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">اطلب تقييم بعد كل</div><div class="note">كم مباراة كاملة. 0 ما يطلب أبد. بدون أي مكافأة (قانون جوجل وأبل).</div></div><input class="field" id="reviewEvery" type="number" style="width:90px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">المتجر (دنانير + بلا إعلانات)</div><div class="note">طافي لحد ما تتفعّل المنتجات بـ Play وApp Store وفحص الشراء بالسيرفر.</div></div><label class="switch"><input type="checkbox" id="purchasesOn"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">تحديثات أندرويد من Google Play</div><div class="note">شغّلها حتى زر التحديث يودّي لـ Play بدل صفحة التنزيل.</div></div><label class="switch"><input type="checkbox" id="forcePlay"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">هدية الدعوة (دينار)</div><div class="note">للي دعا، من يلعب صديقه أول لعبة.</div></div><input class="field" id="inviteReward" type="number" style="width:90px" dir="ltr"></div>
+        <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveApp">احفظ</button></div>
+      </div>
     </section>
   </main>
 </div>
@@ -584,6 +599,7 @@ textarea{min-height:90px;resize:vertical}
       card(n(live.watchers), "يتفرجون") + card(n(live.peakToday), "أعلى عدد اليوم");
     $("liveCount").hidden = !live.playing; $("liveCount").textContent = live.playing || "";
     if (o.settings) { $("remindersOn").checked = !!o.settings.remindersOn; if (!settingsDirty) $("minApp").value = o.settings.minAppVersion || 0; }
+    if (o.settings && o.settings.app) { lastApp = o.settings.app; if (!appDirty) drawApp(o.settings.app); }
     if (!s) {
       $("periodCards").innerHTML = '<div class="empty">ماكو داتابيس مربوطة، فماكو أرقام محفوظة.</div>';
       return;
@@ -1008,12 +1024,44 @@ textarea{min-height:90px;resize:vertical}
     if (!title || !body || !confirm("يوصل لكل التليفونات. متأكد؟")) return;
     api("/push", { title: title, body: body }).then(function (r) { toast("انرسل لـ " + (r.reached || 0)); $("pushTitle").value = ""; $("pushBody").value = ""; });
   });
-  var settingsDirty = false;
+  var settingsDirty = false, lastApp = undefined;
   $("minApp").addEventListener("input", function () { settingsDirty = true; });
   $("remindersOn").addEventListener("change", function () { settingsDirty = true; });
   $("saveSettings").addEventListener("click", function () {
-    var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked };
+    var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, app: lastApp };
     api("/settings", body).then(function () { settingsDirty = false; toast("انحفظ"); });
+  });
+
+  // ---- the apps' switches: ads, unlocks, ratings, the store ------------------------
+  var appDirty = false;
+  var APP_FIELDS = ["androidRewarded", "androidInterstitial", "iosRewarded", "iosInterstitial"];
+  function drawApp(a) {
+    $("adsOn").checked = !!a.adsOn;
+    $("houseAdsOn").checked = a.houseAdsOn !== false;
+    APP_FIELDS.forEach(function (f) { if (a[f]) $(f).value = a[f]; });
+    $("unlockWinter").value = (a.unlock && a.unlock.WINTER) || "ad";
+    $("priceWinter").value = (a.price && a.price.WINTER) || 500;
+    $("reviewEvery").value = a.reviewEvery == null ? 3 : a.reviewEvery;
+    $("purchasesOn").checked = !!a.purchasesOn;
+    $("forcePlay").checked = !!a.forcePlay;
+    $("inviteReward").value = a.inviteReward == null ? 200 : a.inviteReward;
+  }
+  ["adsOn", "houseAdsOn", "unlockWinter", "purchasesOn", "forcePlay"].concat(APP_FIELDS, ["priceWinter", "reviewEvery", "inviteReward"]).forEach(function (id) {
+    $(id).addEventListener("input", function () { appDirty = true; });
+    $(id).addEventListener("change", function () { appDirty = true; });
+  });
+  $("saveApp").addEventListener("click", function () {
+    if ($("adsOn").checked && !confirm("إعلانات جوجل تشتغل عند كل اللاعبين. متأكد؟")) return;
+    var app = {
+      adsOn: $("adsOn").checked, houseAdsOn: $("houseAdsOn").checked,
+      unlock: { WINTER: $("unlockWinter").value }, price: { WINTER: Math.max(1, parseInt($("priceWinter").value, 10) || 500) },
+      reviewEvery: Math.max(0, parseInt($("reviewEvery").value, 10) || 0),
+      purchasesOn: $("purchasesOn").checked, forcePlay: $("forcePlay").checked,
+      inviteReward: Math.max(0, parseInt($("inviteReward").value, 10) || 0)
+    };
+    APP_FIELDS.forEach(function (f) { app[f] = $(f).value.trim(); });
+    var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, app: app };
+    api("/settings", body).then(function () { appDirty = false; toast("انحفظ، ووصل للتطبيقات المفتوحة"); });
   });
 
   // ---- start ---------------------------------------------------------------------

@@ -197,4 +197,64 @@ class ScreensRender {
         com.teera.app.ui.theme.Looks.skin = com.teera.app.ui.theme.Skin.CLASSIC
         com.teera.app.ui.theme.Looks.opened = setOf(com.teera.app.ui.theme.Skin.CLASSIC)
     }
+
+    /** Ads, unlocks, the store and inviting friends: into ...\\3.0\\ads. */
+    @Test
+    fun ads() {
+        val base = out ?: return
+        val dir = File(base, "ads").apply { mkdirs() }
+        fun DesktopComposeUiTest.snap(name: String) {
+            ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
+        }
+        val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-ads").toFile()))
+        javax.swing.SwingUtilities.invokeAndWait {
+            model.setName("علي البصري")
+            model.hearForTest(com.teera.core.ServerMessage.Config(com.teera.core.AppConfig(purchasesOn = true)))
+            model.hearForTest(com.teera.core.ServerMessage.Wallet(1250))
+        }
+        runDesktopComposeUiTest(390 * 2, 852 * 2) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(2f)) {
+                    TeeraTheme(dark = true) {
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().testTag("screen")) {
+                            TeeraApp(sound = null, viewModel = model)
+                        }
+                    }
+                }
+            }
+            pass(600)
+            // The look opens with an ad: with Google's ads off, the game's own, watched to the end.
+            onNodeWithTag("theme").performClick(); pass(400)
+            onNodeWithTag("use-WINTER").performClick(); pass(1200)
+            snap("unlock-house-ad")
+            // The test's clock runs the ad to its end: the reward opens the look.
+            onNodeWithTag("ad-reward").performClick(); pass(400)
+            check(com.teera.app.ui.theme.Looks.skin == com.teera.app.ui.theme.Skin.WINTER) { "the ad's reward opened winter" }
+            // Set to open with dinars from the admin page.
+            javax.swing.SwingUtilities.invokeAndWait {
+                com.teera.app.ui.theme.Looks.skin = com.teera.app.ui.theme.Skin.CLASSIC
+                com.teera.app.ui.theme.Looks.opened = setOf(com.teera.app.ui.theme.Skin.CLASSIC)
+                model.hearForTest(com.teera.core.ServerMessage.Config(com.teera.core.AppConfig(purchasesOn = true, unlock = mapOf("WINTER" to com.teera.core.UnlockMode.DINAR), price = mapOf("WINTER" to 800))))
+            }
+            pass(400)
+            onNodeWithTag("theme").performClick(); pass(400)
+            snap("theme-picker-dinars")
+            onNodeWithTag("themeClose").performClick(); pass(300)
+            javax.swing.SwingUtilities.invokeAndWait { model.hearForTest(com.teera.core.ServerMessage.Wallet(1450, note = "صديقك لعب أول لعبة! أخذت 200 دينار 🎉")) }
+            pass(400)
+            snap("home-wallet-note")
+            onAllNodesWithText("المتجر").onFirst().performClick(); pass(400)
+            snap("shop")
+            onAllNodesWithText("الرئيسية").onFirst().performClick(); pass(300)
+            onNodeWithTag("playFriends").performClick(); pass(400)
+            snap("friends-invite-button")
+            onNodeWithTag("invite").performClick(); pass(400)
+            javax.swing.SwingUtilities.invokeAndWait { model.hearForTest(com.teera.core.ServerMessage.InviteAnswer(true, "تمام! من تلعب أول لعبة، صديقك ياخذ هديته")) }
+            pass(300)
+            snap("invite")
+        }
+        model.close()
+        com.teera.app.ui.theme.Looks.skin = com.teera.app.ui.theme.Skin.CLASSIC
+        com.teera.app.ui.theme.Looks.opened = setOf(com.teera.app.ui.theme.Skin.CLASSIC)
+    }
 }

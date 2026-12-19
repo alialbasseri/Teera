@@ -53,7 +53,21 @@ private const val SKIP_AFTER_MS = 5_000L
  * [audio] starts (true) and stops (false) the ad's sound on this device.
  */
 @Composable
-fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit, onStep: (String) -> Unit = {}) {
+fun AdOverlay(
+    onDone: () -> Unit,
+    audio: (Boolean) -> Unit,
+    onStep: (String) -> Unit = {},
+    /**
+     * Set when the ad opens something (a look): it is watched to its end for that, and this
+     * closes it early without it. [onDone] then means it was watched.
+     */
+    onSkip: (() -> Unit)? = null,
+) {
+    // Between games, every other time it is the game's own word about inviting friends.
+    if (onSkip == null) {
+        val turn = remember { houseAdTurn++ }
+        if (turn % 2 == 1) return InviteAd(onDone)
+    }
     val packed = com.teera.app.rememberAdFrames()
     val frames = remember(packed) { packed?.let(::unpackFrames) }
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -110,11 +124,41 @@ fun AdOverlay(onDone: () -> Unit, audio: (Boolean) -> Unit, onStep: (String) -> 
                 AdButton("نزّله هسه", lit = true, tag = "ad-open") { onStep("click"); openUri.openUri(AD_URL) }
                 val left = ((SKIP_AFTER_MS - elapsed + 999) / 1000).coerceAtLeast(0)
                 when {
+                    onSkip != null && ended -> AdButton("خذ جائزتك", lit = true, tag = "ad-reward") { onDone() }
+                    onSkip != null -> AdButton("سكّر بدون الجائزة", lit = false, tag = "ad-skip") { onSkip() }
                     ended -> AdButton("كمّل", lit = false, tag = "ad-skip") { onDone() }
                     left > 0 -> AdButton("تخطّى بعد $left", lit = false, tag = "ad-wait") {}
                     else -> AdButton("تخطّى", lit = false, tag = "ad-skip") { onDone() }
                 }
             }
+        }
+    }
+}
+
+/** Which of the game's own ads comes next between games. */
+private var houseAdTurn = 0
+
+/** The game's own ad for inviting friends: a card, gone with one tap. */
+@Composable
+private fun InviteAd(onDone: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(Color(0xF2000000)).clickable(enabled = true, onClick = {}).testTag("ad-invite"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.padding(28.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF2E1E10))
+                .border(1.5.dp, Felt.Brass, RoundedCornerShape(22.dp)).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("🎁", style = MaterialTheme.typography.displayMedium)
+            Text("ادعي أصدقائك لطيرة", color = Felt.Parchment, style = MaterialTheme.typography.titleLarge)
+            Text(
+                "من صفحة الأصدقاء ابعث رابطك. كل صديق يلعب أول لعبة، تاخذ دنانير.",
+                color = Felt.Muted, style = MaterialTheme.typography.bodyMedium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            AdButton("كمّل", lit = true, tag = "ad-skip") { onDone() }
         }
     }
 }

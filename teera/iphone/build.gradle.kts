@@ -15,6 +15,7 @@ plugins {
 /** The phone's sources that are the same on an iPhone. */
 val shared = rootProject.file("app/src/main/kotlin")
 val notOnIos = listOf(
+    "com/teera/app/PlayServices.kt",
     // The phone's own: Android activity, push, screenshots, sound, voice, Wi-Fi discovery.
     "com/teera/app/MainActivity.kt",
     "com/teera/app/Platform.kt",

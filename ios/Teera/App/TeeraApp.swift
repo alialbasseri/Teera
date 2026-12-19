@@ -14,6 +14,7 @@ struct TeeraApp: App {
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
         MainKt.useAppleSignIn(starter: AppleSignIn.shared)
+        MainKt.useAds(bridge: Ads.shared)
     }
 
     var body: some Scene {

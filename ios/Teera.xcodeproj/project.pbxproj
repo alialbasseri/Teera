@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A10000012900000100000001 /* TeeraApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000001 /* TeeraApp.swift */; };
+		A10000012900000100000A01 /* Ads.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000A01 /* Ads.swift */; };
 		A10000012900000100000021 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000021 /* Assets.xcassets */; };
 		A10000012900000100000022 /* GameFiles in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000022 /* GameFiles */; };
 /* End PBXBuildFile section */
@@ -15,6 +16,7 @@
 /* Begin PBXFileReference section */
 		A10000032900000100000001 /* Teera.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Teera.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000022900000100000001 /* TeeraApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeeraApp.swift; sourceTree = "<group>"; };
+		A10000022900000100000A01 /* Ads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ads.swift; sourceTree = "<group>"; };
 		A10000022900000100000021 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000022900000100000022 /* GameFiles */ = {isa = PBXFileReference; lastKnownFileType = folder; path = GameFiles; sourceTree = "<group>"; };
 		A10000022900000100000023 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -53,6 +55,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000022900000100000001 /* TeeraApp.swift */,
+				A10000022900000100000A01 /* Ads.swift */,
 				A10000022900000100000023 /* Info.plist */,
 			);
 			path = App;
@@ -155,6 +158,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000012900000100000001 /* TeeraApp.swift in Sources */,
+				A10000012900000100000A01 /* Ads.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -105,6 +105,20 @@ data class UiState(
     val season: SeasonProgress = SeasonProgress(),
     /** The faces make a little sound when they land; off by itself, apart from the stickers. */
     val emojiSounds: Boolean = true,
+    /** The developer's switches, from the server: ads, unlocks, the rating window, the store. */
+    val config: com.teera.core.AppConfig = com.teera.core.AppConfig(),
+    /** The player's dinars, as the server keeps them; null until it says. */
+    val dinars: Int? = null,
+    /** Something the server said about the dinars (a friend played, too few), shown once. */
+    val walletNote: String? = null,
+    /** The answer to a friend's code typed in. */
+    val inviteAnswer: ServerMessage.InviteAnswer? = null,
+    /** The game's own ad plays to open this look, because no AdMob ad was to be had. */
+    val houseUnlock: com.teera.app.ui.theme.Skin? = null,
+    /** «بلا إعلانات» was bought: no ads between games. */
+    val noAds: Boolean = false,
+    /** The store's prices, by product, once it said them. */
+    val prices: Map<String, String> = emptyMap(),
     /** The email this player is kept under, if they saved an account. */
     val accountEmail: String? = null,
     /** Waiting on the server about the account. */
@@ -704,6 +718,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     private fun onMessage(message: ServerMessage) {
+        if (onMoney(message)) return
         when (message) {
             is ServerMessage.Welcome -> _state.update { it.copy(connecting = false) }
 
@@ -736,6 +751,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 if (!repeat) {
                     _reactions.tryEmit(react(before, message.view))
                     countSeason(message.view)
+                    askForRating(before, message.view)
                     yawnIfSlow(message.view)
                     adBetweenGames(before, message.view)
                     followSolo(before, message.view)
@@ -813,7 +829,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.Daily -> _state.update { it.copy(daily = message, streak = message.streak) }
             // The answer to the games against the bots comes on the presence line (onPresence).
-            is ServerMessage.SoloSaved -> Unit
+            is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer -> Unit
 
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
@@ -861,9 +877,15 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun nextGame() {
         if (adDue && !testMode()) {
             adDue = false
-            nextAfterAd = true
-            _state.update { it.copy(adShowing = true) }
-            return
+            val config = _state.value.config
+            if (_state.value.noAds) Unit
+            // Google's ad when it is switched on and one is ready; the game's own otherwise.
+            else if (config.adsOn && ads.showInterstitial(config) { client?.send(ClientMessage.NextGame) }) return
+            else if (config.houseAdsOn) {
+                nextAfterAd = true
+                _state.update { it.copy(adShowing = true) }
+                return
+            }
         }
         client?.send(ClientMessage.NextGame)
     }
@@ -902,25 +924,134 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         presence?.send(ClientMessage.Reminders(on))
     }
 
-    /** The look for the whole game; one not opened yet is opened first, with an ad. */
+    /**
+     * The look for the whole game. One not opened yet opens first, the way the developer set:
+     * with dinars (the server takes them and answers), or with a rewarded ad: Google's when ads
+     * are on and one is ready, else the game's own ad, watched to its end.
+     */
     fun chooseSkin(skin: com.teera.app.ui.theme.Skin) {
         if (!skin.ready) return
         val looks = com.teera.app.ui.theme.Looks
-        if (skin !in looks.opened) {
-            rewardedAds.show {
-                looks.opened = looks.opened + skin
-                prefs.edit().putString(KEY_SKINS, looks.opened.joinToString(",") { it.name }).apply()
-                looks.skin = skin
-                prefs.edit().putString(KEY_SKIN, skin.name).apply()
-            }
+        if (skin in looks.opened) return useSkin(skin)
+        val config = _state.value.config
+        if (config.unlockOf(skin.name) == com.teera.core.UnlockMode.DINAR) {
+            pendingSkin = skin
+            presence?.send(ClientMessage.Unlock(skin.name)) ?: _state.update { it.copy(walletNote = "تحتاج إنترنت حتى تفتحه بالدنانير") }
             return
         }
-        looks.skin = skin
+        if (config.adsOn && ads.showRewarded(config, onReward = { openSkin(skin) }, onDone = {})) return
+        _state.update { it.copy(houseUnlock = skin) }
+    }
+
+    /** The game's own ad that opened a look ended: watched to the end opens it. */
+    fun houseUnlockDone(watched: Boolean) {
+        val skin = _state.value.houseUnlock ?: return
+        _state.update { it.copy(houseUnlock = null) }
+        if (watched) openSkin(skin)
+    }
+
+    private var pendingSkin: com.teera.app.ui.theme.Skin? = null
+
+    private fun openSkin(skin: com.teera.app.ui.theme.Skin) {
+        val looks = com.teera.app.ui.theme.Looks
+        looks.opened = looks.opened + skin
+        prefs.edit().putString(KEY_SKINS, looks.opened.joinToString(",") { it.name }).apply()
+        useSkin(skin)
+    }
+
+    private fun useSkin(skin: com.teera.app.ui.theme.Skin) {
+        com.teera.app.ui.theme.Looks.skin = skin
         prefs.edit().putString(KEY_SKIN, skin.name).apply()
     }
 
-    /** Shows the ad that opens a skin; AdMob's comes in its own phase. */
-    var rewardedAds: RewardedAds = RewardedAds.NotYet
+    /** Google's ads on this device (AdMob on Android); none elsewhere. Set by the app before it starts. */
+    var ads: AdNetwork = AdNetwork.NONE
+        set(value) {
+            field = value
+            value.start(_state.value.config)
+        }
+
+    /** The store on this device (Google Play on Android); none elsewhere. */
+    var store: Store = Store.NONE
+
+    /** The store's rating window on this device. */
+    var reviews: Reviews = Reviews.NONE
+
+    fun walletNoteSeen() = _state.update { it.copy(walletNote = null) }
+
+    fun inviteAnswerSeen() = _state.update { it.copy(inviteAnswer = null) }
+
+    /** A friend's code typed in by somebody new. */
+    fun useInvite(code: String) {
+        val clean = code.uppercase().filter { it.isLetterOrDigit() }
+        if (clean.length != 6) {
+            _state.update { it.copy(inviteAnswer = ServerMessage.InviteAnswer(false, "الكود 6 حروف وأرقام")) }
+            return
+        }
+        presence?.send(ClientMessage.UseInvite(clean))
+            ?: _state.update { it.copy(inviteAnswer = ServerMessage.InviteAnswer(false, "تحتاج إنترنت")) }
+    }
+
+    /** Buys from the store; the server checks the purchase before the dinars come. */
+    fun buy(product: String) {
+        if (!_state.value.config.purchasesOn) return
+        store.buy(product) { bought, token ->
+            presence?.send(ClientMessage.Purchased(bought, token, AppInfo.PLATFORM))
+            store.handed(token)
+        }
+    }
+
+    /** As if the server said it: for the screenshots and tests of the store and invite pages. */
+    fun hearForTest(message: ServerMessage) {
+        onMoney(message)
+    }
+
+    /** The server's switches, the dinars, a friend's code: on whichever line they come. */
+    private fun onMoney(message: ServerMessage): Boolean {
+        when (message) {
+            is ServerMessage.Config -> {
+                _state.update { it.copy(config = message.config) }
+                ads.start(message.config)
+                if (message.config.purchasesOn) store.prices { p -> _state.update { it.copy(prices = p) } }
+            }
+            is ServerMessage.Wallet -> {
+                // Looks opened with dinars on any phone are open on this one too.
+                val looks = com.teera.app.ui.theme.Looks
+                val fromServer = message.opened.mapNotNull { name -> com.teera.app.ui.theme.Skin.entries.firstOrNull { it.name == name } }
+                if (fromServer.any { it !in looks.opened }) {
+                    looks.opened = looks.opened + fromServer
+                    prefs.edit().putString(KEY_SKINS, looks.opened.joinToString(",") { it.name }).apply()
+                }
+                pendingSkin?.let { skin -> if (skin.name in message.opened) { pendingSkin = null; useSkin(skin) } }
+                if (message.note.isNotEmpty()) pendingSkin = null
+                _state.update {
+                    it.copy(
+                        dinars = message.dinars,
+                        noAds = com.teera.core.Products.NO_ADS in message.opened,
+                        walletNote = message.note.ifEmpty { it.walletNote },
+                    )
+                }
+            }
+            is ServerMessage.InviteAnswer -> _state.update { it.copy(inviteAnswer = message) }
+            else -> return false
+        }
+        return true
+    }
+
+    /**
+     * After a match played to its end (not watched), every so many: the store's own rating
+     * window, never more than once a month, and nothing given for it.
+     */
+    private fun askForRating(before: PlayerView?, view: PlayerView) {
+        if (view.spectating || view.phase != com.teera.core.Phase.MATCH_OVER || before?.phase == com.teera.core.Phase.MATCH_OVER) return
+        val matches = prefs.getInt(KEY_MATCHES_DONE, 0) + 1
+        prefs.edit().putInt(KEY_MATCHES_DONE, matches).apply()
+        val now = nowMillis()
+        if (ReviewPlan.due(matches, _state.value.config.reviewEvery, (prefs.getString(KEY_REVIEW_ASKED, null)?.toLongOrNull() ?: 0L), now)) {
+            prefs.edit().putString(KEY_REVIEW_ASKED, now.toString()).apply()
+            reviews.ask()
+        }
+    }
 
     fun setEmojiSounds(on: Boolean) {
         prefs.edit().putBoolean(KEY_EMOJI_SOUNDS, on).apply()
@@ -1191,6 +1322,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     private fun onPresence(message: ServerMessage) {
+        if (onMoney(message)) return
         when (message) {
             is ServerMessage.Daily -> _state.update { it.copy(daily = message, streak = message.streak) }
             is ServerMessage.SoloSaved -> {
@@ -1647,6 +1779,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_SKINS = "skinsOpened"
         const val KEY_SEASON = "winterSeason"
         const val KEY_EMOJI_SOUNDS = "emojiSounds"
+        const val KEY_MATCHES_DONE = "matchesDone"
+        const val KEY_REVIEW_ASKED = "reviewAskedAt"
         const val KEY_UPDATE_LATER = "updateLater"
         const val PHOTO_SIZE = 160
         const val PHOTO_FILE = "avatar.jpg"

@@ -27,6 +27,7 @@ kotlin {
 /** The phone's sources that are the same on a computer. */
 val shared = rootProject.file("app/src/main/kotlin")
 val phoneOnly = listOf(
+    "com/teera/app/PlayServices.kt",
     "com/teera/app/MainActivity.kt",
     "com/teera/app/Platform.kt",
     "com/teera/app/Push.kt",

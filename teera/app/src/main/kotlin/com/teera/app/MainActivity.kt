@@ -203,6 +203,15 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
     }
 
     // Tables on the Wi-Fi are only looked for while somebody could pick one.
+    // Google's ads, store and rating window, on this phone (PlayServices.kt).
+    val host = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    androidx.compose.runtime.LaunchedEffect(host) {
+        if (host != null && !testMode()) {
+            viewModel.ads = PlayAds(host)
+            viewModel.store = PlayStore(host)
+            viewModel.reviews = PlayReviews(host)
+        }
+    }
     LaunchedEffect(state.screen) { viewModel.lookForWifiTables(state.screen == Screen.Menu) }
 
     BackHandler(enabled = state.screen != Screen.Menu) { viewModel.back() }
@@ -264,6 +273,23 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     title = state.record?.titles?.firstOrNull(),
                     season = state.season,
                     onSkin = viewModel::chooseSkin,
+                    money = com.teera.app.ui.Money(
+                        myCode = state.myCode,
+                        dinars = state.dinars,
+                        config = state.config,
+                        inviteAnswer = state.inviteAnswer,
+                        walletNote = state.walletNote,
+                        houseUnlock = state.houseUnlock,
+                        prices = state.prices,
+                        noAds = state.noAds,
+                        onShare = { t -> shareText(context, t) },
+                        onUseInvite = viewModel::useInvite,
+                        onAnswerSeen = viewModel::inviteAnswerSeen,
+                        onNoteSeen = viewModel::walletNoteSeen,
+                        onHouseUnlockDone = viewModel::houseUnlockDone,
+                        onBuy = viewModel::buy,
+                        onAdAudio = { on -> sound?.adAudio(on) },
+                    ),
                     friendsOnline = state.friends.count { it.id in state.online },
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])
@@ -369,6 +395,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onGoogle = googleSignIn,
                     onFacebook = facebookSignIn,
                     onDeleteAccount = (viewModel::deleteAccount).takeIf { state.hasInternetServer },
+                    onAdPrivacy = { viewModel.ads.privacyOptions() }.takeIf { viewModel.ads.needsPrivacyOptions },
                     deleting = state.deleting,
                     onRanking = viewModel::showRanking,
                 )

@@ -491,6 +491,10 @@ class SqlRecords(
             run("UPDATE ad_events SET player_id = '' WHERE player_id = ?")
             // Matches others played stay whole; the seat no longer says who sat in it.
             run("UPDATE match_seats SET player_id = NULL, name = 'لاعب محذوف' WHERE player_id = ?")
+            run("DELETE FROM wallets WHERE player_id = ?")
+            run("DELETE FROM invites WHERE invitee = ?")
+            run("UPDATE invites SET inviter = '' WHERE inviter = ?")
+            run("UPDATE purchases SET player_id = '' WHERE player_id = ?")
             run("DELETE FROM players WHERE id = ?")
             db.commit()
             true
@@ -845,6 +849,136 @@ class SqlRecords(
         } catch (e: Exception) {
             log.warn("could not read for the page: {}", e.message)
             fallback
+        }
+    }
+
+    // -- dinars and invites ----------------------------------------------------------
+
+    private fun walletIn(db: Connection, playerId: String): Pair<Int, List<String>> =
+        db.prepareStatement("SELECT dinars, opened FROM wallets WHERE player_id = ?").use {
+            it.setString(1, playerId)
+            it.executeQuery().use { r ->
+                if (r.next()) r.getInt(1) to r.getString(2).split(',').filter { o -> o.isNotBlank() } else 0 to emptyList()
+            }
+        }
+
+    private fun keepWallet(db: Connection, playerId: String, wallet: Pair<Int, List<String>>) {
+        val opened = wallet.second.distinct().joinToString(",")
+        val updated = db.prepareStatement("UPDATE wallets SET dinars = ?, opened = ? WHERE player_id = ?").use {
+            it.setInt(1, wallet.first); it.setString(2, opened); it.setString(3, playerId)
+            it.executeUpdate()
+        }
+        if (updated == 0) db.prepareStatement("INSERT INTO wallets (player_id, dinars, opened) VALUES (?, ?, ?)").use {
+            it.setString(1, playerId); it.setInt(2, wallet.first); it.setString(3, opened)
+            it.executeUpdate()
+        }
+    }
+
+    override suspend fun wallet(playerId: String): Pair<Int, List<String>>? = read(null) { db -> walletIn(db, playerId) }
+
+    // On the writer's queue, one at a time, so two at once cannot both spend the same dinars.
+    override suspend fun addDinars(playerId: String, dinars: Int): Int? = queued(null) { db ->
+        val (have, opened) = walletIn(db, playerId)
+        val next = (have.toLong() + dinars).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
+        keepWallet(db, playerId, next to opened)
+        next
+    }
+
+    override suspend fun buyWithDinars(playerId: String, item: String, price: Int): Pair<Int, List<String>>? = queued(null) { db ->
+        val (have, opened) = walletIn(db, playerId)
+        when {
+            item in opened -> have to opened
+            have < price -> null
+            else -> (have - price to opened + item).also { keepWallet(db, playerId, it) }
+        }
+    }
+
+    override suspend fun firstUseOfPurchase(token: String, playerId: String, product: String): Boolean = queued(false) { db ->
+        val seen = db.prepareStatement("SELECT 1 FROM purchases WHERE token = ?").use {
+            it.setString(1, token.take(400))
+            it.executeQuery().use { r -> r.next() }
+        }
+        if (!seen) db.prepareStatement("INSERT INTO purchases (token, player_id, product, at_ms) VALUES (?, ?, ?, ?)").use {
+            it.setString(1, token.take(400)); it.setString(2, playerId); it.setString(3, product.take(40)); it.setLong(4, clock())
+            it.executeUpdate()
+        }
+        !seen
+    }
+
+    override suspend fun saveInvite(invitee: String, inviter: String): Boolean = queued(false) { db ->
+        if (invitee == inviter) return@queued false
+        // Only a player new to the game (seen first within a week) can be somebody's invite.
+        val firstSeen = db.prepareStatement("SELECT first_seen FROM players WHERE id = ?").use {
+            it.setString(1, invitee)
+            it.executeQuery().use { r -> if (r.next()) r.getLong(1) else null }
+        } ?: return@queued false
+        if (clock() - firstSeen > INVITE_NEW_MS) return@queued false
+        val taken = db.prepareStatement("SELECT 1 FROM invites WHERE invitee = ?").use {
+            it.setString(1, invitee)
+            it.executeQuery().use { r -> r.next() }
+        }
+        if (taken) return@queued false
+        // Nor the one who invited them, the other way round.
+        val circle = db.prepareStatement("SELECT 1 FROM invites WHERE invitee = ? AND inviter = ?").use {
+            it.setString(1, inviter); it.setString(2, invitee)
+            it.executeQuery().use { r -> r.next() }
+        }
+        if (circle) return@queued false
+        db.prepareStatement("INSERT INTO invites (invitee, inviter, at_ms, rewarded) VALUES (?, ?, ?, FALSE)").use {
+            it.setString(1, invitee); it.setString(2, inviter); it.setLong(3, clock())
+            it.executeUpdate()
+        }
+        true
+    }
+
+    override suspend fun invitesToReward(playerIds: Collection<String>): List<Pair<String, String>> = queued(emptyList()) { db ->
+        if (playerIds.isEmpty()) return@queued emptyList()
+        val marks = playerIds.joinToString(",") { "?" }
+        val found = db.prepareStatement("SELECT invitee, inviter FROM invites WHERE rewarded = FALSE AND inviter <> '' AND invitee IN ($marks)").use {
+            playerIds.forEachIndexed { i, id -> it.setString(i + 1, id) }
+            it.executeQuery().use { r -> buildList { while (r.next()) add(r.getString(1) to r.getString(2)) } }
+        }
+        found.forEach { (invitee, _) ->
+            db.prepareStatement("UPDATE invites SET rewarded = TRUE WHERE invitee = ?").use { it.setString(1, invitee); it.executeUpdate() }
+        }
+        found
+    }
+
+    override suspend fun playerByCode(code: String): String? = read(null) { db ->
+        val wanted = code.trim().uppercase()
+        if (wanted.isEmpty()) return@read null
+        // A code is the id's first six letters and digits: look among ids starting so first.
+        fun among(sql: String, vararg args: String) = db.prepareStatement(sql).use {
+            args.forEachIndexed { i, v -> it.setString(i + 1, v) }
+            it.executeQuery().use { r ->
+                var hit: String? = null
+                while (hit == null && r.next()) {
+                    val id = r.getString(1)
+                    if (com.teera.core.shortCodeOf(id) == wanted) hit = id
+                }
+                hit
+            }
+        }
+        among("SELECT id FROM players WHERE UPPER(id) LIKE ?", "$wanted%") ?: among("SELECT id FROM players")
+    }
+
+    override suspend fun inviteByVisit(visitor: String, invitee: String): Boolean {
+        val code = read(null) { db ->
+            db.prepareStatement(
+                "SELECT campaign FROM ad_events WHERE kind = 'click' AND visitor = ? AND campaign LIKE 'i-%' AND at_ms >= ? ORDER BY at_ms DESC",
+            ).use {
+                it.setString(1, visitor); it.setLong(2, clock() - Ads.WINDOW_MS)
+                it.executeQuery().use { r -> if (r.next()) r.getString(1).removePrefix("i-") else null }
+            }
+        } ?: return false
+        val inviter = playerByCode(code) ?: return false
+        return saveInvite(invitee, inviter)
+    }
+
+    override suspend fun invitesOf(inviter: String): Pair<Int, Int> = read(0 to 0) { db ->
+        db.prepareStatement("SELECT COUNT(*), COALESCE(SUM(CASE WHEN rewarded THEN 1 ELSE 0 END), 0) FROM invites WHERE inviter = ?").use {
+            it.setString(1, inviter)
+            it.executeQuery().use { r -> if (r.next()) r.getInt(1) to r.getInt(2) else 0 to 0 }
         }
     }
 
@@ -1458,6 +1592,26 @@ class SqlRecords(
                         player_id VARCHAR(64) NOT NULL)""",
                 )
                 sql.execute(
+                    """CREATE TABLE IF NOT EXISTS wallets (
+                        player_id VARCHAR(64) PRIMARY KEY,
+                        dinars INT NOT NULL,
+                        opened TEXT NOT NULL)""",
+                )
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS invites (
+                        invitee VARCHAR(64) PRIMARY KEY,
+                        inviter VARCHAR(64) NOT NULL,
+                        at_ms BIGINT NOT NULL,
+                        rewarded BOOLEAN NOT NULL)""",
+                )
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS purchases (
+                        token VARCHAR(400) PRIMARY KEY,
+                        player_id VARCHAR(64) NOT NULL,
+                        product VARCHAR(40) NOT NULL,
+                        at_ms BIGINT NOT NULL)""",
+                )
+                sql.execute(
                     """CREATE TABLE IF NOT EXISTS solo_runs (
                         player_id VARCHAR(64) NOT NULL,
                         name VARCHAR(48) NOT NULL,
@@ -1518,6 +1672,9 @@ class SqlRecords(
         }
     }
 }
+
+/** A player counts as new, and can be somebody's invite, for a week after their first opening. */
+const val INVITE_NEW_MS = 7 * 24 * 60 * 60_000L
 
 /** How many days back the developer's page gets day by day. */
 private const val STAT_DAYS = 90

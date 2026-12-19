@@ -50,12 +50,3 @@ fun seasonGame(view: com.teera.core.PlayerView): Pair<Boolean, Boolean>? {
     return true to (com.teera.core.teamOf(winner) == view.yourTeam)
 }
 
-/** Opens a skin after the ad is watched to the end; AdMob comes in its own phase. */
-fun interface RewardedAds {
-    fun show(onReward: () -> Unit)
-
-    companion object {
-        /** Until AdMob is wired in: the skin opens straight away. */
-        val NotYet = RewardedAds { onReward -> onReward() }
-    }
-}

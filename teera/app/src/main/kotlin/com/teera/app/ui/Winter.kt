@@ -359,7 +359,7 @@ internal fun StickerRow(onPick: (Emote) -> Unit) {
  * use; the others open with one ad each; a look still being made says «قريباً».
  */
 @Composable
-fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit) {
+fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit, config: com.teera.core.AppConfig = com.teera.core.AppConfig()) {
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
@@ -385,7 +385,7 @@ fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit) {
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Rounded.Close, contentDescription = "سكّر", tint = Felt.GoldLit, modifier = Modifier.size(18.dp)) }
                 }
-                Text("كل الثيمات ببلاش، تنفتح بإعلان واحد", color = Color(0xFFBFA67A), fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 20.dp))
+                Text("كل ثيم ينفتح بإعلان واحد أو بالدنانير", color = Color(0xFFBFA67A), fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 20.dp))
                 val list = rememberLazyListState()
                 LazyRow(
                     state = list,
@@ -393,7 +393,7 @@ fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit) {
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("themes"),
                 ) {
-                    items(Skin.entries) { skin -> ThemeCard(skin, onPick) }
+                    items(Skin.entries) { skin -> ThemeCard(skin, onPick, config) }
                 }
                 Row(
                     Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -413,7 +413,8 @@ fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
-private fun ThemeCard(skin: Skin, onPick: (Skin) -> Unit) {
+private fun ThemeCard(skin: Skin, onPick: (Skin) -> Unit, config: com.teera.core.AppConfig) {
+    val byDinars = config.unlockOf(skin.name) == com.teera.core.UnlockMode.DINAR
     val using = Looks.skin == skin
     val opened = skin in Looks.opened
     val edge = when {
@@ -445,8 +446,12 @@ private fun ThemeCard(skin: Skin, onPick: (Skin) -> Unit) {
             }
             else -> GoldSlab(Modifier.fillMaxWidth().height(34.dp).testTag("use-${skin.name}"), corner = 12.dp, onClick = { onPick(skin) }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    if (!opened) Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Home3.GoldInk, modifier = Modifier.size(15.dp))
-                    Text(if (opened) "استخدمه" else "افتحه بإعلان", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    if (!opened && !byDinars) Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Home3.GoldInk, modifier = Modifier.size(15.dp))
+                    Text(when {
+                        opened -> "استخدمه"
+                        byDinars -> "🪙 ${config.priceOf(skin.name)}"
+                        else -> "افتحه بإعلان"
+                    }, color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

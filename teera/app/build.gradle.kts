@@ -19,6 +19,9 @@ android {
         versionName = "3.0.0"
 
         // Ali's server on Render (see DEPLOY.md); -Pteera.server=... points a build elsewhere.
+        // AdMob's app id is read from the manifest, so it cannot come from the server: Google's
+        // test app until -Pteera.admobApp=ca-app-pub-... (the real one) is given to a build.
+        manifestPlaceholders["admobAppId"] = project.findProperty("teera.admobApp") ?: "ca-app-pub-3940256099942544~3347511713"
         buildConfigField(
             "String", "SERVER_URL",
             "\"${project.findProperty("teera.server") ?: "wss://teera.techvisi0n.com/ws"}\"",
@@ -137,6 +140,11 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("com.facebook.android:facebook-login:17.0.0")
+    // Ads (off until the developer switches them on), Google's consent form, the store, the rating window.
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.1.0")
+    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.google.android.play:review-ktx:2.0.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
