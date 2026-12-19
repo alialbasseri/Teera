@@ -78,6 +78,7 @@ tasks.test {
     systemProperty("teera.live", (project.findProperty("teera.live") != null).toString())
     systemProperty("teera.icon", project.findProperty("teera.icon")?.toString() ?: "")
     systemProperty("teera.screens", project.findProperty("teera.screens")?.toString() ?: "")
+    systemProperty("teera.size", project.findProperty("teera.size")?.toString() ?: "")
     systemProperty("teera.res", rootProject.file("app/src/main/res").absolutePath)
     systemProperty("teera.shots", layout.buildDirectory.dir("shots").get().asFile.absolutePath)
     testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
@@ -85,7 +86,7 @@ tasks.test {
 
 /** The Windows build number the server books this app under (see Hello.platform). */
 val windowsBuild = 6
-val windowsVersion = "3.0.0"
+val windowsVersion = "3.0.1"
 
 val writeAppInfo by tasks.registering {
     val out = layout.buildDirectory.dir("generated/appinfo")

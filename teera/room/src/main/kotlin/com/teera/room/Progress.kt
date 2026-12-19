@@ -1,0 +1,383 @@
+package com.teera.room
+
+import com.teera.core.Economy
+import com.teera.core.LEAGUE_TIERS
+import com.teera.core.LeagueRow
+import com.teera.core.LeagueView
+import com.teera.core.MissionKind
+import com.teera.core.MissionView
+import com.teera.core.ProgressView
+import com.teera.core.Protocol
+import com.teera.core.RewardStep
+import com.teera.core.StepView
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.IsoFields
+import java.time.temporal.TemporalAdjusters
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
+
+/*
+ * The reasons to come back, kept by the server (a phone could say anything): the day's three
+ * missions and the week's chest, freezes, the dinars for rewarded ads, the stars of the road,
+ * the season's pass and the weekly league. Every number comes from the admin page (Economy).
+ */
+
+/** One player's progress, as kept in the books (JSON under "p:ID"). */
+@Serializable
+data class PlayerProgress(
+    val day: String = "",
+    val missions: List<String> = emptyList(),
+    val counts: Map<String, Int> = emptyMap(),
+    val claimed: Set<String> = emptySet(),
+    val week: String = "",
+    val weekDone: Int = 0,
+    val chestClaimed: Boolean = false,
+    val freezes: Int = 0,
+    val adsDay: String = "",
+    val ads: Int = 0,
+    val stars: Int = 0,
+    val road: Set<Int> = emptySet(),
+    val season: String = "",
+    val seasonXp: Int = 0,
+    val pass: Set<Int> = emptySet(),
+    /** The league: this player's tier, the week they last joined a group, and what to say once. */
+    val tier: Int = 0,
+    val leagueWeek: String = "",
+    val leagueNote: String = "",
+    /** «العب ويا ناس»: the day the free game was used. */
+    val freeMatchDay: String = "",
+    /** The last day the app was opened, for the smart nudges. */
+    val seen: String = "",
+)
+
+/** A week's league: its groups by tier, each a list of players with their points. */
+@Serializable
+data class LeagueWeek(val groups: Map<Int, List<List<LeagueRow>>> = emptyMap())
+
+/** Days and weeks in Baghdad's time, as the players live them. */
+object GameClock {
+    val ZONE: ZoneId = ZoneId.of("Asia/Baghdad")
+
+    fun day(now: Long): String = Instant.ofEpochMilli(now).atZone(ZONE).toLocalDate().toString()
+
+    /** The league's week, Saturday to Friday as weeks go in Iraq: "2026-W51". */
+    fun week(now: Long): String {
+        val date = Instant.ofEpochMilli(now).atZone(ZONE).toLocalDate().plusDays(2)
+        return "%d-W%02d".format(date.get(IsoFields.WEEK_BASED_YEAR), date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
+    }
+
+    /** When this week's league ends: the coming Saturday's midnight. */
+    fun weekEnds(now: Long): Long {
+        val date = Instant.ofEpochMilli(now).atZone(ZONE).toLocalDate()
+        return date.with(TemporalAdjusters.next(DayOfWeek.SATURDAY)).atStartOfDay(ZONE).toInstant().toEpochMilli()
+    }
+}
+
+/** What happened that counts: a kind of [MissionKind] and how many. */
+data class Deed(val kind: String, val times: Int = 1)
+
+/** The pure rules: given progress, a day and the developer's numbers, what follows. */
+object ProgressRules {
+    /** A new day, week or season starts what is kept for it afresh. */
+    fun rolled(p: PlayerProgress, playerId: String, now: Long, e: Economy): PlayerProgress {
+        var q = p
+        val today = GameClock.day(now)
+        if (q.day != today) q = q.copy(day = today, missions = pick(playerId, today, e), counts = emptyMap(), claimed = emptySet())
+        val week = GameClock.week(now)
+        if (q.week != week) q = q.copy(week = week, weekDone = 0, chestClaimed = false)
+        if (q.season != e.season) q = q.copy(season = e.season, seasonXp = 0, pass = emptySet())
+        if (q.adsDay != today) q = q.copy(adsDay = today, ads = 0)
+        return q
+    }
+
+    /** The day's missions: the same three all day for this player, different day to day. */
+    fun pick(playerId: String, day: String, e: Economy): List<String> {
+        val pool = e.missions.map { it.id }.distinct()
+        if (pool.isEmpty()) return emptyList()
+        val random = kotlin.random.Random((playerId + day).hashCode())
+        return pool.shuffled(random).take(e.missionsPerDay.coerceIn(1, pool.size))
+    }
+
+    /** Counts [deed] toward the day's missions of its kind. */
+    fun did(p: PlayerProgress, deed: Deed, e: Economy): PlayerProgress {
+        val mine = e.missions.filter { it.id in p.missions && it.kind == deed.kind }
+        if (mine.isEmpty()) return p
+        val counts = p.counts.toMutableMap()
+        for (m in mine) counts[m.id] = ((counts[m.id] ?: 0) + deed.times).coerceAtMost(m.target)
+        return p.copy(counts = counts)
+    }
+
+    fun view(p: PlayerProgress, e: Economy, league: LeagueView): ProgressView = ProgressView(
+        missions = p.missions.mapNotNull { id -> e.missions.firstOrNull { it.id == id } }.map { m ->
+            MissionView(m.id, m.text, p.counts[m.id] ?: 0, m.target, m.reward, m.id in p.claimed)
+        },
+        weekDone = p.weekDone,
+        chestNeeds = e.chestNeeds,
+        chestDinars = e.chestDinars,
+        chestClaimed = p.chestClaimed,
+        freezes = p.freezes,
+        freezeMax = e.freezeMax,
+        freezePrice = e.freezePrice,
+        adsLeft = (e.adsPerDay - p.ads).coerceAtLeast(0),
+        adDinars = e.adDinars,
+        stars = p.stars,
+        road = e.road.map { StepView(it.at, it.text, it.at in p.road) },
+        season = e.season,
+        seasonEnds = e.seasonEnds,
+        seasonXp = p.seasonXp,
+        pass = e.pass.map { StepView(it.at, it.text, it.at in p.pass) },
+        league = league,
+    )
+
+    /** The place a player finished at in a group, and where that takes them. */
+    fun settle(tier: Int, rank: Int, size: Int, e: Economy): Pair<Int, String> {
+        val top = LEAGUE_TIERS.size - 1
+        val prize = e.leaguePrizes.getOrNull(rank - 1) ?: 0
+        val prizeWords = if (prize > 0) " وأخذت $prize دينار" else ""
+        return when {
+            rank in 1..e.leagueUp && tier < top -> tier + 1 to "خلصت المركز $rank وطلعت لدوري ${LEAGUE_TIERS[tier + 1]}$prizeWords 🎉"
+            // Only a group big enough to have a bottom sends anybody down.
+            size > e.leagueUp + e.leagueDown && rank > size - e.leagueDown && tier > 0 ->
+                tier - 1 to "نزلت لدوري ${LEAGUE_TIERS[tier - 1]}، هالأسبوع ترجع$prizeWords"
+            else -> tier to "خلصت المركز $rank بدوري ${LEAGUE_TIERS[tier]}$prizeWords"
+        }
+    }
+}
+
+/**
+ * Everyone's progress, kept in memory and written to the books after each change, with the
+ * dinars and things given through the wallet. One lock: the changes are small and quick.
+ */
+class ProgressBook(private val records: Records, private val clock: () -> Long = System::currentTimeMillis) {
+    private val lock = Mutex()
+    private val players = HashMap<String, PlayerProgress>()
+    private val weeks = HashMap<String, LeagueWeek>()
+
+    private suspend fun load(id: String): PlayerProgress = players[id]
+        ?: (records.loadBlob("p:$id")?.let { runCatching { Protocol.json.decodeFromString(PlayerProgress.serializer(), it) }.getOrNull() } ?: PlayerProgress())
+            .also { players[id] = it }
+
+    private fun keep(id: String, p: PlayerProgress) {
+        players[id] = p
+        records.saveBlob("p:$id", Protocol.json.encodeToString(PlayerProgress.serializer(), p))
+    }
+
+    private suspend fun week(id: String): LeagueWeek = weeks[id]
+        ?: (records.loadBlob("league:$id")?.let { runCatching { Protocol.json.decodeFromString(LeagueWeek.serializer(), it) }.getOrNull() } ?: LeagueWeek())
+            .also { weeks[id] = it }
+
+    private fun keepWeek(id: String, w: LeagueWeek) {
+        weeks[id] = w
+        records.saveBlob("league:$id", Protocol.json.encodeToString(LeagueWeek.serializer(), w))
+    }
+
+    /** Where [id] stands now, with last week's ending settled first. */
+    suspend fun view(id: String, e: Economy): ProgressView = lock.withLock {
+        val p = current(id, e)
+        ProgressRules.view(p, e, leagueOf(id, p, e))
+    }
+
+    /** The app was opened today. */
+    suspend fun seen(id: String, e: Economy) = lock.withLock {
+        val p = current(id, e)
+        if (p.seen != p.day) keep(id, p.copy(seen = p.day))
+    }
+
+    /** The last day [id] opened the app ("" never). */
+    suspend fun seenDay(id: String): String = lock.withLock { load(id).seen }
+
+    /** What was said once (last week's league) and is now said: it goes. */
+    suspend fun takeNote(id: String): String = lock.withLock {
+        val p = players[id] ?: return@withLock ""
+        if (p.leagueNote.isEmpty()) "" else p.leagueNote.also { keep(id, p.copy(leagueNote = "")) }
+    }
+
+    private suspend fun current(id: String, e: Economy): PlayerProgress {
+        val before = load(id)
+        var p = ProgressRules.rolled(before, id, clock(), e)
+        // A league week gone by: where this player finished, once.
+        val thisWeek = GameClock.week(clock())
+        if (p.leagueWeek.isNotEmpty() && p.leagueWeek != thisWeek) {
+            val old = week(p.leagueWeek)
+            val group = old.groups[p.tier]?.firstOrNull { g -> g.any { it.playerId == id } }
+            if (group != null) {
+                val ranked = group.sortedByDescending { it.xp }
+                val rank = ranked.indexOfFirst { it.playerId == id } + 1
+                val (tier, words) = ProgressRules.settle(p.tier, rank, ranked.size, e)
+                e.leaguePrizes.getOrNull(rank - 1)?.takeIf { it > 0 }?.let { records.addDinars(id, it) }
+                p = p.copy(tier = tier, leagueNote = words)
+            }
+            p = p.copy(leagueWeek = "")
+        }
+        if (p != before) keep(id, p)
+        return p
+    }
+
+    private suspend fun leagueOf(id: String, p: PlayerProgress, e: Economy): LeagueView {
+        val now = clock()
+        val base = LeagueView(tier = p.tier, up = e.leagueUp, down = e.leagueDown, endsAt = GameClock.weekEnds(now), note = p.leagueNote)
+        if (p.leagueWeek != GameClock.week(now)) return base
+        val group = week(p.leagueWeek).groups[p.tier]?.firstOrNull { g -> g.any { it.playerId == id } } ?: return base
+        val ranked = group.sortedByDescending { it.xp }
+        val rank = ranked.indexOfFirst { it.playerId == id } + 1
+        return base.copy(xp = ranked.getOrNull(rank - 1)?.xp ?: 0, rank = rank, rows = ranked)
+    }
+
+    /**
+     * Counts what [id] did: missions, stars, season and league points. Answers true if
+     * anything changed, so the app can be told.
+     */
+    suspend fun did(id: String, name: String, avatar: String, e: Economy, deeds: List<Deed>, stars: Int = 0, xp: Int = 0): Boolean = lock.withLock {
+        var p = current(id, e)
+        val before = p
+        for (deed in deeds) p = ProgressRules.did(p, deed, e)
+        p = p.copy(stars = p.stars + stars, seasonXp = p.seasonXp + xp)
+        if (xp > 0) p = joinLeague(id, name, avatar, p, xp, e)
+        if (p != before) keep(id, p)
+        p != before
+    }
+
+    private suspend fun joinLeague(id: String, name: String, avatar: String, p: PlayerProgress, xp: Int, e: Economy): PlayerProgress {
+        val weekId = GameClock.week(clock())
+        val w = week(weekId)
+        val tiers = w.groups.toMutableMap()
+        val groups = tiers[p.tier].orEmpty().map { it.toMutableList() }.toMutableList()
+        var at = groups.indexOfFirst { g -> g.any { it.playerId == id } }
+        if (at < 0) {
+            // Into the newest group of the tier that still has a chair, or a new one.
+            at = groups.indexOfLast { it.size < e.leagueSize.coerceAtLeast(2) }
+            if (at < 0) { groups += mutableListOf<LeagueRow>(); at = groups.size - 1 }
+            groups[at] += LeagueRow(id, name.take(24), avatar.take(200), 0)
+        }
+        groups[at] = groups[at].map { if (it.playerId == id) it.copy(name = name.take(24), avatar = avatar.take(200), xp = it.xp + xp) else it }.toMutableList()
+        tiers[p.tier] = groups
+        keepWeek(weekId, w.copy(groups = tiers))
+        return p.copy(leagueWeek = weekId)
+    }
+
+    /** Takes a finished mission's dinars; the dinars given, or null. */
+    suspend fun claimMission(id: String, missionId: String, e: Economy): Int? = lock.withLock {
+        val p = current(id, e)
+        val m = e.missions.firstOrNull { it.id == missionId && it.id in p.missions } ?: return@withLock null
+        if (m.id in p.claimed || (p.counts[m.id] ?: 0) < m.target) return@withLock null
+        keep(id, p.copy(claimed = p.claimed + m.id, weekDone = p.weekDone + 1))
+        records.addDinars(id, m.reward)
+        m.reward
+    }
+
+    suspend fun claimChest(id: String, e: Economy): Int? = lock.withLock {
+        val p = current(id, e)
+        if (p.chestClaimed || p.weekDone < e.chestNeeds) return@withLock null
+        keep(id, p.copy(chestClaimed = true))
+        records.addDinars(id, e.chestDinars)
+        e.chestDinars
+    }
+
+    /** A freeze bought: false when there is no room for another or too few dinars. */
+    suspend fun buyFreeze(id: String, e: Economy): Boolean = lock.withLock {
+        val p = current(id, e)
+        if (p.freezes >= e.freezeMax) return@withLock false
+        records.spendDinars(id, e.freezePrice) ?: return@withLock false
+        keep(id, p.copy(freezes = p.freezes + 1))
+        true
+    }
+
+    /** Uses up to [missed] freezes for days not come; the number used (all or none). */
+    suspend fun useFreezes(id: String, missed: Int, e: Economy): Int = lock.withLock {
+        val p = current(id, e)
+        if (missed <= 0 || p.freezes < missed) return@withLock 0
+        keep(id, p.copy(freezes = p.freezes - missed))
+        missed
+    }
+
+    suspend fun freezes(id: String, e: Economy): Int = lock.withLock { current(id, e).freezes }
+
+    /** A step reached on the road ([pass] false) or the pass: what it gives, or null. */
+    suspend fun claimStep(id: String, at: Int, pass: Boolean, e: Economy): RewardStep? = lock.withLock {
+        val p = current(id, e)
+        val steps = if (pass) e.pass else e.road
+        val step = steps.firstOrNull { it.at == at } ?: return@withLock null
+        val reached = if (pass) p.seasonXp >= at && (clock() < e.seasonEnds) else p.stars >= at
+        val taken = if (pass) at in p.pass else at in p.road
+        if (!reached || taken) return@withLock null
+        keep(id, if (pass) p.copy(pass = p.pass + at) else p.copy(road = p.road + at))
+        if (step.dinars > 0) records.addDinars(id, step.dinars)
+        if (step.item.isNotEmpty()) records.buyWithDinars(id, step.item, 0)
+        step
+    }
+
+    /** A rewarded ad watched: the dinars, or 0 once today's are used up. */
+    suspend fun adWatched(id: String, e: Economy): Int = lock.withLock {
+        val p = current(id, e)
+        if (p.ads >= e.adsPerDay || e.adDinars <= 0) return@withLock 0
+        keep(id, ProgressRules.did(p.copy(ads = p.ads + 1), Deed(MissionKind.AD), e))
+        records.addDinars(id, e.adDinars)
+        e.adDinars
+    }
+
+    /** «العب ويا ناس»: free once a day, then [Economy.matchPrice] dinars. True when it may go. */
+    suspend fun payForMatch(id: String, e: Economy): Boolean = lock.withLock {
+        if (e.matchPrice <= 0) return@withLock true
+        val p = current(id, e)
+        if (p.freeMatchDay != p.day) { keep(id, p.copy(freeMatchDay = p.day)); return@withLock true }
+        records.spendDinars(id, e.matchPrice) != null
+    }
+}
+
+/** What a finished game or match at a table with people earns each person at it. */
+internal suspend fun countHappening(
+    book: ProgressBook,
+    registry: RoomRegistry,
+    records: Records,
+    e: Economy,
+    seats: List<com.teera.core.Seat>,
+    happening: com.teera.core.Room.Happening,
+) {
+    val people = seats.filter { !it.isBot }
+    if (people.isEmpty()) return
+    // Missions «ويا ناس» need somebody else at the table, not only bots.
+    val withPeople = people.size >= 2
+    for (seat in people) {
+        val deeds = ArrayList<Deed>()
+        var stars = 0
+        var xp = 0
+        var dinars = 0
+        when (happening) {
+            is com.teera.core.Room.Happening.GameFinished -> {
+                xp = e.xpGame
+                if (withPeople) deeds += Deed(MissionKind.GAME)
+                if (withPeople && happening.result.end == com.teera.core.GameEnd.TEERA && happening.result.winnerSeat == seat.seat) deeds += Deed(MissionKind.TAIRA)
+            }
+            is com.teera.core.Room.Happening.MatchFinished -> {
+                val won = com.teera.core.teamOf(seat.seat) != happening.losingTeam
+                deeds += Deed(MissionKind.MATCH)
+                if (won && withPeople) { deeds += Deed(MissionKind.WIN); dinars = e.winDinars }
+                if (withPeople) stars = if (won) e.starsWin else e.starsLoss
+                xp = if (won) e.xpWin else 0
+            }
+            else -> {}
+        }
+        val changed = book.did(seat.playerId, seat.name, seat.avatar, e, deeds, stars = stars, xp = xp)
+        if (dinars > 0) records.addDinars(seat.playerId, dinars)
+        if (changed || dinars > 0) tellProgress(book, registry, records, seat.playerId, e, wallet = dinars > 0)
+    }
+}
+
+/** Sends [id] where they stand now, on every open app of theirs (and the wallet when it changed). */
+internal suspend fun tellProgress(book: ProgressBook, registry: RoomRegistry, records: Records, id: String, e: Economy, wallet: Boolean = false, note: String = "") {
+    val sessions = registry.online[id]?.sessions?.toList().orEmpty()
+    if (sessions.isEmpty()) return
+    val message = com.teera.core.ServerMessage.Progress(book.view(id, e), note)
+    val money = if (wallet) records.wallet(id)?.let { com.teera.core.ServerMessage.Wallet(it.first, it.second) } else null
+    for (s in sessions) {
+        s.trySend(message)
+        money?.let { s.trySend(it) }
+    }
+}
+
+/** The day's dinars for the [streak]th day running. */
+fun dailyDinars(streak: Int, e: Economy): Int =
+    if (e.dailyDinars.isEmpty() || streak <= 0) 0 else e.dailyDinars[(streak - 1).coerceAtMost(e.dailyDinars.size - 1)]

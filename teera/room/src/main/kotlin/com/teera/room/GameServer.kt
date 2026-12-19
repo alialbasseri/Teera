@@ -88,6 +88,21 @@ fun Application.gameServer(
         launch { payInvites(players, records, registry, pusher, admin.settings.app.inviteReward) }
     }
     val tournaments = Tournaments(records)
+    // Missions, chest, freezes, league, road and pass (Progress.kt).
+    val progress = ProgressBook(records)
+    registry.onHappening = { seats, happening ->
+        launch { countHappening(progress, registry, records, admin.settings.app.economy, seats, happening) }
+    }
+    // Notifications: the player's own choices (NotifyGate, set up by the cloud server), friends
+    // coming online, and the smart nudges about missions, runs of days, the league and the season.
+    val friendWatch = FriendWatch(pusher, registry)
+    if (pusher !== Pusher.NONE) launch {
+        val nudges = SmartNudges(progress, records, pusher, registry, { admin.settings.app.economy })
+        while (isActive) {
+            delay(10 * 60_000L)
+            if (admin.settings.remindersOn) runCatching { nudges.round() }.onFailure { log.warn("smart nudges: {}", it.message) }
+        }
+    }
     val auth = adminAuth ?: AdminAuth(legacyKey = adminKey, records = records)
     // Sessions and the door's log, back from the books after a restart (a sleeping database wakes within minutes).
     if (records !== Records.NONE) launch {
@@ -435,6 +450,7 @@ fun Application.gameServer(
                                 return@consumeEach
                             }
                             registry.arrived(playerId!!, name, avatar, this)
+                            friendWatch.arrived(playerId!!, name)
                             // The books keep each platform's builds apart: 10000+n is iOS build n,
                             // 20000+n Windows build n, 30000+n the web's.
                             val booked = when (message.platform) {
@@ -451,10 +467,24 @@ fun Application.gameServer(
                             // A day's visit: the run of days, and a cup for each full week.
                             val visitor = playerId!!
                             launch {
-                                records.dailyVisit(visitor)?.let { daily ->
+                                val economy = admin.settings.app.economy
+                                val freezes = progress.freezes(visitor, economy)
+                                progress.seen(visitor, economy)
+                                records.dailyVisit(visitor, freezes)?.let { daily ->
                                     registry.cups[visitor] = daily.cups
-                                    trySend(daily.copy(top = records.topStreaks(TOP_STREAKS)))
+                                    if (daily.froze > 0) progress.useFreezes(visitor, daily.froze, economy)
+                                    // The day's dinars, more each day of the run (Economy.dailyDinars).
+                                    val gift = dailyDinars(daily.streak, economy)
+                                    val wallet = if (gift > 0) records.addDinars(visitor, gift) else null
+                                    trySend(
+                                        daily.copy(
+                                            top = records.topStreaks(TOP_STREAKS), dinars = if (wallet != null) gift else 0,
+                                            freezes = freezes - daily.froze, tomorrow = dailyDinars(daily.streak + 1, economy),
+                                        ),
+                                    )
+                                    if (wallet != null) records.wallet(visitor)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
                                 } ?: records.cupsOf(listOf(visitor))[visitor]?.let { registry.cups[visitor] = it }
+                                trySend(ServerMessage.Progress(progress.view(visitor, economy), progress.takeNote(visitor)))
                             }
                             send(Protocol.encode(ServerMessage.Welcome(playerId!!)))
                             identities.keys?.let { trySend(it) }
@@ -533,6 +563,14 @@ fun Application.gameServer(
                                 if (target.room.matchmade) Matchmaker.seat(target, me, records)
                             }
                             swapPhotos(target, me!!, photo)
+                            // Come to watch a game going on: the «تفرّج» mission.
+                            val watching = target.room.game?.let { g -> g.seats.none { it.playerId == me } } == true
+                            if (watching) launch {
+                                val economy = admin.settings.app.economy
+                                if (progress.did(me!!, name, avatar, economy, listOf(Deed(com.teera.core.MissionKind.WATCH)))) {
+                                    tellProgress(progress, registry, records, me!!, economy)
+                                }
+                            }
                         }
 
                         // Answered anywhere, in a room or not: the app pings to keep a
@@ -540,9 +578,11 @@ fun Application.gameServer(
                         ClientMessage.Ping -> send(Protocol.encode(ServerMessage.Pong))
 
                         // Friends: who is around, who a code belongs to, and invitations.
-                        is ClientMessage.WhoIsOnline -> trySend(
-                            ServerMessage.Online(message.playerIds.take(200).filter { registry.online.containsKey(it) }),
-                        )
+                        is ClientMessage.WhoIsOnline -> {
+                            friendWatch.listed(me!!, message.playerIds)
+                            trySend(ServerMessage.Online(message.playerIds.take(200).filter { registry.online.containsKey(it) }))
+                        }
+                        is ClientMessage.SetNotify -> (pusher as? NotifyGate)?.set(me!!, message.prefs)
                         is ClientMessage.FindPlayer -> {
                             val found = registry.byShortCode(message.shortCode)
                             trySend(
@@ -653,6 +693,13 @@ fun Application.gameServer(
                         is ClientMessage.UseInvite -> launch { useInvite(message, me!!, records, registry) }
                         ClientMessage.FindMatch -> {
                             val config = admin.settings.app
+                            // The day's first is free; after it, the developer's price in dinars (0: free).
+                            if (!progress.payForMatch(me!!, config.economy)) {
+                                val wallet = records.wallet(me!!)
+                                trySend(ServerMessage.Wallet(wallet?.first ?: 0, wallet?.second.orEmpty(), "اللعب ويا ناس بـ ${config.economy.matchPrice} دينار، ودنانيرك ما تكفي. اتفرج إعلان واربح دنانير"))
+                                return@consumeEach
+                            }
+                            if (config.economy.matchPrice > 0) records.wallet(me!!)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
                             val level = Matchmaker.levelOf(registry.cups[me!!] ?: 0, config)
                             holder?.let { detach(it, me!!) }
                             val target = Matchmaker.openTable(registry, level)
@@ -665,8 +712,44 @@ fun Application.gameServer(
                             }
                             swapPhotos(target, me!!, photo)
                         }
-                        is ClientMessage.AppEvent -> appEventCampaign(message.name)?.let { (kind, campaign) ->
-                            records.adEvent(kind, campaign, me!!, platform.ifBlank { "android" }, me!!)
+                        is ClientMessage.AppEvent -> {
+                            appEventCampaign(message.name)?.let { (kind, campaign) ->
+                                records.adEvent(kind, campaign, me!!, platform.ifBlank { "android" }, me!!)
+                            }
+                            if (message.name == "invite_shared") launch {
+                                val economy = admin.settings.app.economy
+                                if (progress.did(me!!, name, avatar, economy, listOf(Deed(com.teera.core.MissionKind.INVITE)))) {
+                                    tellProgress(progress, registry, records, me!!, economy)
+                                }
+                            }
+                        }
+                        ClientMessage.AskProgress -> launch {
+                            trySend(ServerMessage.Progress(progress.view(me!!, admin.settings.app.economy), progress.takeNote(me!!)))
+                        }
+                        is ClientMessage.ClaimMission -> launch {
+                            val economy = admin.settings.app.economy
+                            val got = progress.claimMission(me!!, message.id.take(20), economy)
+                            tellProgress(progress, registry, records, me!!, economy, wallet = true, note = got?.let { "أخذت $it دينار 🪙" }.orEmpty())
+                        }
+                        ClientMessage.ClaimChest -> launch {
+                            val economy = admin.settings.app.economy
+                            val got = progress.claimChest(me!!, economy)
+                            tellProgress(progress, registry, records, me!!, economy, wallet = true, note = got?.let { "انفتح الصندوق! $it دينار 🎁" }.orEmpty())
+                        }
+                        ClientMessage.BuyFreeze -> launch {
+                            val economy = admin.settings.app.economy
+                            val ok = progress.buyFreeze(me!!, economy)
+                            tellProgress(progress, registry, records, me!!, economy, wallet = true, note = if (ok) "اشتريت تجميد ❄️ يحفظ سلسلتك يوم" else "ما تكدر هسه: دنانيرك ما تكفي أو عندك الحد")
+                        }
+                        is ClientMessage.ClaimStep -> launch {
+                            val economy = admin.settings.app.economy
+                            val step = progress.claimStep(me!!, message.at, message.pass, economy)
+                            tellProgress(progress, registry, records, me!!, economy, wallet = true, note = step?.let { "وصلتك: ${it.text} 🎉" }.orEmpty())
+                        }
+                        ClientMessage.AdWatched -> launch {
+                            val economy = admin.settings.app.economy
+                            val got = progress.adWatched(me!!, economy)
+                            tellProgress(progress, registry, records, me!!, economy, wallet = true, note = if (got > 0) "أخذت $got دينار 🪙" else "خلصت إعلانات اليوم، ارجع باچر")
                         }
                         is ClientMessage.Purchased -> launch { purchased(message, me!!, records, purchaseCheck) }
 
@@ -767,6 +850,18 @@ fun Application.gameServer(
                                         sentAt = now,
                                     ),
                                 )
+                            }
+                            // The bots count for the day's missions and a few stars on the road (not the league).
+                            if (taken.isNotEmpty()) launch {
+                                val economy = admin.settings.app.economy
+                                val games = taken.sumOf { it.games.coerceIn(0, 30) }
+                                val wins = taken.filter { it.result == "won" }
+                                val deeds = listOfNotNull(
+                                    Deed(com.teera.core.MissionKind.BOTS, games).takeIf { games > 0 },
+                                    Deed(com.teera.core.MissionKind.BOT_WIN, wins.size).takeIf { wins.isNotEmpty() },
+                                )
+                                val stars = wins.sumOf { economy.starsBotWin[it.difficulty.uppercase()] ?: 1 }
+                                if (progress.did(me!!, name, avatar, economy, deeds, stars = stars)) tellProgress(progress, registry, records, me!!, economy)
                             }
                             // Even the ones refused: the phone has no reason to keep sending them.
                             trySend(ServerMessage.SoloSaved(message.games.take(SOLO_GAMES_AT_ONCE).map { it.startedAt }))
@@ -1038,6 +1133,8 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
         is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent,
+        ClientMessage.AskProgress, is ClientMessage.ClaimMission, ClientMessage.ClaimChest, ClientMessage.BuyFreeze,
+        is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
@@ -1062,6 +1159,9 @@ internal suspend fun publish(holder: RoomRegistry.Holder, output: Room.Output, r
             holder.humans = happening.seats.filter { !it.isBot }.map { it.playerId }
         }
         if (happening is Room.Happening.GameFinished && holder.humans.isNotEmpty()) holder.registry?.onGamePlayed?.invoke(holder.humans)
+        if (happening is Room.Happening.GameFinished || happening is Room.Happening.MatchFinished) {
+            holder.registry?.onHappening?.invoke(room.game?.seats.orEmpty(), happening)
+        }
         holder.matchId?.let { records.happened(it, room.code, happening) }
         if (happening is Room.Happening.MatchFinished) holder.onMatchFinished?.invoke(happening.losingTeam)
     }

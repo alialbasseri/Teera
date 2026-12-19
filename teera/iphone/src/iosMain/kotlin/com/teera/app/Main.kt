@@ -303,6 +303,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                         onBuy = viewModel::buy,
                         onAdAudio = { on -> sound?.adAudio(on) },
                     ),
+                    quests = viewModel.quests(state),
                     friendsOnline = state.friends.count { it.id in state.online },
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])
@@ -396,6 +397,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onBones = viewModel::chooseBones,
                     reminders = state.reminders,
                     onReminders = viewModel::setReminders,
+                    notify = state.notify,
+                    onNotify = viewModel::setNotify,
                     accountEmail = state.accountEmail,
                     accountBusy = state.accountBusy,
                     onSaveAccount = viewModel::saveAccount,

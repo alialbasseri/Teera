@@ -130,6 +130,9 @@ class RoomRegistry(
     @Volatile
     var onGamePlayed: (List<String>) -> Unit = {}
 
+    /** A game or match ended at a table, with the chairs as they were: for missions, stars and the league. */
+    var onHappening: (List<com.teera.core.Seat>, com.teera.core.Room.Happening) -> Unit = { _, _ -> }
+
     fun find(code: String): Holder? = rooms[code.trim().uppercase()]
 
     fun byRef(ref: String): Holder? = rooms.values.firstOrNull { it.ref == ref }

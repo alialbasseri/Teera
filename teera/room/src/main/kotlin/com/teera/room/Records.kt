@@ -19,7 +19,7 @@ interface Records {
      * The player opened the app today: their run of days and cups. Null if they already
      * came today, or there are no books to count in.
      */
-    suspend fun dailyVisit(playerId: String): com.teera.core.ServerMessage.Daily? = null
+    suspend fun dailyVisit(playerId: String, freezes: Int = 0): com.teera.core.ServerMessage.Daily? = null
 
     /** Keeps [playerId] under [email] with its password's [secret]; false if the email is somebody else's. */
     suspend fun saveAccount(email: String, playerId: String, secret: String): Boolean = false
@@ -125,8 +125,11 @@ interface Records {
     /** Adds dinars (a friend played, a pack bought); the new count, or null if it did not go. */
     suspend fun addDinars(playerId: String, dinars: Int): Int? = null
 
+    /** Takes [dinars] if there are that many, at once; the dinars left, or null if too few or no books. */
+    suspend fun spendDinars(playerId: String, dinars: Int): Int? = null
+
     /** Opens [item] for [price] dinars; the wallet after, or null if they have too few (or no books). */
-    suspend fun buyWithDinars(playerId: String, item: String, price: Int): Pair<Int, List<String>>? = null
+        suspend fun buyWithDinars(playerId: String, item: String, price: Int): Pair<Int, List<String>>? = null
 
     /** Whether the store's [token] was already counted, and counts it now if not. */
     suspend fun firstUseOfPurchase(token: String, playerId: String, product: String): Boolean = false
@@ -171,6 +174,11 @@ interface Records {
 
     /** One match, game by game; null when there is no such match or no books. */
     suspend fun matchDetail(matchId: String): com.teera.core.MatchDetail? = null
+
+    /** A kept piece of JSON by key: a player's progress ("p:ID"), a league week ("league:2026-W51"). */
+    suspend fun loadBlob(key: String): String? = null
+
+    fun saveBlob(key: String, value: String) {}
 
     companion object {
         val NONE = object : Records {}

@@ -37,6 +37,9 @@ fun main() {
             LoggerFactory.getLogger("Main").warn("the Firebase key could not be used: {}", e.message)
             null
         }
+    }?.let { fcm ->
+        // Every notification passes the player's own choices first: kinds, hours, a day's cap.
+        com.teera.room.NotifyGate(fcm, records, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO))
     } ?: com.teera.room.Pusher.NONE
     LoggerFactory.getLogger("Main").info("notifications: {}", if (pusher === com.teera.room.Pusher.NONE) "off" else "on")
     // Every turn at the server's tables gets 30 seconds; then a bot plays it for them.

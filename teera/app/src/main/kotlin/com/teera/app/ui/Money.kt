@@ -139,38 +139,8 @@ internal fun InvitePage(money: Money, onBack: () -> Unit) {
     }
 }
 
-/**
- * The store: dinar packs and «بلا إعلانات», at the store's own prices. Shown only once the
- * developer switches the store on; until then the tab says «قريباً».
- */
 @Composable
-internal fun ShopPage(money: Money, onBack: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1A0C), Color(0xFF120A04)))).clickable(enabled = false) {}.testTag("shopPage")) {
-        Column(Modifier.fillMaxSize()) {
-            PageHead("المتجر", onBack)
-            Column(
-                Modifier.fillMaxWidth().weight(1f).padding(horizontal = 20.dp).padding(bottom = NAV_HEIGHT),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text("دنانيرك: ${money.dinars ?: 0} 🪙", color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                ShopRow("1,000 دينار", "تفتح بيها الثيمات والإطارات", money.prices[Products.DINARS_SMALL], "buy-small") { money.onBuy(Products.DINARS_SMALL) }
-                ShopRow("5,000 دينار", "الأوفر", money.prices[Products.DINARS_BIG], "buy-big") { money.onBuy(Products.DINARS_BIG) }
-                if (money.noAds) {
-                    Text("✓ اشتريت «بلا إعلانات»", color = Color(0xFF8FE3A0), fontSize = 15.sp)
-                } else {
-                    ShopRow("بلا إعلانات", "ماكو إعلانات بين الگيمات، للأبد", money.prices[Products.NO_ADS], "buy-noads") { money.onBuy(Products.NO_ADS) }
-                }
-                Text(
-                    "الشراء من خلال Google Play أو App Store. الدنانير توصلك بعد ما يتأكد السيرفر من الشراء.",
-                    color = Felt.Muted, fontSize = 12.sp,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShopRow(title: String, sub: String, price: String?, tag: String, onBuy: () -> Unit) {
+internal fun ShopRow(title: String, sub: String, price: String?, tag: String, onBuy: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     Row(
         Modifier.fillMaxWidth().height(78.dp).goldCard(shape).padding(horizontal = 14.dp),

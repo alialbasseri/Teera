@@ -99,7 +99,8 @@ class LocalGameClient(
             is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen, is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent, is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
             is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
             is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
-            is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount -> Room.Output.NOTHING
+            is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount, ClientMessage.AskProgress, is ClientMessage.ClaimMission,
+            ClientMessage.ClaimChest, ClientMessage.BuyFreeze, is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify -> Room.Output.NOTHING
         }
         publish(output)
     }

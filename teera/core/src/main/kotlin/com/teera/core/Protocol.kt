@@ -501,6 +501,34 @@ sealed interface ClientMessage {
     /** The day's page again, any time: the run of days as it stands, answered with [ServerMessage.Daily]. */
     @Serializable @SerialName("askDaily")
     data object AskDaily : ClientMessage
+
+    /** Missions, chest, league, road and pass as they stand, answered with [ServerMessage.Progress]. */
+    @Serializable @SerialName("askProgress")
+    data object AskProgress : ClientMessage
+
+    /** Takes a finished mission's dinars. */
+    @Serializable @SerialName("claimMission")
+    data class ClaimMission(val id: String) : ClientMessage
+
+    /** Opens the week's chest once enough missions are done. */
+    @Serializable @SerialName("claimChest")
+    data object ClaimChest : ClientMessage
+
+    /** Buys a freeze for the run of days with dinars. */
+    @Serializable @SerialName("buyFreeze")
+    data object BuyFreeze : ClientMessage
+
+    /** Takes a reached step on the road of stars ([pass] false) or the season's pass. */
+    @Serializable @SerialName("claimStep")
+    data class ClaimStep(val at: Int, val pass: Boolean = false) : ClientMessage
+
+    /** The player's choices for notifications: kinds, hours, a day's cap. */
+    @Serializable @SerialName("notifyPrefs")
+    data class SetNotify(val prefs: NotifyPrefs) : ClientMessage
+
+    /** A rewarded ad (Google's or the game's own) was watched to its end: the dinars for it. */
+    @Serializable @SerialName("adWatched")
+    data object AdWatched : ClientMessage
 }
 
 /** A player's short code: what friends type to add them. Six letters and digits of their id. */
@@ -722,7 +750,18 @@ sealed interface ServerMessage {
         val best: Int = 0,
         /** The players with the longest runs going now, for the day's page (Streaks). */
         val top: List<StreakRow> = emptyList(),
+        /** Dinars given for today's visit (0 when already taken or only looked at again). */
+        val dinars: Int = 0,
+        /** Freezes used up to keep the run over missed days, and the ones left. */
+        val froze: Int = 0,
+        val freezes: Int = 0,
+        /** Tomorrow's dinars, to come back for. */
+        val tomorrow: Int = 0,
     ) : ServerMessage
+
+    /** Where this player stands: missions, chest, freezes, league, road and pass; [note] said once. */
+    @Serializable @SerialName("progress")
+    data class Progress(val view: ProgressView, val note: String = "") : ServerMessage
 
     /**
      * The answer to [ClientMessage.SaveAccount] or [ClientMessage.SignIn]: whether it went,
@@ -949,10 +988,17 @@ data class AppConfig(
     val matchWaitSeconds: Int = 20,
     /** «العب ويا ناس» seats people of a like level (by cups) together; off: everyone together. */
     val matchByLevel: Boolean = false,
+    /** The day's dinars, missions, chest, freezes, league, road and pass. */
+    val economy: Economy = Economy(),
 ) {
-    fun unlockOf(item: String): String = unlock[item] ?: UnlockMode.AD
-    fun priceOf(item: String): Int = price[item] ?: 500
+    // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
+    // set to open with a single ad from the admin page instead.
+    fun unlockOf(item: String): String = unlock[item] ?: UnlockMode.DINAR
+    fun priceOf(item: String): Int = price[item] ?: DEFAULT_LOOK_PRICE
 }
+
+/** A look's price when the developer set none: about two and a half rewarded ads. */
+const val DEFAULT_LOOK_PRICE = 250
 
 /**
  * Google's own test ad units, which show sample ads and never pay (developers.google.com/admob):

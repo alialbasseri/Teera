@@ -15,8 +15,8 @@ android {
         // 26: the room server a phone runs to host on the Wi-Fi needs java.time and NIO.
         minSdk = 26
         targetSdk = 36
-        versionCode = 34
-        versionName = "3.0.0"
+        versionCode = 35
+        versionName = "3.0.1"
 
         // Ali's server on Render (see DEPLOY.md); -Pteera.server=... points a build elsewhere.
         // AdMob's app id is read from the manifest, so it cannot come from the server: Google's

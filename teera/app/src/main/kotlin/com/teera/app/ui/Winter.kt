@@ -355,11 +355,18 @@ internal fun StickerRow(onPick: (Emote) -> Unit) {
 // -- the theme picker ------------------------------------------------------------
 
 /**
- * From the palette button: every look side by side, sliding sideways. The classic is in
- * use; the others open with one ad each; a look still being made says «قريباً».
+ * From the palette button: every finished look side by side, sliding sideways. The classic
+ * is free; the others are bought with dinars (earned by a rewarded ad right here, missions
+ * and the day's visit), or open with one ad where the developer set that.
  */
 @Composable
-fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit, config: com.teera.core.AppConfig = com.teera.core.AppConfig()) {
+fun ThemePicker(
+    onPick: (Skin) -> Unit,
+    onClose: () -> Unit,
+    config: com.teera.core.AppConfig = com.teera.core.AppConfig(),
+    dinars: Int? = null,
+    onEarn: (() -> Unit)? = null,
+) {
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
@@ -385,7 +392,12 @@ fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit, config: com.teera.c
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Rounded.Close, contentDescription = "سكّر", tint = Felt.GoldLit, modifier = Modifier.size(18.dp)) }
                 }
-                Text("كل ثيم ينفتح بإعلان واحد أو بالدنانير", color = Color(0xFFBFA67A), fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 20.dp))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("الثيمات تنشترى بالدنانير · عندك ${dinars ?: 0} 🪙", color = Color(0xFFBFA67A), fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+                    if (onEarn != null) GoldSlab(Modifier.height(32.dp).testTag("themeEarn"), corner = 10.dp, onClick = onEarn) {
+                        Text("📺 اربح دنانير", color = Home3.GoldInk, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp))
+                    }
+                }
                 val list = rememberLazyListState()
                 LazyRow(
                     state = list,
@@ -393,7 +405,7 @@ fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit, config: com.teera.c
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("themes"),
                 ) {
-                    items(Skin.entries) { skin -> ThemeCard(skin, onPick, config) }
+                    items(Skin.entries.filter { it.ready }) { skin -> ThemeCard(skin, onPick, config) }
                 }
                 Row(
                     Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -401,7 +413,7 @@ fun ThemePicker(onPick: (Skin) -> Unit, onClose: () -> Unit, config: com.teera.c
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val first = list.firstVisibleItemIndex
-                    Skin.entries.indices.forEach { i ->
+                    Skin.entries.filter { it.ready }.indices.forEach { i ->
                         Box(Modifier.size(if (i == first) 18.dp else 5.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(if (i == first) Winter.Corner else Color(0xFF6B5333)))
                     }
                     Spacer(Modifier.width(6.dp))
@@ -440,9 +452,6 @@ private fun ThemeCard(skin: Skin, onPick: (Skin) -> Unit, config: com.teera.core
         when {
             using -> Box(Modifier.fillMaxWidth().height(34.dp).clip(shape).background(Color(0xFF1F7A3A)), contentAlignment = Alignment.Center) {
                 Text("✓ مستخدم", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            }
-            !skin.ready -> Box(Modifier.fillMaxWidth().height(34.dp).clip(shape).border(1.dp, Color(0xFF6B5333), shape), contentAlignment = Alignment.Center) {
-                Text("قريباً", color = Color(0xFFBFA67A), fontSize = 13.sp)
             }
             else -> GoldSlab(Modifier.fillMaxWidth().height(34.dp).testTag("use-${skin.name}"), corner = 12.dp, onClick = { onPick(skin) }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -633,5 +642,5 @@ private fun RoadStop(stop: RewardStop, number: Int, now: Boolean, modifier: Modi
 /** The banner's line on the home while the season is on: the count, and how far along. */
 fun seasonBanner(now: Long): String {
     val (d, h, _) = WinterSeason.countdown(now)
-    return if (now < WinterSeason.NEW_YEAR) "راس السنة بعد $d يوم و$h ساعة" else "الجوائز لحد 20 كانون الثاني"
+    return if (now < WinterSeason.NEW_YEAR) if (d > 0) "راس السنة بعد $d يوم" else "راس السنة بعد $h ساعة" else "الجوائز لحد 20 كانون الثاني"
 }

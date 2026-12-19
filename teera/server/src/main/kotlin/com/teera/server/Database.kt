@@ -560,6 +560,7 @@ class SqlRecords(
             run("UPDATE invites SET inviter = '' WHERE inviter = ?")
             run("UPDATE purchases SET player_id = '' WHERE player_id = ?")
             run("DELETE FROM players WHERE id = ?")
+            db.prepareStatement("DELETE FROM blobs WHERE k = ?").use { it.setString(1, "p:$playerId".take(80)); it.executeUpdate() }
             db.commit()
             true
         } catch (e: Exception) {
@@ -579,7 +580,7 @@ class SqlRecords(
 
     // In the writes' queue, after the playerSeen of the same hello: somebody new has a row
     // by then, so their first day counts (and the day's page shows) at once.
-    override suspend fun dailyVisit(playerId: String): com.teera.core.ServerMessage.Daily? = queued(null) { db ->
+    override suspend fun dailyVisit(playerId: String, freezes: Int): com.teera.core.ServerMessage.Daily? = queued(null) { db ->
         val today = dayOf(clock())
         val yesterday = java.time.LocalDate.parse(today).minusDays(1).toString()
         val row = db.prepareStatement("SELECT COALESCE(streak, 0), COALESCE(best_streak, 0), COALESCE(cups, 0), streak_day FROM players WHERE id = ?").use {
@@ -588,7 +589,10 @@ class SqlRecords(
         } ?: return@queued null
         val (numbers, lastDay) = row
         if (lastDay == today) return@queued null
-        val streak = if (lastDay == yesterday) numbers[0] + 1 else 1
+        // Days missed since the last visit, each kept by a freeze if there are enough of them.
+        val missed = lastDay?.let { runCatching { java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(it), java.time.LocalDate.parse(today)).toInt() - 1 }.getOrNull() } ?: -1
+        val froze = if (missed in 1..freezes && numbers[0] > 0) missed else 0
+        val streak = if (lastDay == yesterday || froze > 0) numbers[0] + 1 else 1
         // A cup for every full week running.
         val newCup = streak % DAYS_FOR_A_CUP == 0
         val cups = numbers[2] + if (newCup) 1 else 0
@@ -596,7 +600,7 @@ class SqlRecords(
             it.setInt(1, streak); it.setInt(2, maxOf(streak, numbers[1])); it.setInt(3, cups); it.setString(4, today); it.setString(5, playerId)
             it.executeUpdate()
         }
-        com.teera.core.ServerMessage.Daily(streak, cups, newCup, best = maxOf(streak, numbers[1]))
+        com.teera.core.ServerMessage.Daily(streak, cups, newCup, best = maxOf(streak, numbers[1]), froze = froze)
     }
 
     override suspend fun dailyNow(playerId: String): com.teera.core.ServerMessage.Daily? = read(null) { db ->
@@ -809,6 +813,26 @@ class SqlRecords(
         }
     }
 
+    override suspend fun loadBlob(key: String): String? = read(null) { db ->
+        db.prepareStatement("SELECT content FROM blobs WHERE k = ?").use {
+            it.setString(1, key.take(80))
+            it.executeQuery().use { row -> if (row.next()) row.getString(1) else null }
+        }
+    }
+
+    override fun saveBlob(key: String, value: String) = write("blob") { db ->
+        val updated = db.prepareStatement("UPDATE blobs SET content = ? WHERE k = ?").use {
+            it.setString(1, value); it.setString(2, key.take(80))
+            it.executeUpdate()
+        }
+        if (updated == 0) {
+            db.prepareStatement("INSERT INTO blobs (k, content) VALUES (?, ?)").use {
+                it.setString(1, key.take(80)); it.setString(2, value)
+                it.executeUpdate()
+            }
+        }
+    }
+
     override fun saveSetting(key: String, value: String) = write("setting") { db ->
         val updated = db.prepareStatement("UPDATE settings SET content = ? WHERE setting = ?").use {
             it.setString(1, value); it.setString(2, key)
@@ -946,6 +970,13 @@ class SqlRecords(
         val next = (have.toLong() + dinars).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
         keepWallet(db, playerId, next to opened)
         next
+    }
+
+    override suspend fun spendDinars(playerId: String, dinars: Int): Int? = queued(null) { db ->
+        val (have, opened) = walletIn(db, playerId)
+        if (dinars < 0 || have < dinars) return@queued null
+        keepWallet(db, playerId, have - dinars to opened)
+        have - dinars
     }
 
     override suspend fun buyWithDinars(playerId: String, item: String, price: Int): Pair<Int, List<String>>? = queued(null) { db ->
@@ -1667,6 +1698,11 @@ class SqlRecords(
                         inviter VARCHAR(64) NOT NULL,
                         at_ms BIGINT NOT NULL,
                         rewarded BOOLEAN NOT NULL)""",
+                )
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS blobs (
+                        k VARCHAR(80) PRIMARY KEY,
+                        content TEXT NOT NULL)""",
                 )
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS purchases (

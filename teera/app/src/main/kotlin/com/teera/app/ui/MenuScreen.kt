@@ -127,6 +127,8 @@ fun MenuScreen(
     onSkin: (com.teera.app.ui.theme.Skin) -> Unit = {},
     /** Dinars, the store and inviting friends (Money.kt). */
     money: Money = Money(),
+    /** Missions, chest, freezes, league, road and pass (Quests.kt). */
+    quests: Quests = Quests(),
 ) {
     var invitePage by remember { mutableStateOf(false) }
     var shopPage by remember { mutableStateOf(false) }
@@ -135,9 +137,9 @@ fun MenuScreen(
     var feedbackOpen by remember { mutableStateOf(false) }
     var pickingLevel by remember { mutableStateOf(false) }
     var themeOpen by remember { mutableStateOf(false) }
-    // The page over the home: the friends page, or a «قريباً» one for a tab not built yet.
+    // The page over the home: the friends page, or the tab chosen in the floating menu.
     var friendsPage by remember { mutableStateOf(false) }
-    var soon by remember { mutableStateOf<HomeTab?>(null) }
+    var tabPage by remember { mutableStateOf<HomeTab?>(null) }
     var eventPage by remember { mutableStateOf(false) }
     val winter = com.teera.app.ui.theme.Looks.winter
     val frame = frameFor(season)
@@ -145,7 +147,7 @@ fun MenuScreen(
 
     CafeTable {
         // A page over the home stands on the bare table, as in the mockups.
-        val onHome = !friendsPage && soon == null && !eventPage
+        val onHome = !friendsPage && tabPage == null && !eventPage && !shopPage
         // Winter: lights along the top, and snow falling behind everything that can be pressed.
         if (winter && onHome) {
             FallingSnow()
@@ -225,25 +227,23 @@ fun MenuScreen(
             )
         }
         if (invitePage) InvitePage(money, onBack = { invitePage = false; money.onAnswerSeen() })
-        if (shopPage) ShopPage(money, onBack = { shopPage = false })
-        soon?.let { tab -> ComingSoonPage(tab, onBack = { soon = null }) }
+        if (shopPage || tabPage == HomeTab.SHOP) StorePage(money, quests, onLooks = { themeOpen = true }, onBack = { shopPage = false; tabPage = null })
+        if (tabPage == HomeTab.QUESTS) QuestsPage(quests, dinars ?: money.dinars, onBack = { tabPage = null })
+        if (tabPage == HomeTab.LEAGUE) LeaguePage(quests, myId, onRanking = onRanking, onBack = { tabPage = null })
         if (eventPage) WinterEventPage(season, onBack = { eventPage = false }, onPlay = { eventPage = false; (onPlayPeople ?: onLive)() })
 
         PillNav(
-            active = soon ?: if (shopPage) HomeTab.SHOP else HomeTab.HOME,
+            active = tabPage ?: if (shopPage) HomeTab.SHOP else HomeTab.HOME,
             onTab = { tab ->
+                friendsPage = false; eventPage = false; shopPage = false; invitePage = false
                 when (tab) {
-                    HomeTab.HOME -> { soon = null; friendsPage = false; eventPage = false; shopPage = false; invitePage = false }
-                    // The store only once the developer switched it on; «قريباً» until then.
-                    HomeTab.SHOP -> if (money.config.purchasesOn) {
-                        friendsPage = false; eventPage = false; soon = null; shopPage = true
-                    } else { friendsPage = false; eventPage = false; soon = tab }
-                    HomeTab.LEAGUE -> onRanking()
-                    HomeTab.PROFILE -> onProfile()
-                    else -> { friendsPage = false; eventPage = false; shopPage = false; soon = tab }
+                    HomeTab.HOME -> tabPage = null
+                    HomeTab.PROFILE -> { tabPage = null; onProfile() }
+                    else -> tabPage = tab
                 }
             },
             modifier = Modifier.align(Alignment.BottomCenter),
+            badges = if (quests.ready > 0) mapOf(HomeTab.QUESTS to quests.ready) else emptyMap(),
         )
 
         money.walletNote?.let { WalletNote(it, money.onNoteSeen, Modifier.align(Alignment.BottomCenter).padding(bottom = NAV_HEIGHT + 8.dp)) }
@@ -252,7 +252,7 @@ fun MenuScreen(
         if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy, onLinkApple)
     }
 
-    if (themeOpen) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false }, config = money.config)
+    if (themeOpen) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false }, config = money.config, dinars = dinars ?: money.dinars, onEarn = quests.onEarn)
     // The game's own ad, watched to its end, opens a look when Google's is not to be had.
     if (money.houseUnlock != null) {
         androidx.compose.ui.window.Dialog(
@@ -263,6 +263,19 @@ fun MenuScreen(
                 onDone = { money.onHouseUnlockDone(true); themeOpen = false },
                 audio = money.onAdAudio,
                 onSkip = { money.onHouseUnlockDone(false) },
+            )
+        }
+    }
+    // The game's own ad, watched to its end, pays dinars when Google's is not to be had.
+    if (quests.earning) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { quests.onEarnDone(false) },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            AdOverlay(
+                onDone = { quests.onEarnDone(true) },
+                audio = money.onAdAudio,
+                onSkip = { quests.onEarnDone(false) },
             )
         }
     }

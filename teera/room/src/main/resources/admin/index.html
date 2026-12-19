@@ -412,6 +412,29 @@ textarea{min-height:90px;resize:vertical}
         <div class="setting"><div style="flex:1"><div class="t">هدية الدعوة (دينار)</div><div class="note">للي دعا، من يلعب صديقه أول لعبة.</div></div><input class="field" id="inviteReward" type="number" style="width:90px" dir="ltr"></div>
         <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveApp">احفظ</button></div>
       </div>
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 6px">الدنانير والمهام والدوري</h3>
+        <div class="note" style="margin-bottom:8px">كلشي هنا يوصل للاعبين بدون تحديث. الثيمات تنشترى بالدينار، والدينار من الإعلانات والمهام والدخول اليومي.</div>
+        <div class="setting"><div style="flex:1"><div class="t">دنانير الدخول اليومي</div><div class="note">لكل يوم بالسلسلة، مفصولة بفاريزة. الأخير يتكرر بعد آخر يوم.</div></div><input class="field" id="ecoDaily" type="text" style="width:220px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">إعلان المكافأة يعطي</div><div class="note">دينار لكل إعلان، وكم إعلان باليوم كحد أقصى.</div></div><input class="field" id="ecoAdDinars" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoAdsPerDay" type="number" style="width:70px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">سعر ثيم الشتاء (دينار)</div><div class="note">250 يعني تقريباً 2 إلى 3 إعلانات.</div></div><input class="field" id="ecoPriceWinter" type="number" style="width:90px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">التجميد</div><div class="note">سعره بالدينار، وأكثر عدد يكدر يشيله اللاعب.</div></div><input class="field" id="ecoFreezePrice" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoFreezeMax" type="number" style="width:70px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">المهام اليومية</div><div class="note">كم مهمة باليوم، والصندوق الأسبوعي: ينفتح بعد كم مهمة، وكم دينار بيه.</div></div><input class="field" id="ecoPerDay" type="number" style="width:60px" dir="ltr"> <input class="field" id="ecoChestNeeds" type="number" style="width:70px" dir="ltr"> <input class="field" id="ecoChestDinars" type="number" style="width:90px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">الفوز ويا ناس</div><div class="note">دينار لكل مباراة يربحها.</div></div><input class="field" id="ecoWin" type="number" style="width:90px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">الدوري الأسبوعي</div><div class="note">حجم المجموعة، كم يصعد، كم ينزل، وجوائز المراكز (فاريزة).</div></div><input class="field" id="ecoLeagueSize" type="number" style="width:60px" dir="ltr"> <input class="field" id="ecoLeagueUp" type="number" style="width:55px" dir="ltr"> <input class="field" id="ecoLeagueDown" type="number" style="width:55px" dir="ltr"> <input class="field" id="ecoPrizes" type="text" style="width:120px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">«العب ويا ناس»</div><div class="note">ثواني الانتظار قبل البوتات، وسعر اللعبة بعد أول وحدة مجانية باليوم (0 = مجاني دائماً).</div></div><input class="field" id="ecoWait" type="number" style="width:70px" dir="ltr"> <input class="field" id="ecoMatchPrice" type="number" style="width:80px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">التوزيع حسب المستوى</div><div class="note">طافي: الكل ويا الكل.</div></div><label class="switch"><input type="checkbox" id="ecoByLevel"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">اسم الموسم (الباس)</div><div class="note">تغيير الاسم يبدي موسم جديد من الصفر.</div></div><input class="field" id="ecoSeason" type="text" style="width:180px"></div>
+        <div class="t" style="margin-top:10px">المهام (JSON)</div>
+        <div class="note">id, kind (game / win / match / bots / botwin / taira / invite / watch / ad), target, reward, text</div>
+        <textarea id="ecoMissions" dir="ltr" style="min-height:140px;font-family:monospace;font-size:12px"></textarea>
+        <div class="t" style="margin-top:10px">طريق النجوم (JSON)</div>
+        <div class="note">at = النجوم، dinars، item (frame:gold أو sticker:tea)، text</div>
+        <textarea id="ecoRoad" dir="ltr" style="min-height:110px;font-family:monospace;font-size:12px"></textarea>
+        <div class="t" style="margin-top:10px">باس الموسم (JSON)</div>
+        <textarea id="ecoPass" dir="ltr" style="min-height:110px;font-family:monospace;font-size:12px"></textarea>
+        <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveEconomy">احفظ</button></div>
+      </div>
     </section>
   </main>
 </div>
@@ -1039,8 +1062,9 @@ textarea{min-height:90px;resize:vertical}
     $("adsOn").checked = !!a.adsOn;
     $("houseAdsOn").checked = a.houseAdsOn !== false;
     APP_FIELDS.forEach(function (f) { if (a[f]) $(f).value = a[f]; });
-    $("unlockWinter").value = (a.unlock && a.unlock.WINTER) || "ad";
-    $("priceWinter").value = (a.price && a.price.WINTER) || 500;
+    $("unlockWinter").value = (a.unlock && a.unlock.WINTER) || "dinar";
+    $("priceWinter").value = (a.price && a.price.WINTER) || 250;
+    if (!ecoDirty) drawEconomy(a);
     $("reviewEvery").value = a.reviewEvery == null ? 3 : a.reviewEvery;
     $("purchasesOn").checked = !!a.purchasesOn;
     $("forcePlay").checked = !!a.forcePlay;
@@ -1052,16 +1076,66 @@ textarea{min-height:90px;resize:vertical}
   });
   $("saveApp").addEventListener("click", function () {
     if ($("adsOn").checked && !confirm("إعلانات جوجل تشتغل عند كل اللاعبين. متأكد؟")) return;
-    var app = {
+    // Whatever this card does not show (the economy, matchmaking) stays as it was.
+    var app = Object.assign({}, lastApp || {}, {
       adsOn: $("adsOn").checked, houseAdsOn: $("houseAdsOn").checked,
-      unlock: { WINTER: $("unlockWinter").value }, price: { WINTER: Math.max(1, parseInt($("priceWinter").value, 10) || 500) },
+      unlock: { WINTER: $("unlockWinter").value }, price: Object.assign({}, (lastApp && lastApp.price) || {}, { WINTER: Math.max(1, parseInt($("priceWinter").value, 10) || 250) }),
       reviewEvery: Math.max(0, parseInt($("reviewEvery").value, 10) || 0),
       purchasesOn: $("purchasesOn").checked, forcePlay: $("forcePlay").checked,
       inviteReward: Math.max(0, parseInt($("inviteReward").value, 10) || 0)
-    };
+    });
     APP_FIELDS.forEach(function (f) { app[f] = $(f).value.trim(); });
     var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, app: app };
     api("/settings", body).then(function () { appDirty = false; toast("انحفظ، ووصل للتطبيقات المفتوحة"); });
+  });
+
+  // ---- dinars, missions, league, road, pass (AppConfig.economy) ----------------------
+  var ecoDirty = false;
+  function nums(text) { return String(text).split(/[,،\s]+/).filter(Boolean).map(function (n) { return Math.max(0, parseInt(n, 10) || 0); }); }
+  function drawEconomy(a) {
+    var e = a.economy || {};
+    $("ecoDaily").value = (e.dailyDinars || []).join(", ");
+    $("ecoAdDinars").value = e.adDinars; $("ecoAdsPerDay").value = e.adsPerDay;
+    $("ecoPriceWinter").value = (a.price && a.price.WINTER) || 250;
+    $("ecoFreezePrice").value = e.freezePrice; $("ecoFreezeMax").value = e.freezeMax;
+    $("ecoPerDay").value = e.missionsPerDay; $("ecoChestNeeds").value = e.chestNeeds; $("ecoChestDinars").value = e.chestDinars;
+    $("ecoWin").value = e.winDinars;
+    $("ecoLeagueSize").value = e.leagueSize; $("ecoLeagueUp").value = e.leagueUp; $("ecoLeagueDown").value = e.leagueDown;
+    $("ecoPrizes").value = (e.leaguePrizes || []).join(", ");
+    $("ecoWait").value = a.matchWaitSeconds; $("ecoMatchPrice").value = e.matchPrice || 0;
+    $("ecoByLevel").checked = !!a.matchByLevel;
+    $("ecoSeason").value = e.season || "";
+    $("ecoMissions").value = JSON.stringify(e.missions || [], null, 1);
+    $("ecoRoad").value = JSON.stringify(e.road || [], null, 1);
+    $("ecoPass").value = JSON.stringify(e.pass || [], null, 1);
+  }
+  ["ecoDaily", "ecoAdDinars", "ecoAdsPerDay", "ecoPriceWinter", "ecoFreezePrice", "ecoFreezeMax", "ecoPerDay", "ecoChestNeeds", "ecoChestDinars",
+   "ecoWin", "ecoLeagueSize", "ecoLeagueUp", "ecoLeagueDown", "ecoPrizes", "ecoWait", "ecoMatchPrice", "ecoByLevel", "ecoSeason",
+   "ecoMissions", "ecoRoad", "ecoPass"].forEach(function (id) {
+    $(id).addEventListener("input", function () { ecoDirty = true; });
+    $(id).addEventListener("change", function () { ecoDirty = true; });
+  });
+  $("saveEconomy").addEventListener("click", function () {
+    if (!lastApp) return toast("انتظر لحد ما تنزل الإعدادات");
+    var missions, road, pass;
+    try { missions = JSON.parse($("ecoMissions").value); road = JSON.parse($("ecoRoad").value); pass = JSON.parse($("ecoPass").value); }
+    catch (err) { return toast("بالـ JSON غلط: " + err.message); }
+    function n(id) { return Math.max(0, parseInt($(id).value, 10) || 0); }
+    var e = Object.assign({}, lastApp.economy || {}, {
+      dailyDinars: nums($("ecoDaily").value), adDinars: n("ecoAdDinars"), adsPerDay: n("ecoAdsPerDay"),
+      freezePrice: n("ecoFreezePrice"), freezeMax: n("ecoFreezeMax"),
+      missionsPerDay: n("ecoPerDay"), chestNeeds: n("ecoChestNeeds"), chestDinars: n("ecoChestDinars"), winDinars: n("ecoWin"),
+      leagueSize: n("ecoLeagueSize"), leagueUp: n("ecoLeagueUp"), leagueDown: n("ecoLeagueDown"), leaguePrizes: nums($("ecoPrizes").value),
+      matchPrice: n("ecoMatchPrice"), season: $("ecoSeason").value.trim() || (lastApp.economy || {}).season,
+      missions: missions, road: road, pass: pass
+    });
+    var app = Object.assign({}, lastApp, {
+      economy: e, matchWaitSeconds: n("ecoWait") || 20, matchByLevel: $("ecoByLevel").checked,
+      unlock: Object.assign({}, lastApp.unlock || {}, { WINTER: "dinar" }),
+      price: Object.assign({}, lastApp.price || {}, { WINTER: Math.max(1, n("ecoPriceWinter") || 250) })
+    });
+    var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, app: app };
+    api("/settings", body).then(function () { ecoDirty = false; lastApp = app; toast("انحفظ، ووصل للتطبيقات المفتوحة"); });
   });
 
   // ---- start ---------------------------------------------------------------------

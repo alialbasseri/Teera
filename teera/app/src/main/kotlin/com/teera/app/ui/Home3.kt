@@ -155,14 +155,23 @@ internal fun ChunkTile(
                 .background(Home3.chunk)
                 .border(1.5.dp, Home3.Edge, shape)
                 .clickable(onClick = onClick)
-                .testTag(tag),
+                .testTag(tag)
+                // Clear of the gold edge on every side, whatever the phone's text size.
+                .padding(horizontal = 8.dp, vertical = 9.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            GoldDisc(icon, if (height < 84.dp) 34.dp else 42.dp)
+            // What fits inside: the disc shrinks before the words go, the line under last.
+            val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val inner = height - 18.dp
+            val words = (16.dp * scale)
+            val subLine = (13.dp * scale) + 3.dp
+            val showSub = sub.isNotEmpty() && inner - words - subLine - 6.dp >= 30.dp
+            val disc = (inner - words - 6.dp - if (showSub) subLine else 0.dp).coerceIn(24.dp, 42.dp)
+            GoldDisc(icon, disc)
             Spacer(Modifier.height(6.dp))
             Text(title, color = Felt.Parchment, fontSize = 14.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (height >= 84.dp && sub.isNotEmpty()) Text(sub, color = Home3.Soft, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+            if (showSub) Text(sub, color = Home3.Soft, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         }
         if (badge != null) {
             Text(
@@ -548,40 +557,6 @@ internal fun PageHead(title: String, onBack: () -> Unit) {
     }
 }
 
-/** What a page not built yet shows: tidy, honest, and one tap back home. */
-@Composable
-internal fun ComingSoonPage(tab: HomeTab, onBack: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color(0xB8120A04))) {
-        Column(Modifier.fillMaxSize()) {
-            PageHead(tab.label, onBack)
-            Column(
-                Modifier.fillMaxWidth().weight(1f).padding(horizontal = 32.dp).padding(bottom = NAV_HEIGHT),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                GoldDisc(iconOf(tab), 84.dp)
-                Spacer(Modifier.height(18.dp))
-                Text("قريباً", color = Felt.Brass, style = MaterialTheme.typography.displaySmall)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    when (tab) {
-                        HomeTab.QUESTS -> "مهام كل يوم، تخلصها وتاخذ دنانير وجوائز"
-                        HomeTab.SHOP -> "إطارات وطاولات وثيمات تشتريها بالدنانير"
-                        else -> "دا نشتغل عليها"
-                    },
-                    color = Home3.Cream,
-                    fontSize = 15.sp,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(22.dp))
-                GoldSlab(Modifier.width(200.dp).height(52.dp), onClick = onBack) {
-                    Text("ارجع للرئيسية", color = Home3.GoldInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
-}
-
 /** One of this player's people, for the friends page's row of cards. */
 data class FriendCard(val id: String, val name: String, val online: Boolean, val avatar: @Composable (Dp) -> Unit)
 
@@ -770,40 +745,6 @@ private fun FriendTile(friend: FriendCard, onOpen: () -> Unit) {
     }
 }
 
-/** The theme picker from the palette button: themes as cards in a row (design/3.0 ThemePicker). */
-@Composable
-internal fun ThemeSheet(onClose: () -> Unit) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
-        Column(
-            Modifier.fillMaxWidth().goldCard(RoundedCornerShape(22.dp)).padding(18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text("الثيم", color = Felt.Brass, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ThemeCard("الكلاسيكي", "مختار", Brush.verticalGradient(listOf(Color(0xFF55371F), Color(0xFF1E1309))), chosen = true, Modifier.weight(1f))
-                ThemeCard("الشتاء", "قريباً", Brush.verticalGradient(listOf(Color(0xFF2B5DA8), Color(0xFF0E2140))), chosen = false, Modifier.weight(1f))
-                ThemeCard("رمضان", "قريباً", Brush.verticalGradient(listOf(Color(0xFF1A6B3C), Color(0xFF07301C))), chosen = false, Modifier.weight(1f))
-            }
-            Text("لون الطاولة والحجار تغيّره من البروفايل", color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
-            GoldSlab(Modifier.fillMaxWidth().height(48.dp), onClick = onClose) { Text("تمام", color = Home3.GoldInk, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
-        }
-    }
-}
-
-@Composable
-private fun ThemeCard(name: String, state: String, look: Brush, chosen: Boolean, modifier: Modifier) {
-    val shape = RoundedCornerShape(14.dp)
-    Column(
-        modifier.height(120.dp).clip(shape).background(look).border(if (chosen) 2.dp else 1.dp, if (chosen) Home3.GoldTop else Home3.GoldDeep, shape).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Bottom,
-    ) {
-        Text(name, color = Felt.Parchment, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        Text(state, color = if (chosen) Home3.GoldTop else Home3.Cream, fontSize = 11.sp)
-    }
-}
-
 /** The home's three ways to play, the profile and the rest, sized to fit any height without scrolling. */
 @Composable
 internal fun Home3Body(
@@ -817,6 +758,11 @@ internal fun Home3Body(
     // design/3.0: medallion 160, logo 66sp, then fixed blocks; small screens shrink the top first.
     val tall = maxHeight >= 780.dp
     val roomy = maxHeight >= 680.dp
+    // A phone set to big text (Realme's default is a step up) keeps the home's sizes, near enough.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.15f)),
+    ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             val room = this.maxHeight
@@ -840,6 +786,7 @@ internal fun Home3Body(
         footer(!tall)
         // Room for the floating menu.
         Spacer(Modifier.height(NAV_HEIGHT - 8.dp))
+    }
     }
 }
 

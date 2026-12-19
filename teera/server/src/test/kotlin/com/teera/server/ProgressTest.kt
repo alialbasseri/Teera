@@ -1,0 +1,156 @@
+package com.teera.server
+
+import com.teera.core.Economy
+import com.teera.core.MissionDef
+import com.teera.core.MissionKind
+import com.teera.core.RewardStep
+import com.teera.room.Deed
+import com.teera.room.GameClock
+import com.teera.room.ProgressBook
+import com.teera.room.ProgressRules
+import com.teera.room.dailyDinars
+import java.util.UUID
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.h2.jdbcx.JdbcDataSource
+
+/** Missions, the chest, freezes, ads' dinars, the road, the pass and the weekly league. */
+class ProgressTest {
+    // Thursday 17 Dec 2026, noon in Baghdad.
+    private var now = 1_797_498_000_000L
+    private val day = 24L * 3600 * 1000
+
+    private fun books(): SqlRecords {
+        val source = JdbcDataSource().apply { setURL("jdbc:h2:mem:${UUID.randomUUID()};MODE=PostgreSQL;DB_CLOSE_DELAY=-1") }
+        return SqlRecords(source, clock = { now })
+    }
+
+    private val economy = Economy(
+        missions = listOf(
+            MissionDef("g3", MissionKind.GAME, 3, 40, "العب 3"),
+            MissionDef("w1", MissionKind.WIN, 1, 60, "اربح"),
+            MissionDef("b3", MissionKind.BOTS, 3, 30, "بوتات"),
+        ),
+        chestNeeds = 2, chestDinars = 400,
+        road = listOf(RewardStep(20, dinars = 100, text = "100"), RewardStep(50, item = "frame:copper", text = "إطار")),
+        adsPerDay = 2, adDinars = 100,
+    )
+
+    @Test
+    fun `missions are counted, claimed once, and open the chest`() = runBlocking {
+        val books = books()
+        val book = ProgressBook(books) { now }
+        val start = book.view("ali", economy)
+        assertEquals(setOf("g3", "w1", "b3"), start.missions.map { it.id }.toSet())
+        assertNull(book.claimMission("ali", "g3", economy), "not done yet")
+        book.did("ali", "Ali", "", economy, listOf(Deed(MissionKind.GAME, 5)))
+        assertEquals(3, book.view("ali", economy).missions.first { it.id == "g3" }.count, "never past the target")
+        assertEquals(40, book.claimMission("ali", "g3", economy))
+        assertNull(book.claimMission("ali", "g3", economy), "once")
+        assertNull(book.claimChest("ali", economy), "one mission is not enough")
+        book.did("ali", "Ali", "", economy, listOf(Deed(MissionKind.WIN)))
+        assertEquals(60, book.claimMission("ali", "w1", economy))
+        assertEquals(400, book.claimChest("ali", economy))
+        assertNull(book.claimChest("ali", economy))
+        books.flush()
+        assertEquals(500, books.wallet("ali")?.first)
+        // The next day the missions start again; the week's count stays.
+        now += day
+        val next = book.view("ali", economy)
+        assertTrue(next.missions.all { it.count == 0 && !it.claimed })
+        assertEquals(2, next.weekDone)
+    }
+
+    @Test
+    fun `progress is kept in the books across a restart`() = runBlocking {
+        val books = books()
+        ProgressBook(books) { now }.did("ali", "Ali", "", economy, listOf(Deed(MissionKind.BOTS, 2)), stars = 7)
+        books.flush()
+        val again = ProgressBook(books) { now }.view("ali", economy)
+        assertEquals(2, again.missions.first { it.id == "b3" }.count)
+        assertEquals(7, again.stars)
+    }
+
+    @Test
+    fun `ads pay a few times a day, freezes cost dinars and keep a run`() = runBlocking {
+        val books = books()
+        val book = ProgressBook(books) { now }
+        assertEquals(100, book.adWatched("ali", economy))
+        assertEquals(100, book.adWatched("ali", economy))
+        assertEquals(0, book.adWatched("ali", economy), "the day's cap")
+        books.flush()
+        assertTrue(book.buyFreeze("ali", economy.copy(freezePrice = 150)))
+        assertFalse(book.buyFreeze("ali", economy.copy(freezePrice = 150)), "too few dinars left")
+        books.flush()
+        assertEquals(50, books.wallet("ali")?.first)
+        now += day
+        assertEquals(100, book.adWatched("ali", economy), "a new day, new ads")
+
+        // The run: two days, one missed, the freeze keeps it going.
+        books.playerSeen("ali", "Ali", "")
+        books.flush()
+        assertEquals(1, books.dailyVisit("ali")?.streak)
+        now += day
+        assertEquals(2, books.dailyVisit("ali")?.streak)
+        now += 2 * day
+        val kept = books.dailyVisit("ali", freezes = 1)
+        assertEquals(3, kept?.streak)
+        assertEquals(1, kept?.froze)
+        now += 3 * day
+        assertEquals(1, books.dailyVisit("ali", freezes = 1)?.streak, "two days missed, one freeze: gone")
+    }
+
+    @Test
+    fun `the road gives each step once it is reached`() = runBlocking {
+        val books = books()
+        val book = ProgressBook(books) { now }
+        assertNull(book.claimStep("ali", 20, false, economy))
+        book.did("ali", "Ali", "", economy, emptyList(), stars = 55)
+        assertEquals(100, book.claimStep("ali", 20, false, economy)?.dinars)
+        assertNull(book.claimStep("ali", 20, false, economy))
+        assertEquals("frame:copper", book.claimStep("ali", 50, false, economy)?.item)
+        books.flush()
+        assertEquals(100 to listOf("frame:copper"), books.wallet("ali"))
+    }
+
+    @Test
+    fun `the league puts players in groups and settles the week`() = runBlocking {
+        val books = books()
+        val e = economy.copy(leagueSize = 3, leagueUp = 1, leagueDown = 1, leaguePrizes = listOf(300))
+        val book = ProgressBook(books) { now }
+        for ((i, id) in listOf("a", "b", "c", "d").withIndex()) book.did(id, id, "", e, emptyList(), xp = 10 * (i + 1))
+        val a = book.view("a", e).league
+        assertEquals(3, a.rows.size, "a group of three")
+        assertEquals(3, a.rank)
+        assertEquals("c", a.rows.first().playerId)
+        assertEquals(1, book.view("d", e).league.rows.size, "the fourth starts a new group")
+        // Next week: the first goes up with the prize, the others stay.
+        now += 7 * day
+        val c = book.view("c", e).league
+        assertEquals(1, c.tier)
+        assertTrue(c.note.contains("فضة"))
+        assertEquals("", book.view("c", e).league.note.let { book.takeNote("c"); book.view("c", e).league.note })
+        assertEquals(0, book.view("a", e).league.tier)
+        books.flush()
+        assertEquals(300, books.wallet("c")?.first)
+    }
+
+    @Test
+    fun `days, weeks and the day's dinars`() {
+        assertEquals("2026-12-17", GameClock.day(now))
+        // Saturday starts the week in Iraq: Friday and Saturday fall in different weeks.
+        assertNotEquals(GameClock.week(now + day), GameClock.week(now + 2 * day))
+        assertEquals(GameClock.week(now + 2 * day), GameClock.week(now + 8 * day))
+        assertEquals(now + 2 * day - 12 * 3600_000L, GameClock.weekEnds(now))
+        assertEquals(20, dailyDinars(1, Economy()))
+        assertEquals(100, dailyDinars(7, Economy()))
+        assertEquals(100, dailyDinars(40, Economy()))
+        assertEquals(ProgressRules.pick("ali", "2026-12-17", Economy()), ProgressRules.pick("ali", "2026-12-17", Economy()))
+        assertEquals(3, ProgressRules.pick("ali", "2026-12-17", Economy()).size)
+    }
+}

@@ -59,6 +59,32 @@ object AppSettings {
         reviewEvery = c.reviewEvery.coerceIn(0, 50),
         inviteReward = c.inviteReward.coerceIn(0, 10_000),
         matchWaitSeconds = c.matchWaitSeconds.coerceIn(5, 300),
+        economy = cleanEconomy(c.economy),
+    )
+
+    private fun money(n: Int) = n.coerceIn(0, 100_000)
+
+    /** The admin page's numbers for missions, league, road and pass, kept within sense. */
+    fun cleanEconomy(e: com.teera.core.Economy): com.teera.core.Economy = e.copy(
+        dailyDinars = e.dailyDinars.take(31).map(::money),
+        missions = e.missions.filter { it.id.isNotBlank() && it.target > 0 }.distinctBy { it.id }.take(60)
+            .map { it.copy(id = it.id.take(20), target = it.target.coerceIn(1, 1000), reward = money(it.reward), text = it.text.take(60)) },
+        missionsPerDay = e.missionsPerDay.coerceIn(1, 6),
+        chestNeeds = e.chestNeeds.coerceIn(1, 42),
+        chestDinars = money(e.chestDinars),
+        freezePrice = e.freezePrice.coerceIn(1, 100_000),
+        freezeMax = e.freezeMax.coerceIn(0, 10),
+        adDinars = money(e.adDinars),
+        adsPerDay = e.adsPerDay.coerceIn(0, 50),
+        winDinars = money(e.winDinars),
+        leagueSize = e.leagueSize.coerceIn(5, 100),
+        leagueUp = e.leagueUp.coerceIn(0, 20),
+        leagueDown = e.leagueDown.coerceIn(0, 20),
+        leaguePrizes = e.leaguePrizes.take(10).map(::money),
+        road = e.road.filter { it.at > 0 }.distinctBy { it.at }.sortedBy { it.at }.take(60).map { it.copy(dinars = money(it.dinars), item = it.item.take(30), text = it.text.take(40)) },
+        pass = e.pass.filter { it.at > 0 }.distinctBy { it.at }.sortedBy { it.at }.take(60).map { it.copy(dinars = money(it.dinars), item = it.item.take(30), text = it.text.take(40)) },
+        season = e.season.take(30),
+        matchPrice = money(e.matchPrice),
     )
 }
 

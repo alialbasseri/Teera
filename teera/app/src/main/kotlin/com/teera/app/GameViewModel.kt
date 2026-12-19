@@ -115,6 +115,12 @@ data class UiState(
     val inviteAnswer: ServerMessage.InviteAnswer? = null,
     /** The game's own ad plays to open this look, because no AdMob ad was to be had. */
     val houseUnlock: com.teera.app.ui.theme.Skin? = null,
+    /** The game's own ad plays to earn dinars, because no AdMob ad was to be had. */
+    val houseEarn: Boolean = false,
+    /** The player's choices for notifications: kinds, hours, a day's cap (kept on the phone and the server). */
+    val notify: com.teera.core.NotifyPrefs = com.teera.core.NotifyPrefs(),
+    /** Missions, chest, freezes, league, road and pass, as the server last said; null until it does. */
+    val progress: com.teera.core.ProgressView? = null,
     /** «بلا إعلانات» was bought: no ads between games. */
     val noAds: Boolean = false,
     /** The store's prices, by product, once it said them. */
@@ -844,7 +850,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.Daily -> _state.update { it.copy(daily = message, streak = message.streak) }
             // The answer to the games against the bots comes on the presence line (onPresence).
-            is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer -> Unit
+            is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer, is ServerMessage.Progress -> Unit
 
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
@@ -935,6 +941,19 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         _state.update { it.copy(update = null) }
     }
 
+    fun setNotify(choice: com.teera.core.NotifyPrefs) {
+        prefs.edit().putString(KEY_NOTIFY, com.teera.core.Protocol.json.encodeToString(com.teera.core.NotifyPrefs.serializer(), choice)).apply()
+        _state.update { it.copy(notify = choice) }
+        presence?.send(ClientMessage.SetNotify(choice))
+        // The evening reminders follow their switch here too.
+        val remind = choice.allows(com.teera.core.NotifyKind.REMINDER)
+        if (remind != _state.value.reminders) setReminders(remind)
+    }
+
+    private fun loadNotify(): com.teera.core.NotifyPrefs = prefs.getString(KEY_NOTIFY, null)?.let {
+        runCatching { com.teera.core.Protocol.json.decodeFromString(com.teera.core.NotifyPrefs.serializer(), it) }.getOrNull()
+    } ?: com.teera.core.NotifyPrefs(off = if (prefs.getBoolean(KEY_REMINDERS, true)) emptySet() else setOf(com.teera.core.NotifyKind.REMINDER))
+
     fun setReminders(on: Boolean) {
         prefs.edit().putBoolean(KEY_REMINDERS, on).apply()
         _state.update { it.copy(reminders = on) }
@@ -959,6 +978,49 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         if (config.adsOn && ads.showRewarded(config, onReward = { openSkin(skin) }, onDone = {})) return
         _state.update { it.copy(houseUnlock = skin) }
     }
+
+    /** Sends what the missions page asks for, on whichever line is open. */
+    private fun ask(message: ClientMessage) {
+        presence?.send(message) ?: client?.send(message) ?: _state.update { it.copy(walletNote = "تحتاج إنترنت") }
+    }
+
+    fun askProgress() { presence?.send(ClientMessage.AskProgress) }
+    fun claimMission(id: String) = ask(ClientMessage.ClaimMission(id))
+    fun claimChest() = ask(ClientMessage.ClaimChest)
+    fun buyFreeze() = ask(ClientMessage.BuyFreeze)
+    fun claimStep(at: Int, pass: Boolean) = ask(ClientMessage.ClaimStep(at, pass))
+
+    /**
+     * Watch a rewarded ad for dinars: Google's when ads are on and one is ready, else the game's
+     * own, watched to its end. The server pays, a few times a day at most.
+     */
+    fun earnWithAd() {
+        val config = _state.value.config
+        if (_state.value.progress?.adsLeft == 0) {
+            _state.update { it.copy(walletNote = "خلصت إعلانات اليوم، ارجع باچر") }
+            return
+        }
+        if (config.adsOn && ads.showRewarded(config, onReward = { ask(ClientMessage.AdWatched) }, onDone = {})) return
+        _state.update { it.copy(houseEarn = true) }
+    }
+
+    fun houseEarnDone(watched: Boolean) {
+        _state.update { it.copy(houseEarn = false) }
+        if (watched) ask(ClientMessage.AdWatched)
+    }
+
+    /** What the missions, league and store pages need, the same on every platform. */
+    fun quests(state: UiState): com.teera.app.ui.Quests = com.teera.app.ui.Quests(
+        view = state.progress,
+        earning = state.houseEarn,
+        onClaim = ::claimMission,
+        onChest = ::claimChest,
+        onFreeze = ::buyFreeze,
+        onStep = ::claimStep,
+        onEarn = ::earnWithAd,
+        onEarnDone = ::houseEarnDone,
+        onOpen = ::askProgress,
+    )
 
     /** The game's own ad that opened a look ended: watched to the end opens it. */
     fun houseUnlockDone(watched: Boolean) {
@@ -1050,6 +1112,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 }
             }
             is ServerMessage.InviteAnswer -> _state.update { it.copy(inviteAnswer = message) }
+            is ServerMessage.Progress -> _state.update {
+                val say = message.note.ifEmpty { message.view.league.note }
+                it.copy(progress = message.view, walletNote = say.ifEmpty { null } ?: it.walletNote)
+            }
             else -> return false
         }
         return true
@@ -1263,7 +1329,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private var onlinePoll: Job? = null
 
     init {
-        _state.update { it.copy(friends = loadFriends(), blocked = loadBlocked(), reminders = prefs.getBoolean(KEY_REMINDERS, true)) }
+        _state.update { it.copy(friends = loadFriends(), blocked = loadBlocked(), reminders = prefs.getBoolean(KEY_REMINDERS, true), notify = loadNotify()) }
         // The felt and bones this phone picked.
         runCatching { com.teera.app.ui.theme.Looks.felt = com.teera.app.ui.theme.FeltStyle.valueOf(prefs.getString(KEY_FELT, null) ?: "GREEN") }
         runCatching { com.teera.app.ui.theme.Looks.bones = com.teera.app.ui.theme.BoneStyle.valueOf(prefs.getString(KEY_BONES, null) ?: "IVORY") }
@@ -1313,6 +1379,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         pushToken { token -> presence?.send(ClientMessage.PushToken(token)) }
         // The server keeps this player's choice about reminders; say it on every connection.
         link.send(ClientMessage.Reminders(_state.value.reminders))
+        link.send(ClientMessage.SetNotify(_state.value.notify))
         // Back from the browser with the connection made afresh: wait on the sign-in again.
         browserKey?.let { link.send(ClientMessage.SignInWith("browser", it)) }
         if (_state.value.offline && client != null) link.send(ClientMessage.PlayingSolo(true, keeps = true))
@@ -1790,6 +1857,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_TUTORIAL_SEEN = "tutorialSeen"
         const val KEY_BLOCKED = "blocked"
         const val KEY_REMINDERS = "reminders"
+        const val KEY_NOTIFY = "notifyPrefs"
         const val KEY_TOURNAMENTS = "tournaments"
         const val KEY_FELT = "feltStyle"
         const val KEY_BONES = "boneStyle"

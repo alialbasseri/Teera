@@ -584,6 +584,17 @@ class Room(
         if (state.phase != Phase.MATCH_OVER) return Output.NOTHING
         if (seatOf(playerId) == null && !watchers.containsKey(playerId)) return Output.NOTHING
         members.values.removeAll { !it.connected }
+        // A table the server filled: whoever took a bot's (or a gone player's) chair keeps
+        // it for the next match, as a player, rather than going back to watching.
+        if (matchmade) {
+            for ((seat, id) in standIns.entries.sortedBy { it.key }) {
+                val w = watchers[id] ?: continue
+                if (members.values.any { it.seat == seat }) continue
+                watchers.remove(id)
+                members[id] = Member(id, w.name, seat, avatar = w.avatar)
+                bots.remove(seat)
+            }
+        }
         members.values.forEach { it.ready = false }
         if (members[hostId] == null) hostId = members.keys.firstOrNull() ?: watchers.keys.firstOrNull() ?: hostId
         standIns.clear()

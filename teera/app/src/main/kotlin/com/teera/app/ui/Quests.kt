@@ -1,0 +1,372 @@
+package com.teera.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.teera.core.LEAGUE_TIERS
+import com.teera.core.MissionView
+import com.teera.core.ProgressView
+import com.teera.core.StepView
+import com.teera.app.ui.theme.Felt
+
+/*
+ * المهام والدوري والمتجر (points 3, 11, 12): the day's three missions, the week's chest, a
+ * rewarded ad for dinars, freezes for the run of days, the road of stars and the season's
+ * pass; the weekly league in its group; and the store's things bought with dinars. Nothing
+ * scrolls up and down: what does not fit goes on the next page sideways.
+ */
+
+/** What these pages need from the game, the same on every platform (GameViewModel.quests). */
+data class Quests(
+    val view: ProgressView? = null,
+    /** The game's own ad is playing to earn dinars. */
+    val earning: Boolean = false,
+    val onClaim: (String) -> Unit = {},
+    val onChest: () -> Unit = {},
+    val onFreeze: () -> Unit = {},
+    val onStep: (at: Int, pass: Boolean) -> Unit = { _, _ -> },
+    val onEarn: () -> Unit = {},
+    val onEarnDone: (Boolean) -> Unit = {},
+    /** A page opened: ask the server where things stand. */
+    val onOpen: () -> Unit = {},
+) {
+    /** Missions finished and not yet taken, for the badge on the tab. */
+    val ready: Int get() = view?.let { v -> v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0) } ?: 0
+}
+
+private val green = Color(0xFF5FD07A)
+private val pageBack = Brush.verticalGradient(listOf(Color(0xFF2A1A0C), Color(0xFF120A04)))
+
+/** The page under a tab: its head, its paged body, room left for the floating menu. */
+@Composable
+private fun TabPage(title: String, tag: String, onBack: () -> Unit, body: @Composable (Modifier) -> Unit) {
+    Box(Modifier.fillMaxSize().background(pageBack).clickable(enabled = false) {}.testTag(tag)) {
+        Column(Modifier.fillMaxSize()) {
+            PageHead(title, onBack)
+            body(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp).padding(bottom = NAV_HEIGHT + 4.dp))
+        }
+    }
+}
+
+@Composable
+private fun Waiting(modifier: Modifier) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Text("نجيب مهامك من السيرفر…", color = Felt.Muted, fontSize = 15.sp)
+    }
+}
+
+/** المهام: the day's missions, the chest, the ad for dinars, freezes, the road and the pass. */
+@Composable
+internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit) {
+    LaunchedEffect(Unit) { quests.onOpen() }
+    TabPage("المهام", "questsPage", onBack) { m ->
+        val v = quests.view ?: return@TabPage Waiting(m)
+        PagedColumn(
+            m,
+            gap = 10.dp,
+            blocks = buildList<@Composable () -> Unit> {
+                add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
+                v.missions.forEach { mission -> add { MissionCard(mission, quests.onClaim) } }
+                add { ChestCard(v, quests.onChest) }
+                add { EarnCard(v, dinars, quests.onEarn) }
+                add { FreezeCard(v, quests.onFreeze) }
+                add { Heading("طريق النجوم ⭐ ${v.stars}", "النجوم من الفوز ويا ناس وعلى البوتات") }
+                add { StepsRow(v.road, v.stars, "⭐", "road") { quests.onStep(it, false) } }
+                add {
+                    val days = ((v.seasonEnds - com.teera.app.nowMillis()) / 86_400_000L).coerceAtLeast(0)
+                    Heading("باس ${v.season} · ${v.seasonXp} نقطة", if (days > 0) "مجاني للكل · يخلص بعد $days يوم" else "خلص الموسم")
+                }
+                add { StepsRow(v.pass, v.seasonXp, "✦", "pass") { quests.onStep(it, true) } }
+            },
+        )
+    }
+}
+
+@Composable
+private fun Heading(title: String, sub: String) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(title, color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(sub, color = Felt.Muted, fontSize = 12.sp)
+    }
+}
+
+/** A bar of how far along: gold, green once full. */
+@Composable
+private fun Bar(count: Int, target: Int, modifier: Modifier = Modifier) {
+    val part = if (target <= 0) 1f else (count.toFloat() / target).coerceIn(0f, 1f)
+    Box(modifier.height(9.dp).clip(RoundedCornerShape(5.dp)).background(Color(0x55000000))) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(part).clip(RoundedCornerShape(5.dp)).background(if (part >= 1f) green else Home3.GoldMid))
+    }
+}
+
+@Composable
+private fun MissionCard(m: MissionView, onClaim: (String) -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.fillMaxWidth().height(72.dp).goldCard(shape).padding(horizontal = 14.dp).testTag("mission-${m.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(m.text, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Bar(m.count, m.target, Modifier.weight(1f))
+                Text("${m.count}/${m.target}", color = Home3.Cream, fontSize = 12.sp)
+            }
+        }
+        when {
+            m.claimed -> Text("✓", color = green, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
+            m.done -> GoldSlab(Modifier.width(84.dp).height(40.dp).testTag("claim-${m.id}"), corner = 12.dp, onClick = { onClaim(m.id) }) {
+                Text("خذ ${m.reward} 🪙", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+            else -> Text("${m.reward} 🪙", color = Home3.Cream, fontSize = 14.sp, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** A card with a mark on the side, words, and an action (or its state) at the end. */
+@Composable
+private fun ActionCard(mark: String, title: String, sub: String, tag: String, action: @Composable () -> Unit, extra: @Composable () -> Unit = {}) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 78.dp).goldCard(shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(mark, fontSize = 28.sp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, color = Felt.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            extra()
+        }
+        action()
+    }
+}
+
+@Composable
+private fun ActionButton(text: String, tag: String, onClick: () -> Unit) {
+    GoldSlab(Modifier.width(88.dp).height(42.dp).testTag(tag), corner = 12.dp, onClick = onClick) {
+        Text(text, color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun ActionState(text: String, color: Color = Home3.Cream) {
+    Text(text, color = color, fontSize = 13.sp, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center)
+}
+
+@Composable
+private fun ChestCard(v: ProgressView, onChest: () -> Unit) {
+    val ready = v.weekDone >= v.chestNeeds
+    ActionCard(
+        "🎁", "صندوق الأسبوع", "${v.chestNeeds} مهمة بالأسبوع = ${v.chestDinars} 🪙", "chest",
+        action = {
+            when {
+                v.chestClaimed -> ActionState("✓ انفتح", green)
+                ready -> ActionButton("افتحه", "chest-open", onChest)
+                else -> ActionState("${v.weekDone}/${v.chestNeeds}")
+            }
+        },
+        extra = { if (!v.chestClaimed) Bar(v.weekDone, v.chestNeeds, Modifier.fillMaxWidth()) },
+    )
+}
+
+@Composable
+internal fun EarnCard(v: ProgressView?, dinars: Int?, onEarn: () -> Unit) {
+    val left = v?.adsLeft ?: 1
+    ActionCard(
+        "📺", "إعلان = ${v?.adDinars ?: 100} 🪙", if (left > 0) "باقيلك $left اليوم · عندك ${dinars ?: 0} 🪙" else "خلصت إعلانات اليوم", "earn",
+        action = { if (left > 0) ActionButton("اتفرج", "earn-ad", onEarn) else ActionState("باچر") },
+    )
+}
+
+@Composable
+private fun FreezeCard(v: ProgressView, onFreeze: () -> Unit) {
+    ActionCard(
+        "❄️", "تجميد ${v.freezes}/${v.freezeMax}", "يحفظ سلسلتك إذا فاتك يوم", "freeze",
+        action = { if (v.freezes < v.freezeMax) ActionButton("${v.freezePrice} 🪙", "freeze-buy", onFreeze) else ActionState("مليان") },
+    )
+}
+
+/** A road of steps sideways (Clash-like): each reached step to take, the next to aim for. */
+@Composable
+private fun StepsRow(steps: List<StepView>, have: Int, mark: String, tag: String, onTake: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(tag),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        steps.forEach { step ->
+            val reached = have >= step.at
+            val shape = RoundedCornerShape(14.dp)
+            Column(
+                Modifier.width(104.dp).height(112.dp).goldCard(shape)
+                    .then(if (reached && !step.claimed) Modifier.border(2.dp, Home3.GoldMid, shape) else Modifier)
+                    .padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text("$mark ${step.at}", color = if (reached) Home3.GoldMid else Felt.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(step.text, color = Felt.Parchment, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                when {
+                    step.claimed -> Text("✓", color = green, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    reached -> GoldSlab(Modifier.fillMaxWidth().height(30.dp).testTag("$tag-${step.at}"), corner = 9.dp, onClick = { onTake(step.at) }) {
+                        Text("خذ", color = Home3.GoldInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    else -> Text("🔒 باقي ${step.at - have}", color = Felt.Muted, fontSize = 11.sp)
+                }
+            }
+        }
+    }
+}
+
+/** الدوري: this week's group, best first; the top go up, the bottom down, Saturday at midnight. */
+@Composable
+internal fun LeaguePage(quests: Quests, myId: String, onRanking: () -> Unit, onBack: () -> Unit) {
+    LaunchedEffect(Unit) { quests.onOpen() }
+    TabPage("الدوري", "leaguePage", onBack) { m ->
+        val v = quests.view ?: return@TabPage Waiting(m)
+        val league = v.league
+        Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val left = (league.endsAt - com.teera.app.nowMillis()).coerceAtLeast(0)
+            val days = left / 86_400_000L
+            val hours = (left / 3_600_000L) % 24
+            val shape = RoundedCornerShape(18.dp)
+            Row(
+                Modifier.fillMaxWidth().height(76.dp).goldCard(shape).padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TierMedal(league.tier, 50.dp)
+                Column(Modifier.weight(1f)) {
+                    Text("دوري ${LEAGUE_TIERS.getOrElse(league.tier) { "" }}", color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (league.rank > 0) "مركزك ${league.rank} · ${league.xp} نقطة" else "العب جيم ويا ناس وتدخل مجموعة",
+                        color = Home3.Cream, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    Text("يخلص بعد $days يوم و$hours ساعة", color = Felt.Muted, fontSize = 11.sp, maxLines = 1)
+                }
+                GoldSlab(Modifier.width(76.dp).height(40.dp).testTag("ranking"), corner = 12.dp, onClick = onRanking) {
+                    Text("الترتيب", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            if (league.rows.isEmpty()) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text(
+                        "كل أسبوع تلعب بمجموعة ${league.rows.size.coerceAtLeast(30)} لاعب.\nأول ${league.up} يصعدون، وآخر ${league.down} ينزلون.\nالنقاط من كل جيم ومهمة ومباراة تربحها.",
+                        color = Home3.Cream, fontSize = 14.sp, textAlign = TextAlign.Center,
+                    )
+                }
+            } else {
+                val size = league.rows.size
+                PagedList(league.rows.withIndex().toList(), 46.dp, Modifier.fillMaxWidth().weight(1f), gap = 6.dp) { (i, row) ->
+                    val rank = i + 1
+                    val zone = when {
+                        rank <= league.up && league.tier < LEAGUE_TIERS.size - 1 -> green
+                        size > league.up + league.down && rank > size - league.down && league.tier > 0 -> Color(0xFFE07A5F)
+                        else -> Color.Transparent
+                    }
+                    val me = row.playerId == myId
+                    Row(
+                        Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(12.dp))
+                            .background(if (me) Color(0x55EBC56E) else Color(0x33000000))
+                            .border(1.dp, if (zone == Color.Transparent) Color(0x22FFFFFF) else zone.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text("$rank", color = if (zone == Color.Transparent) Home3.Cream else zone, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(26.dp))
+                        Text(row.name.ifBlank { "لاعب" }, color = Felt.Parchment, fontSize = 15.sp, fontWeight = if (me) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${row.xp}", color = Home3.GoldMid, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A round medal in the tier's metal. */
+@Composable
+internal fun TierMedal(tier: Int, size: Dp) {
+    val metal = when (tier) {
+        0 -> listOf(Color(0xFFE3A56B), Color(0xFF8A4F24))
+        1 -> listOf(Color(0xFFF1F1F1), Color(0xFF8E9399))
+        2 -> listOf(Color(0xFFFFE9A6), Color(0xFFB8862E))
+        3 -> listOf(Color(0xFFFF8FA3), Color(0xFF9B1B36))
+        else -> listOf(Color(0xFFD7F6FF), Color(0xFF3AA0C8))
+    }
+    Box(
+        Modifier.size(size).clip(CircleShape).background(Brush.radialGradient(metal)).border(2.dp, Color(0x88000000), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { Text("${tier + 1}", color = Color(0xFF2E1C0C), fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold) }
+}
+
+/**
+ * المتجر: what dinars buy (the looks, freezes) and how to earn them, always open; the dinar
+ * packs and «بلا إعلانات» for real money only once the developer switches the store on.
+ */
+@Composable
+internal fun StorePage(money: Money, quests: Quests, onLooks: () -> Unit, onBack: () -> Unit) {
+    LaunchedEffect(Unit) { quests.onOpen() }
+    TabPage("المتجر", "shopPage", onBack) { m ->
+        val v = quests.view
+        PagedColumn(
+            m,
+            gap = 10.dp,
+            blocks = buildList<@Composable () -> Unit> {
+                add { Heading("دنانيرك: ${money.dinars ?: 0} 🪙", "تجمعها من الدخول اليومي والمهام والإعلانات والفوز") }
+                add { EarnCard(v, money.dinars, quests.onEarn) }
+                add {
+                    val winter = "WINTER"
+                    val owned = com.teera.app.ui.theme.Skin.entries.firstOrNull { it.name == winter }?.let { it in com.teera.app.ui.theme.Looks.opened } == true
+                    ActionCard(
+                        "⛄", "ثيم الشتاء", if (owned) "عندك، اختاره من «غيّر الثيم»" else "ثلج وأضوية وموسيقى", "shop-winter",
+                        action = { if (owned) ActionState("✓ عندك", green) else ActionButton("${money.config.priceOf(winter)} 🪙", "shop-winter-buy", onLooks) },
+                    )
+                }
+                if (v != null) add { FreezeCard(v, quests.onFreeze) }
+                if (money.config.purchasesOn) {
+                    add { Heading("بفلوس حقيقية", "من خلال Google Play أو App Store") }
+                    add { ShopRow("1,000 دينار", "تفتح بيها الثيمات والإطارات", money.prices[com.teera.core.Products.DINARS_SMALL], "buy-small") { money.onBuy(com.teera.core.Products.DINARS_SMALL) } }
+                    add { ShopRow("5,000 دينار", "الأوفر", money.prices[com.teera.core.Products.DINARS_BIG], "buy-big") { money.onBuy(com.teera.core.Products.DINARS_BIG) } }
+                    add {
+                        if (money.noAds) Text("✓ اشتريت «بلا إعلانات»", color = green, fontSize = 15.sp)
+                        else ShopRow("بلا إعلانات", "ماكو إعلانات بين الگيمات، للأبد", money.prices[com.teera.core.Products.NO_ADS], "buy-noads") { money.onBuy(com.teera.core.Products.NO_ADS) }
+                    }
+                }
+            },
+        )
+    }
+}

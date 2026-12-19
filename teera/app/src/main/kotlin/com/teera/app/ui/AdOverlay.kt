@@ -8,8 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -43,6 +47,9 @@ const val AD_EVERY_GAMES = 3
 
 /** How long before the ad may be skipped. */
 private const val SKIP_AFTER_MS = 5_000L
+
+/** The ad's pictures never came: it counts as seen after this long, rather than hold the player. */
+private const val NO_PICTURES_AFTER_MS = 15_000L
 
 /**
  * The ad between games: Messenger Silencer, a vertical video played as its frames (JPEGs at
@@ -78,9 +85,20 @@ fun AdOverlay(
     DisposableEffect(Unit) {
         onDispose { audio(false) }
     }
+    // The clock runs from the moment the ad is up, whether or not its pictures have come: a
+    // phone slow to read them (or without them) still gets its way on after the wait.
+    val opened = remember { com.teera.app.uptimeMillis() }
+    val framesNow by androidx.compose.runtime.rememberUpdatedState(frames)
+    LaunchedEffect(Unit) {
+        while (!ended) {
+            if (framesNow == null) elapsed = com.teera.app.uptimeMillis() - opened
+            if (framesNow == null && elapsed >= NO_PICTURES_AFTER_MS) { ended = true; break }
+            delay(250)
+        }
+    }
     LaunchedEffect(frames) {
         val all = frames ?: return@LaunchedEffect
-        if (all.frames.isEmpty()) { onDone(); return@LaunchedEffect }
+        if (all.frames.isEmpty()) { ended = true; return@LaunchedEffect }
         audio(true)
         onStep("seen")
         val start = com.teera.app.uptimeMillis()
@@ -98,22 +116,29 @@ fun AdOverlay(
         onStep("full")
     }
 
-    Box(
+    // Inside the system bars and the cut-out: on a phone drawn edge to edge (a Realme with its
+    // own buttons at the bottom) the buttons would otherwise sit under them, out of reach.
+    androidx.compose.foundation.layout.BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(Color(0xF2000000))
             // Taps on the dimmed table do nothing while the ad is up.
             .clickable(enabled = true, onClick = {})
+            .windowInsetsPadding(WindowInsets.safeDrawing)
             .testTag("ad"),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxHeight().padding(vertical = 12.dp)) {
+        // The picture takes what is left once the label and the buttons have their room, and
+        // keeps the video's shape: never wider than the screen, never pushing the buttons off.
+        val room = maxHeight - AD_CHROME
+        val videoHeight = minOf(room, maxWidth * 16f / 9f).coerceAtLeast(120.dp)
+        val left = ((SKIP_AFTER_MS - elapsed + 999) / 1000).coerceAtLeast(0)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("إعلان", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
             Box(
                 Modifier
-                    .weight(1f)
-                    .aspectRatio(9f / 16f)
-                    .padding(vertical = 6.dp)
+                    .height(videoHeight)
+                    .width(videoHeight * 9f / 16f)
                     .clip(RoundedCornerShape(14.dp))
                     .background(Color.Black)
                     .clickable { onStep("click"); openUri.openUri(AD_URL) },
@@ -122,9 +147,9 @@ fun AdOverlay(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 AdButton("نزّله هسه", lit = true, tag = "ad-open") { onStep("click"); openUri.openUri(AD_URL) }
-                val left = ((SKIP_AFTER_MS - elapsed + 999) / 1000).coerceAtLeast(0)
                 when {
                     onSkip != null && ended -> AdButton("خذ جائزتك", lit = true, tag = "ad-reward") { onDone() }
+                    onSkip != null && left > 0 -> AdButton("الجائزة بعد $left", lit = false, tag = "ad-wait") {}
                     onSkip != null -> AdButton("سكّر بدون الجائزة", lit = false, tag = "ad-skip") { onSkip() }
                     ended -> AdButton("كمّل", lit = false, tag = "ad-skip") { onDone() }
                     left > 0 -> AdButton("تخطّى بعد $left", lit = false, tag = "ad-wait") {}
@@ -132,8 +157,26 @@ fun AdOverlay(
                 }
             }
         }
+        // A way out in the corner once the wait is over, whatever happens to the video.
+        if (left == 0L || ended) {
+            Box(
+                Modifier
+                    .align(Alignment.TopStart)
+                    .padding(10.dp)
+                    .size(36.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Color(0xCC120B05))
+                    .border(1.dp, Felt.Brass.copy(alpha = 0.7f), androidx.compose.foundation.shape.CircleShape)
+                    .clickable { if (onSkip != null && !ended) onSkip() else onDone() }
+                    .testTag("ad-close"),
+                contentAlignment = Alignment.Center,
+            ) { Text("✕", color = Felt.Parchment, style = MaterialTheme.typography.titleMedium) }
+        }
     }
 }
+
+/** The label above the picture, the buttons below it and the gaps: what the picture leaves. */
+private val AD_CHROME = 96.dp
 
 /** Which of the game's own ads comes next between games. */
 private var houseAdTurn = 0

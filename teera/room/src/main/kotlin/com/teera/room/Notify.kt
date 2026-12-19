@@ -1,0 +1,166 @@
+package com.teera.room
+
+import com.teera.core.DayBlock
+import com.teera.core.Economy
+import com.teera.core.LEAGUE_TIERS
+import com.teera.core.NotifyKind
+import com.teera.core.NotifyPrefs
+import com.teera.core.Protocol
+import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/*
+ * Notifications the player has a say over (point 14): each kind can be switched off, nudges
+ * come only in the hours they chose and no more than so many a day; and the smart ones,
+ * about their own missions, run of days, league and the season.
+ */
+
+/** The kind a notification counts as, for the player's switches: a table's invite is an invitation. */
+internal fun switchOf(kind: String): String = if (kind == "room") NotifyKind.INVITE else kind
+
+/** The rules alone, so they can be tested without a clock or a phone. */
+object NotifyRules {
+    /** Whether a notification of [kind] may go now: switched on, and for a nudge, in hours and under the cap. */
+    fun mayGo(prefs: NotifyPrefs, kind: String, hour: Int, sentToday: Int): Boolean {
+        if (!prefs.allows(switchOf(kind))) return false
+        if (kind !in NotifyKind.NUDGES) return true
+        return DayBlock.of(hour) in prefs.blocks && sentToday < prefs.cap.coerceIn(0, 10)
+    }
+
+    fun clean(p: NotifyPrefs): NotifyPrefs = p.copy(
+        off = p.off.filter { o -> NotifyKind.CHOICES.any { it.first == o } }.toSet(),
+        blocks = p.blocks.filter { b -> DayBlock.ALL.any { it.first == b } }.toSet(),
+        cap = p.cap.coerceIn(0, 10),
+    )
+}
+
+/**
+ * Stands in front of the real sender: every notification passes the player's choices first.
+ * Choices are kept in memory and in the books ("n:ID"); a day's nudges are counted here.
+ */
+class NotifyGate(
+    private val inner: Pusher,
+    private val records: Records,
+    private val scope: CoroutineScope,
+    private val clock: () -> Long = System::currentTimeMillis,
+) : Pusher {
+    private val prefs = ConcurrentHashMap<String, NotifyPrefs>()
+    private val sent = ConcurrentHashMap<String, Pair<String, Int>>()
+
+    override fun remember(playerId: String, token: String) = inner.remember(playerId, token)
+
+    override fun canReach(playerId: String): Boolean = inner.canReach(playerId)
+
+    override fun notify(playerId: String, title: String, body: String, data: Map<String, String>) {
+        scope.launch {
+            val kind = data["kind"].orEmpty()
+            val now = clock()
+            val day = GameClock.day(now)
+            val hour = Instant.ofEpochMilli(now).atZone(GameClock.ZONE).hour
+            val today = sent[playerId]?.takeIf { it.first == day }?.second ?: 0
+            if (!NotifyRules.mayGo(prefsOf(playerId), kind, hour, today)) return@launch
+            if (kind in NotifyKind.NUDGES) sent[playerId] = day to today + 1
+            inner.notify(playerId, title, body, data)
+        }
+    }
+
+    suspend fun prefsOf(playerId: String): NotifyPrefs = prefs[playerId]
+        ?: (records.loadBlob("n:$playerId")?.let { runCatching { Protocol.json.decodeFromString(NotifyPrefs.serializer(), it) }.getOrNull() } ?: NotifyPrefs())
+            .also { prefs[playerId] = it }
+
+    fun set(playerId: String, choice: NotifyPrefs) {
+        val clean = NotifyRules.clean(choice)
+        prefs[playerId] = clean
+        records.saveBlob("n:$playerId", Protocol.json.encodeToString(NotifyPrefs.serializer(), clean))
+    }
+}
+
+/**
+ * The smart nudges, looked at every few minutes: missions left before the evening's end, a
+ * run of days about to break, a league place about to drop, the season about to end. Each
+ * kind once a day at most for a player, and only to players not in the app.
+ */
+class SmartNudges(
+    private val book: ProgressBook,
+    private val records: Records,
+    private val pusher: Pusher,
+    private val registry: RoomRegistry,
+    private val economy: () -> Economy,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    private val done = ConcurrentHashMap<String, String>()
+
+    /** One look: who is due which nudge now; the number sent. */
+    suspend fun round(): Int {
+        val now = clock()
+        val time = Instant.ofEpochMilli(now).atZone(GameClock.ZONE)
+        val hour = time.hour
+        val day = GameClock.day(now)
+        val yesterday = time.toLocalDate().minusDays(1).toString()
+        val e = economy()
+        var count = 0
+        for (id in records.pushable()) {
+            if (registry.online.containsKey(id)) continue
+            val seen = book.seenDay(id)
+            if (seen.isEmpty()) continue
+            val v = book.view(id, e)
+            fun once(type: String, title: String, body: String) {
+                val key = "$id|$type"
+                if (done[key] == day) return
+                done[key] = day
+                pusher.notify(id, title, body, mapOf("kind" to NotifyKind.MISSIONS, "nudge" to type))
+                count++
+            }
+            val unclaimed = v.missions.count { it.done && !it.claimed }
+            val claimed = v.missions.count { it.claimed }
+            val left = v.missions.count { !it.done }
+            when {
+                // Came today and left things half done: before the day ends.
+                seen == day && hour in 18..22 && unclaimed > 0 ->
+                    once("claim", "دنانيرك تنطرك 🪙", "خلصت ${if (unclaimed == 1) "مهمة" else "$unclaimed مهام"} وما أخذت جائزتها")
+                seen == day && hour in 18..22 && claimed > 0 && left > 0 ->
+                    once("rest", "باقيلك ${if (left == 1) "مهمة وحدة" else "$left مهام"}", "خلصتها اليوم وتقرب للصندوق 🎁")
+                // Came yesterday, not today: the run of days breaks at midnight.
+                seen == yesterday && hour in 19..22 -> {
+                    val streak = records.dailyNow(id)?.streak ?: 0
+                    if (streak >= 2) once("streak", "سلسلتك ($streak يوم) بخطر 🔥", if (v.freezes > 0) "عندك تجميد، بس لا تخليه يروح" else "ادخل قبل نص الليل حتى ما تنقطع")
+                }
+            }
+            // The league's last day: in the bottom places.
+            val league = v.league
+            val size = league.rows.size
+            if (league.rank > 0 && league.endsAt - now in 1..24 * 3600_000L && league.tier > 0 &&
+                size > league.up + league.down && league.rank > size - league.down && hour in 12..22
+            ) once("league", "راح تنزل من دوري ${LEAGUE_TIERS[league.tier]}", "مركزك ${league.rank}، جيمين ويا ناس يصعدوك")
+            // The season's last three days, for whoever came this week.
+            if (v.seasonEnds - now in 1..3 * 24 * 3600_000L && seen >= time.toLocalDate().minusDays(7).toString() && hour in 17..21) {
+                once("season", "موسم ${v.season} يخلص قريب ⏳", "خذ جوائز الباس قبل ما يخلص")
+            }
+        }
+        return count
+    }
+}
+
+/** Says to the people who have [playerId] among their friends, with the app closed, that they came. */
+class FriendWatch(private val pusher: Pusher, private val registry: RoomRegistry, private val clock: () -> Long = System::currentTimeMillis) {
+    /** Friend id -> the players who keep them as a friend (as their apps said). */
+    private val watchers = ConcurrentHashMap<String, MutableSet<String>>()
+    private val told = ConcurrentHashMap<String, String>()
+
+    fun listed(by: String, friends: List<String>) {
+        for (f in friends.take(200)) watchers.getOrPut(f) { ConcurrentHashMap.newKeySet() }.add(by)
+    }
+
+    fun arrived(playerId: String, name: String) {
+        val day = GameClock.day(clock())
+        for (w in watchers[playerId].orEmpty()) {
+            if (registry.online.containsKey(w)) continue
+            val key = "$w|$playerId"
+            if (told[key] == day) continue
+            told[key] = day
+            pusher.notify(w, "$name هسه أونلاين 🟢", "تعال العبوا سوا", mapOf("kind" to NotifyKind.FRIEND))
+        }
+    }
+}

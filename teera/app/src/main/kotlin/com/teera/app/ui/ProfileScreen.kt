@@ -25,6 +25,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +64,9 @@ fun ProfileScreen(
     onBones: (com.teera.app.ui.theme.BoneStyle) -> Unit = {},
     reminders: Boolean = true,
     onReminders: (Boolean) -> Unit = {},
+    /** Which notifications come, in which hours, how many a day. */
+    notify: com.teera.core.NotifyPrefs = com.teera.core.NotifyPrefs(),
+    onNotify: (com.teera.core.NotifyPrefs) -> Unit = {},
     /** The email this player is kept under, if any; saving it, or signing in to another. */
     accountEmail: String? = null,
     accountBusy: Boolean = false,
@@ -194,29 +199,25 @@ fun ProfileScreen(
                     Spacer(Modifier.height(14.dp))
                     },
                     {
-                    // The evening nudges, which this player can turn off.
+                    // Notifications: kinds, hours of the day and a day's cap, all the player's.
+                    var notifyOpen by remember { mutableStateOf(false) }
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
                             .border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                            .clickable { notifyOpen = true }
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .testTag("reminders"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("التذكيرات", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
-                            Text("«يلا نلعب» بعد العصر لنص الليل", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+                            Text("الإشعارات 🔔", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+                            Text(NotifySummary(notify), color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
                         }
-                        androidx.compose.material3.Switch(
-                            checked = reminders,
-                            onCheckedChange = onReminders,
-                            colors = androidx.compose.material3.SwitchDefaults.colors(
-                                checkedThumbColor = Felt.Ink, checkedTrackColor = Felt.Brass,
-                                uncheckedThumbColor = Felt.Muted, uncheckedTrackColor = Felt.Rail,
-                            ),
-                            modifier = Modifier.testTag("reminders"),
-                        )
+                        Text("اضبطها ‹", color = Felt.Brass, style = MaterialTheme.typography.labelLarge)
                     }
+                    if (notifyOpen) NotifyDialog(notify, onNotify, onClose = { notifyOpen = false })
                     },
                     {
                     Spacer(Modifier.height(14.dp))
