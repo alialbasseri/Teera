@@ -76,7 +76,7 @@ class EveryFrameTest {
     @Test
     fun `the table survives whole games, frame by frame`() {
         frames(500)
-        compose.onNodeWithText("العب ضد البوتات").performClick()
+        compose.onNodeWithTag("playBots").performClick()
         frames(300) // the level picker opens
         compose.onNodeWithTag("level-NORMAL").performClick()
 

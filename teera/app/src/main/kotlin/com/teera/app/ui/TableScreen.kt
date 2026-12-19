@@ -51,6 +51,10 @@ import androidx.compose.material.icons.rounded.VoiceOverOff
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.foundation.Image
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.MusicOff
@@ -91,6 +95,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -403,6 +408,7 @@ fun TableScreen(
             onRaiseAlert = onRaiseAlert?.takeIf { view.alertVote == null && !over }?.let { raise -> { askAlert = true } },
             onStandIn = onStandIn.takeIf { view.spectating && onChat != null && !over },
             avatar = { size -> avatarFor(view.yourSeat, size) },
+            onReport = onReport?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let { { picking = PeopleAction.REPORT } },
         )
 
     if (picking == PeopleAction.SWAP) {
@@ -695,15 +701,16 @@ private fun ScoreRail(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
             ScorePlate(view.teamName(view.yourTeam), "$us", if (us <= them) Felt.Playable else Felt.Behind, animated = us)
-            Spacer(Modifier.width(8.dp))
-            ScorePlate(view.teamName(1 - view.yourTeam), "$them", if (them < us) Felt.Playable else Felt.Behind, animated = them)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
+            // Between the two: the medallion with what the match is played to, and which game.
             if (view.rules.byGames) {
                 // Which game of how many: a locked game is played again, so it does not count.
-                ScorePlate("گيم ${minOf(view.gamesPlayed + 1, view.rules.games)}", "من ${view.rules.games}", Felt.Brass)
+                TargetMedallion("${view.rules.games}", "گيم ${minOf(view.gamesPlayed + 1, view.rules.games)}")
             } else {
-                ScorePlate("گيم ${view.gameNumber}", "لـ ${view.rules.target}", Felt.Brass)
+                TargetMedallion("${view.rules.target}", "گيم ${view.gameNumber}")
             }
+            Spacer(Modifier.width(6.dp))
+            ScorePlate(view.teamName(1 - view.yourTeam), "$them", if (them < us) Felt.Playable else Felt.Behind, animated = them)
             }
 
             Spacer(Modifier.weight(1f))
@@ -770,6 +777,34 @@ private fun ScoreRail(
             thickness = 1.dp,
             modifier = Modifier.align(Alignment.BottomStart),
         )
+    }
+}
+
+/** Lapis and gold, as the home's rosette: the score the match is played to, and a «گيم N» pill under it. */
+@Composable
+private fun TargetMedallion(target: String, game: String) {
+    Box(Modifier.size(width = 64.dp, height = 62.dp).testTag("target"), contentAlignment = Alignment.TopCenter) {
+        Box(
+            Modifier
+                .size(50.dp)
+                .shadow(4.dp, CircleShape)
+                .clip(CircleShape)
+                .background(Brush.radialGradient(listOf(Home3.LapisLit, Home3.Lapis)))
+                .border(2.dp, Home3.disc, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(target, color = Home3.GoldTop, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .clip(RoundedCornerShape(50))
+                .background(Home3.disc)
+                .border(1.dp, Home3.GoldDeep, RoundedCornerShape(50))
+                .padding(horizontal = 8.dp, vertical = 1.dp),
+        ) {
+            Text(game, color = Home3.GoldInk, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
     }
 }
 
@@ -1089,8 +1124,11 @@ private fun Hand(
     onStandIn: ((Int) -> Unit)? = null,
     /** The watched player's picture, for a watcher: they sit where this player's own chair would be. */
     avatar: (@Composable (Dp) -> Unit)? = null,
+    /** Reporting somebody at the table, from the tray (a watcher has it there too). */
+    onReport: (() -> Unit)? = null,
 ) {
-    var trayOpen by remember { mutableStateOf(false) }
+    // Which tray is up over the hand: the faces or the sounds; null for neither.
+    var trayOpen by remember { mutableStateOf<Boolean?>(null) }
     val standingIn = !view.spectating && view.seatInfo(view.yourSeat)?.standIn != null
     var chatOpen by remember { mutableStateOf(false) }
     // Lines that arrived while the chat was closed.
@@ -1148,25 +1186,47 @@ private fun Hand(
                         Spacer(Modifier.width(4.dp))
                     }
                 }
-                if (onRaiseAlert != null) {
-                    AlertButton(onRaiseAlert)
-                    Spacer(Modifier.width(4.dp))
+                if (onRaiseAlert != null) AlertButton(onRaiseAlert)
+            }
+            // The tray: one gold button each, always in the same places, so the thumb
+            // learns them. A watcher has the same, and can report from it too.
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp).testTag("tray"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (talk != null) {
+                    TrayButton(
+                        if (talk.micOn) Icons.Rounded.Mic else Icons.Rounded.MicOff,
+                        if (talk.micOn) "سد المايك" else "افتح المايك", "mic", lit = talk.micOn, ring = talk.micOn && talk.talking,
+                        onClick = talk.onMic,
+                    )
+                    TrayButton(
+                        if (talk.hearing) Icons.Rounded.RecordVoiceOver else Icons.Rounded.VoiceOverOff,
+                        if (talk.hearing) "اكتم أصواتهم" else "رجّع أصواتهم", "hearing", lit = talk.hearing,
+                        onClick = talk.onHearing,
+                    )
                 }
-                if (talk != null) MicButton(talk, size = 40.dp)
                 if (onChat != null) {
-                    Spacer(Modifier.width(4.dp))
-                    ChatButton(unread = (chat.size - seenChat).coerceAtLeast(0)) { chatOpen = true }
+                    TrayButton(
+                        Icons.AutoMirrored.Rounded.Chat, "الكتابة", "chat",
+                        badge = (chat.size - seenChat).coerceAtLeast(0),
+                    ) { chatOpen = true }
                 }
-                Spacer(Modifier.width(4.dp))
-                // One button for the sounds and the faces, so the row fits a narrow phone.
-                FacesButton(trayOpen) { trayOpen = !trayOpen }
+                TrayButton(null, "وجوه", "faces", lit = trayOpen == true, face = true) {
+                    trayOpen = if (trayOpen == true) null else true
+                }
+                TrayButton(Icons.Rounded.Campaign, "أصوات", "sounds", lit = trayOpen == false) {
+                    trayOpen = if (trayOpen == false) null else false
+                }
+                if (onReport != null) TrayButton(Icons.Rounded.Flag, "بلّغ", "report", onClick = onReport)
             }
             // The tray floats above the hand rather than pushing it down, so the bones stay
             // exactly where the thumb expects them.
-            if (trayOpen) {
+            if (trayOpen != null) {
                 androidx.compose.ui.window.Popup(
                     popupPositionProvider = AboveAnchor,
-                    onDismissRequest = { trayOpen = false },
+                    onDismissRequest = { trayOpen = null },
                 ) {
                     Box(
                         Modifier
@@ -1176,10 +1236,11 @@ private fun Hand(
                             .border(1.dp, Felt.Brass.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
                             .padding(vertical = 6.dp),
                     ) {
-                        ReactionsTray { emote ->
+                        val pick: (Emote) -> Unit = { emote ->
                             onEmote(emote)
-                            trayOpen = false
+                            trayOpen = null
                         }
+                        if (trayOpen == true) FacesTray(pick) else SoundTray(pick)
                     }
                 }
             }
@@ -1369,6 +1430,48 @@ internal fun SoundTray(onEmote: (Emote) -> Unit) {
             ) {
                 Text(emote.label(), color = Felt.Parchment, style = MaterialTheme.typography.labelLarge)
             }
+        }
+    }
+}
+
+/**
+ * One round gold button of the table's tray. Lit, it is solid gold; dark, a gold rim on
+ * walnut. A ring outside it (the voice going out) never moves what is around it.
+ */
+@Composable
+private fun TrayButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    label: String,
+    tag: String,
+    lit: Boolean = false,
+    ring: Boolean = false,
+    badge: Int = 0,
+    face: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
+        if (ring) SpeakingHalo(50.dp)
+        Box(
+            Modifier
+                .size(42.dp)
+                .clip(CircleShape)
+                .background(if (lit) Home3.disc else Brush.verticalGradient(listOf(Color(0xFF3A2414), Color(0xFF1E120A))))
+                .border(1.5.dp, if (lit) Home3.GoldDeep else Home3.Edge, CircleShape)
+                .clickable(onClick = onClick)
+                .testTag(tag),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (face) {
+                Image(com.teera.app.facePainter("face_joy"), contentDescription = label, modifier = Modifier.size(26.dp))
+            } else if (icon != null) {
+                Icon(icon, contentDescription = label, tint = if (lit) Home3.GoldInk else Home3.GoldMid, modifier = Modifier.size(22.dp))
+            }
+        }
+        if (badge > 0) {
+            Box(
+                Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(Felt.Danger),
+                contentAlignment = Alignment.Center,
+            ) { Text("${badge.coerceAtMost(9)}", color = Felt.Parchment, style = MaterialTheme.typography.labelSmall) }
         }
     }
 }

@@ -295,6 +295,13 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onLive = viewModel::showLive,
                     onRanking = viewModel::showRanking,
                     liveCount = state.liveGames.size,
+                    friends = state.friends.map { f ->
+                        com.teera.app.ui.FriendCard(f.id, f.name, f.id in state.online) { size ->
+                            com.teera.app.ui.Avatar(f.avatar, f.name, size, state.photos[f.id])
+                        }
+                    },
+                    streak = state.streak,
+                    title = state.record?.titles?.firstOrNull(),
                     friendsOnline = state.friends.count { it.id in state.online },
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])

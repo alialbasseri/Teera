@@ -1,0 +1,115 @@
+package com.teera.app
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Density
+import com.teera.app.ui.theme.TeeraTheme
+import com.teera.core.Phase
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.test.Test
+
+/**
+ * Pictures of the 3.0 screens at phone size (390 x 852, drawn at 2x), only when asked:
+ * gradlew :desktop:test --tests '*ScreensRender*' -Pteera.screens=D:/Teera/screens/3.0
+ * Also a small and a large screen, to see that nothing scrolls or overlaps.
+ */
+@OptIn(ExperimentalTestApi::class)
+class ScreensRender {
+    private val out = System.getProperty("teera.screens")?.takeIf { it.isNotBlank() }?.let { File(it).apply { mkdirs() } }
+
+    private fun DesktopComposeUiTest.pass(millis: Long) {
+        var left = millis
+        while (left > 0) { Thread.sleep(minOf(left, 50)); left -= 50; waitForIdle() }
+    }
+
+    private fun DesktopComposeUiTest.shot(name: String) {
+        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+    }
+
+    private fun render(tag: String, w: Int, h: Int, steps: DesktopComposeUiTest.(GameViewModel) -> Unit) {
+        val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-shots").toFile()))
+        javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+        runDesktopComposeUiTest(w * 2, h * 2) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(2f)) {
+                    TeeraTheme(dark = true) {
+                        androidx.compose.foundation.layout.Box(
+                            androidx.compose.ui.Modifier.fillMaxSize().testTag("screen"),
+                        ) { TeeraApp(sound = null, viewModel = model) }
+                    }
+                }
+            }
+            pass(600)
+            steps(model)
+        }
+        model.close()
+    }
+
+    @Test
+    fun screens() {
+        if (out == null) return
+        var botView: com.teera.core.PlayerView? = null
+        render("phone", 390, 852) { model ->
+            shot("home")
+            onNodeWithTag("playFriends").performClick(); pass(300)
+            shot("friends")
+            onNodeWithTag("back").performClick(); pass(200)
+            onNodeWithTag("tab:QUESTS").performClick(); pass(200)
+            shot("soon")
+            onNodeWithTag("tab:HOME").performClick(); pass(200)
+            onNodeWithTag("playBots").performClick(); pass(200)
+            onNodeWithTag("level-NORMAL").performClick()
+            repeat(80) {
+                val view = model.state.value.view
+                if (view != null && view.phase == Phase.IN_PLAY && view.board.size >= 3) return@repeat
+                pass(250)
+            }
+            pass(800)
+            shot("table")
+            botView = model.state.value.view
+        }
+        // A table of people (long names, someone talking, the tray in full), and the same
+        // table seen by a watcher: drawn straight from a view of the bots' game.
+        val base = botView ?: return
+        val long = listOf("عبدالرحمن الكبيسي البغدادي", "مصطفى", "أبو حيدر الحلاوي من الحلة", "زهراء")
+        val people = base.copy(
+            seats = base.seats.map { it.copy(name = long[it.seat], isBot = false, micOn = it.seat % 2 == 0) },
+            spectators = listOf(
+                com.teera.core.Seat(4, "w1", "سجاد"), com.teera.core.Seat(5, "w2", "نور"), com.teera.core.Seat(6, "w3", "كرار"),
+            ),
+        )
+        fun table(name: String, view: com.teera.core.PlayerView) = runDesktopComposeUiTest(390 * 2, 852 * 2) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(2f)) {
+                    TeeraTheme(dark = true) {
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().testTag("screen")) {
+                            com.teera.app.ui.TableScreen(
+                                view = view, onMove = {}, onNextGame = {}, onLeave = {},
+                                talk = com.teera.app.ui.Talk(micOn = true, talking = true, speaking = setOf((view.yourSeat + 2) % 4)),
+                                chat = emptyList(), onChat = {}, myId = "me",
+                                onReport = { _, _, _, _, _ -> },
+                            )
+                        }
+                    }
+                }
+            }
+            pass(1200)
+            shot(name)
+        }
+        table("table-people", people)
+        table("spectator", people.copy(spectating = true, hand = emptyList()))
+        render("small", 360, 640) { shot("home-small") }
+        render("large", 430, 932) { shot("home-large") }
+    }
+}
+

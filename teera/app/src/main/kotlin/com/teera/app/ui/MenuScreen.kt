@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -112,229 +113,112 @@ fun MenuScreen(
     onLinkEmail: () -> Unit = { onLinkAnswered(); onProfile() },
     /** Waiting on Google, Facebook or the server while signing in. */
     linkBusy: Boolean = false,
+    /** This player's people for the friends page's cards. */
+    friends: List<FriendCard> = emptyList(),
+    /** The strip's numbers; each left out while the game does not know it. */
+    streak: Int? = null,
+    dinars: Int? = null,
+    title: String? = null,
+    level: Int? = null,
+    /** «العب ويا ناس»: a table with people; the open tables until matchmaking is built. */
+    onPlayPeople: (() -> Unit)? = null,
 ) {
-    var code by remember { mutableStateOf("") }
     var wifiOpen by remember { mutableStateOf(false) }
     var changelogOpen by remember { mutableStateOf(false) }
     var feedbackOpen by remember { mutableStateOf(false) }
     var pickingLevel by remember { mutableStateOf(false) }
+    var themeOpen by remember { mutableStateOf(false) }
+    // The page over the home: the friends page, or a «قريباً» one for a tab not built yet.
+    var friendsPage by remember { mutableStateOf(false) }
+    var soon by remember { mutableStateOf<HomeTab?>(null) }
 
     CafeTable {
-        // The ranking sits in the corner, costing the menu no height.
-        Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(12.dp)
-                .size(46.dp)
-                .clip(CircleShape)
-                .background(Color(0xCC120B05))
-                .border(1.dp, Felt.Brass, CircleShape)
-                .clickable(onClick = onRanking)
-                .testTag("ranking"),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.material3.Icon(
-                androidx.compose.material.icons.Icons.Rounded.EmojiEvents,
-                contentDescription = "الترتيب",
-                tint = Felt.GoldLit,
-            )
-        }
-        // Under it, the run of days: the day's page again, any time.
-        if (onDaily != null) Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 12.dp, top = 66.dp)
-                .size(46.dp)
-                .clip(CircleShape)
-                .background(Color(0xCC120B05))
-                .border(1.dp, Felt.Brass, CircleShape)
-                .clickable(onClick = onDaily)
-                .testTag("daily"),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.material3.Icon(
-                androidx.compose.material.icons.Icons.Rounded.LocalFireDepartment,
-                contentDescription = "أيامي",
-                tint = Color(0xFFFF9F43),
-            )
-        }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            // Smaller phones get a smaller emblem rather than a scrolling menu.
-            val roomy = maxHeight > 720.dp
-            // One screen, fixed: nothing scrolls. The emblem takes whatever height is left
-            // over and shrinks to fit it, so a "back to your room" button or a small phone
-            // makes the emblem smaller rather than the menu move.
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-              BoxWithConstraints(
-                  Modifier.weight(1f).fillMaxWidth(),
-                  contentAlignment = Alignment.Center,
-              ) {
-                val room = maxHeight
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // The emblem is 140 high and the name about 80: shrink the emblem into
-                    // what is left, and leave it out when that would make it a crumb.
-                    val k = ((room - 84.dp) / 140.dp).coerceAtMost(1f)
-                    if (k >= 0.45f) {
-                        Box(Modifier.size(200.dp * k, 140.dp * k), contentAlignment = Alignment.Center) {
-                            Emblem(Modifier.wrapContentSize(unbounded = true).scale(k))
+        // A page over the home stands on the bare table, as in the mockups.
+        val onHome = !friendsPage && soon == null
+        if (onHome) BoxWithConstraints(Modifier.fillMaxSize()) {
+            val h = maxHeight
+            Home3Body(
+                maxHeight = h,
+                profile = { m ->
+                    ProfileStrip(playerName, title, level, streak, dinars, avatar, onProfile, m, onStreak = onDaily)
+                },
+                playPeople = { m ->
+                    GoldSlab(m.testTag("playPeople"), onClick = { (onPlayPeople ?: onLive)() }) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("العب ويا ناس", color = Home3.GoldInk, fontSize = 23.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            if (liveCount > 0) {
+                                Row(
+                                    Modifier.clip(RoundedCornerShape(10.dp)).background(Home3.GoldInk).padding(horizontal = 8.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Box(Modifier.size(7.dp).clip(CircleShape).background(Home3.Online))
+                                    Text("$liveCount طاولة", color = Color(0xFFF6DE9C), fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                }
+                            }
                         }
                     }
-                    // The name shrinks last, and only goes when there is truly no room for it.
-                    if (room >= 44.dp) {
-                        Text(
-                            "طيرة",
-                            color = Felt.Brass,
-                            fontSize = when {
-                                room >= 250.dp && roomy -> 62.sp
-                                room >= 90.dp -> 52.sp
-                                room >= 64.dp -> 38.sp
-                                else -> 28.sp
-                            },
-                            style = MaterialTheme.typography.displayLarge,
-                            maxLines = 1,
-                        )
-                    }
-                    if (roomy && room >= 300.dp) {
-                        Text("دومينا عراقية · أربعة · فريقين", color = Felt.Muted, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-              }
-              Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 12.dp)) {
-
-                // Who you are: your picture opens your profile.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .border(1.5.dp, Felt.Brass, CircleShape)
-                            .clickable(onClick = onProfile)
-                            .testTag("profile"),
-                        contentAlignment = Alignment.Center,
-                    ) { avatar(56.dp) }
-                    Spacer(Modifier.width(10.dp))
-                    OutlinedTextField(
-                        value = playerName,
-                        onValueChange = { onNameChange(it.take(16)) },
-                        label = { Text("اسمك") },
-                        singleLine = true,
-                        colors = brassField(),
-                        modifier = Modifier.weight(1f),
+                },
+                tiles = { m, tileHeight ->
+                    HomeTiles(m, tileHeight, friendsOnline, liveCount, onFriends = { friendsPage = true }, onBots = { pickingLevel = true }, onWatch = onLive)
+                },
+                banner = { m ->
+                    EventBanner("موسم الشتاء", "قريباً: جوائز وإطار الثلج", null, onClick = { soon = HomeTab.QUESTS }, modifier = m)
+                },
+                footer = { compact ->
+                    HomeFooter(
+                        buildList {
+                            add("القوانين" to onRules)
+                            add("شنو الجديد" to { changelogOpen = true })
+                            if (onFeedback != null) add("بلّغ أو اقترح" to { feedbackOpen = true })
+                        },
+                        compact,
                     )
-                }
-
-                Spacer(Modifier.height(14.dp))
-                GoldButton("العب ضد البوتات", { pickingLevel = true })
-                Spacer(Modifier.height(14.dp))
-
-                // Friends anywhere: the way the game is mostly played.
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF120B05).copy(alpha = 0.6f))
-                        .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                        .padding(14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text("العب ويا جماعتك", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(8.dp))
-                    // Back to your room and a new one share a row, so the way back costs
-                    // the menu no height.
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (lastRoom != null) {
-                            GoldButton("ارجع لـ $lastRoom", { onRejoin(lastRoom) }, Modifier.weight(1f))
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        BrassButton(
-                            when {
-                                connecting && waking -> "السيرفر يحمى…"
-                                connecting -> "يحاول يتصل…"
-                                else -> "افتح غرفة"
-                            },
-                            onHost,
-                            modifier = Modifier.weight(1f),
-                            enabled = !connecting && hasInternetServer,
-                        )
-                    }
-                    if (connecting && waking) {
-                        Text(
-                            "إذا محد لعب من فترة، السيرفر يگعد وياخذ تقريباً دقيقة حتى يحمى",
-                            color = Felt.Muted,
-                            style = MaterialTheme.typography.labelSmall,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
-                            value = code,
-                            onValueChange = { code = it.uppercase().filter(Char::isLetterOrDigit).take(4) },
-                            label = { Text("كود الغرفة") },
-                            singleLine = true,
-                            colors = brassField(),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.Characters,
-                                imeAction = ImeAction.Go,
-                            ),
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        BrassButton("ادخل", { onJoin(code) }, enabled = code.length == 4 && !connecting)
-                    }
-
-                }
-
-              }
-              Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                // The quieter doors.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    SmallLink(if (friendsOnline > 0) "جماعتي ($friendsOnline)" else "جماعتي", onFriends, tag = "friends")
-                    Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                    // Games being played that anyone may watch.
-                    SmallLink(if (liveCount > 0) "تفرّج ($liveCount)" else "تفرّج", onLive, tag = "live")
-                    Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                    SmallLink("القوانين", onRules)
-                    // A browser can neither host a table nor reach one on the Wi-Fi.
-                    if (com.teera.app.AppInfo.HAS_WIFI) {
-                        Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                        SmallLink(
-                            if (wifiTables.isEmpty()) "وايفاي" else "وايفاي (${wifiTables.size})",
-                            { wifiOpen = true },
-                            tag = "wifi",
-                        )
-                    }
-                }
-                Credits()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "نسخة ${com.teera.app.AppInfo.VERSION_NAME}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Felt.Muted,
-                    )
-                    Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                    SmallLink("شنو الجديد", { changelogOpen = true }, tag = "changelogLink")
-                    if (onFeedback != null) {
-                        Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                        SmallLink("بلّغ أو اقترح", { feedbackOpen = true }, tag = "feedbackLink")
-                    }
-                }
-              }
-            }
+                },
+            )
         }
+        // The trophy and the theme, in the corner (the right, in Arabic).
+        if (onHome) Column(Modifier.align(Alignment.TopStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CornerButton(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, "الترتيب والبطولات", "ranking", onRanking)
+            CornerButton(androidx.compose.material.icons.Icons.Rounded.Palette, "غيّر الثيم", "theme", { themeOpen = true })
+        }
+
+        if (friendsPage) {
+            FriendsPlayPage(
+                lastRoom = lastRoom,
+                connecting = connecting,
+                waking = waking,
+                hasInternetServer = hasInternetServer,
+                friends = friends,
+                onBack = { friendsPage = false },
+                onRejoin = onRejoin,
+                onHost = onHost,
+                // A browser can neither host a table nor reach one on the Wi-Fi.
+                onWifi = if (com.teera.app.AppInfo.HAS_WIFI) ({ wifiOpen = true }) else null,
+                onJoin = onJoin,
+                onManageFriends = onFriends,
+            )
+        }
+        soon?.let { tab -> ComingSoonPage(tab, onBack = { soon = null }) }
+
+        PillNav(
+            active = soon ?: HomeTab.HOME,
+            onTab = { tab ->
+                when (tab) {
+                    HomeTab.HOME -> { soon = null; friendsPage = false }
+                    HomeTab.LEAGUE -> onRanking()
+                    HomeTab.PROFILE -> onProfile()
+                    else -> { friendsPage = false; soon = tab }
+                }
+            },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+
         // The sign-in page, over everything, before the name, the day's page or the lesson.
         if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy, onLinkApple)
     }
 
+    if (themeOpen) ThemeSheet(onClose = { themeOpen = false })
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (askToLink) Unit

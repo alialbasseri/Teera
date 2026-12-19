@@ -96,7 +96,8 @@ fun SeatAtTable(
     }
 
     val face = @Composable {
-        Box(contentAlignment = Alignment.Center) {
+        // One fixed size whatever rings are showing, so a voice or a turn never nudges the seat.
+        Box(Modifier.size(FACE_BOX), contentAlignment = Alignment.Center) {
             if (speaking) SpeakingHalo(50.dp)
             // A clocked table shows the time running out round the picture; otherwise it breathes.
             if (acting && view.turnMillisLeft != null) TurnClock(view, 48.dp)
@@ -111,7 +112,11 @@ fun SeatAtTable(
         }
     }
     val label = @Composable { align: TextAlign ->
-        Column(horizontalAlignment = if (side == Side.TOP) Alignment.Start else Alignment.CenterHorizontally) {
+        // A fixed width: a long name is cut short with «…» rather than pushing the seat about.
+        Column(
+            Modifier.width(if (side == Side.TOP) TOP_NAME_WIDTH else SIDE_WIDTH),
+            horizontalAlignment = if (side == Side.TOP) Alignment.Start else Alignment.CenterHorizontally,
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // A person's microphone, on or off, by their name; bots have none.
                 if (info != null && !info.isBot) {
@@ -133,9 +138,11 @@ fun SeatAtTable(
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }
-            if (status.isNotEmpty()) {
-                Text(status, color = statusColour, style = MaterialTheme.typography.labelSmall, textAlign = align)
-            }
+            // The line is kept even when empty, so «دوره» coming and going moves nothing.
+            Text(
+                status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall, textAlign = align,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 
@@ -191,6 +198,12 @@ fun FaceUpTiles(tiles: List<com.teera.core.Domino>, lying: Boolean) {
         }
     }
 }
+
+/** The picture's place, rings and all. */
+private val FACE_BOX = 52.dp
+
+/** How much room the partner's name has across the table. */
+private val TOP_NAME_WIDTH = 116.dp
 
 /** How wide a seat on the side of the table is; the board fits between two of them. */
 val SIDE_WIDTH = 62.dp

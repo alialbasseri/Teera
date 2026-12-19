@@ -99,6 +99,8 @@ data class UiState(
     val adShowing: Boolean = false,
     /** Today's first visit: the run of days and the cups, shown once. */
     val daily: ServerMessage.Daily? = null,
+    /** The run of days the server last said, kept after the day's page is closed, for the home's strip. */
+    val streak: Int? = null,
     /** The email this player is kept under, if they saved an account. */
     val accountEmail: String? = null,
     /** Waiting on the server about the account. */
@@ -803,7 +805,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.CafeSound -> _reactions.tryEmit(com.teera.app.sound.Reaction(cafe = listOf(message.name)))
 
-            is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
+            is ServerMessage.Daily -> _state.update { it.copy(daily = message, streak = message.streak) }
             // The answer to the games against the bots comes on the presence line (onPresence).
             is ServerMessage.SoloSaved -> Unit
 
@@ -1130,7 +1132,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     private fun onPresence(message: ServerMessage) {
         when (message) {
-            is ServerMessage.Daily -> _state.update { it.copy(daily = message) }
+            is ServerMessage.Daily -> _state.update { it.copy(daily = message, streak = message.streak) }
             is ServerMessage.SoloSaved -> {
                 val kept = message.startedAt.toSet()
                 saveSoloQueue(soloQueue().filter { it.startedAt !in kept })
