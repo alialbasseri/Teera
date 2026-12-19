@@ -46,6 +46,7 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.EmojiEmotions
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.VoiceOverOff
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
@@ -133,6 +134,9 @@ data class SoundSettings(
     val onCafe: (Boolean) -> Unit = {},
     /** The ad's sound, on and off with it. */
     val onAd: (Boolean) -> Unit = {},
+    /** The faces' little sound as they land, apart from the stickers' sounds. */
+    val emojiOn: Boolean = true,
+    val onEmoji: ((Boolean) -> Unit)? = null,
 )
 
 /**
@@ -556,6 +560,9 @@ fun TableScreen(
         }
     }
 
+        // Winter: snow falling over the table, light enough to see the bones through; touches pass.
+        if (com.teera.app.ui.theme.Looks.winter) FallingSnow(flakes = 36, seed = 5, alpha = 0.6f)
+
         // Questions, votes and table talk sit over the top of the screen (the scores and
         // the partner's chair), solid, inside the screen: nothing covers the bones.
         Column(
@@ -748,6 +755,13 @@ private fun ScoreRail(
                         Icons.Rounded.LocalCafe,
                         sound.cafeOn,
                     ) { sound.onCafe(!sound.cafeOn) }
+                    sound.onEmoji?.let { set ->
+                        Entry(
+                            if (sound.emojiOn) "أصوات الإيموجي شغّالة" else "أصوات الإيموجي طافية",
+                            Icons.Rounded.EmojiEmotions,
+                            sound.emojiOn,
+                        ) { set(!sound.emojiOn) }
+                    }
                     if (talk != null) {
                         Entry(
                             if (talk.hearing) "أسمع جماعتي" else "جماعتي مكتومين",
@@ -869,7 +883,7 @@ private fun Emote.words(): String = when (this) {
 /** A soundboard press, popping up over whoever pressed it. */
 @Composable
 private fun EmoteBubble(shown: ShownEmote, modifier: Modifier = Modifier) {
-    if (shown.emote.isFace) {
+    if (shown.emote.isFace || shown.emote.isSticker) {
         FaceBurst(shown, modifier)
         return
     }
@@ -1240,7 +1254,13 @@ private fun Hand(
                             onEmote(emote)
                             trayOpen = null
                         }
-                        if (trayOpen == true) FacesTray(pick) else SoundTray(pick)
+                        if (trayOpen == true) {
+                            Column {
+                                FacesTray(pick)
+                                // Opened with the winter look: its stickers, under the faces.
+                                if (com.teera.app.ui.theme.Skin.WINTER in com.teera.app.ui.theme.Looks.opened) StickerRow(pick)
+                            }
+                        } else SoundTray(pick)
                     }
                 }
             }

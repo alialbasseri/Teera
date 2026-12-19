@@ -262,3 +262,7 @@ fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteA
         runCatching { FullScreen::class.java.getResourceAsStream("/ad/ad_frames.bin")?.use { it.readBytes() } }.getOrNull()
     }
 }.value
+
+/** Windows has no ask for less movement that Java can read; the pictures render still for tests. */
+@androidx.compose.runtime.Composable
+fun reducedMotion(): Boolean = System.getProperty("teera.stillMotion") == "true"

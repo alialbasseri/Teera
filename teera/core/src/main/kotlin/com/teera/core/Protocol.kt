@@ -518,9 +518,25 @@ enum class Emote {
     // and pass over them.
     FACE_JOY, FACE_ROFL, FACE_SMIRK, FACE_COOL, FACE_THINK, FACE_EYES,
     FACE_SCREAM, FACE_CRY, FACE_STEAM, FACE_CLAP, FACE_MUSCLE, FACE_FIRE,
+
+    // The winter stickers: a drawing over the seat with its own sound. Older phones pass over them.
+    /** «طيرة ثلج»: a snowball thrown. */
+    STK_SNOWBALL,
+    /** «چاي حار»: tea poured. */
+    STK_TEA,
+    /** «بردا!»: teeth chattering. */
+    STK_COLD,
+    /** «سنة حلوة»: fireworks. */
+    STK_FIREWORKS,
+    /** «رجل الثلج»: a laugh. */
+    STK_SNOWMAN,
+    /** «هدية»: a present opened. */
+    STK_GIFT,
     ;
 
     val isFace: Boolean get() = this in FACES
+
+    val isSticker: Boolean get() = this in STICKERS
 
     companion object {
         /** What the soundboard offers, in order. */
@@ -531,6 +547,9 @@ enum class Emote {
             FACE_JOY, FACE_ROFL, FACE_SMIRK, FACE_COOL, FACE_THINK, FACE_EYES,
             FACE_SCREAM, FACE_CRY, FACE_STEAM, FACE_CLAP, FACE_MUSCLE, FACE_FIRE,
         )
+
+        /** The winter stickers, in the order the tray shows them. */
+        val STICKERS = listOf(STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT)
     }
 }
 

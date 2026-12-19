@@ -119,5 +119,82 @@ class ScreensRender {
         render("small", 360, 640) { shot("home-small") }
         render("large", 430, 932) { shot("home-large") }
     }
-}
 
+    /** The winter look, into a folder of its own: ...\3.0\winter. */
+    @Test
+    fun winter() {
+        val base = out ?: return
+        val dir = File(base, "winter").apply { mkdirs() }
+        fun DesktopComposeUiTest.snap(name: String) {
+            ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
+        }
+        var botView: com.teera.core.PlayerView? = null
+        val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-winter").toFile()))
+        javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+        runDesktopComposeUiTest(390 * 2, 852 * 2) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(2f)) {
+                    TeeraTheme(dark = true) {
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().testTag("screen")) {
+                            TeeraApp(sound = null, viewModel = model)
+                        }
+                    }
+                }
+            }
+            pass(600)
+            onNodeWithTag("theme").performClick(); pass(400)
+            snap("theme-picker")
+            onNodeWithTag("use-WINTER").performClick(); pass(400)
+            snap("theme-picker-winter-on")
+            onNodeWithTag("themeClose").performClick(); pass(400)
+            snap("home")
+            onNodeWithTag("event").performClick(); pass(400)
+            snap("event")
+            onNodeWithTag("back").performClick(); pass(300)
+            onNodeWithTag("playBots").performClick(); pass(200)
+            onNodeWithTag("level-NORMAL").performClick()
+            repeat(80) {
+                val view = model.state.value.view
+                if (view != null && view.phase == Phase.IN_PLAY && view.board.size >= 3) return@repeat
+                pass(250)
+            }
+            pass(800)
+            snap("table-bots")
+            onNodeWithTag("faces").performClick(); pass(400)
+            snap("stickers-tray")
+            botView = model.state.value.view
+        }
+        val base0 = botView
+        if (base0 != null) {
+            val long = listOf("عبدالرحمن الكبيسي البغدادي", "مصطفى", "أبو حيدر الحلاوي من الحلة", "زهراء")
+            val people = base0.copy(
+                seats = base0.seats.map { it.copy(name = long[it.seat], isBot = false, micOn = it.seat % 2 == 0) },
+                spectators = listOf(com.teera.core.Seat(4, "w1", "سجاد"), com.teera.core.Seat(5, "w2", "نور")),
+            )
+            listOf("table" to people, "spectator" to people.copy(spectating = true, hand = emptyList())).forEach { (name, view) ->
+                runDesktopComposeUiTest(390 * 2, 852 * 2) {
+                    setContent {
+                        CompositionLocalProvider(LocalDensity provides Density(2f)) {
+                            TeeraTheme(dark = true) {
+                                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().testTag("screen")) {
+                                    com.teera.app.ui.TableScreen(
+                                        view = view, onMove = {}, onNextGame = {}, onLeave = {},
+                                        talk = com.teera.app.ui.Talk(micOn = true, talking = true, speaking = setOf((view.yourSeat + 2) % 4)),
+                                        chat = emptyList(), onChat = {}, myId = "me",
+                                        onReport = { _, _, _, _, _ -> },
+                                        emotes = listOf(com.teera.app.ShownEmote((view.yourSeat + 1) % 4, com.teera.core.Emote.STK_SNOWMAN, 1, null)),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    pass(900)
+                    snap(name)
+                }
+            }
+        }
+        model.close()
+        com.teera.app.ui.theme.Looks.skin = com.teera.app.ui.theme.Skin.CLASSIC
+        com.teera.app.ui.theme.Looks.opened = setOf(com.teera.app.ui.theme.Skin.CLASSIC)
+    }
+}

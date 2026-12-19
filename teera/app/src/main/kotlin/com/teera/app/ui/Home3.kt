@@ -223,7 +223,11 @@ internal fun RosetteMedallion(size: Dp, modifier: Modifier = Modifier) {
         val outer = this.size.minDimension / 2f
         drawCircle(Color.Black.copy(alpha = 0.45f), outer, c + Offset(2f, outer * 0.06f))
         drawCircle(Home3.Lapis, outer * 0.97f, c)
-        drawCircle(Home3.gold, outer * 0.97f, c, style = Stroke(outer * 0.045f))
+        // Winter: an icy rim in place of the gold (gen5.py).
+        val rim = if (com.teera.app.ui.theme.Looks.winter) {
+            Brush.sweepGradient(listOf(Color.White, Color(0xFF9CC4FF), Color(0xFFE8F3FF), Color(0xFF5E8FD6), Color.White), c)
+        } else Home3.gold
+        drawCircle(rim, outer * 0.97f, c, style = Stroke(outer * 0.045f))
         drawCircle(
             Color(0xFFE8C06A), outer * 0.88f, c,
             style = Stroke(outer * 0.008f + 0.6f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(outer * 0.02f, outer * 0.035f))),
@@ -467,6 +471,7 @@ internal fun PillNav(active: HomeTab?, onTab: (HomeTab) -> Unit, modifier: Modif
             Modifier
                 .fillMaxWidth()
                 .height(66.dp)
+                .then(if (com.teera.app.ui.theme.Looks.winter) Modifier.snowCap(9.dp, 30.dp) else Modifier)
                 .shadow(14.dp, shape)
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(Color(0xF52E1E10), Color(0xF5120B05))))

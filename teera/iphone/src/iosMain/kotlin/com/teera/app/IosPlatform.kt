@@ -262,3 +262,7 @@ fun deviceName(): String = runCatching {
 fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteArray?>(null) {
     value = kotlinx.coroutines.withContext(Dispatchers.IO) { bundled("Ad", "ad_frames", "bin") }
 }.value
+
+/** «Reduce Motion» in the iPhone's settings: no falling snow then. */
+@Composable
+fun reducedMotion(): Boolean = remember { platform.UIKit.UIAccessibilityIsReduceMotionEnabled() }

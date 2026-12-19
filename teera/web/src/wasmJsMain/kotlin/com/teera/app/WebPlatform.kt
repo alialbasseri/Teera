@@ -307,3 +307,9 @@ fun deviceName(): String {
 fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteArray?>(null) {
     value = fetchBytes("ad/ad_frames.bin")
 }.value
+
+private fun jsReducedMotion(): Boolean = js("!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)")
+
+/** The browser says the person asked for less movement: no falling snow then. */
+@androidx.compose.runtime.Composable
+fun reducedMotion(): Boolean = androidx.compose.runtime.remember { jsReducedMotion() }

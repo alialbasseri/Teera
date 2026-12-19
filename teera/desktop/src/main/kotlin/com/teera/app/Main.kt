@@ -302,6 +302,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     },
                     streak = state.streak,
                     title = state.record?.titles?.firstOrNull(),
+                    season = state.season,
+                    onSkin = viewModel::chooseSkin,
                     friendsOnline = state.friends.count { it.id in state.online },
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])
@@ -461,6 +463,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                             cafeOn = cafeOn,
                             onCafe = { on -> sound?.cafeOn = on; cafeOn = on },
                             onAd = { on -> sound?.adAudio(on) },
+                            emojiOn = state.emojiSounds,
+                            onEmoji = viewModel::setEmojiSounds,
                         ),
                         talk = talk,
                         avatarFor = { seat, size -> seatPicture(view.seatInfo(seat), size) },

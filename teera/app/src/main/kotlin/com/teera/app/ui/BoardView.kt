@@ -150,6 +150,7 @@ fun BoardView(
                 )
                 drawWeave()
                 drawFrame(inset)
+                if (com.teera.app.ui.theme.Looks.winter) drawWinterFelt(inset)
             }
             decor()
             Text(
@@ -212,6 +213,7 @@ fun BoardView(
                 ),
             )
             drawFrame(inset)
+            if (com.teera.app.ui.theme.Looks.winter) drawWinterFelt(inset)
         }
         decor()
         Canvas(Modifier.fillMaxSize()) {

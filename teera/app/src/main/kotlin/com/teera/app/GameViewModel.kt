@@ -101,6 +101,10 @@ data class UiState(
     val daily: ServerMessage.Daily? = null,
     /** The run of days the server last said, kept after the day's page is closed, for the home's strip. */
     val streak: Int? = null,
+    /** The winter season so far, on this phone. */
+    val season: SeasonProgress = SeasonProgress(),
+    /** The faces make a little sound when they land; off by itself, apart from the stickers. */
+    val emojiSounds: Boolean = true,
     /** The email this player is kept under, if they saved an account. */
     val accountEmail: String? = null,
     /** Waiting on the server about the account. */
@@ -731,6 +735,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                     before.phase == message.view.phase && before.gameNumber == message.view.gameNumber
                 if (!repeat) {
                     _reactions.tryEmit(react(before, message.view))
+                    countSeason(message.view)
                     yawnIfSlow(message.view)
                     adBetweenGames(before, message.view)
                     followSolo(before, message.view)
@@ -755,7 +760,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.EmoteShown -> {
                 if (idAtSeat(_state.value, message.seat).let { it in _state.value.blocked || it in _state.value.muted }) return
-                _reactions.tryEmit(react(message.emote))
+                if (!message.emote.isFace) _reactions.tryEmit(react(message.emote))
+                else if (_state.value.emojiSounds) _reactions.tryEmit(com.teera.app.sound.FACE_POP)
                 val shown = ShownEmote(message.seat, message.emote, ++emoteCounter, message.from)
                 _state.update { it.copy(emotes = (it.emotes + shown).takeLast(4)) }
                 scope.launch {
@@ -894,6 +900,46 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         prefs.edit().putBoolean(KEY_REMINDERS, on).apply()
         _state.update { it.copy(reminders = on) }
         presence?.send(ClientMessage.Reminders(on))
+    }
+
+    /** The look for the whole game; one not opened yet is opened first, with an ad. */
+    fun chooseSkin(skin: com.teera.app.ui.theme.Skin) {
+        if (!skin.ready) return
+        val looks = com.teera.app.ui.theme.Looks
+        if (skin !in looks.opened) {
+            rewardedAds.show {
+                looks.opened = looks.opened + skin
+                prefs.edit().putString(KEY_SKINS, looks.opened.joinToString(",") { it.name }).apply()
+                looks.skin = skin
+                prefs.edit().putString(KEY_SKIN, skin.name).apply()
+            }
+            return
+        }
+        looks.skin = skin
+        prefs.edit().putString(KEY_SKIN, skin.name).apply()
+    }
+
+    /** Shows the ad that opens a skin; AdMob's comes in its own phase. */
+    var rewardedAds: RewardedAds = RewardedAds.NotYet
+
+    fun setEmojiSounds(on: Boolean) {
+        prefs.edit().putBoolean(KEY_EMOJI_SOUNDS, on).apply()
+        _state.update { it.copy(emojiSounds = on) }
+    }
+
+    /** A finished game, counted for the season when it is on. */
+    private fun countSeason(view: PlayerView) {
+        val now = nowMillis()
+        if (!WinterSeason.on(now)) return
+        val (_, won) = seasonGame(view) ?: return
+        val old = _state.value.season
+        val next = old.copy(
+            played = old.played + 1,
+            won = old.won + if (won) 1 else 0,
+            newYearNight = old.newYearNight || WinterSeason.newYearNight(now),
+        )
+        prefs.edit().putString(KEY_SEASON, "${next.played},${next.won},${next.newYearNight}").apply()
+        _state.update { it.copy(season = next) }
     }
 
     fun chooseFelt(style: com.teera.app.ui.theme.FeltStyle) {
@@ -1072,6 +1118,20 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         // The felt and bones this phone picked.
         runCatching { com.teera.app.ui.theme.Looks.felt = com.teera.app.ui.theme.FeltStyle.valueOf(prefs.getString(KEY_FELT, null) ?: "GREEN") }
         runCatching { com.teera.app.ui.theme.Looks.bones = com.teera.app.ui.theme.BoneStyle.valueOf(prefs.getString(KEY_BONES, null) ?: "IVORY") }
+        // The look for the whole game, the ones opened, the season so far, and the faces' sound.
+        runCatching {
+            val opened = prefs.getString(KEY_SKINS, null).orEmpty().split(",").filter { it.isNotBlank() }
+                .mapNotNull { name -> runCatching { com.teera.app.ui.theme.Skin.valueOf(name) }.getOrNull() }
+            com.teera.app.ui.theme.Looks.opened = opened.toSet() + com.teera.app.ui.theme.Skin.CLASSIC
+            val skin = com.teera.app.ui.theme.Skin.valueOf(prefs.getString(KEY_SKIN, null) ?: "CLASSIC")
+            if (skin in com.teera.app.ui.theme.Looks.opened) com.teera.app.ui.theme.Looks.skin = skin
+        }
+        runCatching {
+            prefs.getString(KEY_SEASON, null)?.split(",")?.let { (p, w, n) ->
+                _state.update { it.copy(season = SeasonProgress(p.toInt(), w.toInt(), n.toBoolean())) }
+            }
+        }
+        _state.update { it.copy(emojiSounds = prefs.getBoolean(KEY_EMOJI_SOUNDS, true)) }
         // Somebody new starts with the lesson (never in a test, which drives the menu itself).
         // Asked to sign in first: a player coming back on a new phone gets their own back
         // before any lesson; the lesson follows for somebody new.
@@ -1583,6 +1643,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_TOURNAMENTS = "tournaments"
         const val KEY_FELT = "feltStyle"
         const val KEY_BONES = "boneStyle"
+        const val KEY_SKIN = "skin"
+        const val KEY_SKINS = "skinsOpened"
+        const val KEY_SEASON = "winterSeason"
+        const val KEY_EMOJI_SOUNDS = "emojiSounds"
         const val KEY_UPDATE_LATER = "updateLater"
         const val PHOTO_SIZE = 160
         const val PHOTO_FILE = "avatar.jpg"

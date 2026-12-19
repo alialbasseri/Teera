@@ -81,17 +81,48 @@ enum class BoneStyle(
 object Looks {
     var felt by androidx.compose.runtime.mutableStateOf(FeltStyle.GREEN)
     var bones by androidx.compose.runtime.mutableStateOf(BoneStyle.IVORY)
+    /** The whole look: the café, or a season's. */
+    var skin by androidx.compose.runtime.mutableStateOf(Skin.CLASSIC)
+    /** The skins this phone has opened (the classic is always open). */
+    var opened by androidx.compose.runtime.mutableStateOf(setOf(Skin.CLASSIC))
+    val winter: Boolean get() = skin == Skin.WINTER
+}
+
+/** A look for the whole game. Each is free, opened once by watching one ad. */
+enum class Skin(val label: String, val sub: String, val ready: Boolean) {
+    CLASSIC("الكلاسيكي", "قهوة وخشب", true),
+    WINTER("الشتاء وراس السنة", "ثلج وأضواء", true),
+    RAMADAN("رمضان", "فوانيس وهلال", false),
+}
+
+/** The winter look's colours (design/3.0, gen5.py). */
+object Winter {
+    val Night = Color(0xFF0B1830)
+    val Navy = Color(0xFF16233A)
+    val Ice = Color(0xFF9CC4FF)
+    val IceLit = Color(0xFFDDEBFF)
+    val IceText = Color(0xFFBFD4F2)
+    val Snow = Color(0xFFFBFDFF)
+    val FeltLight = Color(0xFF2A6EA8)
+    val Felt = Color(0xFF165286)
+    val FeltDeep = Color(0xFF071F3A)
+    val RailTop = Color(0xFF3A557F)
+    val Rail = Color(0xFF22385A)
+    val RailFoot = Color(0xFF0F2140)
+    val Silver = Color(0xFFB9CCE6)
+    val Corner = Color(0xFFE2B865)
 }
 
 object Felt {
-    val Deep: Color get() = Looks.felt.deep
-    val Table: Color get() = Looks.felt.table
-    val TableLight: Color get() = Looks.felt.light
+    // The winter look lays its own blue felt, whatever felt the player picked.
+    val Deep: Color get() = if (Looks.winter) Winter.FeltDeep else Looks.felt.deep
+    val Table: Color get() = if (Looks.winter) Winter.Felt else Looks.felt.table
+    val TableLight: Color get() = if (Looks.winter) Winter.FeltLight else Looks.felt.light
 
-    // The cabinet the felt is set into: walnut, with gold laid along its edges.
-    val Rail = Color(0xFF3A2616)
-    val RailTop = Color(0xFF55371F)
-    val RailFoot = Color(0xFF1E1309)
+    // The cabinet the felt is set into: walnut, with gold laid along its edges; ice in winter.
+    val Rail: Color get() = if (Looks.winter) Winter.Rail else Color(0xFF3A2616)
+    val RailTop: Color get() = if (Looks.winter) Winter.RailTop else Color(0xFF55371F)
+    val RailFoot: Color get() = if (Looks.winter) Winter.RailFoot else Color(0xFF1E1309)
     val GoldDeep = Color(0xFFA67C2E)
     val GoldLit = Color(0xFFF0D79A)
     val Lapis = Color(0xFF16355F)

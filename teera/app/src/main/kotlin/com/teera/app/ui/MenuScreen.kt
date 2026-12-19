@@ -122,6 +122,9 @@ fun MenuScreen(
     level: Int? = null,
     /** «العب ويا ناس»: a table with people; the open tables until matchmaking is built. */
     onPlayPeople: (() -> Unit)? = null,
+    /** The winter season so far, and choosing the look (opening one with an ad first). */
+    season: com.teera.app.SeasonProgress = com.teera.app.SeasonProgress(),
+    onSkin: (com.teera.app.ui.theme.Skin) -> Unit = {},
 ) {
     var wifiOpen by remember { mutableStateOf(false) }
     var changelogOpen by remember { mutableStateOf(false) }
@@ -131,19 +134,31 @@ fun MenuScreen(
     // The page over the home: the friends page, or a «قريباً» one for a tab not built yet.
     var friendsPage by remember { mutableStateOf(false) }
     var soon by remember { mutableStateOf<HomeTab?>(null) }
+    var eventPage by remember { mutableStateOf(false) }
+    val winter = com.teera.app.ui.theme.Looks.winter
+    val frame = frameFor(season)
+    val framed: @Composable (Dp) -> Unit = { size -> FramedAvatar(frame, size, avatar) }
 
     CafeTable {
         // A page over the home stands on the bare table, as in the mockups.
-        val onHome = !friendsPage && soon == null
+        val onHome = !friendsPage && soon == null && !eventPage
+        // Winter: lights along the top, and snow falling behind everything that can be pressed.
+        if (winter && onHome) {
+            FallingSnow()
+            Garland(Modifier.align(Alignment.TopCenter))
+        }
         if (onHome) BoxWithConstraints(Modifier.fillMaxSize()) {
             val h = maxHeight
             Home3Body(
                 maxHeight = h,
                 profile = { m ->
-                    ProfileStrip(playerName, title, level, streak, dinars, avatar, onProfile, m, onStreak = onDaily)
+                    ProfileStrip(
+                        playerName, title ?: "بطل الشتاء".takeIf { season.won >= 15 }, level, streak, dinars,
+                        framed, onProfile, m, onStreak = onDaily,
+                    )
                 },
                 playPeople = { m ->
-                    GoldSlab(m.testTag("playPeople"), onClick = { (onPlayPeople ?: onLive)() }) {
+                    GoldSlab((if (winter) m.snowCap() else m).testTag("playPeople"), onClick = { (onPlayPeople ?: onLive)() }) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("العب ويا ناس", color = Home3.GoldInk, fontSize = 23.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                             if (liveCount > 0) {
@@ -163,7 +178,12 @@ fun MenuScreen(
                     HomeTiles(m, tileHeight, friendsOnline, liveCount, onFriends = { friendsPage = true }, onBots = { pickingLevel = true }, onWatch = onLive)
                 },
                 banner = { m ->
-                    EventBanner("موسم الشتاء", "قريباً: جوائز وإطار الثلج", null, onClick = { soon = HomeTab.QUESTS }, modifier = m)
+                    if (com.teera.app.nowMillis() < com.teera.app.WinterSeason.ENDS) {
+                        EventBanner(
+                            "موسم الشتاء", seasonBanner(com.teera.app.nowMillis()), "${season.won.coerceAtMost(10)}/10",
+                            onClick = { eventPage = true }, modifier = m,
+                        )
+                    }
                 },
                 footer = { compact ->
                     HomeFooter(
@@ -200,15 +220,16 @@ fun MenuScreen(
             )
         }
         soon?.let { tab -> ComingSoonPage(tab, onBack = { soon = null }) }
+        if (eventPage) WinterEventPage(season, onBack = { eventPage = false }, onPlay = { eventPage = false; (onPlayPeople ?: onLive)() })
 
         PillNav(
             active = soon ?: HomeTab.HOME,
             onTab = { tab ->
                 when (tab) {
-                    HomeTab.HOME -> { soon = null; friendsPage = false }
+                    HomeTab.HOME -> { soon = null; friendsPage = false; eventPage = false }
                     HomeTab.LEAGUE -> onRanking()
                     HomeTab.PROFILE -> onProfile()
-                    else -> { friendsPage = false; soon = tab }
+                    else -> { friendsPage = false; eventPage = false; soon = tab }
                 }
             },
             modifier = Modifier.align(Alignment.BottomCenter),
@@ -218,7 +239,7 @@ fun MenuScreen(
         if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy, onLinkApple)
     }
 
-    if (themeOpen) ThemeSheet(onClose = { themeOpen = false })
+    if (themeOpen) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false })
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (askToLink) Unit
