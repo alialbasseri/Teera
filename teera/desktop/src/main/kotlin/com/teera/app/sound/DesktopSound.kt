@@ -16,6 +16,7 @@ import kotlin.random.Random
 enum class Cue {
     CLACK, SLIDE, KNOCK, YOUR_TURN, TEERA, X, BLOCKED, MATCH_WON, MATCH_LOST,
     EMOTE_GULP, EMOTE_DRUMROLL, EMOTE_SAD, EMOTE_SLAP, EMOTE_NO_WAY, EMOTE_CLINK, EMOTE_WHOOSH,
+    STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT,
 }
 
 /** Which of the two pieces of music suits the table right now. */
@@ -56,6 +57,12 @@ class SoundEngine(private val prefs: DesktopPrefs) {
             Cue.EMOTE_NO_WAY to listOf("emote_no_way"),
             Cue.EMOTE_CLINK to listOf("emote_clink"),
             Cue.EMOTE_WHOOSH to listOf("emote_whoosh"),
+            Cue.STK_SNOWBALL to listOf("stk_snowball"),
+            Cue.STK_TEA to listOf("stk_tea"),
+            Cue.STK_COLD to listOf("stk_cold"),
+            Cue.STK_FIREWORKS to listOf("stk_fireworks"),
+            Cue.STK_SNOWMAN to listOf("stk_snowman"),
+            Cue.STK_GIFT to listOf("stk_gift"),
         ).mapValues { (_, names) -> names.mapNotNull(::load) }
     }
 
@@ -177,7 +184,7 @@ class SoundEngine(private val prefs: DesktopPrefs) {
     fun startMusic() {
         if (!musicOn || playing) return
         playing = true
-        val track = if (mood == Mood.TENSE) "music_tense" else "music_calm"
+        val track = if (mood == Mood.TENSE) "music_tense" else if (com.teera.app.ui.theme.Looks.skin == com.teera.app.ui.theme.Skin.WINTER) "music_winter" else "music_calm"
         worker.execute {
             if (!playing || music != null) return@execute
             val sample = load(track) ?: return@execute

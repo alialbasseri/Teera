@@ -144,6 +144,11 @@ class ScreensRender {
             pass(600)
             onNodeWithTag("theme").performClick(); pass(400)
             snap("theme-picker")
+            // Opened already (its ad is shown in ads()): here it is only put on.
+            javax.swing.SwingUtilities.invokeAndWait {
+                com.teera.app.ui.theme.Looks.opened = com.teera.app.ui.theme.Looks.opened + com.teera.app.ui.theme.Skin.WINTER
+            }
+            pass(200)
             onNodeWithTag("use-WINTER").performClick(); pass(400)
             snap("theme-picker-winter-on")
             onNodeWithTag("themeClose").performClick(); pass(400)

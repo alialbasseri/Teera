@@ -78,6 +78,8 @@ fun BoardView(
     decor: @Composable BoxScope.() -> Unit = {},
     /** The tile arriving won the game: it is slammed down, the hardest knock of all. */
     slam: Boolean = false,
+    /** The felt is laid by whoever holds the board (FeltBed): only the bones are drawn here. */
+    bare: Boolean = false,
 ) {
     val untouched = BoardLayout.compute(board)
     val layout = untouched.turned(quarterTurns)
@@ -112,7 +114,7 @@ fun BoardView(
 
     BoxWithConstraints(
         modifier = modifier
-            .background(Felt.Rail)
+            .then(if (bare) Modifier else Modifier.background(Felt.Rail))
             .clipToBounds()
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -136,7 +138,7 @@ fun BoardView(
             },
     ) {
         if (board.isEmpty) {
-            Canvas(Modifier.fillMaxSize()) {
+            if (!bare) Canvas(Modifier.fillMaxSize()) {
                 val inset = 11f
                 drawRoundRect(
                     brush = Brush.radialGradient(
@@ -190,7 +192,7 @@ fun BoardView(
                     translationY = pan.y + shake * 0.45f
                 },
         ) {
-        Canvas(Modifier.fillMaxSize()) {
+        if (!bare) Canvas(Modifier.fillMaxSize()) {
             // Felt laid inside the cabinet: the light falls in the middle and the
             // corners drop away, so the eye goes to the line of play.
             val inset = 11f
@@ -429,3 +431,41 @@ private const val IMPACT_MS = 380
 
 /** Specks of dust thrown up round a tile as it lands. */
 private const val DUST_SPECKS = 10
+
+
+/**
+ * The felt of the table on its own, for a board drawn [bare] over it: the light of the lamp
+ * in the middle, the weave, the corners dropping away, the gold frame and a faint rosette.
+ */
+@Composable
+fun FeltBed(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val inset = 0f
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(Felt.TableLight, Felt.Table, Felt.Deep),
+                center = Offset(size.width / 2f, size.height * 0.42f),
+                radius = size.maxDimension * 0.72f,
+            ),
+        )
+        drawWeave()
+        // The lamp over the table.
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0x33FFC46B), Color(0x0AFFC46B), Color.Transparent),
+                center = Offset(size.width / 2f, size.height * 0.40f),
+                radius = size.maxDimension * 0.55f,
+            ),
+        )
+        drawRosette(Offset(size.width / 2f, size.height * 0.5f), size.minDimension * 0.30f, alpha = 0.10f)
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f)),
+                center = Offset(size.width / 2f, size.height * 0.45f),
+                radius = size.maxDimension * 0.75f,
+            ),
+        )
+        drawFrame(inset + 10.dp.toPx())
+        if (com.teera.app.ui.theme.Looks.winter) drawWinterFelt(inset + 4.dp.toPx())
+    }
+}

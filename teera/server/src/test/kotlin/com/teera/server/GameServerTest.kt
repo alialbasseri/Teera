@@ -388,7 +388,8 @@ class RoomLinkTest {
             while (true) {
                 val frame = current.incoming.receive() as? Frame.Text ?: continue
                 val message = Protocol.decodeServer(frame.readText())
-                if (message !is ServerMessage.Pong) return@withTimeout message
+                // The switches and the wallet come to every app; what matters is what comes next.
+                if (message !is ServerMessage.Pong && message !is ServerMessage.Config && message !is ServerMessage.Wallet) return@withTimeout message
             }
             @Suppress("UNREACHABLE_CODE") error("unreachable")
         }

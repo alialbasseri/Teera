@@ -547,6 +547,9 @@ enum class Emote {
     STK_SNOWMAN,
     /** «هدية»: a present opened. */
     STK_GIFT,
+
+    /** «فيما بعد»: on the soundboard, said in the table's voice. Older phones pass over it. */
+    FEEMA_BAAD,
     ;
 
     val isFace: Boolean get() = this in FACES
@@ -555,7 +558,7 @@ enum class Emote {
 
     companion object {
         /** What the soundboard offers, in order. */
-        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, MAQAMAT, CHAT, DRUMROLL, SAD)
+        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, MAQAMAT, FEEMA_BAAD, CHAT, DRUMROLL, SAD)
 
         /** The faces tray, in order. */
         val FACES = listOf(

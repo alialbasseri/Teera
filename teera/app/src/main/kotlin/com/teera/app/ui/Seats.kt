@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -67,6 +68,12 @@ fun SeatAtTable(
     speaking: Boolean,
     modifier: Modifier = Modifier,
     avatar: @Composable (size: Dp) -> Unit = { size -> Initial(view.seatInfo(seat)?.name.orEmpty(), size) },
+    /** The picture's size; the table's 3.0 look sits people larger, on the felt. */
+    faceSize: Dp = 40.dp,
+    /** The seat across: picture over name, as the side seats are, rather than in a row. */
+    stacked: Boolean = false,
+    /** The width of a side seat's column. */
+    sideWidth: Dp = SIDE_WIDTH,
 ) {
     val info = view.seatInfo(seat)
     val name = when {
@@ -97,25 +104,26 @@ fun SeatAtTable(
 
     val face = @Composable {
         // One fixed size whatever rings are showing, so a voice or a turn never nudges the seat.
-        Box(Modifier.size(FACE_BOX), contentAlignment = Alignment.Center) {
-            if (speaking) SpeakingHalo(50.dp)
+        Box(Modifier.size(faceSize + 12.dp), contentAlignment = Alignment.Center) {
+            if (speaking) SpeakingHalo(faceSize + 10.dp)
             // A clocked table shows the time running out round the picture; otherwise it breathes.
-            if (acting && view.turnMillisLeft != null) TurnClock(view, 48.dp)
-            else if (acting) TurnRing(42.dp)
+            if (acting && view.turnMillisLeft != null) TurnClock(view, faceSize + 8.dp)
+            else if (acting) TurnRing(faceSize + 2.dp)
             Box(
                 Modifier
-                    .size(40.dp)
+                    .size(faceSize)
+                    .shadow(if (faceSize > 40.dp) 6.dp else 0.dp, CircleShape)
                     .clip(CircleShape)
-                    .border(if (acting) 2.dp else 1.dp, Felt.Brass.copy(alpha = if (acting) 1f else 0.6f), CircleShape),
+                    .border(if (acting || faceSize > 40.dp) 2.dp else 1.dp, Felt.Brass.copy(alpha = if (acting) 1f else 0.75f), CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { avatar(40.dp) }
+            ) { avatar(faceSize) }
         }
     }
     val label = @Composable { align: TextAlign ->
         // A fixed width: a long name is cut short with «…» rather than pushing the seat about.
         Column(
-            Modifier.width(if (side == Side.TOP) TOP_NAME_WIDTH else SIDE_WIDTH),
-            horizontalAlignment = if (side == Side.TOP) Alignment.Start else Alignment.CenterHorizontally,
+            Modifier.width(if (side == Side.TOP) TOP_NAME_WIDTH else sideWidth),
+            horizontalAlignment = if (side == Side.TOP && !stacked) Alignment.Start else Alignment.CenterHorizontally,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // A person's microphone, on or off, by their name; bots have none.
@@ -146,7 +154,17 @@ fun SeatAtTable(
         }
     }
 
-    if (side == Side.TOP) {
+    if (side == Side.TOP && stacked) {
+        Column(
+            modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            face()
+            label(TextAlign.Center)
+            Spacer(Modifier.height(3.dp))
+            SeatTiles(view, seat, tiles, lying = false)
+        }
+    } else if (side == Side.TOP) {
         Row(
             modifier.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -160,7 +178,7 @@ fun SeatAtTable(
         }
     } else {
         Column(
-            modifier.width(SIDE_WIDTH).padding(vertical = 4.dp),
+            modifier.width(sideWidth).padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

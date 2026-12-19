@@ -14,6 +14,7 @@ import kotlin.random.Random
 enum class Cue {
     CLACK, SLIDE, KNOCK, YOUR_TURN, TEERA, X, BLOCKED, MATCH_WON, MATCH_LOST,
     EMOTE_GULP, EMOTE_DRUMROLL, EMOTE_SAD, EMOTE_SLAP, EMOTE_NO_WAY, EMOTE_CLINK, EMOTE_WHOOSH,
+    STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT,
 }
 
 /** Which of the two pieces of music suits the table right now. */
@@ -61,6 +62,12 @@ class SoundEngine(private val context: Context) {
         Cue.EMOTE_NO_WAY to listOf(R.raw.emote_no_way),
         Cue.EMOTE_CLINK to listOf(R.raw.emote_clink),
         Cue.EMOTE_WHOOSH to listOf(R.raw.emote_whoosh),
+        Cue.STK_SNOWBALL to listOf(R.raw.stk_snowball),
+        Cue.STK_TEA to listOf(R.raw.stk_tea),
+        Cue.STK_COLD to listOf(R.raw.stk_cold),
+        Cue.STK_FIREWORKS to listOf(R.raw.stk_fireworks),
+        Cue.STK_SNOWMAN to listOf(R.raw.stk_snowman),
+        Cue.STK_GIFT to listOf(R.raw.stk_gift),
     ).mapValues { (_, resources) -> resources.map { pool.load(context, it, 1) } }
 
     /** How loud each kind of sound sits in the mix, so a clack never drowns a teera. */
@@ -201,7 +208,7 @@ class SoundEngine(private val context: Context) {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (audio.isMusicActive) return
 
-        val track = if (mood == Mood.TENSE) R.raw.music_tense else R.raw.music_calm
+        val track = if (mood == Mood.TENSE) R.raw.music_tense else if (com.teera.app.ui.theme.Looks.skin == com.teera.app.ui.theme.Skin.WINTER) R.raw.music_winter else R.raw.music_calm
         music = MediaPlayer.create(context, track)?.apply {
             isLooping = true
             setVolume(0.32f, 0.32f)

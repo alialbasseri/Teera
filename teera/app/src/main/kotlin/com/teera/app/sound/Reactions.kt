@@ -108,17 +108,18 @@ fun react(emote: Emote): Reaction = when (emote) {
     Emote.LAW_ATEEQ -> Reaction(lines = listOf(Line("law_ateeq", "لو اطيق اقوم دقوم")))
     Emote.AFYA -> Reaction(lines = listOf(Line("afya", "عفية")))
     Emote.MAQAMAT -> Reaction(lines = listOf(Line("maqamat", "وحّد المقامات")))
+    Emote.FEEMA_BAAD -> Reaction(lines = listOf(Line("feema_baad", "فيما بعد")))
     // Faces are seen, not heard.
     Emote.FACE_JOY, Emote.FACE_ROFL, Emote.FACE_SMIRK, Emote.FACE_COOL, Emote.FACE_THINK, Emote.FACE_EYES,
     Emote.FACE_SCREAM, Emote.FACE_CRY, Emote.FACE_STEAM, Emote.FACE_CLAP, Emote.FACE_MUSCLE, Emote.FACE_FIRE,
     -> Reaction()
-    // The winter stickers' sounds, made from the table's own until their own are recorded.
-    Emote.STK_SNOWBALL -> Reaction(listOf(Cue.EMOTE_WHOOSH, Cue.EMOTE_SLAP))
-    Emote.STK_TEA -> Reaction(listOf(Cue.EMOTE_GULP))
-    Emote.STK_COLD -> Reaction(listOf(Cue.EMOTE_DRUMROLL), listOf(Line("barda", "بردا!")))
-    Emote.STK_FIREWORKS -> Reaction(listOf(Cue.MATCH_WON))
-    Emote.STK_SNOWMAN -> Reaction(lines = listOf(Line("haha", "هههه")))
-    Emote.STK_GIFT -> Reaction(listOf(Cue.YOUR_TURN))
+    // The winter stickers: each its own sound, made in tools/sound/synth.py (winter).
+    Emote.STK_SNOWBALL -> Reaction(listOf(Cue.STK_SNOWBALL))
+    Emote.STK_TEA -> Reaction(listOf(Cue.STK_TEA))
+    Emote.STK_COLD -> Reaction(listOf(Cue.STK_COLD), listOf(Line("barda", "بردا!")))
+    Emote.STK_FIREWORKS -> Reaction(listOf(Cue.STK_FIREWORKS))
+    Emote.STK_SNOWMAN -> Reaction(listOf(Cue.STK_SNOWMAN))
+    Emote.STK_GIFT -> Reaction(listOf(Cue.STK_GIFT))
 }
 
 /** The pop a face makes when it lands, for those who keep the faces' sounds on. */
