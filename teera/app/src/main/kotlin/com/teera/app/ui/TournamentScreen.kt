@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -106,7 +105,7 @@ fun TournamentScreen(
                 )
             }
             val organiser = tournament.creatorId == myId
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("bracket")) {
+            PagedLazy(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("bracket")) {
                 tournament.rounds.forEachIndexed { round, matches ->
                     item(key = "round-$round") {
                         Text(
@@ -202,46 +201,59 @@ fun CreateTournamentDialog(onCreate: (String, List<String>) -> Unit, onClose: ()
         unfocusedTextColor = Felt.Parchment,
         cursorColor = Felt.Brass,
     )
+    val ready = name.isNotBlank() && (0 until size).all { teams[it].isNotBlank() }
     Dialog(onDismissRequest = onClose) {
         Plaque {
           // The whole form scrolls, so the button stays reachable on a small phone.
-          Column(
-              Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+          PagedColumn(
+              Modifier.heightIn(max = 560.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Text("بطولة جديدة", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
-            OutlinedTextField(
-                value = name, onValueChange = { name = it.take(40) }, label = { Text("اسم البطولة") },
-                singleLine = true, colors = colors, modifier = Modifier.fillMaxWidth().testTag("tournament-name"),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tournament.SIZES.forEach { n ->
-                    val chosen = n == size
-                    Text(
-                        "$n فرق",
-                        color = if (chosen) Felt.Ink else Felt.Parchment,
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (chosen) Felt.Brass else Color(0x99120B05))
-                            .clickable { size = n }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                            .testTag("size-$n"),
+              gap = (8.dp),
+              blocks = listOf<@androidx.compose.runtime.Composable () -> Unit>(
+                  {
+                Text("بطولة جديدة", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
+                  },
+                  {
+                OutlinedTextField(
+                    value = name, onValueChange = { name = it.take(40) }, label = { Text("اسم البطولة") },
+                    singleLine = true, colors = colors, modifier = Modifier.fillMaxWidth().testTag("tournament-name"),
+                )
+                  },
+                  {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Tournament.SIZES.forEach { n ->
+                        val chosen = n == size
+                        Text(
+                            "$n فرق",
+                            color = if (chosen) Felt.Ink else Felt.Parchment,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (chosen) Felt.Brass else Color(0x99120B05))
+                                .clickable { size = n }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                .testTag("size-$n"),
+                        )
+                    }
+                }
+                  },
+                  {
+                Text("اكتب كل فريق (مثلاً: علي وعبود). الترتيب يحدد منو يلعب ويا منو.", color = Felt.Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                  },
+                  {
+                (0 until size).forEach { i ->
+                    OutlinedTextField(
+                        value = teams[i], onValueChange = { teams[i] = it.take(30) },
+                        label = { Text("الفريق ${i + 1}") }, singleLine = true, colors = colors,
+                        modifier = Modifier.fillMaxWidth().testTag("team-$i"),
                     )
                 }
-            }
-            Text("اكتب كل فريق (مثلاً: علي وعبود). الترتيب يحدد منو يلعب ويا منو.", color = Felt.Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
-            (0 until size).forEach { i ->
-                OutlinedTextField(
-                    value = teams[i], onValueChange = { teams[i] = it.take(30) },
-                    label = { Text("الفريق ${i + 1}") }, singleLine = true, colors = colors,
-                    modifier = Modifier.fillMaxWidth().testTag("team-$i"),
-                )
-            }
-            val ready = name.isNotBlank() && (0 until size).all { teams[it].isNotBlank() }
-            GoldButton("سوّيها", { onCreate(name, (0 until size).map { teams[it].trim() }) }, Modifier.testTag("tournament-create"), enabled = ready)
-          }
+                  },
+                  {
+                GoldButton("سوّيها", { onCreate(name, (0 until size).map { teams[it].trim() }) }, Modifier.testTag("tournament-create"), enabled = ready)
+                  },
+              ),
+          )
         }
     }
 }

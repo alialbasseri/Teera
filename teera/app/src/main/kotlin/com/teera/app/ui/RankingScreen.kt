@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -100,7 +99,7 @@ fun RankingScreen(
                     Note(if (board == null && loading) "دا نجيب الألقاب…" else "بعد محد أخذ لقب. العبوا وشوفوا منو ياخذها")
                     return@Column
                 }
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("titles")) {
+                PagedLazy(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("titles")) {
                     itemsIndexed(titles, key = { _, it -> it.title }) { _, title ->
                         Line(
                             place = 0,
@@ -128,7 +127,7 @@ fun RankingScreen(
                 Note("تنحسب المباراة إذا بكل فريق لاعب واحد على الأقل، مو بوتات بس")
                 return@Column
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ranking")) {
+            PagedLazy(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ranking")) {
                 if (!pairs) {
                     itemsIndexed(board!!.players, key = { _, it -> it.playerId }) { index, player ->
                         Line(
@@ -249,7 +248,7 @@ private fun Tournaments(known: List<com.teera.core.Tournament>, onOpen: (String)
             BrassButton("افتح", { onOpen(code) }, enabled = code.length >= 4)
         }
         if (known.isEmpty()) Note("سوّي بطولة لجماعتك، أو افتح وحدة بكودها")
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PagedLazy(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             itemsIndexed(known, key = { _, it -> it.id }) { _, t ->
                 val status = t.champion?.let { "🏆 ${t.teams[it]}" }
                     ?: t.rounds.indexOfFirst { round -> round.any { it.winner == null } }.takeIf { it >= 0 }?.let { t.roundName(it) }

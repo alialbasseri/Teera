@@ -8,6 +8,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -67,6 +70,11 @@ class ScreensRender {
             onNodeWithTag("tab:QUESTS").performClick(); pass(200)
             shot("soon")
             onNodeWithTag("tab:HOME").performClick(); pass(200)
+            onAllNodesWithText("القوانين").onFirst().performClick(); pass(400)
+            shot("rules")
+            onAllNodesWithTag("page-next").onFirst().performClick(); pass(500)
+            shot("rules-2")
+            onAllNodesWithContentDescription("رجوع").onFirst().performClick(); pass(300)
             onNodeWithTag("playBots").performClick(); pass(200)
             onNodeWithTag("level-NORMAL").performClick()
             repeat(80) {

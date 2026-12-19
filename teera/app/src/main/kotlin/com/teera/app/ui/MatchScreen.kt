@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -88,7 +87,7 @@ fun MatchScreen(match: MatchDetail?, loading: Boolean, mySeat: Int, onClose: () 
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
             )
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("match-games")) {
+            PagedLazy(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("match-games")) {
                 items(match.games, key = { it.gameNumber }) { game -> GameLine(game, match.names, myTeam) { opened = game } }
             }
         }

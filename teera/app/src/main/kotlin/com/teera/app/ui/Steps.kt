@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -104,7 +103,7 @@ fun StepsDialog(steps: List<Step>, yourTeam: Int, onClose: () -> Unit, title: St
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            LazyColumn(
+            PagedLazy(
                 Modifier.fillMaxWidth().heightIn(max = 420.dp).testTag("steps"),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {

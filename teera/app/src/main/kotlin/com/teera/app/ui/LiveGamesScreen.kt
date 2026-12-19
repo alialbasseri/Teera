@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -98,7 +97,7 @@ fun LiveGamesScreen(
                     )
                 }
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("live-games")) {
+            PagedLazy(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("live-games")) {
                 items(games, key = { it.ref.ifEmpty { it.code } }) { game ->
                     LiveGameCard(game, onWatch, onAsk, waiting = game.ref.isNotEmpty() && game.ref in asked)
                 }

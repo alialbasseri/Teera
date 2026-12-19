@@ -1532,10 +1532,8 @@ private fun ChatDialog(chat: List<com.teera.app.ChatLine>, onSend: (String) -> U
     Dialog(onDismissRequest = onClose) {
         Plaque {
             Text("السوالف", color = Felt.Brass, style = MaterialTheme.typography.titleLarge)
-            val list = androidx.compose.foundation.lazy.rememberLazyListState()
-            LaunchedEffect(chat.size) { if (chat.isNotEmpty()) list.scrollToItem(chat.size - 1) }
-            androidx.compose.foundation.lazy.LazyColumn(
-                state = list,
+            PagedLazy(
+                startAtEnd = true,
                 modifier = Modifier.fillMaxWidth().height(260.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -2006,7 +2004,7 @@ private fun ScoreSheet(view: PlayerView, onClose: () -> Unit) {
             if (view.history.isEmpty()) {
                 Text("بعد ما خلص ولا گيم", color = Felt.Muted, style = MaterialTheme.typography.bodyMedium)
             }
-            androidx.compose.foundation.lazy.LazyColumn(
+            PagedLazy(
                 Modifier.fillMaxWidth().heightIn(max = 380.dp).testTag("score-sheet"),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {

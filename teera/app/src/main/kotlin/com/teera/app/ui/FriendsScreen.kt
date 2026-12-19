@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -166,7 +165,7 @@ fun FriendsScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 30.dp),
                 )
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+            PagedLazy(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
                 if (blocked.isNotEmpty()) {
                     item(key = "blocked-title") {
                         Text("المحظورين", color = Felt.Muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
@@ -261,7 +260,7 @@ fun InviteDialog(
             val here = friends.filter { it.id !in seated }.sortedByDescending { it.id in online }
             if (here.isNotEmpty()) {
                 Text("أو اعزم جماعتك من هنا:", color = Felt.Muted, style = MaterialTheme.typography.labelLarge)
-                androidx.compose.foundation.lazy.LazyColumn(
+                PagedLazy(
                     Modifier.heightIn(max = 300.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {

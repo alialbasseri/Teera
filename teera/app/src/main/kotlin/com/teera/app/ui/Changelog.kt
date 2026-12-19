@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -267,7 +266,7 @@ fun ChangelogDialog(onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose) {
         Plaque {
             Text("تاريخ التحديثات", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
-            LazyColumn(
+            PagedLazy(
                 Modifier.fillMaxWidth().heightIn(max = 460.dp).testTag("changelog"),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {

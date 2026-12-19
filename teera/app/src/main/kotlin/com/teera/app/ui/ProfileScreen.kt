@@ -85,120 +85,169 @@ fun ProfileScreen(
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = Felt.Brass)
                 }
             }
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+            PagedColumn(
+                Modifier.fillMaxSize().padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("بروفايلك", color = Felt.Brass, fontSize = 44.sp, style = MaterialTheme.typography.displayLarge)
-                Spacer(Modifier.height(10.dp))
-                Box(
-                    Modifier.size(128.dp).clip(CircleShape).border(2.dp, Felt.Brass, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) { Avatar(avatar, name, 128.dp, photo) }
-                if (myCode.isNotEmpty()) {
-                    Text("رمزك: $myCode", color = Felt.Muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
-                }
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { onName(it.take(16)) },
-                    label = { Text("اسمك") },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Felt.Brass,
-                        unfocusedBorderColor = Felt.Brass.copy(alpha = 0.5f),
-                        focusedLabelColor = Felt.Brass,
-                        unfocusedLabelColor = Felt.Muted,
-                        focusedTextColor = Felt.Parchment,
-                        unfocusedTextColor = Felt.Parchment,
-                        cursorColor = Felt.Brass,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(14.dp))
-                RecordCard(record, recordLoading, recordKept, onOpenMatch = onOpenMatch, onRanking = onRanking)
-                Spacer(Modifier.height(18.dp))
-                Text("اختار صورتك", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(10.dp))
-                PRESET_AVATARS.indices.chunked(4).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-                        row.forEach { index ->
-                            val chosen = avatar == "p:$index"
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(
-                                    Modifier
-                                        .size(66.dp)
-                                        .clip(CircleShape)
-                                        .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else Felt.Brass.copy(alpha = 0.5f), CircleShape)
-                                        .clickable { onPreset(index) }
-                                        .testTag("avatar-$index"),
-                                ) { PresetAvatar(index, Modifier.size(66.dp)) }
-                                Text(
-                                    PRESET_AVATARS[index],
-                                    color = if (chosen) Felt.GoldLit else Felt.Muted,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    textAlign = TextAlign.Center,
-                                )
+                blocks = listOf<@androidx.compose.runtime.Composable () -> Unit>(
+                    {
+                    Text("بروفايلك", color = Felt.Brass, fontSize = 44.sp, style = MaterialTheme.typography.displayLarge)
+                    },
+                    {
+                    Spacer(Modifier.height(10.dp))
+                    },
+                    {
+                    Box(
+                        Modifier.size(128.dp).clip(CircleShape).border(2.dp, Felt.Brass, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) { Avatar(avatar, name, 128.dp, photo) }
+                    },
+                    {
+                    if (myCode.isNotEmpty()) {
+                        Text("رمزك: $myCode", color = Felt.Muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+                    }
+                    },
+                    {
+                    Spacer(Modifier.height(12.dp))
+                    },
+                    {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { onName(it.take(16)) },
+                        label = { Text("اسمك") },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Felt.Brass,
+                            unfocusedBorderColor = Felt.Brass.copy(alpha = 0.5f),
+                            focusedLabelColor = Felt.Brass,
+                            unfocusedLabelColor = Felt.Muted,
+                            focusedTextColor = Felt.Parchment,
+                            unfocusedTextColor = Felt.Parchment,
+                            cursorColor = Felt.Brass,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    },
+                    {
+                    Spacer(Modifier.height(14.dp))
+                    },
+                    {
+                    RecordCard(record, recordLoading, recordKept, onOpenMatch = onOpenMatch, onRanking = onRanking)
+                    },
+                    {
+                    Spacer(Modifier.height(18.dp))
+                    },
+                    {
+                    Text("اختار صورتك", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
+                    },
+                    {
+                    Spacer(Modifier.height(10.dp))
+                    },
+                    {
+                    PRESET_AVATARS.indices.chunked(4).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+                            row.forEach { index ->
+                                val chosen = avatar == "p:$index"
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(
+                                        Modifier
+                                            .size(66.dp)
+                                            .clip(CircleShape)
+                                            .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else Felt.Brass.copy(alpha = 0.5f), CircleShape)
+                                            .clickable { onPreset(index) }
+                                            .testTag("avatar-$index"),
+                                    ) { PresetAvatar(index, Modifier.size(66.dp)) }
+                                    Text(
+                                        PRESET_AVATARS[index],
+                                        color = if (chosen) Felt.GoldLit else Felt.Muted,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
                             }
                         }
                     }
-                }
-                BrassButton(
-                    if (avatar == "photo") "غيّر صورتك من الاستوديو" else "حط صورتك من الاستوديو",
-                    onPickPhoto,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    "صورتك تطلع لجماعتك على كرسيك بالطاولة",
-                    color = Felt.Muted,
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                Spacer(Modifier.height(18.dp))
-                LooksPicker(onFelt, onBones)
-                Spacer(Modifier.height(14.dp))
-                // The evening nudges, which this player can turn off.
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("التذكيرات", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
-                        Text("«يلا نلعب» بعد العصر لنص الليل", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
-                    }
-                    androidx.compose.material3.Switch(
-                        checked = reminders,
-                        onCheckedChange = onReminders,
-                        colors = androidx.compose.material3.SwitchDefaults.colors(
-                            checkedThumbColor = Felt.Ink, checkedTrackColor = Felt.Brass,
-                            uncheckedThumbColor = Felt.Muted, uncheckedTrackColor = Felt.Rail,
-                        ),
-                        modifier = Modifier.testTag("reminders"),
+                    },
+                    {
+                    BrassButton(
+                        if (avatar == "photo") "غيّر صورتك من الاستوديو" else "حط صورتك من الاستوديو",
+                        onPickPhoto,
+                        modifier = Modifier.fillMaxWidth(),
                     )
-                }
-                Spacer(Modifier.height(14.dp))
-                AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn, onGoogle, onFacebook, onApple)
-                Spacer(Modifier.height(18.dp))
-                GoldButton("تمام", onClose)
-                onDeleteAccount?.let {
-                    Spacer(Modifier.height(14.dp))
+                    },
+                    {
                     Text(
-                        if (deleting) "دا ينحذف…" else "حذف الحساب",
-                        color = Color(0xFFFF8A75),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable(enabled = !deleting) { askDelete = true }
-                            .padding(8.dp)
-                            .testTag("ask-delete-account"),
+                        "صورتك تطلع لجماعتك على كرسيك بالطاولة",
+                        color = Felt.Muted,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(top = 6.dp),
                     )
-                }
-                Spacer(Modifier.height(24.dp))
-            }
+                    },
+                    {
+                    Spacer(Modifier.height(18.dp))
+                    },
+                    {
+                    LooksPicker(onFelt, onBones)
+                    },
+                    {
+                    Spacer(Modifier.height(14.dp))
+                    },
+                    {
+                    // The evening nudges, which this player can turn off.
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("التذكيرات", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+                            Text("«يلا نلعب» بعد العصر لنص الليل", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+                        }
+                        androidx.compose.material3.Switch(
+                            checked = reminders,
+                            onCheckedChange = onReminders,
+                            colors = androidx.compose.material3.SwitchDefaults.colors(
+                                checkedThumbColor = Felt.Ink, checkedTrackColor = Felt.Brass,
+                                uncheckedThumbColor = Felt.Muted, uncheckedTrackColor = Felt.Rail,
+                            ),
+                            modifier = Modifier.testTag("reminders"),
+                        )
+                    }
+                    },
+                    {
+                    Spacer(Modifier.height(14.dp))
+                    },
+                    {
+                    AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn, onGoogle, onFacebook, onApple)
+                    },
+                    {
+                    Spacer(Modifier.height(18.dp))
+                    },
+                    {
+                    GoldButton("تمام", onClose)
+                    },
+                    {
+                    onDeleteAccount?.let {
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            if (deleting) "دا ينحذف…" else "حذف الحساب",
+                            color = Color(0xFFFF8A75),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(enabled = !deleting) { askDelete = true }
+                                .padding(8.dp)
+                                .testTag("ask-delete-account"),
+                        )
+                    }
+                    },
+                    {
+                    Spacer(Modifier.height(24.dp))
+                    },
+                ),
+            )
         }
     }
 }
