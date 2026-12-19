@@ -66,6 +66,11 @@ Ali (2026-12-19) wants to continue everything from Claude Code. Open Claude Code
   - Not started: home cards touching their frame (Realme), daily login + dinars/missions/chest/streak freeze/league/trophy road/pass, removing «قريباً», notification time windows + smart reminders, and the rest of the missing points.
   - «فيما بعد»: plays via TTS; the ElevenLabs take (flow r0bwzybhg63BUpbyyWAe) is waiting for Ali's yes to download.
   - Full test suite not run since 7faa32c; only MatchmakingTest and compiles of server/app/desktop.
+- Ali's feedback at 17:53 (web + Realme), not started:
+  - Realme: the house ad for opening a theme gets stuck. The choices inside it («نزّل هسه» / «خذ هذه») never appear, so the player can't get out. On web it works: the ad ends and the theme opens.
+  - Themes must NOT open straight from one ad. They are bought with dinars, and dinars are earned by watching ads.
+    - Price them so it takes about 2–3 ads to buy one.
+    - AppConfig unlock/price per item already exists (UnlockMode.AD / DINAR); switch the themes to DINAR, make rewarded ads pay dinars, and tune the numbers.
 - The audit of the 25 points was sent to Ali. The missing and partial items are listed below.
 
 ## Fix round 1 (do in this order): see design/3.0/FIX-ROUND-1.md
