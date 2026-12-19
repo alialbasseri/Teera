@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.teera.app.ui
 
 import androidx.compose.animation.core.LinearEasing
@@ -128,7 +130,7 @@ fun Garland(modifier: Modifier = Modifier, bulbs: Int = 11) {
         val wire = Path().apply {
             moveTo(-10f, 4f)
             val seg = (w + 20f) / 3f
-            repeat(3) { i -> quadraticTo(-10f + seg * i + seg / 2, 4f + dip * 2, -10f + seg * (i + 1), 4f) }
+            repeat(3) { i -> quadraticBezierTo(-10f + seg * i + seg / 2, 4f + dip * 2, -10f + seg * (i + 1), 4f) }
         }
         drawPath(wire, Color(0xFF14201A), style = Stroke(2.2.dp.toPx()))
         drawPath(wire, Color(0xFF3B5446), style = Stroke(0.8.dp.toPx()))
@@ -161,13 +163,13 @@ fun Modifier.snowCap(thick: Dp = 9.dp, inset: Dp = 10.dp): Modifier = drawWithCo
         for (i in 0 until bumps) {
             val x0 = left + step * i
             val up = if (i % 2 == 0) 1f else 0.7f
-            quadraticTo(x0 + step / 2, -t * up, x0 + step, -t * 0.15f)
+            quadraticBezierTo(x0 + step / 2, -t * up, x0 + step, -t * 0.15f)
         }
         lineTo(right + 4f, t * 0.35f)
         // The underside hangs a little, in drips.
         for (i in bumps - 1 downTo 0) {
             val x0 = left + step * i
-            quadraticTo(x0 + step / 2, t * (if (i % 3 == 1) 1.1f else 0.55f), x0, t * 0.3f)
+            quadraticBezierTo(x0 + step / 2, t * (if (i % 3 == 1) 1.1f else 0.55f), x0, t * 0.3f)
         }
         close()
     }
@@ -196,9 +198,9 @@ fun DrawScope.drawWinterFelt(inset: Float) {
     val g = 26.dp.toPx()
     val pad = inset + 6.dp.toPx()
     listOf(Offset(pad, pad) to Offset(1f, 1f), Offset(size.width - pad, pad) to Offset(-1f, 1f), Offset(pad, size.height - pad) to Offset(1f, -1f), Offset(size.width - pad, size.height - pad) to Offset(-1f, -1f)).forEach { (o, s) ->
-        val curve = Path().apply { moveTo(o.x, o.y + s.y * g); quadraticTo(o.x, o.y, o.x + s.x * g, o.y) }
+        val curve = Path().apply { moveTo(o.x, o.y + s.y * g); quadraticBezierTo(o.x, o.y, o.x + s.x * g, o.y) }
         drawPath(curve, Winter.Corner, style = Stroke(1.2.dp.toPx(), cap = StrokeCap.Round))
-        val inner = Path().apply { moveTo(o.x + s.x * 6.dp.toPx(), o.y + s.y * g); quadraticTo(o.x + s.x * 6.dp.toPx(), o.y + s.y * 6.dp.toPx(), o.x + s.x * g, o.y + s.y * 6.dp.toPx()) }
+        val inner = Path().apply { moveTo(o.x + s.x * 6.dp.toPx(), o.y + s.y * g); quadraticBezierTo(o.x + s.x * 6.dp.toPx(), o.y + s.y * 6.dp.toPx(), o.x + s.x * g, o.y + s.y * 6.dp.toPx()) }
         drawPath(inner, Winter.Corner.copy(alpha = 0.6f), style = Stroke(1.2.dp.toPx(), cap = StrokeCap.Round))
         drawCircle(Winter.Corner, 2.2.dp.toPx(), Offset(o.x + s.x * 10.dp.toPx(), o.y + s.y * 10.dp.toPx()))
     }
@@ -236,7 +238,7 @@ fun FramedAvatar(frame: AvatarFrame, size: Dp, avatar: @Composable (Dp) -> Unit)
                 val s = this.size.width / 40f
                 rotate(18f, Offset(this.size.width * 0.85f, 0f)) {
                     val hat = Path().apply {
-                        moveTo(this@Canvas.size.width * 0.55f, 2 * s); quadraticTo(this@Canvas.size.width * 0.75f, -18 * s, this@Canvas.size.width * 1.05f, -6 * s)
+                        moveTo(this@Canvas.size.width * 0.55f, 2 * s); quadraticBezierTo(this@Canvas.size.width * 0.75f, -18 * s, this@Canvas.size.width * 1.05f, -6 * s)
                         lineTo(this@Canvas.size.width * 0.98f, 4 * s); close()
                     }
                     drawPath(hat, Color(0xFFC0302A))
@@ -284,7 +286,7 @@ fun StickerArt(emote: Emote, modifier: Modifier = Modifier) {
                 drawPath(tea, Color(0xFFB3471A))
                 drawPath(glass, Color(0xFFE8F3FF), style = Stroke(1.5f * s))
                 listOf(34f, 40f, 46f).forEach { x ->
-                    val steam = Path().apply { moveTo(x * s, 24 * s); quadraticTo((x - 4) * s, 18 * s, x * s, 12 * s) }
+                    val steam = Path().apply { moveTo(x * s, 24 * s); quadraticBezierTo((x - 4) * s, 18 * s, x * s, 12 * s) }
                     drawPath(steam, Winter.Snow.copy(alpha = 0.9f), style = Stroke(2.2f * s, cap = StrokeCap.Round))
                 }
             }
