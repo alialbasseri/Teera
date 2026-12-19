@@ -64,7 +64,7 @@ object AppInfo {
     val SERVER_URL: String by lazy {
         val host = pageHost()
         val local = host.isEmpty() || host.startsWith("localhost") || host.startsWith("127.")
-        if (local) "wss://teera-xfvr.onrender.com/ws" else (if (pageSecure()) "wss://" else "ws://") + host + "/ws"
+        if (local) "wss://teera.techvisi0n.com/ws" else (if (pageSecure()) "wss://" else "ws://") + host + "/ws"
     }
     const val PLATFORM = "web"
 

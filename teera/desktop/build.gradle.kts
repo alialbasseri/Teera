@@ -87,7 +87,7 @@ val windowsVersion = "3.0.0"
 
 val writeAppInfo by tasks.registering {
     val out = layout.buildDirectory.dir("generated/appinfo")
-    val server = (project.findProperty("teera.server") ?: "wss://teera-xfvr.onrender.com/ws").toString()
+    val server = (project.findProperty("teera.server") ?: "wss://teera.techvisi0n.com/ws").toString()
     inputs.property("build", windowsBuild)
     inputs.property("version", windowsVersion)
     inputs.property("server", server)

@@ -65,6 +65,15 @@ fun main() {
             latestFrom = com.teera.room.VERSION_URL,
             pusher = pusher,
             adminKey = System.getenv("ADMIN_KEY"),
+            // The developer's door: Google for ADMIN_EMAILS, or ADMIN_USER + ADMIN_PASSWORD_HASH;
+            // ADMIN_KEY only while neither is set.
+            adminAuth = com.teera.room.AdminAuth(
+                emails = System.getenv("ADMIN_EMAILS"),
+                user = System.getenv("ADMIN_USER"),
+                passwordHash = System.getenv("ADMIN_PASSWORD_HASH"),
+                legacyKey = System.getenv("ADMIN_KEY"),
+                records = records,
+            ),
             admin = admin,
             // Google and Facebook sign-in; Facebook's needs its client token in Render.
             identities = SocialIdentities(

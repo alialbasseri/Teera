@@ -35,3 +35,12 @@ application {
 }
 
 tasks.test { useJUnitPlatform() }
+
+// gradlew -q :server:adminPasswordHash  → the value for Render's ADMIN_PASSWORD_HASH.
+tasks.register<JavaExec>("adminPasswordHash") {
+    group = "teera"
+    description = "Prints a PBKDF2 hash of an admin password for ADMIN_PASSWORD_HASH"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.teera.server.AdminPasswordHashKt")
+    standardInput = System.`in`
+}

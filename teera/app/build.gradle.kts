@@ -21,7 +21,7 @@ android {
         // Ali's server on Render (see DEPLOY.md); -Pteera.server=... points a build elsewhere.
         buildConfigField(
             "String", "SERVER_URL",
-            "\"${project.findProperty("teera.server") ?: "wss://teera-xfvr.onrender.com/ws"}\"",
+            "\"${project.findProperty("teera.server") ?: "wss://teera.techvisi0n.com/ws"}\"",
         )
     }
 

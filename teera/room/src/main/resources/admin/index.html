@@ -130,6 +130,8 @@ textarea{min-height:90px;resize:vertical}
   .hide-sm{display:none}
 }
  .who{font-size:12px;opacity:.7;margin-top:3px}
+.keywarn{background:#5c1a12;border:1px solid #ff8a75;color:#ffd9cf;border-radius:12px;padding:10px 14px;line-height:1.7;font-size:14px;margin-bottom:14px}
+.logout{margin:0}
 </style>
 </head>
 <body>
@@ -146,10 +148,12 @@ textarea{min-height:90px;resize:vertical}
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
     <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
-    <div class="side-foot"><span class="pulse" id="pulse"><i></i><span id="pulseText">متصل</span></span></div>
+    <div class="side-foot"><span class="pulse" id="pulse"><i></i><span id="pulseText">متصل</span></span>
+      <form class="logout" method="post" action="/admin/logout" style="margin-top:10px"><button class="btn red" type="submit">اطلع من اللوحة</button></form></div>
   </aside>
 
   <main>
+    <!--BANNER-->
     <!-- ================= overview ================= -->
     <section class="page on" id="page-dash">
       <div class="head">
@@ -309,6 +313,12 @@ textarea{min-height:90px;resize:vertical}
           <th>الوقت</th><th>اللاعب</th><th>الطريقة</th><th>الحساب</th><th>النتيجة</th><th class="hide-sm">من وين</th>
         </tr></thead><tbody></tbody></table>
       </div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto;margin-top:14px">
+        <h3 style="padding:8px 6px 0">دخول لوحة التحكم <span class="note" id="adminLoginsNote"></span></h3>
+        <table id="adminLoginsTable"><thead><tr>
+          <th>الوقت</th><th>الطريقة</th><th>منو</th><th>النتيجة</th><th>العنوان (IP)</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
     </section>
 
     <!-- ================= ads ================= -->
@@ -381,7 +391,7 @@ textarea{min-height:90px;resize:vertical}
 
     <!-- ================= settings ================= -->
     <section class="page" id="page-settings">
-      <div class="head"><h1>الإعدادات</h1></div>
+      <div class="head"><h1>الإعدادات</h1><span class="spacer"></span><form class="logout" method="post" action="/admin/logout"><button class="btn red" type="submit">اطلع من اللوحة</button></form></div>
       <div class="card">
         <div class="setting"><div style="flex:1"><div class="t">التذكيرات المسائية</div><div class="note">«يلا نلعب»… من العصر لنص الليل.</div></div><label class="switch"><input type="checkbox" id="remindersOn"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">أقل نسخة أندرويد مسموحة</div><div class="note">الأقدم منها لازم تحدّث حتى تلعب. 0 يعني حسب version.json.</div></div><input class="field" id="minApp" type="number" min="0" style="width:110px"></div>
@@ -396,7 +406,9 @@ textarea{min-height:90px;resize:vertical}
 (function () {
   "use strict";
   var INIT = /*INIT*/null;
+  // The old ADMIN_KEY, only while Render has nothing else set: taken once, then off the address bar.
   var KEY = new URLSearchParams(location.search).get("key") || "";
+  if (KEY) { try { history.replaceState(null, "", "/admin"); } catch (e) {} }
   var $ = function (id) { return document.getElementById(id); };
   var nf = new Intl.NumberFormat("en-US");
   var n = function (v) { return nf.format(v || 0); };
@@ -415,9 +427,10 @@ textarea{min-height:90px;resize:vertical}
     clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove("on"); }, 2300);
   }
   function api(path, body) {
-    var opts = { headers: { "X-Admin-Key": KEY } };
+    var opts = { headers: KEY ? { "X-Admin-Key": KEY } : {}, credentials: "same-origin" };
     if (body !== undefined) { opts.method = "POST"; opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
     return fetch("/admin/api" + path, opts).then(function (r) {
+      if (r.status === 403 && !KEY) { location.href = "/admin"; }
       if (!r.ok) throw new Error("http " + r.status);
       return r.json();
     });
@@ -660,6 +673,19 @@ textarea{min-height:90px;resize:vertical}
   var METHOD_TAG = { google: "green", facebook: "blue", email: "" };
   function loadSignins() {
     api("/signins").then(function (rows) { signins = rows; drawSignins(); }).catch(function () {});
+    api("/logins").then(drawAdminLogins).catch(function () {});
+  }
+  var ADMIN_METHOD = { google: "Google", password: "اسم وباسورد", key: "ADMIN_KEY", logout: "طلع" };
+  function drawAdminLogins(rows) {
+    var bad = rows.filter(function (r) { return !r.ok && r.at > Date.now() - 864e5; }).length;
+    $("adminLoginsNote").textContent = bad ? "· " + n(bad) + " محاولة غلط اليوم" : "";
+    $("adminLoginsTable").tBodies[0].innerHTML = rows.map(function (r) {
+      return "<tr><td title=\"" + esc(new Date(r.at).toLocaleString("ar-IQ")) + "\">" + ago(r.at) + "</td>" +
+        "<td><span class=\"tag\">" + esc(ADMIN_METHOD[r.method] || r.method) + "</span></td>" +
+        '<td dir="ltr">' + esc(r.who) + "</td>" +
+        "<td>" + (r.ok ? '<span class="tag green">✓' : '<span class="tag red">✗ ' + esc(r.note || "")) + "</span></td>" +
+        '<td dir="ltr" class="m">' + esc(r.ip) + "</td></tr>";
+    }).join("") || '<tr><td colspan="5" class="empty">بعد ماكو دخول</td></tr>';
   }
   function drawSignins() {
     var day = Date.now() - 864e5, week = Date.now() - 7 * 864e5;
@@ -874,7 +900,7 @@ textarea{min-height:90px;resize:vertical}
         (!q || (f.text + " " + f.name).toLowerCase().indexOf(q) >= 0);
     });
     $("feedList").innerHTML = rows.length ? rows.map(function (f) {
-      var img = f.hasImage ? '<a href="/admin/api/feedback/' + f.id + "/image?key=" + encodeURIComponent(KEY) + '" target="_blank"><img class="shot" loading="lazy" alt="الصورة" src="/admin/api/feedback/' + f.id + "/image?key=" + encodeURIComponent(KEY) + '"></a>' : "";
+      var img = f.hasImage ? '<a href="/admin/api/feedback/' + f.id + "/image" + (KEY ? "?key=" + encodeURIComponent(KEY) : "") + '" target="_blank"><img class="shot" loading="lazy" alt="الصورة" src="/admin/api/feedback/' + f.id + "/image" + (KEY ? "?key=" + encodeURIComponent(KEY) : "") + '"></a>' : "";
       return '<div class="item' + (f.done ? " done" : "") + '"><div>' +
         '<span class="tag ' + (f.kind === "problem" ? "red" : f.kind === "player" ? "gold" : "blue") + '">' + (f.kind === "problem" ? "مشكلة" : f.kind === "player" ? "🚩 إبلاغ عن لاعب" : "اقتراح") + "</span> <b>" + esc(f.name) + "</b>" +
         (f.kind === "player" ? ' ← على <b>' + esc(f.aboutName || "لاعب محذوف") + "</b>" + (f.about ? ' <span class="m" dir="ltr">' + esc(f.about.slice(0, 8)) + "</span>" : "") : "") +

@@ -11,8 +11,11 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.request.host
+import io.ktor.server.request.receiveParameters
+import io.ktor.server.response.respondRedirect
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
 import io.ktor.server.websocket.webSocket
@@ -67,14 +70,21 @@ fun Application.gameServer(
     /** Where to check for the newest app (the cloud server); null keeps the built-in numbers. */
     latestFrom: String? = null,
     pusher: Pusher = Pusher.NONE,
-    /** The password to the developer's page (/admin?key=…); none, and the page does not exist. */
+    /** The old password to the developer's page; used only while [adminAuth] has nothing else set up. */
     adminKey: String? = null,
+    /** Who may open the developer's page (Google emails, a username); built from [adminKey] when not given. */
+    adminAuth: AdminAuth? = null,
     /** Who is barred and what the developer set; loaded from the books by the caller. */
     admin: AdminState = AdminState(),
     /** Who checks Google and Facebook sign-ins; none on a phone's Wi-Fi table. */
     identities: Identities = Identities.NONE,
 ) {
     val tournaments = Tournaments(records)
+    val auth = adminAuth ?: AdminAuth(legacyKey = adminKey, records = records)
+    // Sessions and the door's log, back from the books after a restart (a sleeping database wakes within minutes).
+    if (records !== Records.NONE) launch {
+        repeat(4) { if (auth.load()) return@launch; delay(60_000) }
+    }
     // The most people with the app open at once today, for the developer's page.
     var peakDay = ""
     var peak = 0
@@ -95,6 +105,9 @@ fun Application.gameServer(
             }
         }
     }
+
+    // teera.techvisi0n.com is the game's address; the old onrender pages move there for good.
+    siteAddress()
 
     install(WebSockets) {
         pingPeriodMillis = 20_000
@@ -181,6 +194,7 @@ fun Application.gameServer(
         // so a friend who typed the host's address can find it without a code.
         // What the developer's ads link to (Ads.kt).
         adLinks(records)
+        seo()
 
         roomLinks(records = records, live = {
             LiveCount(
@@ -192,36 +206,86 @@ fun Application.gameServer(
         // Google and Facebook in the browser, for Windows, the web and the iPhone.
         browserSignIn { identities.keys }
 
-        // The developer's numbers, behind a password kept in Render.
+        // The developer's numbers: signed in with Google or a username (AdminAuth), never a password in the address.
         get("/admin") {
-            val key = adminKey?.trim().orEmpty()
+            call.response.headers.append("Cache-Control", "no-store")
+            call.response.headers.append("Referrer-Policy", "no-referrer")
+            val ip = call.clientIp()
             val given = call.request.queryParameters["key"]?.trim().orEmpty()
             val gate = when {
-                key.isEmpty() -> AdminGate.NOT_SET
-                key.length < 6 -> AdminGate.TOO_SHORT
-                given.isEmpty() -> AdminGate.ASK
-                !java.security.MessageDigest.isEqual(given.toByteArray(), key.toByteArray()) -> AdminGate.WRONG
-                else -> null
+                auth.allows(call) && (given.isEmpty() || auth.valid(call.request.cookies[AdminAuth.COOKIE])) -> null
+                auth.keyMode && auth.key.isEmpty() -> AdminGate.NOT_SET
+                auth.keyMode && auth.key.length < 6 -> AdminGate.TOO_SHORT
+                given.isNotEmpty() && auth.keyMode && auth.lockedFor(ip) > 0 -> AdminGate.LOCKED
+                // The old link with ?key=, while nothing else is set: it opens, and leaves a session behind.
+                given.isNotEmpty() && auth.keyMode && auth.checkKey(ip, given) -> {
+                    call.response.headers.append("Set-Cookie", AdminAuth.cookie(auth.open()))
+                    null
+                }
+                given.isNotEmpty() && auth.keyMode -> AdminGate.WRONG
+                else -> AdminGate.ASK
             }
             if (gate != null) {
                 // A wrong guess waits, so the password cannot be guessed quickly.
                 if (gate == AdminGate.WRONG) kotlinx.coroutines.delay(1_500)
                 val status = when (gate) {
                     AdminGate.ASK -> io.ktor.http.HttpStatusCode.OK
-                    AdminGate.WRONG -> io.ktor.http.HttpStatusCode.Forbidden
+                    AdminGate.WRONG, AdminGate.NOT_ALLOWED -> io.ktor.http.HttpStatusCode.Forbidden
+                    AdminGate.LOCKED -> io.ktor.http.HttpStatusCode.TooManyRequests
                     else -> io.ktor.http.HttpStatusCode.ServiceUnavailable
                 }
-                call.respondText(adminGatePage(gate), ContentType.Text.Html, status)
+                call.respondText(
+                    adminGatePage(gate, auth, identities.keys?.googleClientId.orEmpty(), auth.lockedFor(ip)),
+                    ContentType.Text.Html, status,
+                )
                 return@get
             }
             call.respondText(
-                adminPage(AdminOverview(liveNow(registry, peak), records.adminStats(), admin.settings)),
+                adminPage(AdminOverview(liveNow(registry, peak), records.adminStats(), admin.settings), adminKeyBanner(auth)),
                 ContentType.Text.Html,
             )
         }
 
-        // The page's controls; they answer only with the password.
-        adminApi(AdminContext(registry, records, pusher, admin, adminKey?.trim().orEmpty(), peak = { peak }))
+        // The door's forms post here, so nothing secret is in an address or a browser's history.
+        suspend fun io.ktor.server.application.ApplicationCall.adminDoor(opened: Boolean, ip: String, refused: AdminGate) {
+            response.headers.append("Cache-Control", "no-store")
+            if (opened) {
+                response.headers.append("Set-Cookie", AdminAuth.cookie(auth.open()))
+                respondRedirect("/admin", permanent = false)
+            } else {
+                kotlinx.coroutines.delay(1_500)
+                val gate = if (auth.lockedFor(ip) > 0) AdminGate.LOCKED else refused
+                val status = if (gate == AdminGate.LOCKED) io.ktor.http.HttpStatusCode.TooManyRequests else io.ktor.http.HttpStatusCode.Forbidden
+                respondText(adminGatePage(gate, auth, identities.keys?.googleClientId.orEmpty(), auth.lockedFor(ip)), ContentType.Text.Html, status)
+            }
+        }
+        post("/admin/login") {
+            val ip = call.clientIp()
+            val form = runCatching { call.receiveParameters() }.getOrNull()
+            if (auth.lockedFor(ip) > 0) return@post call.adminDoor(false, ip, AdminGate.LOCKED)
+            val key = form?.get("key")?.trim().orEmpty()
+            val opened = if (key.isNotEmpty()) auth.checkKey(ip, key)
+            else auth.checkPassword(ip, form?.get("user").orEmpty(), form?.get("password").orEmpty())
+            call.adminDoor(opened, ip, AdminGate.WRONG)
+        }
+        post("/admin/login/google") {
+            val ip = call.clientIp()
+            val token = runCatching { call.receiveParameters()["credential"] }.getOrNull().orEmpty()
+            if (auth.lockedFor(ip) > 0) return@post call.adminDoor(false, ip, AdminGate.LOCKED)
+            val email = if (auth.emails.isEmpty() || token.length !in 20..8192) null
+            else identities.check("google", token)?.key
+            call.adminDoor(auth.checkGoogle(ip, email), ip, AdminGate.NOT_ALLOWED)
+        }
+        post("/admin/logout") {
+            val token = call.request.cookies[AdminAuth.COOKIE]
+            if (auth.valid(token)) auth.loggedOut(call.clientIp())
+            auth.close(token)
+            call.response.headers.append("Set-Cookie", AdminAuth.cookie(""))
+            call.respondRedirect("/admin", permanent = false)
+        }
+
+        // The page's controls; they answer only to a signed-in session.
+        adminApi(AdminContext(registry, records, pusher, admin, auth, peak = { peak }))
 
         get("/rooms") {
             val open = registry.all().filter { !it.room.isStarted }.map { it.room.code }

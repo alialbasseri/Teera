@@ -111,3 +111,17 @@
 نسخة جديدة: حط `teera.apk` الجديد بـ `downloads/`، وحدّث `downloads/version.json` برقم النسخة
 (`code` = versionCode و `name` = versionName). السيرفر يقرا الملف كل ٥ دقايق، فيطلع إشعار التحديث
 للكل بدون ما ينعاد تشغيل السيرفر.
+
+## الدومين ولوحة التحكم (من 3.0)
+
+- عنوان اللعبة: **https://teera.techvisi0n.com** (Custom Domain بـ Render). العنوان القديم
+  `teera-xfvr.onrender.com` يبقى شغّال للتطبيقات القديمة (الـ websocket و /health والتنزيلات
+  و assetlinks)، وصفحات الويب عليه تتحول بـ 301 للعنوان الجديد. `teera-test.onrender.com` يبقى
+  للتجربة وما ينفهرس (noindex).
+- لوحة التحكم: `/admin` صفحة دخول، والباسورد ما ينحط بالرابط أبداً. بـ Render ← Environment:
+  - `ADMIN_EMAILS`: إيميلات Google المسموحة، مفصولة بفاصلة.
+  - `ADMIN_USER` و `ADMIN_PASSWORD_HASH`: احتياط. الـ hash يطلع من
+    `gradlew -q :server:adminPasswordHash` (يسألك الباسورد وما يطبعه).
+  - إذا ماكو ولا وحدة منهن، `ADMIN_KEY` القديم يبقى يفتح اللوحة وتطلع شريط أحمر. من تضيفهن يبطل.
+- الدخول يعطي كوكي (HttpOnly, Secure, SameSite=Strict) لـ 30 يوم. 5 محاولات غلط من نفس
+  العنوان تقفل 15 دقيقة. كل دخول ينحفظ ويبين بتبويب «الدخول».

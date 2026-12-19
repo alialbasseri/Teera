@@ -38,7 +38,8 @@ class AdminContext(
     val records: Records,
     val pusher: Pusher,
     val admin: AdminState,
-    val adminKey: String,
+    /** Who may use the page: a signed-in session, or the old key while nothing else is set. */
+    val auth: AdminAuth,
     val peak: () -> Int,
 )
 
@@ -75,7 +76,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
 
     // Every call checks the password first; a wrong one waits, so it cannot be guessed fast.
     suspend fun ApplicationCall.allowed(): Boolean {
-        if (hasAdminKey(context.adminKey)) return true
+        if (context.auth.allows(this)) return true
         kotlinx.coroutines.delay(1_500)
         respondText("""{"ok":false}""", ContentType.Application.Json, HttpStatusCode.Forbidden)
         return false
@@ -86,6 +87,12 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
 
     fun JsonObject.text(name: String, max: Int): String =
         (this[name]?.jsonPrimitive?.content ?: "").trim().take(max)
+
+    // Every try at the page's door, for the «الدخول» tab.
+    get("/logins") {
+        if (!call.allowed()) return@get
+        call.json(ListSerializer(AdminLogin.serializer()), context.auth.logins())
+    }
 
     get("/overview") {
         if (!call.allowed()) return@get

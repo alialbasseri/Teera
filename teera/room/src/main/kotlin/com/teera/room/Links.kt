@@ -56,6 +56,9 @@ fun Route.roomLinks(records: Records = Records.NONE, live: () -> LiveCount = { L
     get("/privacy") {
         call.respondText(privacyPage(), ContentType.Text.Html)
     }
+    get("/terms") {
+        call.respondText(termsPage(), ContentType.Text.Html)
+    }
     // Facebook asks for a page saying how to delete one's data: the same page, at its part.
     get("/delete-data") {
         call.respondRedirect("/privacy#delete")
@@ -191,8 +194,8 @@ const val VERSION_URL =
 const val LATEST_APP_VERSION = 34
 const val LATEST_APP_NAME = "3.0.0"
 
-/** The game's own address, for links the apps open. */
-const val SITE_URL = "https://teera-xfvr.onrender.com"
+/** The game's own address, for links the apps open (Tech Vision's domain from 3.0; [OLD_HOST] still answers). */
+const val SITE_URL = "https://$SITE_HOST"
 
 /** The newest iPhone build (AppInfo.VERSION_CODE in teera/iphone), and the oldest still allowed to play. */
 const val LATEST_IOS_BUILD = 5

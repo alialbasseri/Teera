@@ -50,6 +50,7 @@ fun landingPage(base: String, live: LiveCount): String {
     }
     return template
         .replace("{{BASE}}", esc(base))
+        .replace("{{SITE}}", SITE_URL)
         .replace("{{VERSION}}", esc(LatestApp.name))
         .replace("{{LIVE}}", liveLine)
         .replace("{{NEWS}}", news)
@@ -60,11 +61,18 @@ private val iosTemplate: String by lazy {
 }
 
 /** How to put the game on an iPhone without the App Store: Sideloadly with one's own Apple ID. */
-fun iosPage(base: String): String = iosTemplate.replace("{{BASE}}", esc(base))
+fun iosPage(base: String): String = iosTemplate.replace("{{BASE}}", esc(base)).replace("{{SITE}}", SITE_URL)
 
 private val privacyTemplate: String by lazy {
     LatestApp::class.java.getResourceAsStream("/site/privacy.html")!!.use { it.readBytes().decodeToString() }
 }
 
 /** What the game keeps and how to have it deleted (also the page Google and Facebook link to). */
-fun privacyPage(): String = privacyTemplate
+fun privacyPage(): String = privacyTemplate.replace("{{SITE}}", SITE_URL)
+
+private val termsTemplate: String by lazy {
+    LatestApp::class.java.getResourceAsStream("/site/terms.html")!!.use { it.readBytes().decodeToString() }
+}
+
+/** The rules of using the game, ads included (what the stores link to beside the privacy page). */
+fun termsPage(): String = termsTemplate.replace("{{SITE}}", SITE_URL)

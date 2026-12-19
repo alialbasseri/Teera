@@ -72,7 +72,7 @@ object AppInfo {
     /** The iPhone build number the server books (as 10000 + this). Up by one each release. */
     const val VERSION_CODE = 5
     const val VERSION_NAME = "3.0.0"
-    const val SERVER_URL = "wss://teera-xfvr.onrender.com/ws"
+    const val SERVER_URL = "wss://teera.techvisi0n.com/ws"
     const val PLATFORM = "ios"
 
     /** Whether this app can play a table on the Wi-Fi (the menu's «وايفاي»). */
