@@ -293,6 +293,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onFriends = viewModel::showFriends,
                     onFeedback = { kind, text, image -> viewModel.sendFeedback(kind, text, image) },
                     onLive = viewModel::showLive,
+                    onPlayPeople = viewModel::playPeople,
                     onRanking = viewModel::showRanking,
                     liveCount = state.liveGames.size,
                     friends = state.friends.map { f ->
@@ -313,7 +314,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                         houseUnlock = state.houseUnlock,
                         prices = state.prices,
                         noAds = state.noAds,
-                        onShare = { t -> copy(t, said = "انسخ الرابط. دزّه لصديقك") },
+                        onShare = { t -> viewModel.appEvent("invite_shared"); copy(t, said = "انسخ الرابط. دزّه لصديقك") },
                         onUseInvite = viewModel::useInvite,
                         onAnswerSeen = viewModel::inviteAnswerSeen,
                         onNoteSeen = viewModel::walletNoteSeen,

@@ -25,6 +25,10 @@ class RoomRegistry(
         @Volatile
         var humans: List<String> = emptyList()
 
+        /** A matchmaking table's level (Matchmaker.levelOf); 0 when everyone plays together. */
+        @Volatile
+        var matchLevel: Int = 0
+
         val lock = Mutex()
         val sessions = ConcurrentHashMap<String, WebSocketSession>()
 

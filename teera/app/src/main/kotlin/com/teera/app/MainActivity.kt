@@ -80,7 +80,10 @@ class MainActivity : ComponentActivity() {
         val code = codeFromLink(intent?.dataString)
             ?: intent?.getStringExtra(Push.EXTRA_CODE)?.uppercase()?.filter(Char::isLetterOrDigit)?.take(8)?.ifEmpty { null }
         code?.let(model::openLink)
+        // A notification tapped: its kind, for the developer's numbers of notifications opened.
+        intent?.getStringExtra(Push.EXTRA_KIND)?.let { model.appEvent("push_opened:$it") }
         intent?.removeExtra(Push.EXTRA_CODE)
+        intent?.removeExtra(Push.EXTRA_KIND)
     }
 
     override fun onResume() {
@@ -262,6 +265,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onFriends = viewModel::showFriends,
                     onFeedback = { kind, text, image -> viewModel.sendFeedback(kind, text, image) },
                     onLive = viewModel::showLive,
+                    onPlayPeople = viewModel::playPeople,
                     onRanking = viewModel::showRanking,
                     liveCount = state.liveGames.size,
                     friends = state.friends.map { f ->
@@ -282,7 +286,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                         houseUnlock = state.houseUnlock,
                         prices = state.prices,
                         noAds = state.noAds,
-                        onShare = { t -> shareText(context, t) },
+                        onShare = { t -> viewModel.appEvent("invite_shared"); shareText(context, t) },
                         onUseInvite = viewModel::useInvite,
                         onAnswerSeen = viewModel::inviteAnswerSeen,
                         onNoteSeen = viewModel::walletNoteSeen,

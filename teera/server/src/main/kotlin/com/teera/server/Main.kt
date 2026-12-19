@@ -29,7 +29,10 @@ fun main() {
     }
     val pusher: com.teera.room.Pusher = account?.let { json ->
         try {
-            FcmPusher(json, records as? SqlRecords ?: object : TokenStore {})
+            FcmPusher(json, records as? SqlRecords ?: object : TokenStore {}, onResult = { id, kind, sent ->
+                // Counted with the ads' events: campaign p-KIND, sent or failed.
+                records.adEvent(if (sent) "sent" else "failed", "p-" + kind.take(10), id, "push", id)
+            })
         } catch (e: Exception) {
             LoggerFactory.getLogger("Main").warn("the Firebase key could not be used: {}", e.message)
             null

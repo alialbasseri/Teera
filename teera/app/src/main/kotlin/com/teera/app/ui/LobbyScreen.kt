@@ -82,6 +82,8 @@ fun LobbyScreen(
     /** The host names the room. */
     onRename: ((String) -> Unit)? = null,
 ) {
+    // A table the server is filling («العب ويا ناس»): nobody hosts it, it deals by itself.
+    @Suppress("NAME_SHADOWING") val isHost = isHost && !room.matchmade
     var renaming by remember { mutableStateOf(false) }
     if (renaming && onRename != null) RenameDialog(room.name, onRename, onClose = { renaming = false })
     var swapping by remember { mutableStateOf(false) }
@@ -311,7 +313,15 @@ fun LobbyScreen(
             }
 
             Spacer(Modifier.height(10.dp))
-            if (isHost) {
+            if (room.matchmade) {
+                val people = room.seats.count { it.playerId.isNotEmpty() && !it.isBot }
+                Text(
+                    "ندوّرلك ناس يلعبون… ($people من 4)",
+                    color = Felt.Parchment, style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.testTag("matchWaiting"),
+                )
+                Text("إذا محد إجا، يكمّلون البوتات", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+            } else if (isHost) {
                 GoldButton(if (ready) "وزّع" else "ناقص لاعبين", onStart, enabled = ready)
             } else {
                 Text("ننتظر صاحب الغرفة يوزّع", color = Felt.Parchment, style = MaterialTheme.typography.bodyLarge)

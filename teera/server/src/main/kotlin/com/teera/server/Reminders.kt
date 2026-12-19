@@ -68,7 +68,7 @@ class Reminders(
             val rank = board?.players?.indexOfFirst { it.playerId == person.playerId }?.takeIf { it in 0..9 }?.plus(1)
             val (line, words) = ReminderLines.pick(person.playerId, count, person.name, title, rank, live)
             books.noteReminder(person.playerId, day, slot, line)
-            pusher.notify(person.playerId, words.first, words.second, emptyMap())
+            pusher.notify(person.playerId, words.first, words.second, mapOf("kind" to "reminder"))
             sent++
         }
         if (sent > 0) log.info("reminders sent: {}", sent)

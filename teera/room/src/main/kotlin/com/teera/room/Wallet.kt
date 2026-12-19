@@ -58,6 +58,7 @@ object AppSettings {
         price = c.price.filterKeys { it in UNLOCKABLE }.mapValues { (_, v) -> v.coerceIn(1, 100_000) },
         reviewEvery = c.reviewEvery.coerceIn(0, 50),
         inviteReward = c.inviteReward.coerceIn(0, 10_000),
+        matchWaitSeconds = c.matchWaitSeconds.coerceIn(5, 300),
     )
 }
 
@@ -139,6 +140,6 @@ internal suspend fun payInvites(players: List<String>, records: Records, registr
         val words = WalletWords.friendPlayed(reward)
         val online = registry.online[inviter]
         if (online != null) online.sessions.forEach { it.trySend(ServerMessage.Wallet(now, opened, words)) }
-        else pusher.notify(inviter, "صديقك لعب طيرة!", words)
+        else pusher.notify(inviter, "صديقك لعب طيرة!", words, mapOf("kind" to "invite"))
     }
 }

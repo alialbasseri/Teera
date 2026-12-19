@@ -211,7 +211,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val ids = people().people.firstOrNull { id in it.ids }?.ids ?: listOf(id)
         val reach = records.pushable().toSet()
         val to = ids.filter { it in reach }
-        to.forEach { context.pusher.notify(it, title, words) }
+        to.forEach { context.pusher.notify(it, title, words, mapOf("kind" to "admin")) }
         call.ok(""","reached":${to.size}""")
     }
 
@@ -369,7 +369,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val words = body?.text("body", 200).orEmpty()
         if (title.isEmpty() || words.isEmpty()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
         val everyone = records.pushable().filter { !admin.isBanned(it) }
-        everyone.forEach { context.pusher.notify(it, title, words) }
+        everyone.forEach { context.pusher.notify(it, title, words, mapOf("kind" to "admin")) }
         call.ok(""","reached":${everyone.size}""")
     }
 }

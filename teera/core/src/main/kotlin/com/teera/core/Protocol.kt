@@ -47,6 +47,8 @@ data class RoomInfo(
     val tournament: String? = null,
     /** The room's name: the host's choice, or «طاولة» and the host's name. */
     val name: String = "",
+    /** Filled by the server from «العب ويا ناس»: nobody hosts it, it starts by itself. */
+    val matchmade: Boolean = false,
 )
 
 /** A game being played that its players let anyone watch, as the list shows it. */
@@ -441,6 +443,18 @@ sealed interface ClientMessage {
     /** A friend's code typed in (or the link they sent): they asked this new player to play. */
     @Serializable @SerialName("useInvite")
     data class UseInvite(val code: String) : ClientMessage
+
+    /** «العب ويا ناس»: sit this player at a table the server is filling with people. */
+    @Serializable @SerialName("findMatch")
+    data object FindMatch : ClientMessage
+
+    /**
+     * Something the developer's page counts that only the app sees: a notification opened
+     * (push_opened:KIND), the rating window asked for (review_asked), the invite card in
+     * the house ads tapped (invite_ad), an invite link shared (invite_shared).
+     */
+    @Serializable @SerialName("appEvent")
+    data class AppEvent(val name: String) : ClientMessage
 
     /**
      * Bought in the store ([product], with the store's [token] to check it by). Nothing is
@@ -927,6 +941,10 @@ data class AppConfig(
     val forcePlay: Boolean = false,
     /** Dinars for the one who invited, once the friend has played a game. */
     val inviteReward: Int = 200,
+    /** «العب ويا ناس»: how long a table waits for people before bots take the empty chairs. */
+    val matchWaitSeconds: Int = 20,
+    /** «العب ويا ناس» seats people of a like level (by cups) together; off: everyone together. */
+    val matchByLevel: Boolean = false,
 ) {
     fun unlockOf(item: String): String = unlock[item] ?: UnlockMode.AD
     fun priceOf(item: String): Int = price[item] ?: 500

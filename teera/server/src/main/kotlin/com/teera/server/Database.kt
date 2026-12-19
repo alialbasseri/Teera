@@ -14,6 +14,9 @@ import com.teera.core.Room
 import com.teera.core.teamOf
 import com.teera.room.AdCount
 import com.teera.room.AdminStats
+import com.teera.room.Engagement
+import com.teera.room.IN_GAME_AD
+import com.teera.room.PushStat
 import com.teera.room.Ads
 import com.teera.room.FeedbackItem
 import com.teera.room.PlayerRow
@@ -417,6 +420,67 @@ class SqlRecords(
             topSolo = solos.filter { it.started >= month }.groupBy { it.player }
                 .map { (_, runs) -> runs.maxBy { it.started }.name to runs.sumOf { it.minutes } }
                 .sortedByDescending { it.second }.take(10),
+            engagement = engagement(db, month, matches.filter { it.started >= month }.map { minutes(it) to (seatedByMatch[it.id] ?: emptySet<String>()) },
+                solos.filter { it.started >= month }.map { it.player to it.minutes }),
+        )
+    }
+
+    /**
+     * The page's last 30 days of play time, notifications, ratings, invites and ads.
+     * [online]: each match's minutes and the people at it; [solo]: each sitting at the bots.
+     */
+    private fun engagement(db: Connection, month: Long, online: List<Pair<Int, Set<String>>>, solo: List<Pair<String, Int>>): Engagement {
+        // campaign → kind → (people, times), from the events of the last 30 days.
+        val events = HashMap<String, HashMap<String, Pair<Int, Int>>>()
+        db.prepareStatement(
+            """SELECT campaign, kind, COUNT(DISTINCT CASE WHEN kind = 'install' THEN player_id ELSE visitor END), COUNT(*)
+               FROM ad_events WHERE at_ms >= ? GROUP BY campaign, kind""",
+        ).use {
+            it.setLong(1, month)
+            it.executeQuery().use { r -> while (r.next()) events.getOrPut(r.getString(1)) { HashMap() }[r.getString(2)] = r.getInt(3) to r.getInt(4) }
+        }
+        val leads = HashMap<String, Int>()
+        db.prepareStatement(
+            """SELECT e.campaign, COUNT(DISTINCT e.player_id) FROM ad_events e
+               WHERE e.kind = 'install' AND e.at_ms >= ? AND EXISTS (SELECT 1 FROM match_seats s WHERE s.player_id = e.player_id)
+               GROUP BY e.campaign""",
+        ).use {
+            it.setLong(1, month)
+            it.executeQuery().use { r -> while (r.next()) leads[r.getString(1)] = r.getInt(2) }
+        }
+        fun times(campaign: String, kind: String) = events[campaign]?.get(kind)?.second ?: 0
+        fun people(campaign: String, kind: String) = events[campaign]?.get(kind)?.first ?: 0
+        // The links of ads Ali made: everything that is not a notification, the rating, an invite or the in-game ad.
+        val ads = events.keys.filter { c -> !c.startsWith("p-") && !c.startsWith("i-") && c != "review" && c != "invite" && c != "invite-ad" && c != IN_GAME_AD }
+        val pushes = events.keys.filter { it.startsWith("p-") }.map { c ->
+            PushStat(c.removePrefix("p-"), sent = times(c, "sent"), failed = times(c, "failed"), opened = times(c, "opened"))
+        }.sortedByDescending { it.sent + it.opened }
+        val seatMinutes = online.sumOf { (m, people) -> m * people.size }
+        val soloMinutes = solo.sumOf { it.second }
+        val everyone = HashSet<String>().apply { online.forEach { addAll(it.second) }; solo.forEach { add(it.first) } }
+        fun count(sql: String): Int = db.prepareStatement(sql).use {
+            it.setLong(1, month)
+            it.executeQuery().use { r -> if (r.next()) r.getInt(1) else 0 }
+        }
+        return Engagement(
+            onlineMinutes = seatMinutes,
+            soloMinutes = soloMinutes,
+            players = everyone.size,
+            minutesPerPlayer = if (everyone.isEmpty()) 0 else (seatMinutes + soloMinutes) / everyone.size,
+            pushes = pushes,
+            ratingAsked = times("review", "asked"),
+            ratingPeople = people("review", "asked"),
+            invitesShared = times("invite", "shared"),
+            inviteClicks = events.filterKeys { it.startsWith("i-") }.values.sumOf { it["click"]?.second ?: 0 } + times("invite-ad", "click"),
+            invitesJoined = count("SELECT COUNT(*) FROM invites WHERE at_ms >= ?"),
+            invitesRewarded = count("SELECT COUNT(*) FROM invites WHERE rewarded = TRUE AND at_ms >= ?"),
+            adClicks = ads.sumOf { people(it, "click") },
+            adDownloads = ads.sumOf { people(it, "download") },
+            adInstalls = ads.sumOf { people(it, "install") },
+            adLeads = ads.sumOf { leads[it] ?: 0 },
+            inGameSeen = times(IN_GAME_AD, "seen"),
+            inGameFull = times(IN_GAME_AD, "full"),
+            inGameClicks = times(IN_GAME_AD, "click"),
         )
     }
 

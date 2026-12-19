@@ -145,7 +145,7 @@ object ReleaseNews {
         records.saveSetting(KEY, version)
         val (title, body) = words(version)
         val everyone = reachable.filter { !admin.isBanned(it) }
-        everyone.forEach { pusher.notify(it, title, body, mapOf("update" to version)) }
+        everyone.forEach { pusher.notify(it, title, body, mapOf("update" to version, "kind" to "update")) }
         return everyone.size
     }
 }

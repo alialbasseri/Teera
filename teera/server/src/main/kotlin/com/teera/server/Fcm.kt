@@ -42,6 +42,8 @@ class FcmPusher(
     private val store: TokenStore = object : TokenStore {},
     /** Google's messaging address; a test points it at a stand-in. */
     private val fcmBase: String = "https://fcm.googleapis.com",
+    /** Told how each notification went (its kind, and whether Google took it), for the page's numbers. */
+    private val onResult: (playerId: String, kind: String, sent: Boolean) -> Unit = { _, _, _ -> },
 ) : Pusher {
     private val account = Json.parseToJsonElement(serviceAccount).jsonObject
     private val email = account.text("client_email")
@@ -113,6 +115,8 @@ class FcmPusher(
                         .build(),
                     HttpResponse.BodyHandlers.ofString(),
                 )
+                val kind = data["kind"] ?: "other"
+                onResult(playerId, kind, response.statusCode() in 200..299)
                 when {
                     response.statusCode() in 200..299 -> Unit
                     // The app was removed, or the address went stale: stop using it.

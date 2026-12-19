@@ -81,6 +81,8 @@ fun Application.gameServer(
     /** Who checks a purchase with Google Play or the App Store; nothing passes until it is set up. */
     purchaseCheck: PurchaseCheck = PurchaseCheck.NONE,
 ) {
+    // The server's own scope, for what outlives a connection (a matchmaking table's clock).
+    val serverScope: kotlinx.coroutines.CoroutineScope = this
     // A friend who came by an invite played a game: the one who invited them gets their dinars.
     registry.onGamePlayed = { players ->
         launch { payInvites(players, records, registry, pusher, admin.settings.app.inviteReward) }
@@ -173,7 +175,7 @@ fun Application.gameServer(
                         holder.lastCalledAt[absent] = now
                         pusher.notify(
                             absent, "دورك بطيرة!", "الطاولة تنتظرك، ارجع العب",
-                            mapOf("code" to holder.room.code),
+                            mapOf("code" to holder.room.code, "kind" to "turn"),
                         )
                     }
                 } finally {
@@ -636,7 +638,7 @@ fun Application.gameServer(
                             // Not in the app: their phone hears of it anyway, if it can.
                             val pushed = target == null && pusher.canReach(message.playerId)
                             if (pushed) {
-                                pusher.notify(message.playerId, "عزيمة على طيرة", "$name يعزمك على طاولته", mapOf("code" to code))
+                                pusher.notify(message.playerId, "عزيمة على طيرة", "$name يعزمك على طاولته", mapOf("code" to code, "kind" to "room"))
                             }
                             trySend(ServerMessage.InviteSent(message.playerId, delivered = target != null, pushed = pushed))
                         }
@@ -645,6 +647,23 @@ fun Application.gameServer(
                         // The in-game ad: one row per step, counted per player on the ads page.
                         is ClientMessage.Unlock -> launch { unlockWithDinars(message, me!!, records, admin.settings.app) }
                         is ClientMessage.UseInvite -> launch { useInvite(message, me!!, records, registry) }
+                        ClientMessage.FindMatch -> {
+                            val config = admin.settings.app
+                            val level = Matchmaker.levelOf(registry.cups[me!!] ?: 0, config)
+                            holder?.let { detach(it, me!!) }
+                            val target = Matchmaker.openTable(registry, level)
+                                ?: Matchmaker.newTable(registry, me!!, level, serverScope, records) { admin.settings.app }
+                            holder = target
+                            target.sessions[me!!] = this
+                            target.lock.withLock {
+                                publish(target, target.room.join(me!!, name, avatar), records)
+                                Matchmaker.startIfFull(target, records)
+                            }
+                            swapPhotos(target, me!!, photo)
+                        }
+                        is ClientMessage.AppEvent -> appEventCampaign(message.name)?.let { (kind, campaign) ->
+                            records.adEvent(kind, campaign, me!!, platform.ifBlank { "android" }, me!!)
+                        }
                         is ClientMessage.Purchased -> launch { purchased(message, me!!, records, purchaseCheck) }
 
                         is ClientMessage.AdSeen -> if (message.step in IN_GAME_AD_STEPS) {
@@ -1014,7 +1033,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
         ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
-        is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased,
+        is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
@@ -1031,7 +1050,7 @@ private suspend fun detach(holder: RoomRegistry.Holder, playerId: String) {
  * Puts a room's output on the wire. Views are built per player, so nobody is ever sent
  * a payload containing somebody else's hand.
  */
-private suspend fun publish(holder: RoomRegistry.Holder, output: Room.Output, records: Records) {
+internal suspend fun publish(holder: RoomRegistry.Holder, output: Room.Output, records: Records) {
     val room = holder.room
     for (happening in room.takeHappenings()) {
         if (happening is Room.Happening.MatchStarted) {

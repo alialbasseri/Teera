@@ -22,6 +22,9 @@ object Push {
     /** Where a notification wants to take the player: a room's code, in the tap's extras. */
     const val EXTRA_CODE = "code"
 
+    /** What kind of notification it was (turn, room, invite, reminder, admin, update). */
+    const val EXTRA_KIND = "kind"
+
     private val options = FirebaseOptions.Builder()
         .setApplicationId("1:825571352727:android:068965d404da5ee29e49d2")
         .setApiKey("AIzaSyDyhuwKIjZpEKfTvIA0BHvIjE2zRIGBnng")

@@ -411,6 +411,21 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         if (link != null) link.send(ClientMessage.AdSeen(step)) else client?.send(ClientMessage.AdSeen(step))
     }
 
+    /** Something only the app sees, for the developer's numbers (see ClientMessage.AppEvent). */
+    fun appEvent(name: String) {
+        if (testMode()) return
+        val message = ClientMessage.AppEvent(name)
+        val link = presence
+        if (link != null) link.send(message) else client?.send(message)
+    }
+
+    /** «العب ويا ناس»: the server finds a table of people, and fills it with bots if nobody comes. */
+    fun playPeople() {
+        if (!_state.value.hasInternetServer) return noInternetServer()
+        connectTo(_state.value.serverUrl, internet = true)
+        client?.send(ClientMessage.FindMatch)
+    }
+
     fun adDone() {
         _state.update { it.copy(adShowing = false) }
         if (nextAfterAd) {
@@ -1049,6 +1064,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val now = nowMillis()
         if (ReviewPlan.due(matches, _state.value.config.reviewEvery, (prefs.getString(KEY_REVIEW_ASKED, null)?.toLongOrNull() ?: 0L), now)) {
             prefs.edit().putString(KEY_REVIEW_ASKED, now.toString()).apply()
+            appEvent("review_asked")
             reviews.ask()
         }
     }

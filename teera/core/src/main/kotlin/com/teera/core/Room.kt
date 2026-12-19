@@ -145,11 +145,15 @@ class Room(
         locked = locked,
         teamNames = teamNames,
         tournament = tournamentLabel,
+        matchmade = matchmade,
     )
 
     /** For a tournament match: the teams' names (seats 0 and 2, seats 1 and 3) and the round. */
     var teamNames: List<String> = emptyList()
     var tournamentLabel: String? = null
+
+    /** Filled by the server's matchmaking: it starts by itself, with bots in chairs nobody came for. */
+    var matchmade: Boolean = false
 
     // -- who may come in -----------------------------------------------------------
 
