@@ -527,7 +527,11 @@ fun Application.gameServer(
                             holder?.let { detach(it, me!!) }
                             holder = target
                             target.sessions[me!!] = this
-                            target.lock.withLock { publish(target, target.room.join(me, name, avatar), records) }
+                            target.lock.withLock {
+                                publish(target, target.room.join(me, name, avatar), records)
+                                // Called by «تعال العب»: straight into the table, a bot's chair if it is playing.
+                                if (target.room.matchmade) Matchmaker.seat(target, me, records)
+                            }
                             swapPhotos(target, me!!, photo)
                         }
 
@@ -652,12 +656,12 @@ fun Application.gameServer(
                             val level = Matchmaker.levelOf(registry.cups[me!!] ?: 0, config)
                             holder?.let { detach(it, me!!) }
                             val target = Matchmaker.openTable(registry, level)
-                                ?: Matchmaker.newTable(registry, me!!, level, serverScope, records) { admin.settings.app }
+                                ?: Matchmaker.newTable(registry, me!!, level, serverScope, records, pusher) { admin.settings.app }
                             holder = target
                             target.sessions[me!!] = this
                             target.lock.withLock {
                                 publish(target, target.room.join(me!!, name, avatar), records)
-                                Matchmaker.startIfFull(target, records)
+                                Matchmaker.seat(target, me!!, records)
                             }
                             swapPhotos(target, me!!, photo)
                         }

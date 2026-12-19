@@ -678,6 +678,10 @@ sealed interface ServerMessage {
     @Serializable @SerialName("screenshot")
     data class ScreenshotTaken(val seat: Int, val name: String) : ServerMessage
 
+    /** A line the whole table sees for a moment, such as «علي دخل بدل البوت». */
+    @Serializable @SerialName("tableNote")
+    data class TableNote(val text: String) : ServerMessage
+
     /**
      * A newer app is out: [url] downloads it. [required] when this one is too old to keep
      * playing with the rest.

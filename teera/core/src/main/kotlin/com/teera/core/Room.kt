@@ -357,6 +357,23 @@ class Room(
     fun standInAt(seat: Int): String? = standIns[seat]
 
     /**
+     * A table filled by the server, already playing: a newcomer watching takes the first
+     * chair a bot is keeping, and everybody is told. Nothing when no bot has a chair free.
+     */
+    fun takeBotChair(playerId: String): Output {
+        if (!matchmade || !isStarted || !watchers.containsKey(playerId) || standIns.containsValue(playerId)) return Output.NOTHING
+        val seat = (0 until Pack.PLAYERS).firstOrNull { s ->
+            !standIns.containsKey(s) && members.values.none { it.seat == s } && bots.containsKey(s)
+        } ?: return Output.NOTHING
+        return standIn(playerId, seat)
+    }
+
+    /** Chairs a bot is keeping with nobody standing in. */
+    fun botChairsFree(): Int = (0 until Pack.PLAYERS).count { s ->
+        !standIns.containsKey(s) && members.values.none { it.seat == s } && bots.containsKey(s)
+    }
+
+    /**
      * A watcher takes over a chair whose player has dropped, or a bot's, so a friend
      * watching can keep the game going. [seat] null gives the chair back.
      */
@@ -372,7 +389,10 @@ class Room(
         val free = if (owner != null) !owner.connected else bots.containsKey(seat)
         if (!free) return Output.NOTHING
         standIns[seat] = playerId
-        return Output(roomChanged = true, viewChanged = true)
+        // Everybody, players and watchers, hears who took the bot's chair (point 2).
+        val name = watchers[playerId]?.name?.trim()?.ifBlank { null } ?: "لاعب"
+        val note = ServerMessage.TableNote(if (owner == null) "$name دخل بدل البوت" else "$name دخل بدل ${owner.name}")
+        return Output(direct = humanIds().map { it to note }, roomChanged = true, viewChanged = true)
     }
 
     /**

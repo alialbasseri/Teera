@@ -860,6 +860,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 )
             }
 
+            is ServerMessage.TableNote -> _state.update { it.copy(notice = message.text) }
+
             is ServerMessage.ScreenshotTaken -> _state.update {
                 it.copy(notice = "📸 ${message.name} أخذ سكرين شوت", screenshots = it.screenshots + 1)
             }

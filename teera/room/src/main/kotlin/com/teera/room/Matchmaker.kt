@@ -27,13 +27,20 @@ internal object Matchmaker {
         else -> 2
     }
 
-    /** A table still filling, for this level, with a chair free; null when there is none. */
-    fun openTable(registry: RoomRegistry, level: Int): RoomRegistry.Holder? =
-        registry.all().firstOrNull { holder ->
-            val room = holder.room
-            room.matchmade && holder.matchLevel == level && !room.isStarted &&
-                room.info().seats.any { it.playerId.isEmpty() && !it.isBot }
-        }
+    /**
+     * A table for this level with room: one still filling first, else one already playing
+     * where a bot keeps a chair (the newcomer takes it over). Null when there is none.
+     */
+    fun openTable(registry: RoomRegistry, level: Int): RoomRegistry.Holder? {
+        val mine = registry.all().filter { it.room.matchmade && it.matchLevel == level }
+        return mine.firstOrNull { !it.room.isStarted && it.room.info().seats.any { s -> s.playerId.isEmpty() && !s.isBot } }
+            ?: mine.firstOrNull { it.room.isStarted && it.room.game?.phase != com.teera.core.Phase.MATCH_OVER && it.room.botChairsFree() > 0 }
+    }
+
+    /** After someone joined: into a bot's chair if the table is playing, or the deal if it is full. Under the lock. */
+    suspend fun seat(holder: RoomRegistry.Holder, playerId: String, records: Records) {
+        if (holder.room.isStarted) publish(holder, holder.room.takeBotChair(playerId), records) else startIfFull(holder, records)
+    }
 
     /** A new table for matchmaking, its clock started. */
     fun newTable(
@@ -42,12 +49,20 @@ internal object Matchmaker {
         level: Int,
         scope: CoroutineScope,
         records: Records,
+        pusher: Pusher,
         config: () -> AppConfig,
     ): RoomRegistry.Holder {
         val holder = registry.create(host, Rules.DEFAULT)
         holder.room.matchmade = true
         holder.matchLevel = level
         scope.launch { wait(holder, records, config) }
+        // Halfway through the wait, if the table is still short, others are called to it.
+        scope.launch {
+            delay(config().matchWaitSeconds.coerceIn(5, 300) * 500L)
+            if (!holder.room.isStarted || holder.room.botChairsFree() > 0) {
+                if (people(holder) in 1..3) callOthers(holder, registry, records, pusher)
+            }
+        }
         return holder
     }
 
@@ -58,6 +73,31 @@ internal object Matchmaker {
     /** Starts the table if it is full of people. Call under the table's lock. */
     suspend fun startIfFull(holder: RoomRegistry.Holder, records: Records) {
         if (!holder.room.isStarted && people(holder) == 4) publish(holder, holder.room.start(holder.room.hostId), records)
+    }
+
+    /** When each player was last called to a table, so nobody is called more than every few hours. */
+    private val lastCalled = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** Hours between two calls to the same player. */
+    private const val CALL_GAP_MS = 3 * 3600 * 1000L
+
+    /** At most this many people called for one table. */
+    private const val CALLS_PER_TABLE = 25
+
+    /**
+     * «تعال العب»: people who can get a notification and are not at a table now hear that
+     * a table is waiting for them; tapping it brings them to that table (a bot's chair, if
+     * it has started). Their quiet hours and their own switch for this kind are kept by the pusher.
+     */
+    suspend fun callOthers(holder: RoomRegistry.Holder, registry: RoomRegistry, records: Records, pusher: Pusher) {
+        val now = System.currentTimeMillis()
+        val busy = registry.all().flatMap { it.sessions.keys }.toSet()
+        val waiting = people(holder)
+        val candidates = records.pushable().filter { it !in busy && now - (lastCalled[it] ?: 0L) >= CALL_GAP_MS }.shuffled().take(CALLS_PER_TABLE)
+        for (id in candidates) {
+            lastCalled[id] = now
+            pusher.notify(id, "تعال العب طيرة!", "اكو $waiting ينتظرون رابع، تعال كمّل الطاولة", mapOf("code" to holder.room.code, "kind" to "match"))
+        }
     }
 
     private suspend fun wait(holder: RoomRegistry.Holder, records: Records, config: () -> AppConfig) {
