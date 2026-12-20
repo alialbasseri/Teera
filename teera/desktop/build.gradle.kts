@@ -87,7 +87,7 @@ tasks.test {
 
 /** The Windows build number the server books this app under (see Hello.platform). */
 val windowsBuild = 7
-val windowsVersion = "3.0.1"
+val windowsVersion = "3.0.0"
 
 val writeAppInfo by tasks.registering {
     val out = layout.buildDirectory.dir("generated/appinfo")

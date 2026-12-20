@@ -16,7 +16,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 35
-        versionName = "3.0.1"
+        versionName = "3.0"
 
         // Ali's server on Render (see DEPLOY.md); -Pteera.server=... points a build elsewhere.
         // AdMob's app id is read from the manifest, so it cannot come from the server: Google's

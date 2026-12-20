@@ -41,6 +41,9 @@ import platform.Foundation.NSRecursiveLock
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.dataWithBytes
+import platform.Foundation.NSLocale
+import platform.Foundation.NSLocaleCountryCode
+import platform.Foundation.currentLocale
 import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.timeIntervalSince1970
@@ -74,7 +77,7 @@ typealias PhotoSource = ByteArray
 object AppInfo {
     /** The iPhone build number the server books (as 10000 + this). Up by one each release. */
     const val VERSION_CODE = 6
-    const val VERSION_NAME = "3.0.1"
+    const val VERSION_NAME = "3.0"
     const val SERVER_URL = "wss://teera.techvisi0n.com/ws"
     const val PLATFORM = "ios"
 
@@ -276,7 +279,7 @@ fun KeepScreenOn() {
 
 /** The country the iPhone is set to, two letters, for the developer's coarse numbers; "" if none. */
 fun regionCode(): String = runCatching {
-    (platform.Foundation.NSLocale.currentLocale.objectForKey(platform.Foundation.NSLocaleCountryCode) as? String).orEmpty()
+    (NSLocale.currentLocale.objectForKey(NSLocaleCountryCode) as? String).orEmpty()
 }.getOrDefault("")
 
 /** The iPhone's model and iOS version, for the developer's numbers. */

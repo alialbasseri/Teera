@@ -192,7 +192,7 @@ const val VERSION_URL =
 
 /** The build at [APK_URL] when the server was last deployed; [LatestApp] keeps up after that. */
 const val LATEST_APP_VERSION = 35
-const val LATEST_APP_NAME = "3.0.1"
+const val LATEST_APP_NAME = "3.0"
 
 /** The game's own address, for links the apps open (Tech Vision's domain from 3.0; [OLD_HOST] still answers). */
 const val SITE_URL = "https://$SITE_HOST"
