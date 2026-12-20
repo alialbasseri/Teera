@@ -9,8 +9,10 @@ Writes art/ beside itself, for every screen scale the setup picks from (100, 125
   go@S.bmp        the install button alone (cut from welcome), so a click on it can be caught
   play@S.bmp      the play button alone (cut from done)
   later@S.bmp     the «بعدين» link alone (cut from done)
+  close@S.bmp     the × alone (cut from welcome), the window having no Windows title bar
 Everything is drawn at its final size, so nothing is stretched on screen.
 """
+import functools
 import math
 import os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
@@ -30,11 +32,13 @@ GO = (372, 270, 572, 320)        # the install button
 TRACK = (352, 300, 592, 312)     # the progress rail
 PLAY = (372, 268, 572, 318)      # the play button
 LATER = (432, 330, 512, 356)     # «بعدين»
+CLOSE = (10, 10, 40, 40)         # the ×, top left as in a right-to-left window
+CORNER = 14                      # the window's rounded corners (teera.iss cuts it to this)
 SCALES = [100, 125, 150, 200]
 
 WALNUT_LIT, WALNUT, WALNUT_DEEP = (92, 60, 34), (52, 33, 18), (24, 15, 8)
 BRASS, BRASS_LIT, BRASS_DEEP = (214, 172, 96), (244, 218, 158), (150, 108, 40)
-IVORY, IVORY_EDGE, PIP = (250, 244, 230), (214, 202, 178), (44, 38, 32)
+IVORY = (250, 244, 230)
 FELT_LIT, FELT, FELT_DEEP = (36, 122, 84), (22, 90, 60), (12, 56, 37)
 MUTED = (176, 152, 118)
 
@@ -81,40 +85,79 @@ def wood(img, s):
     return Image.alpha_composite(img.convert("RGBA"), layer.filter(ImageFilter.GaussianBlur(0.6 * s)))
 
 
+# The bones are the game's own (app ui/DominoTile.kt and core TileArt.kt): the ivory set's
+# colours, the spots where the game puts them, each number in its own colour.
+NEAR, MID, FAR = 0.26, 0.5, 0.74
 PIPS = {
-    0: [], 1: [(0.5, 0.5)], 2: [(0.27, 0.27), (0.73, 0.73)], 3: [(0.27, 0.27), (0.5, 0.5), (0.73, 0.73)],
-    4: [(0.27, 0.27), (0.73, 0.27), (0.27, 0.73), (0.73, 0.73)],
-    5: [(0.27, 0.27), (0.73, 0.27), (0.5, 0.5), (0.27, 0.73), (0.73, 0.73)],
-    6: [(0.27, 0.22), (0.73, 0.22), (0.27, 0.5), (0.73, 0.5), (0.27, 0.78), (0.73, 0.78)],
+    0: [], 1: [(MID, MID)], 2: [(NEAR, NEAR), (FAR, FAR)], 3: [(NEAR, NEAR), (MID, MID), (FAR, FAR)],
+    4: [(NEAR, NEAR), (FAR, NEAR), (NEAR, FAR), (FAR, FAR)],
+    5: [(NEAR, NEAR), (FAR, NEAR), (MID, MID), (NEAR, FAR), (FAR, FAR)],
+    6: [(NEAR, 0.2), (NEAR, MID), (NEAR, 0.8), (FAR, 0.2), (FAR, MID), (FAR, 0.8)],
 }
+PIP_COLOUR = {1: 0x35A8DE, 2: 0x1F7A3A, 3: 0xC9437F, 4: 0x8C8176, 5: 0x2B4C9B, 6: 0xD9A21B}
+FACE_LIT, FACE, FACE_EDGE = (0xFF, 0xFC, 0xF5), (0xFB, 0xF6, 0xEC), (0xD8, 0xCC, 0xB6)
+BONE_EDGE = (0x6B, 0x5B, 0x44)
+PIP_SHADOW = (0x4A, 0x3B, 0x22, 0x4D)
 
 
+def rgb(c):
+    return ((c >> 16) & 255, (c >> 8) & 255, c & 255)
+
+
+@functools.lru_cache(maxsize=None)
 def bone(a, b, s, angle=0.0):
-    """One ivory bone, [a] over [b], [s] times its 100 % size, turned by [angle] degrees."""
-    tw, th = int(52 * s), int(104 * s)
-    pad = int(24 * s)
-    img = Image.new("RGBA", (tw + pad * 2, th + pad * 2), (0, 0, 0, 0))
-    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([pad + 3 * s, pad + 7 * s, pad + tw + 3 * s, pad + th + 7 * s], radius=int(9 * s), fill=(0, 0, 0, 150))
-    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(7 * s)))
-    body = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(body)
-    d.rounded_rectangle([pad, pad, pad + tw, pad + th], radius=int(9 * s), fill=IVORY, outline=IVORY_EDGE, width=max(1, int(1.5 * s)))
-    # A soft light from the top left on the ivory.
-    hi = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(hi).rounded_rectangle([pad + 3 * s, pad + 3 * s, pad + tw * 0.55, pad + th * 0.45], radius=int(8 * s), fill=(255, 255, 255, 60))
-    body = Image.alpha_composite(body, hi.filter(ImageFilter.GaussianBlur(6 * s)))
-    d = ImageDraw.Draw(body)
-    d.line([(pad + 7 * s, pad + th / 2), (pad + tw - 7 * s, pad + th / 2)], fill=IVORY_EDGE, width=max(1, int(2 * s)))
-    r = 4.6 * s
+    """One ivory bone as the game draws it, [a] over [b], [s] times its 100 % size, turned by [angle]."""
+    k = 4  # drawn four times larger, then made smaller, for smooth edges
+    tw, th = 52 * s * k, 104 * s * k
+    pad = int(24 * s * k)
+    size = (int(tw) + pad * 2, int(th) + pad * 2)
+    corner = min(tw, th) * 0.17
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    sh = Image.new("RGBA", size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([pad + 3 * s * k, pad + 7 * s * k, pad + tw + 3 * s * k, pad + th + 7 * s * k], radius=corner, fill=(0, 0, 0, 150))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(7 * s * k)))
+    # The face: the game's lit-to-edge ivory gradient, along the top-left to bottom-right.
+    grad = Image.new("RGBA", (int(tw), int(th)))
+    gd = ImageDraw.Draw(grad)
+    ex, ey = tw * 0.25, th
+    span = ex * ex + ey * ey
+    for y in range(grad.height):
+        for x in range(0, grad.width, 2):
+            t = max(0.0, min(1.0, (x * ex + y * ey) / span))
+            c = [FACE_LIT[i] + (FACE[i] - FACE_LIT[i]) * min(1, t * 2) if t < 0.5 else FACE[i] + (FACE_EDGE[i] - FACE[i]) * (t * 2 - 1) for i in range(3)]
+            gd.line([(x, y), (x + 1, y)], fill=tuple(int(v) for v in c) + (255,))
+    mask = Image.new("L", grad.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, grad.width - 1, grad.height - 1], radius=corner, fill=255)
+    body = Image.new("RGBA", size, (0, 0, 0, 0))
+    body.paste(grad, (pad, pad), mask)
+    lay = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    # The bevel: a bright lip inside the edge, then the edge itself.
+    d.rounded_rectangle([pad + k, pad + k, pad + tw - k, pad + th - k], radius=corner - k, outline=(255, 255, 255, 153), width=k)
+    d.rounded_rectangle([pad, pad, pad + tw, pad + th], radius=corner, outline=BONE_EDGE + (89,), width=k)
+    w_div = min(tw, th) * 0.05
+    d.line([(pad + tw * 0.14, pad + th / 2), (pad + tw * 0.86, pad + th / 2)], fill=BONE_EDGE + (115,), width=int(w_div))
+    for end_ in ((pad + tw * 0.14, pad + th / 2), (pad + tw * 0.86, pad + th / 2)):
+        r0 = w_div / 2
+        d.ellipse([end_[0] - r0, end_[1] - r0, end_[0] + r0, end_[1] + r0], fill=BONE_EDGE + (115,))
+    body = Image.alpha_composite(body, lay)
+    lay = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
     for y0, n in ((pad, a), (pad + th / 2, b)):
+        fw, fh = tw, th / 2
+        r = min(fw, fh) * 0.095
+        col = rgb(PIP_COLOUR.get(n, 0x2F2A24))
         for px_, py_ in PIPS[n]:
-            cx, cy = pad + px_ * tw, y0 + py_ * th / 2
-            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=PIP)
-    cx, cy = pad + tw / 2, pad + th / 2
-    d.ellipse([cx - 3.4 * s, cy - 3.4 * s, cx + 3.4 * s, cy + 3.4 * s], fill=BRASS, outline=BRASS_DEEP)
+            cx, cy = pad + px_ * fw, y0 + py_ * fh
+            rs = r * 1.1
+            d.ellipse([cx - rs, cy + r * 0.22 - rs, cx + rs, cy + r * 0.22 + rs], fill=PIP_SHADOW)
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col + (255,))
+            hx, hy, hr = cx - r * 0.28, cy - r * 0.3, r * 0.32
+            d.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=(255, 255, 255, 89))
+    body = Image.alpha_composite(body, lay)
     img = Image.alpha_composite(img, body)
-    return img.rotate(angle, resample=Image.BICUBIC, expand=True)
+    img = img.rotate(angle, resample=Image.BICUBIC, expand=True)
+    return img.resize((max(1, img.width // k), max(1, img.height // k)), Image.LANCZOS)
 
 
 def soft(img, draw):
@@ -178,7 +221,7 @@ def base(s, tagline=True):
         piece = bone(a, b, s, ang)
         img.alpha_composite(piece, (int(cx + dx * s - piece.width / 2), int(cy + dy * s - piece.height / 2)))
     # A thin brass line round the window's edge.
-    soft(img, lambda d: d.rectangle([0, 0, w - 1, h - 1], outline=(150, 108, 40, 160), width=max(1, int(s))))
+    soft(img, lambda d: d.rounded_rectangle([0, 0, w - 1, h - 1], radius=CORNER * s, outline=(150, 108, 40, 160), width=max(1, int(s))))
     # The name, on the right.
     words(img, (472 * s, 104 * s), "طيرة", ImageFont.truetype(RUQAA, int(96 * s)), BRASS_LIT)
     words(img, (472 * s, 170 * s), "دومينا عراقية", ImageFont.truetype(MESSIRI, int(25 * s)), BRASS)
@@ -188,8 +231,18 @@ def base(s, tagline=True):
     return img
 
 
+def close_x(img, s):
+    """A small brass-grey × to close the window (Windows' own title bar is gone)."""
+    x0, y0, x1, y1 = [v * s for v in CLOSE]
+    cx, cy, a = (x0 + x1) / 2, (y0 + y1) / 2, 5.5 * s
+    soft(img, lambda d: d.ellipse([x0 + 2 * s, y0 + 2 * s, x1 - 2 * s, y1 - 2 * s], fill=(0, 0, 0, 70), outline=(150, 108, 40, 120), width=max(1, int(s))))
+    soft(img, lambda d: (d.line([(cx - a, cy - a), (cx + a, cy + a)], fill=MUTED + (255,), width=max(2, int(1.8 * s))),
+                         d.line([(cx - a, cy + a), (cx + a, cy - a)], fill=MUTED + (255,), width=max(2, int(1.8 * s)))))
+
+
 def welcome(s):
     img = base(s)
+    close_x(img, s)
     pill(img, GO, s, "نصّب طيرة", ImageFont.truetype(MESSIRI_BOLD, int(21 * s)), BRASS_LIT, BRASS_DEEP, WALNUT_DEEP)
     words(img, (472 * s, 345 * s), "يتنصّب لحسابك بس، وما يحتاج صلاحيات", ImageFont.truetype(MESSIRI, int(12.5 * s)), MUTED, shadow=False)
     return img
@@ -220,6 +273,7 @@ def installing(s, full):
 
 def done(s):
     img = base(s, tagline=False)
+    close_x(img, s)
     pill(img, PLAY, s, "العب هسه", ImageFont.truetype(MESSIRI_BOLD, int(21 * s)), BRASS_LIT, BRASS_DEEP, WALNUT_DEEP)
     words(img, ((LATER[0] + LATER[2]) / 2 * s, (LATER[1] + LATER[3]) / 2 * s), "بعدين", ImageFont.truetype(MESSIRI, int(14 * s)), MUTED, shadow=False)
     words(img, (472 * s, 230 * s), "طيرة جاهزة، وأيقونتها على سطح المكتب", ImageFont.truetype(MESSIRI, int(15 * s)), IVORY, shadow=False)
@@ -237,6 +291,7 @@ def main():
         wel = welcome(s).convert("RGB")
         wel.save(os.path.join(OUT, f"welcome@{pct}.bmp"))
         crop(wel, GO, s).save(os.path.join(OUT, f"go@{pct}.bmp"))
+        crop(wel, CLOSE, s).save(os.path.join(OUT, f"close@{pct}.bmp"))
         installing(s, False).convert("RGB").save(os.path.join(OUT, f"install@{pct}.bmp"))
         crop(installing(s, True).convert("RGB"), TRACK, s).save(os.path.join(OUT, f"fill@{pct}.bmp"))
         dn = done(s).convert("RGB")

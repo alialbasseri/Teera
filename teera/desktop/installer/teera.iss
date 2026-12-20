@@ -71,11 +71,13 @@ const
   TRACK_L = 352;  TRACK_T = 300;  TRACK_R = 592;  TRACK_B = 312;
   PLAY_L = 372;  PLAY_T = 268;
   LATER_L = 432;  LATER_T = 330;
+  CLOSE_L = 10;  CLOSE_T = 10;
+  CORNER = 14;
   BRASS = $60ACD6;  { Teera's brass, as Windows writes colours (blue, green, red) }
 
 var
   Pct: Integer;
-  Back, GoBtn, Fill, PlayBtn, LaterBtn: TBitmapImage;
+  Back, GoBtn, Fill, PlayBtn, LaterBtn, CloseBtn: TBitmapImage;
   Percent: TLabel;
   FillFull: Integer;
   NextLeft, BackLeft, CancelLeft: Integer;
@@ -85,6 +87,11 @@ function SetTimer(hWnd: LongWord; nIDEvent, uElapse: LongWord; lpTimerFunc: Long
   external 'SetTimer@user32.dll stdcall';
 function KillTimer(hWnd: LongWord; uIDEvent: LongWord): BOOL;
   external 'KillTimer@user32.dll stdcall';
+{ The window has no Windows title bar; its corners are rounded to match the picture's edge. }
+function CreateRoundRectRgn(x1, y1, x2, y2, w, h: Integer): LongWord;
+  external 'CreateRoundRectRgn@gdi32.dll stdcall';
+function SetWindowRgn(hWnd: HWND; hRgn: LongWord; bRedraw: BOOL): Integer;
+  external 'SetWindowRgn@user32.dll stdcall';
 
 { The older install made by the .msi: taken off first, so there is one Teera, not two. }
 function MsiEnumRelatedProducts(lpUpgradeCode: String; dwReserved, iProductIndex: DWORD; lpProductBuf: String): UINT;
@@ -151,6 +158,19 @@ begin
   PressNext;
 end;
 
+{ The × in the corner: on the last screen it is the same as «بعدين»; before that it asks, as Cancel does. }
+procedure CloseClick(Sender: TObject);
+begin
+  if WizardForm.CurPageID = wpFinished then LaterClick(nil)
+  else WizardForm.Close;
+end;
+
+procedure RoundCorners;
+begin
+  SetWindowRgn(WizardForm.Handle,
+    CreateRoundRectRgn(0, 0, WizardForm.Width + 1, WizardForm.Height + 1, S(CORNER * 2), S(CORNER * 2)), True);
+end;
+
 { Inno's own pages and buttons stay working underneath; on Teera's screens they are out of sight. }
 procedure StockVisible(Show: Boolean);
 begin
@@ -176,6 +196,7 @@ begin
   Fill.Left := S(TRACK_L);  Fill.Top := S(TRACK_T);
   PlayBtn.Left := S(PLAY_L);  PlayBtn.Top := S(PLAY_T);
   LaterBtn.Left := S(LATER_L);  LaterBtn.Top := S(LATER_T);
+  CloseBtn.Left := S(CLOSE_L);  CloseBtn.Top := S(CLOSE_T);
   Percent.Left := S(TRACK_L);  Percent.Top := S(TRACK_B + 8);
 end;
 
@@ -184,6 +205,7 @@ begin
   KillTimer(0, PlaceTimer);
   PlaceTimer := 0;
   PlaceAll;
+  RoundCorners;
 end;
 
 procedure ShotTick(Wnd: HWND; Msg: UINT; IdEvent: UINT_PTR; Time: DWORD);
@@ -202,10 +224,13 @@ begin
   Extract('fill');
   Extract('play');
   Extract('later');
+  Extract('close');
 
   WizardForm.Caption := 'طيرة';
   { Walnut behind the pictures, so the window never flashes white while it opens. }
   WizardForm.Color := $080F18;
+  { No Windows title bar: the whole window is Teera's picture. }
+  WizardForm.BorderStyle := bsNone;
   WizardForm.ClientWidth := S(ART_W);
   WizardForm.ClientHeight := S(ART_H);
   WizardForm.Position := poScreenCenter;
@@ -226,6 +251,9 @@ begin
   LaterBtn := Picture('later', LATER_L, LATER_T);
   LaterBtn.Cursor := crHandPoint;
   LaterBtn.OnClick := @LaterClick;
+  CloseBtn := Picture('close', CLOSE_L, CLOSE_T);
+  CloseBtn.Cursor := crHandPoint;
+  CloseBtn.OnClick := @CloseClick;
 
   Percent := TLabel.Create(WizardForm);
   Percent.Parent := WizardForm;
@@ -258,6 +286,7 @@ begin
   Percent.Visible := CurPageID = wpInstalling;
   PlayBtn.Visible := CurPageID = wpFinished;
   LaterBtn.Visible := CurPageID = wpFinished;
+  CloseBtn.Visible := Ours and (CurPageID <> wpInstalling);
   PlaceAll;
   if CurPageID = wpWelcome then Back.Bitmap.LoadFromFile(ArtPath('welcome'));
   if CurPageID = wpInstalling then Back.Bitmap.LoadFromFile(ArtPath('install'));
