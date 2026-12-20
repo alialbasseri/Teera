@@ -175,7 +175,35 @@ interface Records {
     /** One match, game by game; null when there is no such match or no books. */
     suspend fun matchDetail(matchId: String): com.teera.core.MatchDetail? = null
 
+    /**
+     * Counts something for the developer's numbers (Tallies.kt): [name] (what), [dim] (which
+     * one: a platform, a kind, an ad), once per person a day, [amount] added to its times
+     * (minutes for a sitting's length). First-party and by player id only. Must return at once.
+     */
+    fun track(name: String, dim: String, playerId: String, amount: Long = 1) {}
+
+    /** The tallies of the last [days] days, by day, name and dim: people and times. */
+    suspend fun tallies(days: Int = 30): List<Tally> = emptyList()
+
     /** A kept piece of JSON by key: a player's progress ("p:ID"), a league week ("league:2026-W51"). */
+    /** A like from [liker] to [target] on [day]; false when they already liked them that day. */
+    suspend fun like(liker: String, target: String, day: String): Boolean = false
+
+    /** Likes a player has had in all, and whether [asker] liked them on [day]. */
+    suspend fun likesOf(target: String, asker: String = "", day: String = ""): Pair<Int, Boolean> = 0 to false
+
+    /**
+     * Moves [dinars] from [from] to [to], at most [perDay] given by [from] on [day]: null when it
+     * went, else why not ("limit", "dinars").
+     */
+    suspend fun giveDinars(from: String, to: String, dinars: Int, day: String, perDay: Int): String? = "dinars"
+
+    /** Dinars a player was given by other players, in all. */
+    suspend fun giftsTo(target: String): Int = 0
+
+    /** Matches won against the bots, by level (EASY, NORMAL, HARD). */
+    suspend fun trainingWins(playerId: String): Map<String, Int> = emptyMap()
+
     suspend fun loadBlob(key: String): String? = null
 
     fun saveBlob(key: String, value: String) {}

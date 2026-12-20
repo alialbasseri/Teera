@@ -45,6 +45,8 @@ class NotifyGate(
     private val records: Records,
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** The admin page's own words for the notifications (Words.kt), by key. */
+    private val words: () -> Map<String, String> = { emptyMap() },
 ) : Pusher {
     private val prefs = ConcurrentHashMap<String, NotifyPrefs>()
     private val sent = ConcurrentHashMap<String, Pair<String, Int>>()
@@ -62,8 +64,22 @@ class NotifyGate(
             val today = sent[playerId]?.takeIf { it.first == day }?.second ?: 0
             if (!NotifyRules.mayGo(prefsOf(playerId), kind, hour, today)) return@launch
             if (kind in NotifyKind.NUDGES) sent[playerId] = day to today + 1
-            inner.notify(playerId, title, body, data)
+            val (t, b) = say(title, body, data)
+            inner.notify(playerId, t, b, data)
         }
+    }
+
+    /**
+     * The page's words in place of the game's, where it set any for this notification's key
+     * (data "say"), filled from the data's "w_" values.
+     */
+    internal fun say(title: String, body: String, data: Map<String, String>): Pair<String, String> {
+        val key = data["say"] ?: return title to body
+        val set = words()
+        val values = data.filterKeys { it.startsWith("w_") }.mapKeys { it.key.removePrefix("w_") }
+        val t = set["$key.title"]?.let { com.teera.core.Words.fill(it, values) } ?: title
+        val b = set["$key.body"]?.let { com.teera.core.Words.fill(it, values) } ?: body
+        return t to b
     }
 
     suspend fun prefsOf(playerId: String): NotifyPrefs = prefs[playerId]
@@ -106,11 +122,11 @@ class SmartNudges(
             val seen = book.seenDay(id)
             if (seen.isEmpty()) continue
             val v = book.view(id, e)
-            fun once(type: String, title: String, body: String) {
+            fun once(type: String, title: String, body: String, values: Map<String, String> = emptyMap()) {
                 val key = "$id|$type"
                 if (done[key] == day) return
                 done[key] = day
-                pusher.notify(id, title, body, mapOf("kind" to NotifyKind.MISSIONS, "nudge" to type))
+                pusher.notify(id, title, body, mapOf("kind" to NotifyKind.MISSIONS, "nudge" to type, "say" to type) + values.mapKeys { "w_" + it.key })
                 count++
             }
             val unclaimed = v.missions.count { it.done && !it.claimed }
@@ -119,13 +135,13 @@ class SmartNudges(
             when {
                 // Came today and left things half done: before the day ends.
                 seen == day && hour in 18..22 && unclaimed > 0 ->
-                    once("claim", "دنانيرك تنطرك 🪙", "خلصت ${if (unclaimed == 1) "مهمة" else "$unclaimed مهام"} وما أخذت جائزتها")
+                    once("claim", "دنانيرك تنطرك 🪙", "خلصت ${if (unclaimed == 1) "مهمة" else "$unclaimed مهام"} وما أخذت جائزتها", mapOf("n" to if (unclaimed == 1) "مهمة" else "$unclaimed مهام"))
                 seen == day && hour in 18..22 && claimed > 0 && left > 0 ->
-                    once("rest", "باقيلك ${if (left == 1) "مهمة وحدة" else "$left مهام"}", "خلصتها اليوم وتقرب للصندوق 🎁")
+                    once("rest", "باقيلك ${if (left == 1) "مهمة وحدة" else "$left مهام"}", "خلصتها اليوم وتقرب للصندوق 🎁", mapOf("n" to if (left == 1) "مهمة وحدة" else "$left مهام"))
                 // Came yesterday, not today: the run of days breaks at midnight.
                 seen == yesterday && hour in 19..22 -> {
                     val streak = records.dailyNow(id)?.streak ?: 0
-                    if (streak >= 2) once("streak", "سلسلتك ($streak يوم) بخطر 🔥", if (v.freezes > 0) "عندك تجميد، بس لا تخليه يروح" else "ادخل قبل نص الليل حتى ما تنقطع")
+                    if (streak >= 2) once("streak", "سلسلتك ($streak يوم) بخطر 🔥", if (v.freezes > 0) "عندك تجميد، بس لا تخليه يروح" else "ادخل قبل نص الليل حتى ما تنقطع", mapOf("n" to "$streak"))
                 }
             }
             // The league's last day: in the bottom places.
@@ -133,10 +149,10 @@ class SmartNudges(
             val size = league.rows.size
             if (league.rank > 0 && league.endsAt - now in 1..24 * 3600_000L && league.tier > 0 &&
                 size > league.up + league.down && league.rank > size - league.down && hour in 12..22
-            ) once("league", "راح تنزل من دوري ${LEAGUE_TIERS[league.tier]}", "مركزك ${league.rank}، جيمين ويا ناس يصعدوك")
+            ) once("league", "راح تنزل من دوري ${LEAGUE_TIERS[league.tier]}", "مركزك ${league.rank}، جيمين ويا ناس يصعدوك", mapOf("tier" to LEAGUE_TIERS[league.tier], "rank" to "${league.rank}"))
             // The season's last three days, for whoever came this week.
             if (v.seasonEnds - now in 1..3 * 24 * 3600_000L && seen >= time.toLocalDate().minusDays(7).toString() && hour in 17..21) {
-                once("season", "موسم ${v.season} يخلص قريب ⏳", "خذ جوائز الباس قبل ما يخلص")
+                once("season", "موسم ${v.season} يخلص قريب ⏳", "خذ جوائز الباس قبل ما يخلص", mapOf("season" to v.season))
             }
         }
         return count
@@ -160,7 +176,7 @@ class FriendWatch(private val pusher: Pusher, private val registry: RoomRegistry
             val key = "$w|$playerId"
             if (told[key] == day) continue
             told[key] = day
-            pusher.notify(w, "$name هسه أونلاين 🟢", "تعال العبوا سوا", mapOf("kind" to NotifyKind.FRIEND))
+            pusher.notify(w, "$name هسه أونلاين 🟢", "تعال العبوا سوا", mapOf("kind" to NotifyKind.FRIEND, "say" to "friend", "w_name" to name))
         }
     }
 }

@@ -134,6 +134,86 @@ class Screenshots {
         )
     }
 
+    /**
+     * A long game as on Ali's Realme (Dec 2026): a long north arm, the others well on. Shot in
+     * each of the three table views, the same table, so the views can be put side by side.
+     */
+    private fun longGame(): PlayerView {
+        var board = Board().open(d(6, 6))
+            .place(d(6, 3), Arm.NORTH).place(d(6, 2), Arm.EAST).place(d(6, 1), Arm.SOUTH).place(d(6, 0), Arm.WEST)
+        listOf(d(3, 3), d(3, 5), d(5, 2), d(2, 2), d(2, 1)).forEach { board = board.place(it, Arm.NORTH) }
+        listOf(d(2, 4), d(4, 4), d(4, 5), d(5, 5)).forEach { board = board.place(it, Arm.EAST) }
+        listOf(d(1, 3), d(3, 4), d(4, 1)).forEach { board = board.place(it, Arm.SOUTH) }
+        listOf(d(0, 5), d(5, 1), d(1, 1)).forEach { board = board.place(it, Arm.WEST) }
+        val laid = board.tiles().toSet()
+        val hand = listOf(d(0, 1), d(0, 4), d(3, 6), d(0, 2)).filter { it !in laid }
+        return PlayerView(
+            roomCode = "KHAN", rules = Rules.DEFAULT,
+            seats = listOf(
+                Seat(0, "me", "علي", avatar = "p:0"), Seat(1, "p1", "hamza", avatar = "p:6"),
+                Seat(2, "p2", "بدران", avatar = "p:2"), Seat(3, "p3", "نخلة", avatar = "p:3"),
+            ),
+            yourSeat = 0, hand = hand, handCounts = listOf(hand.size, 4, 3, 4),
+            board = board, turn = 1, actingSeat = 1, phase = Phase.IN_PLAY,
+            scores = listOf(-16, 46), alerts = listOf(0, 0), gameNumber = 6,
+            legalMoves = emptyList(),
+        )
+    }
+
+    private fun shootView(view: String, name: String) {
+        val before = com.teera.app.ui.theme.Looks.felt
+        com.teera.app.ui.theme.Looks.felt = com.teera.app.ui.theme.FeltStyle.RED
+        com.teera.app.ui.TableViewNow.chosen = view
+        try {
+            shoot(name) {
+                val v = longGame()
+                TableScreen(
+                    v, onMove = {}, onNextGame = {}, onLeave = {}, onRaiseAlert = {}, onChat = {},
+                    talk = com.teera.app.ui.Talk(micOn = true), avatarFor = { seat, size -> pictures(v, seat, size) },
+                )
+            }
+        } finally {
+            com.teera.app.ui.TableViewNow.chosen = null
+            com.teera.app.ui.theme.Looks.felt = before
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w393dp-h857dp-xxhdpi")
+    fun tableViewRow() = shootView(com.teera.core.TableViews.ROW, "view-B-row")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w393dp-h857dp-xxhdpi")
+    fun tableViewEdges() = shootView(com.teera.core.TableViews.EDGES, "view-A-edges")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w393dp-h857dp-xxhdpi")
+    fun tableViewCamera() = shootView(com.teera.core.TableViews.CAMERA, "view-C-camera")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w390dp-h844dp-xxhdpi")
+    fun tableViewRowIphone() = shootView(com.teera.core.TableViews.ROW, "view-B-row-iphone")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w390dp-h844dp-xxhdpi")
+    fun tableViewEdgesIphone() = shootView(com.teera.core.TableViews.EDGES, "view-A-edges-iphone")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w390dp-h844dp-xxhdpi")
+    fun tableViewCameraIphone() = shootView(com.teera.core.TableViews.CAMERA, "view-C-camera-iphone")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1200dp-h800dp-mdpi")
+    fun tableViewRowDesktop() = shootView(com.teera.core.TableViews.ROW, "view-B-row-desktop")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1200dp-h800dp-mdpi")
+    fun tableViewEdgesDesktop() = shootView(com.teera.core.TableViews.EDGES, "view-A-edges-desktop")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1200dp-h800dp-mdpi")
+    fun tableViewCameraDesktop() = shootView(com.teera.core.TableViews.CAMERA, "view-C-camera-desktop")
+
     @Test
     fun menu() = shoot("menu") {
         MenuScreen(
@@ -535,5 +615,41 @@ class Screenshots {
             avatarFor = { seat, size -> com.teera.app.ui.Avatar(seat?.avatar.orEmpty(), seat?.name.orEmpty(), size) },
             onKick = {}, onLock = {},
         )
+    }
+
+    @Test
+    fun publicProfile() {
+        com.teera.app.ui.ProfileNow.myId = "me"
+        com.teera.app.ui.ProfileNow.open = com.teera.app.ui.ProfileNow.Opened("p1", "سارة", "p:6")
+        com.teera.app.ui.ProfileNow.profile = com.teera.core.PublicProfile(
+            playerId = "p1", name = "سارة", avatar = "p:6", code = "K7Q2", frame = "aurora",
+            record = com.teera.core.PlayerRecord(matches = 142, wins = 87, losses = 55, teeras = 31, rank = 4, titles = listOf("ملك الطيرة")),
+            cups = 6, streak = 23,
+            training = com.teera.core.Training.of(mapOf("EASY" to 24, "NORMAL" to 13, "HARD" to 7)),
+            likes = 318, gifts = 1250,
+        )
+        shoot("public-profile") { com.teera.app.ui.ProfileLayer() }
+        com.teera.app.ui.ProfileNow.close()
+    }
+
+    @Test
+    fun ownProfileFrames() {
+        com.teera.app.ui.ProfileNow.myId = "me"
+        com.teera.app.ui.ProfileNow.dinars = 2400
+        com.teera.app.ui.ProfileNow.open = com.teera.app.ui.ProfileNow.Opened("me", "علي", "p:0")
+        com.teera.app.ui.ProfileNow.profile = com.teera.core.PublicProfile(
+            playerId = "me", name = "علي", avatar = "p:0", code = "A1B2", frame = "gold", mine = true,
+            record = com.teera.core.PlayerRecord(matches = 40, wins = 22, losses = 18, teeras = 9),
+            frames = listOf("wood", "brass", "ivory", "lapis", "olive", "copper", "silver", "gold"),
+        )
+        shoot("own-profile-frames") { com.teera.app.ui.ProfileLayer() }
+        com.teera.app.ui.ProfileNow.close()
+    }
+
+    @Test
+    fun quickPlayChoice() {
+        com.teera.app.ui.QuickPlayNow.asked = com.teera.core.ServerMessage.MatchPrice(price = 200, dinars = 60, adsLeft = 5)
+        shoot("quick-play-choice") { com.teera.app.ui.QuickPlayChoice() }
+        com.teera.app.ui.QuickPlayNow.asked = null
     }
 }

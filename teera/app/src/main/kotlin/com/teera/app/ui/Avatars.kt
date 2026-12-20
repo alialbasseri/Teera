@@ -48,19 +48,22 @@ fun Avatar(ref: String, name: String, size: Dp, photo: ImageBitmap? = null) {
 fun PresetAvatar(index: Int, modifier: Modifier = Modifier) {
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
-            scale(size.minDimension / 100f, pivot = Offset.Zero) {
-                when (index) {
-                    0 -> rosette()
-                    1 -> teeraTile()
-                    2 -> teaGlass()
-                    3 -> palm()
-                    4 -> crescent()
-                    5 -> ziggurat()
-                    6 -> blueBead()
-                    else -> fish()
-                }
-            }
+            scale(size.minDimension / 100f, pivot = Offset.Zero) { drawPresetAvatar(index) }
         }
+    }
+}
+
+/** One of the drawn pictures on its 100 by 100 square, for a canvas of one's own (the share card). */
+internal fun DrawScope.drawPresetAvatar(index: Int) {
+    when (index) {
+        0 -> rosette()
+        1 -> teeraTile()
+        2 -> teaGlass()
+        3 -> palm()
+        4 -> crescent()
+        5 -> ziggurat()
+        6 -> blueBead()
+        else -> fish()
     }
 }
 

@@ -62,6 +62,7 @@ fun RankingScreen(
     if (creating) {
         CreateTournamentDialog(onCreate = { name, teams -> creating = false; onCreateTournament(name, teams) }, onClose = { creating = false })
     }
+    Box(Modifier.fillMaxSize()) {
     WalnutRoom {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -106,6 +107,7 @@ fun RankingScreen(
                             avatars = listOf(title.avatar),
                             names = listOf(title.title + " · " + title.name),
                             mine = title.playerId == myId,
+                            onOpen = { ProfileNow.show(title.playerId, title.name, title.avatar) },
                             big = "👑",
                             small = title.value,
                         )
@@ -135,6 +137,7 @@ fun RankingScreen(
                             avatars = listOf(player.avatar),
                             names = listOf(player.name),
                             mine = player.playerId == myId,
+                            onOpen = { ProfileNow.show(player.playerId, player.name, player.avatar) },
                             big = "${player.rating}",
                             small = "${player.matches} مباراة · ${player.wins} فوز" +
                                 if (player.matches < com.teera.core.Ranking.MIN_MATCHES) {
@@ -156,6 +159,7 @@ fun RankingScreen(
                 }
             }
         }
+    }
     }
 }
 
@@ -184,7 +188,7 @@ private fun Note(text: String) = Text(
 
 /** One place in the ranking: its number (gold, silver, bronze for the first three). */
 @Composable
-private fun Line(place: Int, avatars: List<String>, names: List<String>, mine: Boolean, big: String, small: String) {
+private fun Line(place: Int, avatars: List<String>, names: List<String>, mine: Boolean, big: String, small: String, onOpen: (() -> Unit)? = null) {
     val medal = when (place) {
         1 -> Felt.GoldLit
         2 -> Color(0xFFC9CED6)
@@ -197,6 +201,7 @@ private fun Line(place: Int, avatars: List<String>, names: List<String>, mine: B
             .clip(RoundedCornerShape(14.dp))
             .background(if (mine) Felt.Brass.copy(alpha = 0.22f) else Color(0x99120B05))
             .border(1.dp, if (mine) Felt.Brass else Felt.Brass.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
+            .then(if (onOpen != null) Modifier.clickable(onClickLabel = "البروفايل", onClick = onOpen) else Modifier)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

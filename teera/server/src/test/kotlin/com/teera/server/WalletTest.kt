@@ -75,7 +75,7 @@ class WalletTest {
         val clean = AppSettings.clean(wild)
         assertEquals(AppConfig().androidRewarded, clean.androidRewarded)
         assertEquals("ca-app-pub-1234567890123456/1234567890", clean.iosInterstitial)
-        assertEquals(mapOf("WINTER" to UnlockMode.DINAR), clean.unlock)
+        assertEquals(mapOf("WINTER" to UnlockMode.DINAR, "RAMADAN" to UnlockMode.DINAR), clean.unlock, "looks are always bought with dinars")
         assertEquals(1, clean.priceOf("WINTER"))
         assertEquals(50, clean.reviewEvery)
         assertEquals(0, clean.inviteReward)

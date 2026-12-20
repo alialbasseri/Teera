@@ -15,6 +15,7 @@ enum class Cue {
     CLACK, SLIDE, KNOCK, YOUR_TURN, TEERA, X, BLOCKED, MATCH_WON, MATCH_LOST,
     EMOTE_GULP, EMOTE_DRUMROLL, EMOTE_SAD, EMOTE_SLAP, EMOTE_NO_WAY, EMOTE_CLINK, EMOTE_WHOOSH,
     STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT,
+    STK_SLAM, STK_CROWN, STK_ROCKET, STK_HEART, STK_SHH, STK_COINS,
 }
 
 /** Which of the two pieces of music suits the table right now. */
@@ -68,6 +69,12 @@ class SoundEngine(private val context: Context) {
         Cue.STK_FIREWORKS to listOf(R.raw.stk_fireworks),
         Cue.STK_SNOWMAN to listOf(R.raw.stk_snowman),
         Cue.STK_GIFT to listOf(R.raw.stk_gift),
+        Cue.STK_SLAM to listOf(R.raw.stk_slam),
+        Cue.STK_CROWN to listOf(R.raw.stk_crown),
+        Cue.STK_ROCKET to listOf(R.raw.stk_rocket),
+        Cue.STK_HEART to listOf(R.raw.stk_heart),
+        Cue.STK_SHH to listOf(R.raw.stk_shh),
+        Cue.STK_COINS to listOf(R.raw.stk_coins),
     ).mapValues { (_, resources) -> resources.map { pool.load(context, it, 1) } }
 
     /** How loud each kind of sound sits in the mix, so a clack never drowns a teera. */

@@ -62,6 +62,8 @@ data class Quests(
     val onEarnDone: (Boolean) -> Unit = {},
     /** A page opened: ask the server where things stand. */
     val onOpen: () -> Unit = {},
+    /** «بطولة الأسبوع» for the home card; null when there is none or it is switched off. */
+    val cup: CupCard? = null,
 ) {
     /** Missions finished and not yet taken, for the badge on the tab. */
     val ready: Int get() = view?.let { v -> v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0) } ?: 0

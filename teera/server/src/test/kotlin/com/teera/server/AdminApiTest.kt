@@ -132,7 +132,7 @@ class AdminApiTest {
         val kept = books.loadSettings()
         assertEquals(mapOf("minAppVersion" to "25", "remindersOn" to "false"), kept - com.teera.room.AppSettings.KEY)
         // A page that sent no app switches leaves them as they were: the defaults, ads off.
-        assertEquals(com.teera.core.AppConfig(), com.teera.room.AppSettings.parse(kept[com.teera.room.AppSettings.KEY]))
+        assertEquals(com.teera.room.AppSettings.clean(com.teera.core.AppConfig()), com.teera.room.AppSettings.parse(kept[com.teera.room.AppSettings.KEY]))
 
         val ws = createClient { install(WebSockets) }
         val ali = ws.webSocketSession("/ws")

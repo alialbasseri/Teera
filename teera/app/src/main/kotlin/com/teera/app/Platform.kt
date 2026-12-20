@@ -3,6 +3,7 @@ package com.teera.app
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
@@ -138,6 +139,9 @@ fun rememberPicturePicker(onPicked: (Picture) -> Unit): () -> Unit {
 
 /** The view model's footing on Android: its scope, its settings, its folder. */
 abstract class PlatformViewModel(app: PlatformApp) : AndroidViewModel(app) {
+    /** The home-screen widget's news: the run of days and the cups (PhoneExtras.kt TeeraWidget). */
+    protected fun homeNews(streak: Int, cups: Int) = runCatching { TeeraWidget.news(getApplication(), streak, cups) }.let { }
+
     protected val scope: CoroutineScope get() = viewModelScope
     protected val prefs: android.content.SharedPreferences = app.getSharedPreferences("dominoes", Context.MODE_PRIVATE)
     protected val filesDir: java.io.File = app.filesDir
@@ -150,6 +154,33 @@ abstract class PlatformViewModel(app: PlatformApp) : AndroidViewModel(app) {
     }
     protected val platformApp: PlatformApp get() = getApplication()
     protected fun pushToken(onToken: (String) -> Unit) = Push.token(getApplication(), onToken)
+
+    /**
+     * A shared picture ([png]) to WhatsApp, Telegram or whatever the phone offers, with
+     * [caption] as its words. Gives "" once the share sheet is up, or null if it could not
+     * be (the caller then shares the words alone).
+     */
+    fun sharePicture(png: ByteArray, caption: String): String? = runCatching {
+        val app = getApplication<PlatformApp>()
+        // In the cache, under the folder res/xml/share_paths.xml hands out; old ones are cleared
+        // once the app they went to has long since read them.
+        val folder = java.io.File(app.cacheDir, "shares").apply { mkdirs() }
+        folder.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 3_600_000L }?.forEach { it.delete() }
+        val file = java.io.File(folder, "teera-${System.currentTimeMillis()}.png").apply { writeBytes(png) }
+        val uri = androidx.core.content.FileProvider.getUriForFile(app, "${app.packageName}.pictures", file)
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+            .setType("image/png")
+            .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            .putExtra(android.content.Intent.EXTRA_TEXT, caption)
+            .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // The chooser passes the right to read the picture on only through its clip.
+        send.clipData = android.content.ClipData.newRawUri("", uri)
+        app.startActivity(
+            android.content.Intent.createChooser(send, null)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION),
+        )
+        ""
+    }.getOrNull()
 }
 
 /** Pictures in and out of the wire's JPEG. */
@@ -167,6 +198,13 @@ internal object Pictures {
 
     /** [picture] ready to draw. */
     fun show(picture: Picture): ImageBitmap = picture.asImageBitmap()
+
+    /** A picture drawn in the app (a share card) as PNG bytes; null if it cannot be. */
+    fun png(picture: ImageBitmap): ByteArray? = runCatching {
+        val out = java.io.ByteArrayOutputStream()
+        picture.asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        out.toByteArray()
+    }.getOrNull()
 
     fun decode(bytes: ByteArray): ImageBitmap? = runCatching {
         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
@@ -200,6 +238,9 @@ fun KeepScreenOn() {
         onDispose { view.keepScreenOn = false }
     }
 }
+
+/** The country this phone is set to, two letters ("IQ"), for the developer's coarse numbers; "" if none. */
+fun regionCode(): String = runCatching { java.util.Locale.getDefault().country.orEmpty() }.getOrDefault("")
 
 /** This phone's make, model and Android version, for the developer's numbers. */
 fun deviceName(): String = runCatching {

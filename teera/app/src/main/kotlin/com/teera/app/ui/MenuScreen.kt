@@ -142,8 +142,14 @@ fun MenuScreen(
     var tabPage by remember { mutableStateOf<HomeTab?>(null) }
     var eventPage by remember { mutableStateOf(false) }
     val winter = com.teera.app.ui.theme.Looks.winter
+    // Which of the home's cards has the banner's place this sitting: the ad's or the season's.
+    val adTurn = remember { kotlin.random.Random.nextBoolean() }
     val frame = frameFor(season)
-    val framed: @Composable (Dp) -> Unit = { size -> FramedAvatar(frame, size, avatar) }
+    val framed: @Composable (Dp) -> Unit = { size ->
+        // The frame the player chose (point 10) over the season's own, when they wear one.
+        if (ProfileNow.myFrame.isNotEmpty() && HouseAdsNow.features.frames) FramedPicture(ProfileNow.myFrame, size, avatar)
+        else FramedAvatar(frame, size, avatar)
+    }
 
     CafeTable {
         // A page over the home stands on the bare table, as in the mockups.
@@ -184,7 +190,16 @@ fun MenuScreen(
                     HomeTiles(m, tileHeight, friendsOnline, liveCount, onFriends = { friendsPage = true }, onBots = { pickingLevel = true }, onWatch = onLive)
                 },
                 banner = { m ->
-                    if (com.teera.app.nowMillis() < com.teera.app.WinterSeason.ENDS) {
+                    val event = com.teera.app.nowMillis() < com.teera.app.WinterSeason.ENDS
+                    val call = HouseAdsNow.call?.takeIf { it.mode == com.teera.core.CallMode.BANNER }
+                    // The tester call or the store move first, then the week's cup; then the game's
+                    // own card and the season's banner take turns, one each sitting.
+                    val cup = quests.cup?.takeIf { it.shows && HouseAdsNow.features.weeklyCup }
+                    if (call != null) CallBanner(m)
+                    // The week's cup takes the card's place while it is open or being played.
+                    else if (cup != null) WeeklyCupBanner(cup, m)
+                    else if (HouseAdsNow.home != null && (!event || adTurn)) HomeAdCard(m)
+                    else if (event) {
                         EventBanner(
                             "موسم الشتاء", seasonBanner(com.teera.app.nowMillis()), "${season.won.coerceAtMost(10)}/10",
                             onClick = { eventPage = true }, modifier = m,
@@ -248,30 +263,25 @@ fun MenuScreen(
 
         money.walletNote?.let { WalletNote(it, money.onNoteSeen, Modifier.align(Alignment.BottomCenter).padding(bottom = NAV_HEIGHT + 8.dp)) }
 
+        // The store tester call or the store move, when the admin page makes it wait for a tap.
+        CallLayer()
+
+        // «العب ويا ناس» after the day's free game: an ad or dinars (point 12).
+        QuickPlayChoice()
+
         // The sign-in page, over everything, before the name, the day's page or the lesson.
         if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy, onLinkApple)
-    }
 
-    if (themeOpen) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false }, config = money.config, dinars = dinars ?: money.dinars, onEarn = quests.onEarn)
-    // The game's own ad, watched to its end, opens a look when Google's is not to be had.
-    if (money.houseUnlock != null) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { money.onHouseUnlockDone(false) },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-        ) {
+        // The game's own ad (a look opened, dinars earned), drawn over the home in the screen's
+        // own window, not a dialog: in a dialog a Realme drawn edge to edge never showed its
+        // buttons and the player was stuck (Ali, 19 Dec).
+        if (money.houseUnlock != null) {
             AdOverlay(
                 onDone = { money.onHouseUnlockDone(true); themeOpen = false },
                 audio = money.onAdAudio,
                 onSkip = { money.onHouseUnlockDone(false) },
             )
-        }
-    }
-    // The game's own ad, watched to its end, pays dinars when Google's is not to be had.
-    if (quests.earning) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { quests.onEarnDone(false) },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-        ) {
+        } else if (quests.earning) {
             AdOverlay(
                 onDone = { quests.onEarnDone(true) },
                 audio = money.onAdAudio,
@@ -279,6 +289,8 @@ fun MenuScreen(
             )
         }
     }
+
+    if (themeOpen && money.houseUnlock == null && !quests.earning) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false }, config = money.config, dinars = dinars ?: money.dinars, onEarn = quests.onEarn)
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (askToLink) Unit

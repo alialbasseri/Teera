@@ -44,6 +44,9 @@ data class Friend(val id: String, val name: String, val avatar: String)
 /** A line of table chat; [id] tells a new line from one already shown. */
 data class ChatLine(val name: String, val text: String, val seat: Int = 0, val id: Long = 0)
 
+/** A call shown over the game or as a card: the store tester call or the move to the store. */
+data class ShownCall(val what: String, val mode: String, val title: String, val text: String, val button: String, val url: String)
+
 data class UiState(
     val myId: String = "",
     val screen: Screen = Screen.Menu,
@@ -97,6 +100,14 @@ data class UiState(
     val liveHidden: Int = 0,
     /** The ad between games is up (ui/AdOverlay.kt). */
     val adShowing: Boolean = false,
+    /** Which of the game's own ads is up between games (the admin page's), when one is. */
+    val houseAd: com.teera.core.HouseAd? = null,
+    /** The pictures of the game's own ads that came, by id (JPEG or PNG bytes). */
+    val housePictures: Map<String, ByteArray> = emptyMap(),
+    /** The card the home page shows from the game's own ads, picked once a sitting. */
+    val homeAd: com.teera.core.HouseAd? = null,
+    /** The tester call or the store move, when it should show now (CallMode), and which. */
+    val call: ShownCall? = null,
     /** Today's first visit: the run of days and the cups, shown once. */
     val daily: ServerMessage.Daily? = null,
     /** The run of days the server last said, kept after the day's page is closed, for the home's strip. */
@@ -140,6 +151,8 @@ data class UiState(
     /** Tournaments this phone knows (made here or opened by code), and the one open. */
     val tournaments: Map<String, com.teera.core.Tournament> = emptyMap(),
     val tournamentId: String? = null,
+    /** «بطولة الأسبوع» as the server last told it; null when there is none. */
+    val cup: com.teera.core.CupView? = null,
     /** The evening reminders ("يلا نلعب"), on unless this player turned them off. */
     val reminders: Boolean = true,
     /** People this player blocked, by id, with their names: kept on the phone only. */
@@ -263,11 +276,23 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     private var yawn: Job? = null
 
-    /** Games ended since the ad last showed. */
-    private var gamesSinceAd = 0
+    /** What this phone keeps about the ads it showed (AdPlanner), read once a sitting. */
+    private var adMemory: com.teera.core.AdMemory = runCatching {
+        com.teera.core.Protocol.json.decodeFromString(com.teera.core.AdMemory.serializer(), prefs.getString(KEY_AD_MEMORY, null).orEmpty())
+    }.getOrDefault(com.teera.core.AdMemory()).let(com.teera.core.AdPlanner::newSitting)
 
-    /** The ad plays at the next "next game" tap. */
-    private var adDue = false
+    private fun saveAdMemory() {
+        prefs.edit().putString(KEY_AD_MEMORY, com.teera.core.Protocol.json.encodeToString(com.teera.core.AdMemory.serializer(), adMemory)).apply()
+    }
+
+    /** Baghdad's day, as a number, for the ads' day counts. */
+    private fun adDay(): String = ((com.teera.app.nowMillis() + 3 * 3600_000L) / 86_400_000L).toString()
+
+    /** The last game ended was the match's end, so an ad may come a game sooner. */
+    private var lastEndWasMatch = false
+
+    /** When the ad up now came up, to tell a quick close from one watched. */
+    private var adUpAt = 0L
 
     /** The tap that brought the ad up was for the next game, which follows the ad. */
     private var nextAfterAd = false
@@ -286,11 +311,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val ended = view.phase == com.teera.core.Phase.GAME_OVER || view.phase == com.teera.core.Phase.MATCH_OVER
         val wasEnded = before?.let { it.gameNumber == view.gameNumber && (it.phase == com.teera.core.Phase.GAME_OVER || it.phase == com.teera.core.Phase.MATCH_OVER) } == true
         if (!ended || wasEnded || view.spectating) return
-        gamesSinceAd++
-        if (gamesSinceAd >= com.teera.app.ui.AD_EVERY_GAMES) {
-            gamesSinceAd = 0
-            adDue = true
-        }
+        adMemory = com.teera.core.AdPlanner.gameEnded(com.teera.core.AdPlanner.today(adMemory, adDay()))
+        lastEndWasMatch = view.phase == com.teera.core.Phase.MATCH_OVER
+        saveAdMemory()
     }
 
     /** The ad was skipped or watched to the end: on to the next game if that was the tap. */
@@ -383,12 +406,14 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             playerId = becoming
             prefs.edit().putString(KEY_ID, becoming).apply()
             answer.name?.takeIf { it.isNotBlank() }?.let { prefs.edit().putString(KEY_NAME, it).apply() }
-            answer.avatar?.takeIf { it.isNotBlank() && it != "photo" }?.let { prefs.edit().putString(KEY_AVATAR, it).apply() }
+            answer.avatar?.takeIf { it.isNotBlank() }?.let { prefs.edit().putString(KEY_AVATAR, it).apply() }
+            // The account's photo is not on this phone: the server sends it on the next hello.
+            if (answer.avatar == "photo") { myPhotoBase64 = null; scope.launch(ioDispatcher) { writeData(PHOTO_FILE, ByteArray(0)) } }
             _state.update {
                 it.copy(
                     myId = becoming,
                     playerName = answer.name?.takeIf { n -> n.isNotBlank() } ?: it.playerName,
-                    avatar = answer.avatar?.takeIf { a -> a.isNotBlank() && a != "photo" } ?: it.avatar,
+                    avatar = answer.avatar?.takeIf { a -> a.isNotBlank() } ?: it.avatar,
                     record = null,
                 )
             }
@@ -433,7 +458,15 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     fun adDone() {
-        _state.update { it.copy(adShowing = false) }
+        val now = com.teera.app.nowMillis()
+        if (adUpAt > 0) {
+            // Gone within a few seconds of the skip appearing: counted as closed at once.
+            adMemory = com.teera.core.AdPlanner.closed(adMemory, quick = now - adUpAt < 8_000)
+            saveAdMemory()
+            adUpAt = 0
+        }
+        _state.update { it.copy(adShowing = false, houseAd = null) }
+        com.teera.app.ui.HouseAdsNow.between = null
         if (nextAfterAd) {
             nextAfterAd = false
             client?.send(ClientMessage.NextGame)
@@ -527,6 +560,12 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     // -- a table on the Wi-Fi -------------------------------------------------
+
+    init {
+        // The table view this player picked from the ⋮ menu, kept on the phone.
+        com.teera.app.ui.TableViewNow.chosen = prefs.getString(KEY_TABLE_VIEW, null)
+        com.teera.app.ui.TableViewNow.onPick = { prefs.edit().putString(KEY_TABLE_VIEW, it).apply() }
+    }
 
     init {
         // The app died mid-match against the bots: keep what was played, as walked out of.
@@ -793,6 +832,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             is ServerMessage.Avatar -> scope.launch(Dispatchers.Default) {
                 val picture = decodePhoto(message.photo) ?: return@launch
                 _state.update { it.copy(photos = it.photos + (message.playerId to picture)) }
+                keepOwnPhoto(message)
             }
 
             is ServerMessage.EmoteShown -> {
@@ -848,9 +888,13 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.CafeSound -> _reactions.tryEmit(com.teera.app.sound.Reaction(cafe = listOf(message.name)))
 
-            is ServerMessage.Daily -> _state.update { it.copy(daily = message, streak = message.streak) }
+            is ServerMessage.Daily -> {
+                _state.update { it.copy(daily = message, streak = message.streak) }
+                homeNews(message.streak, message.cups)
+            }
             // The answer to the games against the bots comes on the presence line (onPresence).
-            is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer, is ServerMessage.Progress -> Unit
+            is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer, is ServerMessage.Progress, is ServerMessage.HouseAdPicture,
+            is ServerMessage.Profile, is ServerMessage.ProfileAnswer, is ServerMessage.MatchPrice, is ServerMessage.Cup -> Unit
 
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
@@ -898,19 +942,139 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
      * ([adDone]); otherwise straight on.
      */
     fun nextGame() {
-        if (adDue && !testMode()) {
-            adDue = false
-            val config = _state.value.config
-            if (_state.value.noAds) Unit
+        val config = _state.value.config
+        val now = com.teera.app.nowMillis()
+        adMemory = com.teera.core.AdPlanner.today(adMemory, adDay())
+        if (!testMode() && !_state.value.noAds && com.teera.core.AdPlanner.due(config.adRules, adMemory, now, lastEndWasMatch)) {
             // Google's ad when it is switched on and one is ready; the game's own otherwise.
-            else if (config.adsOn && ads.showInterstitial(config) { client?.send(ClientMessage.NextGame) }) return
-            else if (config.houseAdsOn) {
+            if (config.adsOn && ads.showInterstitial(config) { client?.send(ClientMessage.NextGame) }) {
+                adMemory = com.teera.core.AdPlanner.shown(adMemory, "admob", now)
+                saveAdMemory()
+                return
+            }
+            val house = if (config.houseAdsOn) com.teera.core.AdPlanner.pick(config.houseAds, AppInfo.PLATFORM, com.teera.core.AdSpot.BETWEEN, now, adMemory) else null
+            if (house != null) {
+                adMemory = com.teera.core.AdPlanner.shown(adMemory, house.id, now)
+                saveAdMemory()
+                askHousePicture(house)
                 nextAfterAd = true
-                _state.update { it.copy(adShowing = true) }
+                adUpAt = now
+                _state.update { it.copy(adShowing = true, houseAd = house) }
+                com.teera.app.ui.HouseAdsNow.between = house
+                tap("house:${house.id}", "seen")
                 return
             }
         }
         client?.send(ClientMessage.NextGame)
+    }
+
+    /** Asks the server for a house ad's picture once (an uploaded one; the built-in ones carry their own). */
+    private fun askHousePicture(ad: com.teera.core.HouseAd) {
+        if (ad.kind != "image" || ad.id in _state.value.housePictures || ad.id in picturesAsked) return
+        picturesAsked += ad.id
+        val message = ClientMessage.AskHouseAd(ad.id)
+        val link = presence
+        if (link != null) link.send(message) else client?.send(message)
+    }
+
+    private val picturesAsked = mutableSetOf<String>()
+
+    /** The home card was closed: not again this sitting. */
+    private var homeClosed = false
+
+    private fun myIdNow(): String = _state.value.myId
+
+    /** Sends to the server over the presence link, or the game's link when that is all there is. */
+    private fun toPresence(message: ClientMessage) {
+        val link = presence
+        if (link != null) link.send(message) else if (onInternet) client?.send(message)
+    }
+
+    /** Asks for a player's public profile; empty for one's own. */
+    fun askProfile(playerId: String) {
+        com.teera.app.ui.ProfileNow.myId = _state.value.myId
+        com.teera.app.ui.ProfileNow.dinars = _state.value.dinars
+        toPresence(ClientMessage.AskProfile(playerId))
+    }
+
+    /** Counts a look or a tap for the developer's numbers (ClientMessage.Tapped); nothing personal goes. */
+    fun tap(what: String, step: String) {
+        if (testMode()) return
+        val message = ClientMessage.Tapped(what, step)
+        val link = presence
+        if (link != null) link.send(message) else if (onInternet) client?.send(message)
+    }
+
+    /** The home page's card from the game's own ads, for this sitting. */
+    private fun pickHomeAd(config: com.teera.core.AppConfig) {
+        if (!config.houseAdsOn || !config.adRules.homeCard || _state.value.noAds) {
+            _state.update { if (it.homeAd == null) it else it.copy(homeAd = null) }
+            com.teera.app.ui.HouseAdsNow.home = null
+            return
+        }
+        val still = _state.value.homeAd?.let { held -> config.houseAds.firstOrNull { it.id == held.id } }
+        val ad = still ?: com.teera.core.AdPlanner.pick(config.houseAds, AppInfo.PLATFORM, com.teera.core.AdSpot.HOME, com.teera.app.nowMillis(), adMemory)
+        ad?.let(::askHousePicture)
+        _state.update { it.copy(homeAd = ad) }
+        com.teera.app.ui.HouseAdsNow.home = if (homeClosed) null else ad
+    }
+
+    /** The card under a match's result, from the game's own ads; null when none is due. */
+    fun afterMatchAd(): com.teera.core.HouseAd? {
+        val config = _state.value.config
+        if (!config.houseAdsOn || !config.adRules.afterCard || _state.value.noAds) return null
+        return com.teera.core.AdPlanner.pick(config.houseAds, AppInfo.PLATFORM, com.teera.core.AdSpot.AFTER, com.teera.app.nowMillis(), adMemory)
+            ?.also(::askHousePicture)
+    }
+
+    // -- the store tester call and the move to the store (TesterCall, StoreMove) ---------------
+
+    /** Works out which call shows now, if any: the store move first once it is on, then the tester call. */
+    private fun decideCall(config: com.teera.core.AppConfig) {
+        val now = com.teera.app.nowMillis()
+        val platform = AppInfo.PLATFORM
+        fun closedRecently(key: String, hours: Int) = now - (prefs.getString(key, null)?.toLongOrNull() ?: 0L) < hours * 3600_000L
+        val move = config.storeMove
+        val moveUrl = if (platform == "ios") move.iosUrl else if (platform == "android") move.androidUrl else ""
+        val tester = config.testers
+        val testerUrl = if (platform == "ios") tester.iosUrl else if (platform == "android") tester.androidUrl else ""
+        val call = when {
+            move.mode != com.teera.core.CallMode.OFF && moveUrl.isNotEmpty() &&
+                (move.belowBuild == 0 || AppInfo.VERSION_CODE < move.belowBuild) &&
+                (move.mode == com.teera.core.CallMode.BLOCK || !closedRecently(KEY_STORE_CLOSED, move.againHours)) ->
+                ShownCall("store", move.mode, move.title, move.text, move.button, moveUrl)
+            tester.mode != com.teera.core.CallMode.OFF && testerUrl.isNotEmpty() &&
+                !prefs.getBoolean(KEY_TESTER_JOINED, false) &&
+                (tester.mode == com.teera.core.CallMode.BLOCK || !closedRecently(KEY_TESTER_CLOSED, tester.againHours)) ->
+                ShownCall("tester", tester.mode, tester.title, tester.text, tester.button, testerUrl)
+            else -> null
+        }
+        val before = _state.value.call
+        _state.update { it.copy(call = call) }
+        com.teera.app.ui.HouseAdsNow.call = call
+        if (call != null && call != before) tap(call.what, "seen")
+    }
+
+    /** The call's button: its link opens; a tester who tapped join is not asked again. */
+    fun callTapped() {
+        val call = _state.value.call ?: return
+        tap(call.what, "click")
+        if (call.what == "tester") prefs.edit().putBoolean(KEY_TESTER_JOINED, true).apply()
+        // A blocking store move stays until they have the store's version; a tester call goes.
+        if (call.what == "tester" || call.mode != com.teera.core.CallMode.BLOCK) {
+            _state.update { it.copy(call = null) }
+            com.teera.app.ui.HouseAdsNow.call = null
+        }
+    }
+
+    /** A card closed: it comes back after the page's hours. A blocking one cannot be closed. */
+    fun callClosed() {
+        val call = _state.value.call ?: return
+        if (call.mode == com.teera.core.CallMode.BLOCK) return
+        tap(call.what, "close")
+        prefs.edit().putString(if (call.what == "store") KEY_STORE_CLOSED else KEY_TESTER_CLOSED, com.teera.app.nowMillis().toString()).apply()
+        _state.update { it.copy(call = null) }
+        com.teera.app.ui.HouseAdsNow.call = null
     }
 
     fun takeSeat(seat: Int) = client?.send(ClientMessage.TakeSeat(seat))
@@ -1006,7 +1170,22 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     fun houseEarnDone(watched: Boolean) {
         _state.update { it.copy(houseEarn = false) }
-        if (watched) ask(ClientMessage.AdWatched)
+        val forMatch = earningForMatch
+        earningForMatch = false
+        if (watched) {
+            if (forMatch) client?.send(ClientMessage.MatchAfterAd) else ask(ClientMessage.AdWatched)
+        }
+    }
+
+    /** The house ad playing now pays for a game with people, not for dinars. */
+    private var earningForMatch = false
+
+    /** «العب ويا ناس» paid for by an ad: Google's when ads are on and one is ready, else the game's own. */
+    fun matchWithAd() {
+        val config = _state.value.config
+        if (config.adsOn && ads.showRewarded(config, onReward = { client?.send(ClientMessage.MatchAfterAd) }, onDone = {})) return
+        earningForMatch = true
+        _state.update { it.copy(houseEarn = true) }
     }
 
     /** What the missions, league and store pages need, the same on every platform. */
@@ -1020,7 +1199,30 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         onEarn = ::earnWithAd,
         onEarnDone = ::houseEarnDone,
         onOpen = ::askProgress,
+        cup = state.cup?.takeIf { state.config.features.weeklyCup && state.hasInternetServer }?.let { view ->
+            com.teera.app.ui.CupCard(view, onSignUp = ::cupSignUp, onLeave = ::cupLeave, onOpen = { openCup(view) })
+        },
     )
+
+    // -- «بطولة الأسبوع» ---------------------------------------------------------------
+
+    /** Signs up for the week's cup: alone, or beside the friend whose code is [partnerCode]. */
+    fun cupSignUp(partnerCode: String = "") {
+        if (presence == null) startPresence()
+        presence?.send(ClientMessage.CupSignUp(partnerCode.trim().uppercase().filter(Char::isLetterOrDigit).take(6)))
+    }
+
+    fun cupLeave() { presence?.send(ClientMessage.CupLeave) }
+
+    /** The cup's bracket, once drawn, on the tournament page as any tournament. */
+    private fun openCup(view: com.teera.core.CupView) {
+        val id = view.tournamentId ?: return
+        cupFromHome = true
+        openTournament(id)
+    }
+
+    /** The cup's bracket was opened from the home card: back goes home, not to the ranking. */
+    private var cupFromHome = false
 
     /** The game's own ad that opened a look ended: watched to the end opens it. */
     fun houseUnlockDone(watched: Boolean) {
@@ -1090,6 +1292,13 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         when (message) {
             is ServerMessage.Config -> {
                 _state.update { it.copy(config = message.config) }
+                decideCall(message.config)
+                pickHomeAd(message.config)
+                com.teera.app.ui.HouseAdsNow.features = message.config.features
+                com.teera.app.ui.TableViewNow.adminDefault = com.teera.core.TableViews.valid(message.config.tableView)
+                com.teera.app.ui.ProfileNow.giftChoices = message.config.gifts.choices
+                // One's own frame, for the picture on the home page.
+                if (message.config.features.frames) askProfile("")
                 ads.start(message.config)
                 if (message.config.purchasesOn) store.prices { p -> _state.update { it.copy(prices = p) } }
             }
@@ -1110,11 +1319,56 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                         walletNote = message.note.ifEmpty { it.walletNote },
                     )
                 }
+                com.teera.app.ui.ProfileNow.dinars = message.dinars
             }
             is ServerMessage.InviteAnswer -> _state.update { it.copy(inviteAnswer = message) }
+            is ServerMessage.MatchPrice -> {
+                // The choice replaces the note: an ad for this game, or dinars to earn.
+                _state.update { it.copy(walletNote = null) }
+                com.teera.app.ui.QuickPlayNow.asked = message
+            }
+            is ServerMessage.Profile -> {
+                val profile = message.profile
+                val now = com.teera.app.ui.ProfileNow
+                if (profile?.mine == true) now.myFrame = profile.frame
+                if (profile != null && now.open?.playerId == profile.playerId) {
+                    now.photos = _state.value.photos
+                    now.profile = profile
+                }
+            }
+            is ServerMessage.ProfileAnswer -> {
+                val now = com.teera.app.ui.ProfileNow
+                now.note = when (message.what) {
+                    "like" -> if (message.ok) "وصله اللايك ❤️" else if (message.why == "today") "عجبك اليوم، ارجع باچر" else ""
+                    "gift" -> when {
+                        message.ok -> "وصلت الهدية 🎁"
+                        message.why == "limit" -> "خلص حد هدايا اليوم"
+                        message.why == "dinars" -> "ما عندك دنانير كافية"
+                        else -> "ما وصلت الهدية"
+                    }
+                    "frame" -> when {
+                        message.ok -> { now.myFrame = message.why; if (message.why.isEmpty()) "شلت الإطار" else "لبست الإطار ✨" }
+                        message.why == "dinars" -> "ما عندك دنانير كافية"
+                        else -> "هذا الإطار بعده مقفول"
+                    }
+                    else -> ""
+                }
+                // The profile again, so the likes, the gifts and the frame show as they are now.
+                if (message.ok) now.open?.let { askProfile(if (it.playerId == myIdNow()) "" else it.playerId) }
+            }
+            is ServerMessage.HouseAdPicture -> if (message.picture.isNotEmpty()) {
+                runCatching { @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class) kotlin.io.encoding.Base64.decode(message.picture) }.getOrNull()?.let { bytes ->
+                    _state.update { it.copy(housePictures = it.housePictures + (message.id to bytes)) }
+                    com.teera.app.ui.HouseAdsNow.pictures = _state.value.housePictures
+                }
+            }
             is ServerMessage.Progress -> _state.update {
                 val say = message.note.ifEmpty { message.view.league.note }
                 it.copy(progress = message.view, walletNote = say.ifEmpty { null } ?: it.walletNote)
+            }
+            // The week's cup: the home card follows it; a word (signed up, drawn, won) said once.
+            is ServerMessage.Cup -> _state.update {
+                it.copy(cup = message.cup, walletNote = message.note.ifEmpty { null } ?: it.walletNote)
             }
             else -> return false
         }
@@ -1208,7 +1462,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         presence?.send(ClientMessage.AskTournament(code))
     }
 
-    fun closeTournament() = _state.update { if (it.screen == Screen.Tournament) it.copy(screen = Screen.Ranking) else it }
+    fun closeTournament() {
+        val home = cupFromHome
+        cupFromHome = false
+        _state.update { if (it.screen == Screen.Tournament) it.copy(screen = if (home) Screen.Menu else Screen.Ranking) else it }
+    }
 
     /** Opens the room for a tournament match (or joins it, if it is being played). */
     fun playTournamentMatch(id: String, round: Int, index: Int) {
@@ -1347,6 +1605,19 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
         }
         _state.update { it.copy(emojiSounds = prefs.getBoolean(KEY_EMOJI_SOUNDS, true)) }
+        // The game's own ads and calls, for every screen (ui/HouseAdView.kt).
+        com.teera.app.ui.HouseAdsNow.tap = ::tap
+        com.teera.app.ui.ProfileNow.ask = ::askProfile
+        com.teera.app.ui.QuickPlayNow.onAd = ::matchWithAd
+        com.teera.app.ui.QuickPlayNow.onEarn = ::earnWithAd
+        com.teera.app.ui.ProfileNow.like = { id -> toPresence(ClientMessage.Like(id)) }
+        com.teera.app.ui.ProfileNow.gift = { id, dinars -> toPresence(ClientMessage.Gift(id, dinars)) }
+        com.teera.app.ui.ProfileNow.wear = { frame -> toPresence(ClientMessage.SetFrame(frame)) }
+        com.teera.app.ui.ProfileNow.buy = { frame -> toPresence(ClientMessage.BuyFrame(frame)) }
+        com.teera.app.ui.HouseAdsNow.onCall = ::callTapped
+        com.teera.app.ui.HouseAdsNow.onCallClosed = ::callClosed
+        com.teera.app.ui.HouseAdsNow.afterMatch = ::afterMatchAd
+        com.teera.app.ui.HouseAdsNow.onHomeClosed = { homeClosed = true; com.teera.app.ui.HouseAdsNow.home = null }
         // Somebody new starts with the lesson (never in a test, which drives the menu itself).
         // Asked to sign in first: a player coming back on a new phone gets their own back
         // before any lesson; the lesson follows for somebody new.
@@ -1371,7 +1642,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             playerId = playerId,
             playerName = _state.value.playerName,
             wakeFirst = true,
-            avatar = _state.value.avatar.takeIf { it != "photo" }.orEmpty(),
+            // The photo goes with it (point 9): the server keeps it with the account, for any
+            // phone the player signs in on, and sends it back to a phone that lost it.
+            avatar = _state.value.avatar,
+            photo = if (_state.value.avatar == "photo") myPhotoBase64 else null,
         )
         presence = link
         presencePump = scope.launch { link.incoming.collect(::onPresence) }
@@ -1386,9 +1660,12 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         // Games against the bots played while there was no internet (or not yet heard of).
         soloQueue().takeIf { it.isNotEmpty() }?.let { link.send(ClientMessage.SoloGames(it)) }
         onlinePoll = scope.launch {
+            var polls = 0
             while (true) {
                 askWhoIsOnline()
                 presence?.send(ClientMessage.ListLiveGames)
+                // The week's cup changes slowly: about once a minute is enough for its card.
+                if (polls++ % 4 == 0 && _state.value.config.features.weeklyCup) presence?.send(ClientMessage.AskCup)
                 delay(ONLINE_POLL_MS)
             }
         }
@@ -1409,7 +1686,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private fun onPresence(message: ServerMessage) {
         if (onMoney(message)) return
         when (message) {
-            is ServerMessage.Daily -> _state.update { it.copy(daily = message, streak = message.streak) }
+            is ServerMessage.Daily -> {
+                _state.update { it.copy(daily = message, streak = message.streak) }
+                homeNews(message.streak, message.cups)
+            }
             is ServerMessage.SoloSaved -> {
                 val kept = message.startedAt.toSet()
                 saveSoloQueue(soloQueue().filter { it.startedAt !in kept })
@@ -1462,6 +1742,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 it.copy(notice = if (message.ok) "وصل، شكراً! راح نقراه" else "ما وصل. جرّب بعد شوية")
             }
             is ServerMessage.Announcement -> _state.update { it.copy(announcement = message.text) }
+            // This player's own photo, kept with the account on the server (point 9).
+            is ServerMessage.Avatar -> if (message.playerId == playerId) scope.launch(Dispatchers.Default) {
+                decodePhoto(message.photo)?.let { picture -> _state.update { it.copy(photos = it.photos + (playerId to picture)) } }
+                keepOwnPhoto(message)
+            }
             is ServerMessage.AccountDeleted -> accountDeleted(message.ok)
             is ServerMessage.JoinAnswer -> {
                 _state.update { it.copy(askedRooms = emptySet()) }
@@ -1691,6 +1976,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     // -- the host's say over the room -------------------------------------------------
 
     fun kick(playerId: String) = client?.send(ClientMessage.Kick(playerId))
+    fun letBack(playerId: String) = client?.send(ClientMessage.LetBack(playerId))
 
     /** After the match: the whole table goes back to the room's lobby for another. */
     fun backToLobby() = client?.send(ClientMessage.BackToLobby)
@@ -1717,6 +2003,19 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     /** This player's photo as it goes over the wire, read once. */
     private var myPhotoBase64: String? = null
 
+    /**
+     * The server sent this player's own photo back (point 9): a phone signed in to the account
+     * without the photo (a new phone, a reinstall) keeps it from now on.
+     */
+    private fun keepOwnPhoto(message: ServerMessage.Avatar) {
+        if (message.playerId != playerId || myPhotoBase64 != null || message.photo.isBlank()) return
+        val bytes = runCatching { @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class) kotlin.io.encoding.Base64.decode(message.photo) }.getOrNull() ?: return
+        scope.launch(ioDispatcher) { writeData(PHOTO_FILE, bytes) }
+        myPhotoBase64 = message.photo
+        prefs.edit().putString(KEY_AVATAR, "photo").apply()
+        _state.update { it.copy(avatar = "photo") }
+    }
+
     init {
         // The table shows who has their microphone on: tell it whenever ours changes.
         scope.launch {
@@ -1726,7 +2025,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         if (prefs.getString(KEY_AVATAR, null) == null) prefs.edit().putString(KEY_AVATAR, _state.value.avatar).apply()
         // A photo chosen on an earlier run.
         scope.launch(ioDispatcher) {
-            val bytes = readData(PHOTO_FILE) ?: return@launch
+            val bytes = readData(PHOTO_FILE)?.takeIf { it.isNotEmpty() } ?: return@launch
             myPhotoBase64 = base64(bytes)
             decodePhoto(myPhotoBase64!!)?.let { picture ->
                 _state.update { it.copy(photos = it.photos + (playerId to picture)) }
@@ -1843,6 +2142,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_SERVER = "serverUrl"
         const val KEY_LAST_ROOM = "lastRoom"
         const val KEY_AVATAR = "avatar"
+        const val KEY_TABLE_VIEW = "tableView"
         const val KEY_FRIENDS = "friends"
         const val KEY_SOLO_QUEUE = "soloQueue"
         const val KEY_SOLO_OPEN = "soloOpen"
@@ -1868,6 +2168,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_MATCHES_DONE = "matchesDone"
         const val KEY_REVIEW_ASKED = "reviewAskedAt"
         const val KEY_UPDATE_LATER = "updateLater"
+        const val KEY_AD_MEMORY = "adMemory"
+        const val KEY_TESTER_CLOSED = "testerClosedAt"
+        const val KEY_TESTER_JOINED = "testerJoined"
+        const val KEY_STORE_CLOSED = "storeClosedAt"
         const val PHOTO_SIZE = 160
         const val PHOTO_FILE = "avatar.jpg"
     }

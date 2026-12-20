@@ -114,6 +114,14 @@ fun ProfileScreen(
                     }
                     },
                     {
+                    // The public profile: what others see, the frames and the training cups (points 5, 10, 18).
+                    if (myCode.isNotEmpty() && (HouseAdsNow.features.frames || HouseAdsNow.features.likes)) {
+                        androidx.compose.material3.TextButton(onClick = { ProfileNow.show("") }, modifier = Modifier.testTag("open-public-profile")) {
+                            Text("بروفايلي العام · الإطارات والكؤوس ✨", color = Felt.GoldLit, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    },
+                    {
                     Spacer(Modifier.height(12.dp))
                     },
                     {

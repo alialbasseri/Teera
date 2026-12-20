@@ -27,6 +27,8 @@ fun main() {
     ).firstOrNull { !it.isNullOrBlank() }?.trim()?.let { text ->
         if (text.startsWith("{")) text else runCatching { String(java.util.Base64.getDecoder().decode(text)) }.getOrNull()
     }
+    // Who is barred and what the developer set on the page, from the books.
+    val admin = com.teera.room.AdminState()
     val pusher: com.teera.room.Pusher = account?.let { json ->
         try {
             FcmPusher(json, records as? SqlRecords ?: object : TokenStore {}, onResult = { id, kind, sent ->
@@ -39,13 +41,14 @@ fun main() {
         }
     }?.let { fcm ->
         // Every notification passes the player's own choices first: kinds, hours, a day's cap.
-        com.teera.room.NotifyGate(fcm, records, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO))
+        com.teera.room.NotifyGate(
+            fcm, records, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO),
+            words = { admin.settings.app.words },
+        )
     } ?: com.teera.room.Pusher.NONE
     LoggerFactory.getLogger("Main").info("notifications: {}", if (pusher === com.teera.room.Pusher.NONE) "off" else "on")
     // Every turn at the server's tables gets 30 seconds; then a bot plays it for them.
     val registry = com.teera.room.RoomRegistry(turnSeconds = TURN_SECONDS)
-    // Who is barred and what the developer set on the page, from the books.
-    val admin = com.teera.room.AdminState()
     kotlinx.coroutines.runBlocking { runCatching { admin.load(records) } }
     // A free database may be asleep at boot and answer nothing: read the bars and the
     // settings again once it has woken, so a restart never lets a barred player back in.

@@ -8,6 +8,7 @@ enum class Cue {
     CLACK, SLIDE, KNOCK, YOUR_TURN, TEERA, X, BLOCKED, MATCH_WON, MATCH_LOST,
     EMOTE_GULP, EMOTE_DRUMROLL, EMOTE_SAD, EMOTE_SLAP, EMOTE_NO_WAY, EMOTE_CLINK, EMOTE_WHOOSH,
     STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT,
+    STK_SLAM, STK_CROWN, STK_ROCKET, STK_HEART, STK_SHH, STK_COINS,
 }
 
 /** Which of the two pieces of music suits the table right now. */
@@ -49,6 +50,12 @@ class SoundEngine(private val prefs: WebPrefs) {
         Cue.STK_FIREWORKS to listOf("stk_fireworks"),
         Cue.STK_SNOWMAN to listOf("stk_snowman"),
         Cue.STK_GIFT to listOf("stk_gift"),
+        Cue.STK_SLAM to listOf("stk_slam"),
+        Cue.STK_CROWN to listOf("stk_crown"),
+        Cue.STK_ROCKET to listOf("stk_rocket"),
+        Cue.STK_HEART to listOf("stk_heart"),
+        Cue.STK_SHH to listOf("stk_shh"),
+        Cue.STK_COINS to listOf("stk_coins"),
     )
 
     private val levels = mapOf(

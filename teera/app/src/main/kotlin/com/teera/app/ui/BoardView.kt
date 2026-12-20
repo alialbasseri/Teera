@@ -80,9 +80,20 @@ fun BoardView(
     slam: Boolean = false,
     /** The felt is laid by whoever holds the board (FeltBed): only the bones are drawn here. */
     bare: Boolean = false,
+    /**
+     * How many short sides of a bone fit across the table's narrower side before rows bend:
+     * smaller is bigger bones. The table's view (the ⋮ menu) sets it.
+     */
+    unitsAcross: Float = SNAKE_UNITS_ACROSS,
+    /**
+     * The camera view: the table is brought close to the ends that can be played on rather
+     * than fitting every bone, with a small map of the whole table in the corner.
+     */
+    focusEnds: Boolean = false,
 ) {
-    val untouched = BoardLayout.compute(board)
-    val layout = untouched.turned(quarterTurns)
+    // Worked out once the table's size is known (below): rows bend round at its edges.
+    var untouched = BoardLayout.compute(board)
+    var layout = untouched.turned(quarterTurns)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // Which way the cross was drawn last frame, so it only turns for a clear gain.
     val turnedLast = remember { mutableStateOf(false) }
@@ -167,7 +178,14 @@ fun BoardView(
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }
         val heightPx = with(density) { maxHeight.toPx() }
-        val target = frameFor(layout, widthPx, heightPx, wasTurned = turnedLast.value)
+        // The bones keep a good size: each row runs as far as the felt allows at that size,
+        // then bends round (a snake), so a long game no longer shrinks the whole cross.
+        val (reachAcross, reachDown) = snakeReach(widthPx, heightPx, unitsAcross)
+        val (reachX, reachY) = if (quarterTurns % 2 == 0) reachAcross to reachDown else reachDown to reachAcross
+        untouched = remember(board, reachX, reachY) { BoardLayout.compute(board, reachX, reachY) }
+        layout = remember(untouched, quarterTurns) { untouched.turned(quarterTurns) }
+        val target = if (focusEnds) cameraFrameFor(layout, widthPx, heightPx, minUnit = minOf(widthPx, heightPx) / unitsAcross)
+        else frameFor(layout, widthPx, heightPx, wasTurned = turnedLast.value)
         SideEffect { turnedLast.value = target.turned }
         // When a new tile makes the table shrink or shift to fit, it glides there rather
         // than jumping, so the eye can follow the line of play.
@@ -226,7 +244,8 @@ fun BoardView(
             for (placement in ordered) {
                 // A tile is drawn lying down and then turned, so the face nearer the
                 // middle of the table has to end up pointing inwards.
-                val inward = placement.arm == Arm.WEST || placement.arm == Arm.NORTH
+                // Which way the line runs through it, on the untouched table (rows bend round).
+                val inward = placement.dirX < 0 || placement.dirY < 0
                 val home = frame.pointOf(placement.centreX, placement.centreY)
                 val t = if (placement === arriving) flight.value else 1f
                 val from = arrival?.from?.anchor(size.width, size.height, rtl) ?: home
@@ -309,6 +328,11 @@ fun BoardView(
         }
         }
 
+        // The camera view's map of the whole table, with what is on screen marked.
+        if (focusEnds && (layout.width * frame.unit > widthPx + 1f || layout.height * frame.unit > heightPx + 1f)) {
+            TableMap(layout, frame, widthPx, heightPx, Modifier.align(Alignment.BottomStart).padding(6.dp))
+        }
+
         if (zoom > 1.01f) {
             Text(
                 "رجّع الحجم",
@@ -325,6 +349,90 @@ fun BoardView(
             )
         }
     }
+}
+
+/**
+ * The camera view's frame: as close as the ends that can be played on allow (and never
+ * further off than the whole table), centred on them, and kept from showing empty felt
+ * beyond the bones where the table is bigger than the screen.
+ */
+internal fun cameraFrameFor(layout: BoardLayout.Layout, width: Float, height: Float, minUnit: Float = 0f): Frame {
+    val whole = frameFor(layout, width, height)
+    val ends = layout.placements.filter { p -> p.isCentre || layout.placements.lastOrNull { it.arm == p.arm } === p }
+    if (ends.isEmpty()) return whole
+    val reach = TARGET_REACH + 1f
+    val x0 = ends.minOf { it.centreX } - reach
+    val x1 = ends.maxOf { it.centreX } + reach
+    val y0 = ends.minOf { it.centreY } - reach
+    val y1 = ends.maxOf { it.centreY } + reach
+    val padding = 14f
+    val close = minOf((width - padding * 2) / (x1 - x0), (height - padding * 2) / (y1 - y0))
+        .coerceAtMost(minOf(width, height) * MAX_UNIT_SHARE)
+    // Never smaller than the view's own size: the camera keeps the bones big and leaves the
+    // far bones to the map and a pinch.
+    // Across, the whole table always fits: the side players sit just beyond the board's edges,
+    // so a bone is never cut off beside them or seen under them. Only up and down may the
+    // camera run past the bones, with the map showing the rest.
+    val acrossFit = (width - padding * 2) / (layout.width + TARGET_REACH * 2)
+    val unit = maxOf(whole.unit, minOf(maxOf(close, minUnit), acrossFit).coerceAtMost(minOf(width, height) * MAX_UNIT_SHARE))
+    fun place(lo: Float, hi: Float, min: Float, max: Float, room: Float): Float {
+        // The whole table fits this way: centre it. Else centre the ends, but show no felt past the bones.
+        if ((max - min) * unit <= room) return (room - (max - min) * unit) / 2f - min * unit
+        val centred = (room - (hi - lo) * unit) / 2f - lo * unit
+        return centred.coerceIn(room - max * unit - padding, -min * unit + padding)
+    }
+    return Frame(
+        unit = unit,
+        originX = place(x0, x1, layout.minX, layout.maxX, width),
+        originY = place(y0, y1, layout.minY, layout.maxY, height),
+        turned = false,
+    )
+}
+
+/** A small map of the whole table, with the part on screen outlined (the camera view). */
+@Composable
+private fun TableMap(layout: BoardLayout.Layout, frame: Frame, width: Float, height: Float, modifier: Modifier) {
+    Canvas(
+        modifier
+            .size(64.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+            .background(Color(0xB3200608))
+            .border(1.dp, Felt.Brass.copy(alpha = 0.55f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
+    ) {
+        val inset = 5.dp.toPx()
+        val k = minOf((size.width - inset * 2) / layout.width, (size.height - inset * 2) / layout.height)
+        val ox = (size.width - layout.width * k) / 2f - layout.minX * k
+        val oy = (size.height - layout.height * k) / 2f - layout.minY * k
+        for (p in layout.placements) {
+            val upright = p.rotationDegrees % 180f != 0f
+            val w = (if (upright) BoardLayout.TILE_WIDTH else BoardLayout.TILE_LENGTH) * k * 0.9f
+            val h = (if (upright) BoardLayout.TILE_LENGTH else BoardLayout.TILE_WIDTH) * k * 0.9f
+            drawRect(Color(0xFFF3E6C8), Offset(ox + p.centreX * k - w / 2f, oy + p.centreY * k - h / 2f), androidx.compose.ui.geometry.Size(w, h))
+        }
+        // The screen, in table units, drawn on the map.
+        val left = -frame.originX / frame.unit
+        val top = -frame.originY / frame.unit
+        drawRect(
+            Felt.Playable,
+            Offset(ox + left * k, oy + top * k),
+            androidx.compose.ui.geometry.Size(width / frame.unit * k, height / frame.unit * k),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()),
+        )
+    }
+}
+
+/** Bones across the narrower side of the table before a row bends round, by default. */
+const val SNAKE_UNITS_ACROSS = 14f
+
+/**
+ * How far from the middle, in tile units, rows may run across and down a table of this size
+ * before they bend, with the bone's short side at [unitsAcross] to the narrower side.
+ */
+internal fun snakeReach(width: Float, height: Float, unitsAcross: Float): Pair<Float, Float> {
+    val unit = minOf(width, height) / unitsAcross
+    if (unit <= 0f) return Float.MAX_VALUE to Float.MAX_VALUE
+    // Room is left for the round target beyond each end.
+    return (width / unit / 2f - TARGET_REACH) to (height / unit / 2f - TARGET_REACH)
 }
 
 /** How close two fingers may bring the table. */
@@ -396,12 +504,8 @@ internal fun frameFor(
 
 private fun armTarget(layout: BoardLayout.Layout, arm: Arm): Pair<Float, Float> {
     val last = layout.placements.lastOrNull { it.arm == arm } ?: return 0f to 0f
-    return when (arm) {
-        Arm.EAST -> (last.centreX + TARGET_REACH) to last.centreY
-        Arm.WEST -> (last.centreX - TARGET_REACH) to last.centreY
-        Arm.NORTH -> last.centreX to (last.centreY - TARGET_REACH)
-        Arm.SOUTH -> last.centreX to (last.centreY + TARGET_REACH)
-    }
+    // Beyond the end the line now runs towards, which after a bend is not the arm's own way.
+    return (last.centreX + last.dirX * TARGET_REACH) to (last.centreY + last.dirY * TARGET_REACH)
 }
 
 /**

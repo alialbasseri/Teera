@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.teera.app.net.Link
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import com.teera.app.ui.theme.Felt
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.teera.app.sound.SoundEngine
@@ -84,6 +86,12 @@ class MainActivity : ComponentActivity() {
         intent?.getStringExtra(Push.EXTRA_KIND)?.let { model.appEvent("push_opened:$it") }
         intent?.removeExtra(Push.EXTRA_CODE)
         intent?.removeExtra(Push.EXTRA_KIND)
+        // The widget's «ويا ناس»: straight to a table with people.
+        if (intent?.getStringExtra(TeeraWidget.EXTRA_ACTION) == TeeraWidget.ACTION_PEOPLE) {
+            model.tap("widget", "click")
+            model.playPeople()
+        }
+        intent?.removeExtra(TeeraWidget.EXTRA_ACTION)
     }
 
     override fun onResume() {
@@ -101,12 +109,31 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // Back in the app: the table needs no notification of its own (PhoneExtras.kt LiveTable).
+        LiveTable.clear(this)
+        liveWatch?.cancel()
         screenshots.start(this)
         // While the app is open, friends can see it and invitations can reach it.
         model.setForeground(true)
     }
 
+    /** While the app is out of sight in a game, the score and the turn in the notifications. */
+    private var liveWatch: kotlinx.coroutines.Job? = null
+
     override fun onStop() {
+        val features = model.state.value.config.features
+        // The season's icon changes only now, with the window out of sight.
+        SeasonIcon.apply(this, features.seasonIcon && WinterSeason.on(System.currentTimeMillis()))
+        if (features.liveActivity) {
+            liveWatch?.cancel()
+            liveWatch = lifecycleScope.launch {
+                model.state.collect { s ->
+                    val view = s.view
+                    if (s.screen == Screen.Table && view != null && !view.spectating) LiveTable.show(applicationContext, view)
+                    else LiveTable.clear(applicationContext)
+                }
+            }
+        }
         screenshots.stop(this)
         // Out of sight, the mic closes: nobody at the table should overhear the room.
         model.pauseVoice()
@@ -115,6 +142,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        LiveTable.clear(this)
         if (isFinishing) sound.release()
         super.onDestroy()
     }
@@ -244,6 +272,13 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
         ),
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
+            // A player's public profile, over whichever screen opened it (points 5, 10, 18).
+            com.teera.app.ui.ProfileNow.share = { t -> shareText(context, t) }
+            com.teera.app.ui.ProfileNow.sharePicture = { picture, t ->
+                if (Pictures.png(picture)?.let { viewModel.sharePicture(it, t) } == null) shareText(context, t)
+            }
+            viewModel.linkFor("")?.substringBefore("/j/")?.let { com.teera.app.ui.ProfileNow.link = "$it/download" }
+            com.teera.app.ui.ProfileLayer(Modifier.zIndex(5f))
             when (state.screen) {
                 Screen.Menu -> MenuScreen(
                     playerName = state.playerName,
@@ -482,6 +517,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                         isHost = state.isHost,
                         locked = state.room?.locked == true,
                         onKick = { id -> viewModel.kick(id) },
+                        sentOut = state.room?.sentOut.orEmpty(),
+                        onLetBack = { id -> viewModel.letBack(id) },
                         onSwap = { seated, watcher -> viewModel.swap(seated, watcher) },
                         onFeedback = if (state.offline) null else { kind: String, text: String, image: android.graphics.Bitmap? -> viewModel.sendFeedback(kind, text, image) },
                         onLock = { locked -> viewModel.setLocked(locked) },

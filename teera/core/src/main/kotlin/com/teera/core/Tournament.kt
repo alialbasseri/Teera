@@ -63,14 +63,51 @@ data class Tournament(
     companion object {
         val SIZES = listOf(4, 8, 16)
 
-        fun create(id: String, name: String, creatorId: String, teams: List<String>, now: Long): Tournament? {
-            if (teams.size !in SIZES || teams.any { it.isBlank() }) return null
+        /** The week's cup may also be a final alone, when only two or three pairs came. */
+        val CUP_SIZES = listOf(2) + SIZES
+
+        fun create(id: String, name: String, creatorId: String, teams: List<String>, now: Long, sizes: List<Int> = SIZES): Tournament? {
+            if (teams.size !in sizes || teams.any { it.isBlank() }) return null
             val first = teams.indices.chunked(2).map { (a, b) -> TMatch(a, b) }
             val rounds = generateSequence(first) { previous -> List(previous.size / 2) { TMatch() }.takeIf { it.isNotEmpty() } }.toList()
             return Tournament(id, name.trim().take(40).ifEmpty { "بطولة" }, creatorId, teams.map { it.trim().take(30) }, rounds, now)
         }
     }
 }
+
+/** Where the week's cup stands: signing up, being played, won, or called off for want of pairs. */
+object CupPhase {
+    const val OPEN = "open"
+    const val RUNNING = "running"
+    const val DONE = "done"
+    const val CANCELLED = "cancelled"
+}
+
+/** «بطولة الأسبوع» as one player sees it, for the home page's card. */
+@Serializable
+data class CupView(
+    val id: String,
+    val name: String,
+    val phase: String,
+    /** When it is drawn and starts; sign-up closes then. */
+    val startsAt: Long,
+    /** Pairs made so far, and players still waiting for a partner. */
+    val pairs: Int = 0,
+    val waiting: Int = 0,
+    /** The most pairs it takes. */
+    val teams: Int = 8,
+    val winnerDinars: Int = 0,
+    val runnerUpDinars: Int = 0,
+    /** This player is signed up, and with whom once paired. */
+    val mine: Boolean = false,
+    val partner: String = "",
+    /** Signed up with a friend's code who has not signed up yet: their code. */
+    val waitingFor: String = "",
+    /** The bracket, once drawn: open it with [ClientMessage.AskTournament]. */
+    val tournamentId: String? = null,
+    /** The winning pair, once it is over. */
+    val champion: String = "",
+)
 
 /** A title the books give one player: the most teeras, and the like. */
 @Serializable

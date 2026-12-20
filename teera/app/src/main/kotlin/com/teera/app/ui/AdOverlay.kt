@@ -70,11 +70,20 @@ fun AdOverlay(
      */
     onSkip: (() -> Unit)? = null,
 ) {
-    // Between games, every other time it is the game's own word about inviting friends.
+    // Between games: the admin page's pick (HouseAdsNow); without one, every other time it is
+    // the game's own word about inviting friends.
+    val picked = if (onSkip == null) HouseAdsNow.between else null
     if (onSkip == null) {
-        val turn = remember { houseAdTurn++ }
-        if (turn % 2 == 1) return InviteAd(onDone)
+        when {
+            picked?.kind == "builtin:invite" -> return InviteAd(onDone)
+            picked != null && picked.kind == "image" -> return ImageAd(picked, onDone)
+            picked == null -> {
+                val turn = remember { houseAdTurn++ }
+                if (turn % 2 == 1) return InviteAd(onDone)
+            }
+        }
     }
+    val adUrl = picked?.link?.ifEmpty { null } ?: AD_URL
     val packed = com.teera.app.rememberAdFrames()
     val frames = remember(packed) { packed?.let(::unpackFrames) }
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -128,25 +137,32 @@ fun AdOverlay(
             .testTag("ad"),
         contentAlignment = Alignment.Center,
     ) {
-        // The picture takes what is left once the label and the buttons have their room, and
-        // keeps the video's shape: never wider than the screen, never pushing the buttons off.
-        val room = maxHeight - AD_CHROME
-        val videoHeight = minOf(room, maxWidth * 16f / 9f).coerceAtLeast(120.dp)
         val left = ((SKIP_AFTER_MS - elapsed + 999) / 1000).coerceAtLeast(0)
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The buttons keep their room at the bottom whatever size the window says it is; the
+        // picture takes only what is left, in the video's shape. A phone whose window reports
+        // more height than it shows (a Realme, drawn edge to edge) shrinks the picture, never
+        // pushes the buttons off the screen.
+        Column(
+            Modifier.fillMaxSize().padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text("إعلان", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
-            Box(
-                Modifier
-                    .height(videoHeight)
-                    .width(videoHeight * 9f / 16f)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color.Black)
-                    .clickable { onStep("click"); openUri.openUri(AD_URL) },
-            ) {
-                frame?.let { Image(it, contentDescription = "إعلان Messenger Silencer", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                val videoHeight = minOf(maxHeight, maxWidth * 16f / 9f)
+                Box(
+                    Modifier
+                        .height(videoHeight)
+                        .width(videoHeight * 9f / 16f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.Black)
+                        .clickable { onStep("click"); openUri.openUri(adUrl) },
+                ) {
+                    frame?.let { Image(it, contentDescription = "إعلان Messenger Silencer", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                AdButton("نزّله هسه", lit = true, tag = "ad-open") { onStep("click"); openUri.openUri(AD_URL) }
+            Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                AdButton(picked?.button ?: "نزّله هسه", lit = true, tag = "ad-open") { onStep("click"); openUri.openUri(adUrl) }
                 when {
                     onSkip != null && ended -> AdButton("خذ جائزتك", lit = true, tag = "ad-reward") { onDone() }
                     onSkip != null && left > 0 -> AdButton("الجائزة بعد $left", lit = false, tag = "ad-wait") {}
@@ -174,9 +190,6 @@ fun AdOverlay(
         }
     }
 }
-
-/** The label above the picture, the buttons below it and the gaps: what the picture leaves. */
-private val AD_CHROME = 96.dp
 
 /** Which of the game's own ads comes next between games. */
 private var houseAdTurn = 0

@@ -216,6 +216,9 @@ fun rememberPicturePicker(onPicked: (Picture) -> Unit): () -> Unit {
 
 /** The view model's footing in a browser: storage is the browser's own. */
 abstract class PlatformViewModel(app: PlatformApp) {
+    /** A browser has no home-screen widget. */
+    protected fun homeNews(streak: Int, cups: Int) {}
+
     protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     protected val prefs: WebPrefs = app.prefs
     protected val platformApp: PlatformApp = app
@@ -232,7 +235,24 @@ abstract class PlatformViewModel(app: PlatformApp) {
     protected fun pushToken(onToken: (String) -> Unit) = Unit
 
     protected open fun onCleared() = Unit
+
+    /**
+     * A shared picture ([png]) from a browser: the phone's share sheet with [caption] where
+     * the browser can share files (most phones' browsers), else a download of the PNG.
+     * Gives "" once the sheet is up; after a download, the line to show while the caller
+     * copies [caption] to the clipboard; null if neither worked (the caller shares the words).
+     */
+    fun sharePicture(png: ByteArray, caption: String): String? = when (jsSharePicture(base64(png), caption, "teera-${jsNow().toLong()}.png")) {
+        "shared" -> ""
+        "saved" -> "نزلت الصورة، والكلام انسخ. الصقه وياها"
+        else -> null
+    }
 }
+
+/** "shared" if the share sheet took the picture, "saved" if it was downloaded instead, "" if neither. */
+private fun jsSharePicture(data: String, caption: String, name: String): String = js(
+    "(() => { try { const raw = atob(data); const bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i); const blob = new Blob([bytes], { type: 'image/png' }); const file = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: caption }).catch(() => {}); return 'shared'; } const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); return 'saved'; } catch (e) { return ''; } })()",
+)
 
 internal object Pictures {
     fun jpegBase64(picture: Picture, maxWidth: Int, maxHeight: Int, quality: Int): String? = runCatching {
@@ -244,6 +264,11 @@ internal object Pictures {
     }.getOrNull()
 
     fun show(picture: Picture): ImageBitmap = picture
+
+    /** A picture drawn in the app (a share card) as PNG bytes; null if it cannot be. */
+    fun png(picture: ImageBitmap): ByteArray? = runCatching {
+        Image.makeFromBitmap(picture.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)?.bytes
+    }.getOrNull()
 
     fun decode(bytes: ByteArray): ImageBitmap? = runCatching { Image.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull()
 
@@ -291,6 +316,11 @@ fun KeepScreenOn() {
 }
 
 private fun jsUserAgent(): String = js("navigator.userAgent || ''")
+
+private fun jsLanguage(): String = js("navigator.language || ''")
+
+/** The country the browser is set to ("ar-IQ" gives "IQ"), for the developer's coarse numbers; "" if none. */
+fun regionCode(): String = jsLanguage().substringAfter('-', "").take(2).uppercase()
 
 /** The browser and the system it runs on, for the developer's numbers. */
 fun deviceName(): String {

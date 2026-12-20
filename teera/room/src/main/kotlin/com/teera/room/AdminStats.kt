@@ -67,6 +67,10 @@ data class AdminStats(
     /** Of the people new in the last 30 days, the share (%) back the next day, and within a week. */
     val retentionDay1: Int = 0,
     val retentionWeek: Int = 0,
+    /** Of those new 30 to 60 days ago, the share back in their fifth week. */
+    val retentionMonth: Int = 0,
+    /** Newcomers of the last 30 days: how many came, played a game (bots or people), played people. */
+    val funnel: List<Int> = emptyList(),
     /** Players kept under an email, and cups won by everybody. */
     val accounts: Int = 0,
     val cups: Int = 0,
@@ -113,3 +117,7 @@ data class Engagement(
     val inGameFull: Int = 0,
     val inGameClicks: Int = 0,
 )
+
+/** One day's count of one thing (Records.track): how many people, and how many times (or minutes). */
+@Serializable
+data class Tally(val day: String, val name: String, val dim: String, val people: Int, val times: Long)
