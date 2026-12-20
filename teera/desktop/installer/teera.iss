@@ -204,6 +204,8 @@ begin
   Extract('later');
 
   WizardForm.Caption := 'طيرة';
+  { Walnut behind the pictures, so the window never flashes white while it opens. }
+  WizardForm.Color := $080F18;
   WizardForm.ClientWidth := S(ART_W);
   WizardForm.ClientHeight := S(ART_H);
   WizardForm.Position := poScreenCenter;
