@@ -120,6 +120,12 @@ fun react(emote: Emote): Reaction = when (emote) {
     Emote.STK_FIREWORKS -> Reaction(listOf(Cue.STK_FIREWORKS))
     Emote.STK_SNOWMAN -> Reaction(listOf(Cue.STK_SNOWMAN))
     Emote.STK_GIFT -> Reaction(listOf(Cue.STK_GIFT))
+    Emote.STK_SLAM -> Reaction(listOf(Cue.STK_SLAM))
+    Emote.STK_CROWN -> Reaction(listOf(Cue.STK_CROWN))
+    Emote.STK_ROCKET -> Reaction(listOf(Cue.STK_ROCKET))
+    Emote.STK_HEART -> Reaction(listOf(Cue.STK_HEART))
+    Emote.STK_SHH -> Reaction(listOf(Cue.STK_SHH))
+    Emote.STK_COINS -> Reaction(listOf(Cue.STK_COINS))
 }
 
 /** The pop a face makes when it lands, for those who keep the faces' sounds on. */

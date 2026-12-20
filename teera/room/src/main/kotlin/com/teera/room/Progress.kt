@@ -318,6 +318,17 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
         e.adDinars
     }
 
+    /** «العب ويا ناس» paid for by a rewarded ad: one of the day's ads. True when it may go. */
+    suspend fun adMatch(id: String, e: Economy): Boolean = lock.withLock {
+        val p = current(id, e)
+        if (p.ads >= e.adsPerDay) return@withLock false
+        keep(id, ProgressRules.did(p.copy(ads = p.ads + 1), Deed(MissionKind.AD), e))
+        true
+    }
+
+    /** The day's rewarded ads still to watch. */
+    suspend fun adsLeft(id: String, e: Economy): Int = lock.withLock { (e.adsPerDay - current(id, e).ads).coerceAtLeast(0) }
+
     /** «العب ويا ناس»: free once a day, then [Economy.matchPrice] dinars. True when it may go. */
     suspend fun payForMatch(id: String, e: Economy): Boolean = lock.withLock {
         if (e.matchPrice <= 0) return@withLock true

@@ -15,6 +15,13 @@
   --green:#7fe3a0; --red:#ff8a75; --blue:#8cc4ff; --violet:#c7a3ff; --amber:#ffc36b;
   --r:16px;
 }
+html[data-theme=light]{
+  --bg:#f6f0e4; --side:#efe5d2; --panel:#fffaf1; --panel2:#f8efdf; --line:#dcc9a5; --line2:#e8dcc4;
+  --gold:#a8792a; --gold-hi:#7a5414; --text:#2a1c0e; --muted:#7c6748; --dim:#a08a68;
+  --green:#1f9d55; --red:#c0392b; --blue:#2f6fb3; --violet:#7a4fc4; --amber:#c27c0e;
+}
+html[data-theme=light] .chip.on,html[data-theme=light] .btn.gold{color:#fffaf1}
+html[data-theme=light] .kpi .delta.up{color:#fff}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -132,6 +139,24 @@ textarea{min-height:90px;resize:vertical}
  .who{font-size:12px;opacity:.7;margin-top:3px}
 .keywarn{background:#5c1a12;border:1px solid #ff8a75;color:#ffd9cf;border-radius:12px;padding:10px 14px;line-height:1.7;font-size:14px;margin-bottom:14px}
 .logout{margin:0}
+.mini{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);margin:6px 0}
+.summary{margin-bottom:14px;background:linear-gradient(135deg,rgba(217,177,102,.14),var(--panel))}
+.sum-head{font-size:17px;font-weight:700;color:var(--gold-hi);margin-bottom:6px}
+.sum-lines{margin:0 0 8px;padding-inline-start:18px;color:var(--text)}
+.sum-tips div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-top:6px}
+.sum-tips div:before{content:"💡 "}
+.had-list{display:flex;flex-direction:column;gap:10px}
+.had{display:grid;grid-template-columns:120px 1fr;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px}
+.had.off{opacity:.55}
+.had .pic{width:120px;height:120px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;color:var(--muted);font-size:12px;text-align:center}
+.had .pic img{max-width:100%;max-height:100%}
+.had .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.had .row label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
+.had input.field,.had select.field{padding:5px 8px}
+.had .stat{font-size:12px;color:var(--muted)}
+.feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.feature:last-child{border:0}
+
 </style>
 </head>
 <body>
@@ -146,9 +171,12 @@ textarea{min-height:90px;resize:vertical}
     <button class="nav" data-page="signins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>الدخول</button>
     <button class="nav" data-page="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/></svg>الإعلانات</button>
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
+    <button class="nav" data-page="stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6"/></svg>المتاجر والمختبرين</button>
+    <button class="nav" data-page="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="6"/><circle cx="15" cy="12" r="3"/></svg>المزايا</button>
+    <button class="nav" data-page="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>السجل</button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
     <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
-    <div class="side-foot"><span class="pulse" id="pulse"><i></i><span id="pulseText">متصل</span></span>
+    <div class="side-foot"><button class="btn" id="themeBtn" style="margin-bottom:10px;width:100%">☀️ فاتح</button><span class="pulse" id="pulse"><i></i><span id="pulseText">متصل</span></span>
       <form class="logout" method="post" action="/admin/logout" style="margin-top:10px"><button class="btn red" type="submit">اطلع من اللوحة</button></form></div>
   </aside>
 
@@ -170,6 +198,9 @@ textarea{min-height:90px;resize:vertical}
         </div>
       </div>
       <p class="note" id="rangeNote"></p>
+      <div class="card summary" id="summaryCard"><h3>ملخص اليوم <span class="note">من أرقام السيرفر نفسه، بدون ما يطلع شي برّا</span></h3>
+        <div class="sum-head" id="sumHead">…</div><ul class="sum-lines" id="sumLines"></ul>
+        <div class="sum-tips" id="sumTips"></div></div>
 
       <div class="grid kpis" id="nowCards"></div>
       <h2>الفترة اللي اخترتها <span class="note">ويا المقارنة بالفترة اللي قبلها بنفس الطول</span></h2>
@@ -181,8 +212,10 @@ textarea{min-height:90px;resize:vertical}
           <div class="rows" style="gap:14px;margin-top:8px">
             <div class="ring" id="ringD1"></div>
             <div class="ring" id="ringW"></div>
+            <div class="ring" id="ringM"></div>
             <div class="ring" id="ringStick"></div>
           </div>
+          <div class="note" id="funnel" style="margin-top:10px"></div>
         </div>
       </div>
 
@@ -209,6 +242,15 @@ textarea{min-height:90px;resize:vertical}
         <div class="card"><h3>أطول سلسلة أيام 🔥</h3><div class="rows" id="streaks"></div></div>
         <div class="card"><h3>اليوم ساعة بساعة</h3><div class="chart small"><canvas id="cHours"></canvas></div></div>
       </div>
+
+      <h2>عدادات اللعبة <span class="note">آخر 30 يوم، تنحسب برقم اللاعب بس (بدون معرّف إعلانات أو بصمة جهاز)</span></h2>
+      <div class="grid kpis" id="tallyCards"></div>
+      <div class="grid thirds" style="margin-top:14px">
+        <div class="card"><h3>البلدان <span class="note">حسب إعداد الجهاز</span></h3><div class="rows" id="tRegions"></div></div>
+        <div class="card"><h3>النسخ اللي انفتحت</h3><div class="rows" id="tBuilds"></div></div>
+        <div class="card"><h3>الضغطات داخل اللعبة</h3><div class="rows" id="tTaps"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>طول القعدة يوم بيوم <span class="note">دقايق بالمعدل لكل فتحة</span></h3><div class="chart small"><canvas id="cSitting"></canvas></div></div>
 
       <h2>من البداية</h2>
       <div class="grid kpis" id="allCards"></div>
@@ -324,6 +366,24 @@ textarea{min-height:90px;resize:vertical}
     <!-- ================= ads ================= -->
     <section class="page" id="page-ads">
       <div class="head"><h1>الإعلانات</h1><button class="btn" id="adsRefresh">حدّث</button><button class="btn gold" id="adNew">+ إعلان جديد</button></div>
+      <div class="card" style="margin-bottom:14px"><h3>إعلانات اللعبة نفسها <span class="note">تطلع بين الگيمات، بكارت بالرئيسية، أو تحت نتيجة المباراة. التغيير يوصل بدون تحديث.</span>
+          <span class="spacer"></span><button class="btn gold" id="hadNew">+ إعلان</button></h3>
+        <div class="had-list" id="hadList"></div>
+        <div class="toolbar" style="margin-top:10px"><span class="note" id="hadNote"></span><span class="spacer"></span><button class="btn gold" id="hadSave">احفظ الإعلانات</button></div>
+      </div>
+      <div class="card" style="margin-bottom:14px"><h3>متى يطلع الإعلان <span class="note">أبد ما يطلع بنص الگيم. «ذكي»: اللي يسكره فوراً يشوف أقل، ونهاية المباراة أحسن من نصها.</span></h3>
+        <div class="grid kpis" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+          <label class="mini">كل كم گيم<input class="field" id="rEvery" type="number" min="1" max="50"></label>
+          <label class="mini">أقل فرق بالدقايق<input class="field" id="rGap" type="number" min="0" max="240"></label>
+          <label class="mini">أكثر عدد باليوم<input class="field" id="rMax" type="number" min="0" max="100"></label>
+          <label class="mini">أول گيمات للجديد بلا إعلان<input class="field" id="rFresh" type="number" min="0" max="50"></label>
+          <label class="mini">أول گيمات كل قعدة بلا إعلان<input class="field" id="rSitting" type="number" min="0" max="20"></label>
+        </div>
+        <div class="setting"><div style="flex:1"><div class="t">الترتيب الذكي</div></div><label class="switch"><input type="checkbox" id="rSmart"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">كارت الإعلان بالرئيسية</div></div><label class="switch"><input type="checkbox" id="rHome"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">كارت الإعلان تحت نتيجة المباراة</div></div><label class="switch"><input type="checkbox" id="rAfter"><span></span></label></div>
+        <div class="toolbar"><span class="spacer"></span><button class="btn gold" id="rSave">احفظ</button></div>
+      </div>
       <div class="card" style="margin-bottom:14px"><h3>الإعلان اللي داخل اللعبة <span class="note">Messenger Silencer، يطلع كل 3 گيمات · ينحسب من النسخة الجاية</span></h3>
         <div class="grid kpis" id="inGameCards"></div></div>
       <h3 style="margin:6px 0 10px;color:var(--gold-hi)">إعلانات طيرة برّا (روابط التتبع)</h3>
@@ -372,6 +432,73 @@ textarea{min-height:90px;resize:vertical}
       <div class="feed" id="feedList"></div>
     </section>
 
+
+    <!-- ================= stores and testers ================= -->
+    <section class="page" id="page-stores">
+      <div class="head"><h1>المتاجر والمختبرين</h1><span class="note">كلشي هنا يوصل للاعبين من يفتحون اللعبة، بدون تحديث.</span></div>
+      <div class="grid kpis" id="storeCards"></div>
+      <div class="grid halves" style="margin-top:14px">
+        <div class="card"><h3>دعوة المختبرين 🧪 <span class="note">Google Play يطلب 12 مختبر على الأقل يبقون 14 يوم. TestFlight ما يطلب عدد.</span></h3>
+          <label class="mini">شلون تطلع<select class="field" id="tMode"><option value="off">طافية</option><option value="banner">كارت يتسكر</option><option value="block">تبقى لحد ما يضغط انضم</option></select></label>
+          <label class="mini">رابط اختبار Google Play<input class="field" id="tAndroid" dir="ltr" placeholder="https://play.google.com/apps/testing/com.teera.app"></label>
+          <label class="mini">رابط TestFlight العام<input class="field" id="tIos" dir="ltr" placeholder="https://testflight.apple.com/join/..."></label>
+          <label class="mini">العنوان<input class="field" id="tTitle" maxlength="60"></label>
+          <label class="mini">الكلام<textarea id="tText" maxlength="300"></textarea></label>
+          <div class="toolbar"><label class="mini" style="flex:1">الزر<input class="field" id="tButton" maxlength="24"></label><label class="mini" style="width:140px">ترجع بعد (ساعات)<input class="field" id="tAgain" type="number" min="1"></label></div>
+          <p class="note">اللعبة ما تكدر تنصّب نسخة المتجر بنفسها: تفتح الرابط، واللاعب يضغط «صير مختبر» ويثبّت. اللي ضغط ما ترجعله الدعوة.</p>
+        </div>
+        <div class="card"><h3>الانتقال لنسخة المتجر 🏪 <span class="note">من تنزل اللعبة بالمتاجر</span></h3>
+          <label class="mini">شلون تطلع<select class="field" id="mMode"><option value="off">طافية</option><option value="banner">كارت يتسكر (اختياري)</option><option value="block">إجباري: ما يكمل بدون</option></select></label>
+          <label class="mini">رابط Google Play<input class="field" id="mAndroid" dir="ltr"></label>
+          <label class="mini">رابط App Store<input class="field" id="mIos" dir="ltr" placeholder="https://apps.apple.com/app/id..."></label>
+          <label class="mini">العنوان<input class="field" id="mTitle" maxlength="60"></label>
+          <label class="mini">الكلام<textarea id="mText" maxlength="300"></textarea></label>
+          <div class="toolbar"><label class="mini" style="flex:1">الزر<input class="field" id="mButton" maxlength="24"></label><label class="mini" style="width:140px">بس للنسخ الأقدم من<input class="field" id="mBelow" type="number" min="0"></label></div>
+          <p class="note">نسخة المتجر إلها اسم ثاني بالجهاز (com.teera.app)، فاللاعب يسجل دخول بنفس حسابه حتى ترجعله دنانيره وتقدمه.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>أقل نسخة تلعب <span class="note">الأقدم منها تطلعلها نافذة التحديث الإجبارية. 0 = حسب اللعبة نفسها.</span></h3>
+        <div class="toolbar">
+          <label class="mini" style="flex:1">أندرويد<input class="field" id="minA" type="number" min="0"></label>
+          <label class="mini" style="flex:1">آيفون<input class="field" id="minI" type="number" min="0"></label>
+          <label class="mini" style="flex:1">ويندوز<input class="field" id="minW" type="number" min="0"></label>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="storeSave">احفظ</button></div>
+    </section>
+
+    <!-- ================= feature switches ================= -->
+    <section class="page" id="page-features">
+      <div class="head"><h1>المزايا</h1><span class="note">كل ميزة بهالتحديث تكدر تطفيها أو تشغلها من هنا بدون تحديث.</span></div>
+      <div class="card" id="featureList"></div>
+      <div class="card" style="margin-top:14px"><h3>طريقة عرض الطاولة 🀄</h3>
+        <div class="note">اللي يبدي بيها كل لاعب. اللاعب يكدر يغيّرها من قائمة ⋮ بالطاولة، واختياره يبقى عنده.</div>
+        <div class="toolbar"><label class="mini" style="flex:1">العرض الافتراضي<select class="field" id="tableView"><option value="row">اللاعبين بصف فوق (B)</option><option value="edges">اللاعبين على الحافات (A)</option><option value="camera">كاميرا تقرّب على الأطراف (C)</option></select></label></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>الهدايا بين اللاعبين 🎁</h3>
+        <div class="toolbar"><label class="mini" style="flex:1">المبالغ (فاريزة)<input class="field" id="giftChoices" dir="ltr"></label><label class="mini" style="width:200px">أكثر شي يهدي باليوم<input class="field" id="giftDay" type="number" min="0"></label></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>بطولة الأسبوع 🏆</h3>
+        <div class="note">السيرفر يفتح التسجيل وحده، يسحب القرعة بالوكت، ويدز الدنانير للفايزين. التشغيل والإطفاء من مفتاح «بطولة الأسبوع» فوق. الوكت بتوقيت بغداد.</div>
+        <div class="toolbar">
+          <label class="mini" style="width:150px">اليوم<select class="field" id="cupDay"><option value="6">السبت</option><option value="7">الأحد</option><option value="1">الاثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option></select></label>
+          <label class="mini" style="width:130px">الساعة (0 - 23)<input class="field" id="cupHour" type="number" min="0" max="23"></label>
+          <label class="mini" style="width:190px">يفتح التسجيل قبلها بـ (ساعة)<input class="field" id="cupOpens" type="number" min="1" max="144"></label>
+          <label class="mini" style="width:150px">عدد الفرق<select class="field" id="cupTeams"><option value="4">4 فرق</option><option value="8">8 فرق</option><option value="16">16 فريق</option></select></label>
+        </div>
+        <div class="toolbar">
+          <label class="mini" style="flex:1">جايزة الفريق الفايز (لكل لاعب، دينار)<input class="field" id="cupWin" type="number" min="0"></label>
+          <label class="mini" style="flex:1">جايزة الثاني (لكل لاعب، دينار)<input class="field" id="cupSecond" type="number" min="0"></label>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="featureSave">احفظ</button></div>
+    </section>
+
+    <!-- ================= audit ================= -->
+    <section class="page" id="page-audit">
+      <div class="head"><h1>سجل اللوحة</h1><span class="note">كل تغيير انسوى من هنا، الأحدث أول.</span><button class="btn" id="auditRefresh">حدّث</button></div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto"><table id="auditTable"><thead><tr><th>الوقت</th><th>شنو انسوى</th></tr></thead><tbody></tbody></table></div>
+    </section>
     <!-- ================= messages ================= -->
     <section class="page" id="page-messages">
       <div class="head"><h1>الرسائل</h1></div>
@@ -386,6 +513,10 @@ textarea{min-height:90px;resize:vertical}
           <textarea id="pushBody" maxlength="200" placeholder="الكلام"></textarea>
           <div class="toolbar" style="margin-top:8px"><span class="note" id="pushNote">لا تكثر منه.</span><span class="spacer"></span><button class="btn gold" id="pushBtn">دز الإشعار</button></div>
         </div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>كلام الإشعارات <span class="note">اتركه فاضي حتى يبقى كلام اللعبة. تكدر تكتب {name} {n} {tier} {rank} {season} {waiting}.</span></h3>
+        <div class="card" style="padding:4px 8px;overflow-x:auto"><table id="wordsTable"><thead><tr><th>الإشعار</th><th>العنوان</th><th>الكلام</th></tr></thead><tbody></tbody></table></div>
+        <div class="toolbar" style="margin-top:8px"><span class="spacer"></span><button class="btn gold" id="wordsSave">احفظ الكلام</button></div>
       </div>
     </section>
 
@@ -405,7 +536,7 @@ textarea{min-height:90px;resize:vertical}
         <div class="setting"><div style="flex:1"><div class="t">أندرويد: إعلان بين الگيمات</div><div class="note"></div></div><input class="field" id="androidInterstitial" type="text" style="width:300px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">آيفون: إعلان المكافأة</div><div class="note"></div></div><input class="field" id="iosRewarded" type="text" style="width:300px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">آيفون: إعلان بين الگيمات</div><div class="note"></div></div><input class="field" id="iosInterstitial" type="text" style="width:300px" dir="ltr"></div>
-        <div class="setting"><div style="flex:1"><div class="t">ثيم الشتاء ينفتح بـ</div><div class="note">إعلان مكافأة، أو دنانير بالسعر اللي تحطه.</div></div><select class="field" id="unlockWinter" style="width:130px"><option value="ad">إعلان</option><option value="dinar">دنانير</option></select> <input class="field" id="priceWinter" type="number" style="width:90px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">سعر ثيم الشتاء (دينار)</div><div class="note">الثيمات تنشرى بالدنانير بس. اللاعب يجمعها من الإعلانات (شوف «دنانير الإعلان» تحت) والمهام وهدية اليوم. حطه بحدود 2 إلى 3 إعلانات.</div></div><input type="hidden" id="unlockWinter" value="dinar"><input class="field" id="priceWinter" type="number" style="width:90px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">اطلب تقييم بعد كل</div><div class="note">كم مباراة كاملة. 0 ما يطلب أبد. بدون أي مكافأة (قانون جوجل وأبل).</div></div><input class="field" id="reviewEvery" type="number" style="width:90px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">المتجر (دنانير + بلا إعلانات)</div><div class="note">طافي لحد ما تتفعّل المنتجات بـ Play وApp Store وفحص الشراء بالسيرفر.</div></div><label class="switch"><input type="checkbox" id="purchasesOn"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">تحديثات أندرويد من Google Play</div><div class="note">شغّلها حتى زر التحديث يودّي لـ Play بدل صفحة التنزيل.</div></div><label class="switch"><input type="checkbox" id="forcePlay"><span></span></label></div>
@@ -623,6 +754,7 @@ textarea{min-height:90px;resize:vertical}
     $("liveCount").hidden = !live.playing; $("liveCount").textContent = live.playing || "";
     if (o.settings) { $("remindersOn").checked = !!o.settings.remindersOn; if (!settingsDirty) $("minApp").value = o.settings.minAppVersion || 0; }
     if (o.settings && o.settings.app) { lastApp = o.settings.app; if (!appDirty) drawApp(o.settings.app); }
+    try { window.dispatchEvent(new CustomEvent("teera-overview", { detail: o })); } catch (e) {}
     if (!s) {
       $("periodCards").innerHTML = '<div class="empty">ماكو داتابيس مربوطة، فماكو أرقام محفوظة.</div>';
       return;
@@ -631,6 +763,11 @@ textarea{min-height:90px;resize:vertical}
     var stick = s.mau ? s.dau * 100 / s.mau : 0;
     ring($("ringD1"), s.retentionDay1, "رجعوا ثاني يوم", "من الجدد");
     ring($("ringW"), s.retentionWeek, "رجعوا خلال أسبوع", "من الجدد");
+    ring($("ringM"), s.retentionMonth || 0, "رجعوا بعد شهر", "اليوم 30");
+    const f = s.funnel || [];
+    if ($("funnel")) $("funnel").textContent = f.length === 3 && f[0] > 0
+      ? `الجدد بآخر 30 يوم: ${f[0]} فتحوا اللعبة ← ${f[1]} لعبوا (${Math.round(f[1] * 100 / f[0])}%) ← ${f[2]} لعبوا ويا ناس (${Math.round(f[2] * 100 / f[0])}%)`
+      : "";
     ring($("ringStick"), stick, "التعلّق", n(s.dau) + " اليوم من " + n(s.mau) + " بالشهر");
 
     var plat = s.platforms || {};
@@ -903,7 +1040,8 @@ textarea{min-height:90px;resize:vertical}
         '<td dir="ltr">' + esc(p.code) + "</td><td>" + n(p.matches) + "</td><td>" + (p.soloRuns ? n(p.soloRuns) + ' <span class="who">' + hours(p.soloMinutes || 0) + "</span>" : "") + "</td><td>" + (p.cups ? "🏆" + p.cups : "") + '</td><td class="hide-sm">' + (p.streak > 1 ? "🔥" + p.streak : "") + "</td>" +
         "<td>" + (p.appVersion ? '<span class="tag">' + build(p.appVersion) + "</span>" : '<span class="tag">قديمة</span>') + '</td><td class="hide-sm" dir="ltr">' + esc(p.device || "") + "</td>" +
         "<td>" + ago(p.lastSeen) + '</td><td class="hide-sm">' + date(p.firstSeen) + "</td><td>" +
-        (p.banned ? '<button class="btn" data-unban="' + esc(p.id) + '">شيل الحظر</button>' : '<button class="btn red" data-ban="' + esc(p.id) + '" data-name="' + esc(p.name) + '">احظر</button>') + "</td></tr>";
+        (p.banned ? '<button class="btn" data-unban="' + esc(p.id) + '">شيل الحظر</button>' : '<button class="btn red" data-ban="' + esc(p.id) + '" data-name="' + esc(p.name) + '">احظر</button>') +
+        ' <button class="btn" data-nophoto="' + esc(p.id) + '" title="إذا صورته مسيئة">شيل الصورة</button>' + "</td></tr>";
     }).join("") || '<tr><td colspan="11" class="empty">ماكو أحد</td></tr>';
   }
   document.querySelectorAll("#playersTable th[data-k]").forEach(function (th) {
@@ -915,6 +1053,8 @@ textarea{min-height:90px;resize:vertical}
     var ban = e.target.dataset.ban, unban = e.target.dataset.unban;
     if (ban) { var reason = prompt("ليش تحظر " + e.target.dataset.name + "؟ (يبين بس هنا)"); if (reason !== null) api("/players/" + encodeURIComponent(ban) + "/ban", { reason: reason.trim() }).then(function () { toast("انحظر"); loadPlayers(); }); }
     if (unban) api("/players/" + encodeURIComponent(unban) + "/unban", {}).then(function () { toast("انشال الحظر"); loadPlayers(); });
+    var nophoto = e.target.dataset.nophoto;
+    if (nophoto && confirm("تشيل صورته؟ يرجع لصورة مرسومة بالأجهزة الجديدة، وبالقديمة من يختار صورة ثانية.")) api("/players/" + encodeURIComponent(nophoto) + "/photo/remove", {}).then(function () { toast("انشالت"); });
   });
   $("exportCsv").addEventListener("click", function () {
     var head = ["name", "code", "matches", "cups", "streak", "build", "device", "email", "facebook", "lastSeen", "firstSeen", "banned"];
@@ -1138,11 +1278,343 @@ textarea{min-height:90px;resize:vertical}
     api("/settings", body).then(function () { ecoDirty = false; lastApp = app; toast("انحفظ، ووصل للتطبيقات المفتوحة"); });
   });
 
+  // ---- for the store-release pages below (admin-plus) -------------------------------
+  window.teeraAdmin = {
+    api: api, toast: toast, esc: esc, n: n, ago: ago, show: show,
+    app: function () { return lastApp; },
+    saved: function (app) { lastApp = app; if (!appDirty) drawApp(app); },
+    body: function (app) { return { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, app: app }; }
+  };
+
   // ---- start ---------------------------------------------------------------------
   if (INIT) drawOverview(INIT);
   try { var saved = sessionStorage.getItem("teera-admin-page"); if (saved && $("page-" + saved)) show(saved); } catch (e) {}
   loadFeedback();
   setInterval(refresh, 10000);
+})();
+</script>
+<script>
+/* The store release's pages (Ali, 19 Dec): the day's summary, the game's own counts, the game's
+   own ads and when ads show, the store tester call and the move to the store, the feature
+   switches, the notifications' words, the audit log, and light or dark. */
+(function () {
+  "use strict";
+  var T = window.teeraAdmin; if (!T) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var api = T.api, toast = T.toast, esc = T.esc, n = T.n;
+
+  // ---- light or dark, kept on this browser ----------------------------------------
+  function theme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    $("themeBtn").textContent = t === "light" ? "🌙 غامق" : "☀️ فاتح";
+    try { localStorage.setItem("teera-admin-theme", t); } catch (e) {}
+  }
+  var savedTheme = "dark"; try { savedTheme = localStorage.getItem("teera-admin-theme") || "dark"; } catch (e) {}
+  theme(savedTheme);
+  $("themeBtn").addEventListener("click", function () { theme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"); });
+
+  // Saves the whole app's settings with [change] applied to the newest copy the page holds.
+  function saveApp(change, done) {
+    var app = T.app(); if (!app) return toast("انتظر لحد ما تنزل الإعدادات");
+    var next = Object.assign({}, app); change(next);
+    api("/settings", T.body(next)).then(function (r) {
+      if (r && r.ok === false) return toast("ما انحفظ");
+      T.saved(next); toast("انحفظ، ووصل للتطبيقات المفتوحة"); if (done) done();
+    }).catch(function () { toast("ما انحفظ"); });
+  }
+  function int(id, min) { var v = parseInt($(id).value, 10); return isNaN(v) ? (min || 0) : Math.max(min || 0, v); }
+
+  // ---- the day's summary and the game's own counts --------------------------------
+  var tallies = [];
+  function loadSummary() {
+    api("/summary").then(function (s) {
+      $("sumHead").textContent = s.headline;
+      $("sumLines").innerHTML = (s.lines || []).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("");
+      $("sumTips").innerHTML = (s.suggestions || []).map(function (l) { return "<div>" + esc(l) + "</div>"; }).join("");
+    }).catch(function () {});
+  }
+  function bars(el, rows) {
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      return '<div class="bar-row"><span>' + esc(r[0]) + '</span><span class="track"><i style="width:' + (r[1] * 100 / max) + '%"></i></span><span class="v">' + n(r[1]) + "</span></div>";
+    }).join("") : '<div class="empty">بعد ماكو</div>';
+  }
+  var TAP_NAMES = { tester: "دعوة الاختبار", store: "الانتقال للمتجر", share: "مشاركة", widget: "الويدجت", notify: "إشعار", frame: "إطار", gift: "هدية", like: "لايك" };
+  var STEP_NAMES = { seen: "شافوها", click: "ضغطوا", close: "سكّروا", full: "كاملة", done: "خلصت", open: "فتحوا", share: "شاركوا", skip: "تخطّوا", join: "انضموا" };
+  function tapName(dim) {
+    var parts = dim.split("|"), what = parts[0], step = STEP_NAMES[parts[1]] || parts[1];
+    var head = what.split(":")[0], rest = what.split(":")[1];
+    return (head === "house" ? "إعلان " + rest : (TAP_NAMES[head] || head) + (rest ? " " + rest : "")) + " · " + step;
+  }
+  function sumBy(list, key, field) {
+    var out = {}; list.forEach(function (t) { var k = key(t); out[k] = (out[k] || 0) + t[field]; }); return out;
+  }
+  function top(map, k) { return Object.entries(map).sort(function (a, b) { return b[1] - a[1]; }).slice(0, k || 8); }
+  var sittingChart = null;
+  function loadTallies() {
+    api("/tallies?days=30").then(function (rows) {
+      tallies = rows;
+      var opens = rows.filter(function (t) { return t.name === "open"; });
+      var mins = rows.filter(function (t) { return t.name === "minutes"; });
+      var sessions = opens.reduce(function (a, t) { return a + t.times; }, 0);
+      var minutes = mins.reduce(function (a, t) { return a + t.times; }, 0);
+      var taps = rows.filter(function (t) { return t.name === "tap"; });
+      function tapCount(dim) { return taps.filter(function (t) { return t.dim === dim; }).reduce(function (a, t) { return a + t.people; }, 0); }
+      var houseSeen = taps.filter(function (t) { return /^house:.*\|seen$/.test(t.dim); }).reduce(function (a, t) { return a + t.times; }, 0);
+      var houseClick = taps.filter(function (t) { return /^house:.*\|click$/.test(t.dim); }).reduce(function (a, t) { return a + t.times; }, 0);
+      var cards = [
+        [n(sessions), "فتحات (قعدات)"],
+        [sessions ? (minutes / sessions).toFixed(1) + " د" : "0", "طول القعدة بالمعدل"],
+        [n(houseSeen), "إعلانات اللعبة انشافت"],
+        [houseSeen ? (houseClick * 100 / houseSeen).toFixed(1) + "%" : "0%", "نسبة الضغط عليها"],
+        [n(tapCount("tester|click")), "ضغطوا «انضم للاختبار»"],
+        [n(tapCount("store|click")), "راحوا للمتجر"]
+      ];
+      $("tallyCards").innerHTML = cards.map(function (c) { return '<div class="kpi"><b>' + c[0] + "</b><span>" + c[1] + "</span></div>"; }).join("");
+      bars($("tRegions"), top(sumBy(rows.filter(function (t) { return t.name === "region"; }), function (t) { return t.dim; }, "people")));
+      bars($("tBuilds"), top(sumBy(rows.filter(function (t) { return t.name === "build"; }), function (t) { return t.dim.replace(":", " "); }, "people")));
+      bars($("tTaps"), top(sumBy(taps, function (t) { return tapName(t.dim); }, "times"), 10));
+      // A sitting's length, day by day.
+      var days = {}; opens.forEach(function (t) { days[t.day] = days[t.day] || [0, 0]; days[t.day][0] += t.times; });
+      mins.forEach(function (t) { days[t.day] = days[t.day] || [0, 0]; days[t.day][1] += t.times; });
+      var labels = Object.keys(days).sort();
+      if (window.Chart) {
+        if (sittingChart) sittingChart.destroy();
+        sittingChart = new Chart($("cSitting"), { type: "line", data: { labels: labels.map(function (d) { return d.slice(5); }),
+          datasets: [{ label: "دقايق", data: labels.map(function (d) { return days[d][0] ? +(days[d][1] / days[d][0]).toFixed(1) : 0; }), borderColor: "#d9b166", backgroundColor: "rgba(217,177,102,.25)", fill: true, tension: .35, pointRadius: 2 }] },
+          options: { maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      }
+      drawStoreCards(); drawHouse();
+    }).catch(function () {});
+  }
+
+  // ---- the game's own ads (AppConfig.houseAds) and when ads show (AppConfig.adRules) -----
+  var house = null, houseDirty = false;
+  var SPOTS = [["between", "بين الگيمات"], ["home", "الرئيسية"], ["after", "بعد المباراة"]];
+  var PLATS = [["android", "أندرويد"], ["ios", "آيفون"], ["windows", "ويندوز"], ["web", "ويب"]];
+  function adStats(id) {
+    function c(step) { return tallies.filter(function (t) { return t.name === "tap" && t.dim === "house:" + id + "|" + step; }).reduce(function (a, t) { return a + t.times; }, 0); }
+    var seen = c("seen"), click = c("click");
+    return "انشاف " + n(seen) + " · ضغطوا " + n(click) + (seen ? " (" + (click * 100 / seen).toFixed(1) + "%)" : "") + " · سكّروه " + n(c("close"));
+  }
+  function day(ms) { return ms ? new Date(ms).toISOString().slice(0, 10) : ""; }
+  function drawHouse() {
+    if (!house) return;
+    $("hadList").innerHTML = house.length ? house.map(function (a, i) {
+      var builtin = a.kind.indexOf("builtin:") === 0;
+      return '<div class="had' + (a.on === false ? " off" : "") + '" data-i="' + i + '">' +
+        '<div class="pic" data-pick="' + i + '">' + (builtin ? (a.kind === "builtin:invite" ? "🎁<br>دعوة صديق" : "🎬<br>فيديو Silencer") :
+          '<img src="/admin/api/housead/' + encodeURIComponent(a.id) + '/picture?t=' + (a._t || 0) + '" onerror="this.remove()" alt=""><span>اضغط حتى ترفع صورة</span>') + "</div>" +
+        '<div style="display:flex;flex-direction:column;gap:6px;min-width:0">' +
+          '<div class="row"><input class="field" data-f="name" value="' + esc(a.name) + '" placeholder="اسم الإعلان" style="flex:1;min-width:140px">' +
+          '<label class="switch"><input type="checkbox" data-f="on"' + (a.on === false ? "" : " checked") + "><span></span></label>" +
+          '<button class="btn red" data-del="' + i + '">احذف</button></div>' +
+          '<div class="row"><input class="field" data-f="link" value="' + esc(a.link) + '" placeholder="https://… (وين يودي)" dir="ltr" style="flex:2;min-width:180px">' +
+          '<input class="field" data-f="button" value="' + esc(a.button) + '" placeholder="الزر" style="width:110px">' +
+          '<label>الوزن <input class="field" data-f="weight" type="number" min="0" max="100" value="' + (a.weight == null ? 1 : a.weight) + '" style="width:64px"></label>' +
+          '<label>باليوم للاعب <input class="field" data-f="perDay" type="number" min="0" max="50" value="' + (a.perDay || 0) + '" style="width:64px"></label></div>' +
+          '<div class="row">' + SPOTS.map(function (s) { return '<label><input type="checkbox" data-spot="' + s[0] + '"' + ((a.spots || []).indexOf(s[0]) >= 0 ? " checked" : "") + ">" + s[1] + "</label>"; }).join("") +
+          '<span class="note">·</span>' + PLATS.map(function (p) { return '<label><input type="checkbox" data-plat="' + p[0] + '"' + ((a.platforms || []).indexOf(p[0]) >= 0 ? " checked" : "") + ">" + p[1] + "</label>"; }).join("") +
+          '<span class="note">(ولا منصة = كلهن)</span></div>' +
+          '<div class="row"><label>من <input class="field" type="date" data-f="startsAt" value="' + day(a.startsAt) + '"></label><label>لـ <input class="field" type="date" data-f="endsAt" value="' + day(a.endsAt) + '"></label>' +
+          '<span class="stat">' + adStats(a.id) + "</span></div>" +
+        "</div></div>";
+    }).join("") : '<div class="empty">ماكو إعلانات. «+ إعلان» يضيف واحد.</div>';
+    $("hadNote").textContent = houseDirty ? "عندك تغييرات ما انحفظت" : "";
+  }
+  function readHouse() {
+    document.querySelectorAll("#hadList .had").forEach(function (el) {
+      var a = house[+el.dataset.i];
+      el.querySelectorAll("[data-f]").forEach(function (f) {
+        var k = f.dataset.f;
+        if (k === "on") a.on = f.checked;
+        else if (k === "weight" || k === "perDay") a[k] = Math.max(0, parseInt(f.value, 10) || 0);
+        else if (k === "startsAt" || k === "endsAt") a[k] = f.value ? Date.parse(f.value + "T00:00:00+03:00") : 0;
+        else a[k] = f.value.trim();
+      });
+      a.spots = Array.prototype.map.call(el.querySelectorAll("[data-spot]:checked"), function (x) { return x.dataset.spot; });
+      a.platforms = Array.prototype.map.call(el.querySelectorAll("[data-plat]:checked"), function (x) { return x.dataset.plat; });
+    });
+  }
+  $("hadList").addEventListener("input", function () { houseDirty = true; $("hadNote").textContent = "عندك تغييرات ما انحفظت"; });
+  $("hadList").addEventListener("change", function () { houseDirty = true; $("hadNote").textContent = "عندك تغييرات ما انحفظت"; });
+  $("hadList").addEventListener("click", function (e) {
+    var del = e.target.closest("[data-del]"), pick = e.target.closest("[data-pick]");
+    if (del && confirm("تحذف هالإعلان؟")) { readHouse(); house.splice(+del.dataset.del, 1); houseDirty = true; drawHouse(); }
+    if (pick) {
+      var a = house[+pick.dataset.pick]; if (a.kind !== "image") return;
+      var input = document.createElement("input"); input.type = "file"; input.accept = "image/jpeg,image/png,image/webp";
+      input.onchange = function () {
+        var file = input.files[0]; if (!file) return;
+        if (file.size > 440 * 1024) return toast("الصورة أكبر من 440 كيلو، صغّرها");
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            readHouse(); a.ratio = +(img.width / img.height).toFixed(3); houseDirty = true;
+            api("/housead/" + encodeURIComponent(a.id) + "/picture", { picture: String(reader.result) }).then(function (r) {
+              if (!r.ok) return toast("الصورة ما انرفعت");
+              a._t = Date.now(); drawHouse(); toast("انرفعت. احفظ الإعلانات حتى يتحدث شكلها");
+            });
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      };
+      input.click();
+    }
+  });
+  $("hadNew").addEventListener("click", function () {
+    if (!house) return;
+    readHouse();
+    var id = "ad" + Date.now().toString(36);
+    house.unshift({ id: id, name: "", kind: "image", link: "", button: "افتح", weight: 1, spots: ["between"], platforms: [], perDay: 0, startsAt: 0, endsAt: 0, on: true, ratio: 0.5625 });
+    houseDirty = true; drawHouse();
+  });
+  $("hadSave").addEventListener("click", function () {
+    readHouse();
+    var bad = house.filter(function (a) { return a.link && !/^https?:\/\//.test(a.link); });
+    if (bad.length) return toast("الرابط لازم يبدي بـ https://");
+    var clean = house.map(function (a) { var c = Object.assign({}, a); delete c._t; return c; });
+    saveApp(function (app) { app.houseAds = clean; }, function () { houseDirty = false; drawHouse(); });
+  });
+
+  function drawRules(r) {
+    r = r || {};
+    $("rEvery").value = r.everyGames == null ? 3 : r.everyGames; $("rGap").value = r.minGapMinutes == null ? 4 : r.minGapMinutes;
+    $("rMax").value = r.maxPerDay == null ? 10 : r.maxPerDay; $("rFresh").value = r.freshGames == null ? 3 : r.freshGames;
+    $("rSitting").value = r.sittingGames == null ? 1 : r.sittingGames;
+    $("rSmart").checked = r.smart !== false; $("rHome").checked = r.homeCard !== false; $("rAfter").checked = r.afterCard !== false;
+  }
+  var rulesDirty = false;
+  ["rEvery", "rGap", "rMax", "rFresh", "rSitting", "rSmart", "rHome", "rAfter"].forEach(function (id) { $(id).addEventListener("change", function () { rulesDirty = true; }); });
+  $("rSave").addEventListener("click", function () {
+    saveApp(function (app) {
+      app.adRules = { everyGames: int("rEvery", 1), minGapMinutes: int("rGap"), maxPerDay: int("rMax"), freshGames: int("rFresh"), sittingGames: int("rSitting"),
+        smart: $("rSmart").checked, homeCard: $("rHome").checked, afterCard: $("rAfter").checked };
+    }, function () { rulesDirty = false; });
+  });
+
+  // ---- the store tester call, the store move, the oldest builds ----------------------
+  var storeDirty = false;
+  function drawStore(a) {
+    var t = a.testers || {}, m = a.storeMove || {}, b = a.minBuilds || {};
+    $("tMode").value = t.mode || "off"; $("tAndroid").value = t.androidUrl || ""; $("tIos").value = t.iosUrl || "";
+    $("tTitle").value = t.title || ""; $("tText").value = t.text || ""; $("tButton").value = t.button || ""; $("tAgain").value = t.againHours || 24;
+    $("mMode").value = m.mode || "off"; $("mAndroid").value = m.androidUrl || ""; $("mIos").value = m.iosUrl || "";
+    $("mTitle").value = m.title || ""; $("mText").value = m.text || ""; $("mButton").value = m.button || ""; $("mBelow").value = m.belowBuild || 0;
+    $("minA").value = Math.max(b.android || 0, 0); $("minI").value = b.ios || 0; $("minW").value = b.windows || 0;
+  }
+  function drawStoreCards() {
+    function people(dim) { return tallies.filter(function (t) { return t.name === "tap" && t.dim === dim; }).reduce(function (a, t) { return a + t.people; }, 0); }
+    var joined = people("tester|click");
+    $("storeCards").innerHTML = [
+      [n(people("tester|seen")), "شافوا دعوة الاختبار"],
+      [n(joined) + " / 12", "ضغطوا انضم (Play يحتاج 12)"],
+      [n(people("tester|close")), "سكّروا الدعوة"],
+      [n(people("store|seen")), "شافوا الانتقال للمتجر"],
+      [n(people("store|click")), "راحوا للمتجر"]
+    ].map(function (c) { return '<div class="kpi"><b>' + c[0] + "</b><span>" + c[1] + "</span></div>"; }).join("");
+  }
+  document.querySelectorAll("#page-stores input,#page-stores select,#page-stores textarea").forEach(function (el) {
+    el.addEventListener("input", function () { storeDirty = true; });
+  });
+  $("storeSave").addEventListener("click", function () {
+    var links = ["tAndroid", "tIos", "mAndroid", "mIos"].filter(function (id) { var v = $(id).value.trim(); return v && v.indexOf("https://") !== 0; });
+    if (links.length) return toast("الروابط لازم تبدي بـ https://");
+    if ($("mMode").value === "block" && !confirm("الانتقال الإجباري يوقف اللعب للي ما عنده نسخة المتجر. متأكد؟")) return;
+    saveApp(function (app) {
+      app.testers = { mode: $("tMode").value, androidUrl: $("tAndroid").value.trim(), iosUrl: $("tIos").value.trim(), title: $("tTitle").value.trim(),
+        text: $("tText").value.trim(), button: $("tButton").value.trim(), againHours: int("tAgain", 1) || 24 };
+      app.storeMove = { mode: $("mMode").value, androidUrl: $("mAndroid").value.trim(), iosUrl: $("mIos").value.trim(), title: $("mTitle").value.trim(),
+        text: $("mText").value.trim(), button: $("mButton").value.trim(), belowBuild: int("mBelow"), againHours: (app.storeMove || {}).againHours || 24 };
+      app.minBuilds = { android: int("minA"), ios: int("minI"), windows: int("minW") };
+    }, function () { storeDirty = false; });
+  });
+
+  // ---- feature switches and gifts --------------------------------------------------
+  var FEATURES = [
+    ["quickPlay", "«العب سريع» ويا ناس", "يدور ناس، وإذا ماكو يكمل ببوتات ويبدلهم بلاعبين"],
+    ["missions", "المهام اليومية والصندوق"], ["league", "الدوري الأسبوعي"], ["road", "طريق النجوم"], ["pass", "باس الموسم"],
+    ["likes", "اللايكات على البروفايل"], ["gifts", "الهدايا بالدينار"], ["frames", "إطارات الصور"],
+    ["trainingCups", "كؤوس التدريب ويا البوتات", "تطلع بالبروفايل العام"],
+    ["shareCard", "صورة المشاركة للستوري"], ["finishShot", "«لقطة الضربة»", "صورة آخر حجرة بالگيم بعلامة طيرة"],
+    ["stickers", "الستيكرات الجديدة"], ["liveActivity", "الدور بالـ Dynamic Island والإشعار المستمر"], ["widget", "ويدجت الشاشة الرئيسية"], ["seasonIcon", "أيقونة الموسم (أيقونة الشتاء بالشتاء)"],
+    ["letBack", "ترجيع اللي انطرد من داخل اللعبة"], ["friendsOnline", "إشعار «صديقك أونلاين»"], ["weeklyCup", "بطولة الأسبوع"]
+  ];
+  var featureDirty = false;
+  function drawFeatures(a) {
+    var f = a.features || {};
+    $("featureList").innerHTML = FEATURES.map(function (x) {
+      return '<div class="feature"><div style="flex:1"><div class="t">' + x[1] + "</div>" + (x[2] ? '<div class="note">' + x[2] + "</div>" : "") +
+        '</div><label class="switch"><input type="checkbox" data-feature="' + x[0] + '"' + (f[x[0]] === false ? "" : " checked") + "><span></span></label></div>";
+    }).join("");
+    $("tableView").value = a.tableView || "row";
+    var g = a.gifts || {};
+    $("giftChoices").value = (g.choices || [50, 100, 250, 500]).join(", "); $("giftDay").value = g.perDay == null ? 1000 : g.perDay;
+    var c = a.weeklyCup || {};
+    $("cupDay").value = String(c.day || 5); $("cupHour").value = c.hour == null ? 21 : c.hour;
+    $("cupOpens").value = c.opensHours || 48; $("cupTeams").value = String(c.teams || 8);
+    $("cupWin").value = c.winnerDinars == null ? 500 : c.winnerDinars; $("cupSecond").value = c.runnerUpDinars == null ? 200 : c.runnerUpDinars;
+  }
+  $("featureList").addEventListener("change", function () { featureDirty = true; });
+  ["giftChoices", "giftDay", "tableView", "cupDay", "cupHour", "cupOpens", "cupTeams", "cupWin", "cupSecond"].forEach(function (id) { $(id).addEventListener("input", function () { featureDirty = true; }); });
+  $("featureSave").addEventListener("click", function () {
+    saveApp(function (app) {
+      var f = Object.assign({}, app.features || {});
+      document.querySelectorAll("[data-feature]").forEach(function (x) { f[x.dataset.feature] = x.checked; });
+      app.features = f;
+      app.tableView = $("tableView").value;
+      app.gifts = { choices: $("giftChoices").value.split(/[,،\s]+/).filter(Boolean).map(function (v) { return Math.max(1, parseInt(v, 10) || 0); }), perDay: int("giftDay") };
+      app.weeklyCup = {
+        day: parseInt($("cupDay").value, 10) || 5, hour: Math.min(23, int("cupHour")), opensHours: Math.max(1, int("cupOpens")),
+        teams: parseInt($("cupTeams").value, 10) || 8, winnerDinars: int("cupWin"), runnerUpDinars: int("cupSecond")
+      };
+    }, function () { featureDirty = false; });
+  });
+
+  // ---- the notifications' words ----------------------------------------------------
+  var wordRows = [];
+  function drawWords(a) {
+    var w = (a && a.words) || {};
+    $("wordsTable").tBodies[0].innerHTML = wordRows.map(function (r) {
+      return "<tr><td>" + esc(r.about) + '<div class="note">' + esc(r.key) + "</div></td>" +
+        '<td><input class="field" data-word="' + r.key + '.title" maxlength="200" placeholder="' + esc(r.title) + '" value="' + esc(w[r.key + ".title"] || "") + '"></td>' +
+        '<td><input class="field" data-word="' + r.key + '.body" maxlength="200" placeholder="' + esc(r.body) + '" value="' + esc(w[r.key + ".body"] || "") + '"></td></tr>';
+    }).join("");
+  }
+  api("/words").then(function (rows) { wordRows = rows; if (T.app()) drawWords(T.app()); }).catch(function () {});
+  var wordsDirty = false;
+  $("wordsTable").addEventListener("input", function () { wordsDirty = true; });
+  $("wordsSave").addEventListener("click", function () {
+    var w = {}; document.querySelectorAll("[data-word]").forEach(function (x) { if (x.value.trim()) w[x.dataset.word] = x.value.trim(); });
+    saveApp(function (app) { app.words = w; }, function () { wordsDirty = false; });
+  });
+
+  // ---- the audit log ---------------------------------------------------------------
+  function loadAudit() {
+    api("/audit").then(function (rows) {
+      $("auditTable").tBodies[0].innerHTML = rows.length ? rows.map(function (r) {
+        return "<tr><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + "</td><td>" + esc(r.what) + "</td></tr>";
+      }).join("") : '<tr><td colspan="2" class="empty">بعد ماكو شي</td></tr>';
+    }).catch(function () {});
+  }
+  $("auditRefresh").addEventListener("click", loadAudit);
+  document.querySelectorAll('.nav[data-page="audit"]').forEach(function (b) { b.addEventListener("click", loadAudit); });
+
+  // ---- kept in step with the overview, which comes every ten seconds ------------------
+  window.addEventListener("teera-overview", function (e) {
+    var a = e.detail && e.detail.settings && e.detail.settings.app; if (!a) return;
+    if (!houseDirty) { house = JSON.parse(JSON.stringify(a.houseAds || [])); drawHouse(); }
+    if (!rulesDirty) drawRules(a.adRules);
+    if (!storeDirty) drawStore(a);
+    if (!featureDirty) drawFeatures(a);
+    if (!wordsDirty && wordRows.length) drawWords(a);
+  });
+  var first = T.app();
+  if (first) window.dispatchEvent(new CustomEvent("teera-overview", { detail: { settings: { app: first } } }));
+  loadSummary(); loadTallies();
+  setInterval(function () { loadSummary(); loadTallies(); }, 60000);
 })();
 </script>
 </body>

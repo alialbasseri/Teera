@@ -88,6 +88,64 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
     fun JsonObject.text(name: String, max: Int): String =
         (this[name]?.jsonPrimitive?.content ?: "").trim().take(max)
 
+    // What the page did, newest first, for its audit log: kept in the books, the last 300.
+    suspend fun audit(what: String) {
+        val list = Audit.parse(records.loadBlob(Audit.KEY))
+        records.saveBlob(Audit.KEY, Audit.encode((listOf(AuditRow(System.currentTimeMillis(), what.take(200))) + list).take(300)))
+    }
+
+    get("/audit") {
+        if (!call.allowed()) return@get
+        call.json(ListSerializer(AuditRow.serializer()), Audit.parse(records.loadBlob(Audit.KEY)))
+    }
+
+    // The notifications' words the page can change, with the game's own (Words.kt).
+    get("/words") {
+        if (!call.allowed()) return@get
+        call.json(ListSerializer(WordRow.serializer()), com.teera.core.Words.DEFAULTS.map { (k, v) -> WordRow(k, v.first, v.second, v.third) })
+    }
+
+    // A picture for one of the game's own ads, uploaded from the page as base64 (JPEG, PNG or WebP).
+    post("/housead/{id}/picture") {
+        if (!call.allowed()) return@post
+        val id = HouseAds.cleanId(call.parameters["id"].orEmpty())
+        val picture = call.body()?.get("picture")?.jsonPrimitive?.content?.substringAfter("base64,")?.trim().orEmpty()
+        val bytes = runCatching { java.util.Base64.getDecoder().decode(picture) }.getOrNull()
+        val known = bytes != null && bytes.size > 8 && (
+            (bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()) || // JPEG
+                (bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte()) || // PNG
+                (bytes[0] == 'R'.code.toByte() && bytes[8] == 'W'.code.toByte()) // WebP
+            )
+        if (id.isEmpty() || picture.length > HouseAds.MAX_PICTURE || !known) {
+            return@post call.respondText("""{"ok":false,"why":"picture"}""", ContentType.Application.Json)
+        }
+        records.saveBlob(HouseAds.pictureKey(id), picture)
+        audit("صورة إعلان: $id")
+        // Apps open now get it when they next show that ad (they ask by id).
+        call.ok()
+    }
+
+    get("/housead/{id}/picture") {
+        if (!call.allowed()) return@get
+        val id = HouseAds.cleanId(call.parameters["id"].orEmpty())
+        val picture = records.loadBlob(HouseAds.pictureKey(id))
+        val bytes = picture?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
+            ?: return@get call.respondText("", status = HttpStatusCode.NotFound)
+        call.respondBytes(bytes, ContentType.Image.Any)
+    }
+
+    // The developer's own counts (Tallies.kt), and the day's summary with its suggestions.
+    get("/tallies") {
+        if (!call.allowed()) return@get
+        val days = call.request.queryParameters["days"]?.toIntOrNull()?.coerceIn(1, 120) ?: 30
+        call.json(ListSerializer(Tally.serializer()), records.tallies(days))
+    }
+
+    get("/summary") {
+        if (!call.allowed()) return@get
+        call.json(DaySummary.serializer(), Summary.of(records.adminStats(), records.tallies(15), admin.settings, liveNow(registry, context.peak())))
+    }
+
     // Every try at the page's door, for the «الدخول» tab.
     get("/logins") {
         if (!call.allowed()) return@get
@@ -146,6 +204,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val told = ServerMessage.Failure(ErrorCode.KICKED, "الإدارة سدّت هالطاولة")
         holder.sessions.values.forEach { it.trySend(told) }
         holder.sessions.clear()
+        audit("سد طاولة ${call.parameters["code"].orEmpty()}")
         call.ok()
     }
 
@@ -234,6 +293,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val reason = call.body()?.text("reason", 200).orEmpty()
         admin.banned[id] = reason
         records.setBanned(id, banned = true, reason = reason)
+        audit("حظر $id: $reason")
         // Off the server now: every app they have open is told and let go.
         registry.online[id]?.sessions?.toList()?.forEach { session ->
             session.trySend(ServerMessage.Failure(ErrorCode.INTERNAL, BANNED_WORDS))
@@ -242,11 +302,23 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.ok()
     }
 
+    // A photo reported as offensive comes off the player (the stores ask for this with any photos).
+    post("/players/{id}/photo/remove") {
+        if (!call.allowed()) return@post
+        val id = call.parameters["id"].orEmpty()
+        if (id.isBlank()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
+        records.saveBlob(Photos.key(id), "")
+        Photos.forget(id)
+        audit("شيل صورة $id")
+        call.ok()
+    }
+
     post("/players/{id}/unban") {
         if (!call.allowed()) return@post
         val id = call.parameters["id"].orEmpty()
         admin.banned.remove(id)
         records.setBanned(id, banned = false)
+        audit("فك حظر $id")
         call.ok()
     }
 
@@ -337,6 +409,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val app = if (sentApp) AppSettings.clean(next.app) else admin.settings.app
         val clean = next.copy(minAppVersion = next.minAppVersion.coerceIn(0, 100_000), app = app)
         val changedApp = clean.app != admin.settings.app
+        audit("الإعدادات: " + Audit.changes(admin.settings, clean).ifEmpty { "بدون تغيير" })
         admin.settings = clean
         records.saveSetting("minAppVersion", clean.minAppVersion.toString())
         records.saveSetting("remindersOn", clean.remindersOn.toString())
@@ -370,6 +443,8 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         if (title.isEmpty() || words.isEmpty()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
         val everyone = records.pushable().filter { !admin.isBanned(it) }
         everyone.forEach { context.pusher.notify(it, title, words, mapOf("kind" to "admin")) }
+        everyone.forEach { records.track(Tallies.PUSHED, "admin", it) }
+        audit("إشعار للكل (${everyone.size}): $title")
         call.ok(""","reached":${everyone.size}""")
     }
 }

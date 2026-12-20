@@ -49,7 +49,13 @@ data class RoomInfo(
     val name: String = "",
     /** Filled by the server from «العب ويا ناس»: nobody hosts it, it starts by itself. */
     val matchmade: Boolean = false,
+    /** People the host sent out, who can be let back in from the table (point 23). */
+    val sentOut: List<SentOut> = emptyList(),
 )
+
+/** Somebody the host sent out of the room, by id and the name they had. */
+@Serializable
+data class SentOut(val playerId: String, val name: String)
 
 /** A game being played that its players let anyone watch, as the list shows it. */
 @Serializable
@@ -185,6 +191,18 @@ data class TargetVote(
 /** Scores a match can be played to. */
 val TARGET_CHOICES = listOf(101, 151, 201, 251, 301, 351, 401)
 
+/**
+ * Who the others see the table waiting on. While a hand of four doubles decides whether to
+ * deal again, the wait shows beside whoever finished the last game (point 4), so nobody can
+ * tell who holds the doubles; the one deciding sees their own question.
+ */
+internal fun GameState.shownActing(seat: Int): Int? {
+    val real = actingSeat
+    if (phase != Phase.REDEAL_OFFER || real == null || real == seat) return real
+    val decoy = lastGame?.winnerSeat ?: lastGame?.nextOpener ?: opener
+    return decoy.takeIf { it != seat }
+}
+
 /** Builds the redacted view a seat is allowed to see. */
 fun GameState.viewFor(seat: Int, roomCode: String, turnDeadlineEpochMs: Long? = null) = PlayerView(
     roomCode = roomCode,
@@ -195,7 +213,7 @@ fun GameState.viewFor(seat: Int, roomCode: String, turnDeadlineEpochMs: Long? = 
     handCounts = (0 until Pack.PLAYERS).map { handOf(it).size },
     board = board,
     turn = turn,
-    actingSeat = actingSeat,
+    actingSeat = shownActing(seat),
     phase = phase,
     scores = scores,
     alerts = alerts,
@@ -229,6 +247,8 @@ sealed interface ClientMessage {
         val platform: String = "android",
         /** The make and system of the device ("Samsung SM-A546E · Android 14"), for the developer's numbers. */
         val device: String = "",
+        /** The country the phone is set to (two letters, from its language settings), for coarse numbers only. */
+        val region: String = "",
     ) : ClientMessage
 
     @Serializable @SerialName("createRoom")
@@ -382,6 +402,10 @@ sealed interface ClientMessage {
     @Serializable @SerialName("kick")
     data class Kick(val playerId: String) : ClientMessage
 
+    /** The host lets somebody they sent out come back in (point 23), mid-game too. */
+    @Serializable @SerialName("letBack")
+    data class LetBack(val playerId: String) : ClientMessage
+
     /** The host closes the room to everybody not invited from inside it, or opens it again. */
     @Serializable @SerialName("setLocked")
     data class SetLocked(val locked: Boolean) : ClientMessage
@@ -436,6 +460,38 @@ sealed interface ClientMessage {
     @Serializable @SerialName("adSeen")
     data class AdSeen(val step: String) : ClientMessage
 
+    /**
+     * Something the player saw or tapped, for the developer's numbers: [what] is the thing
+     * ("tester", "store", "house:ID", "notify:KIND", "share", "widget"...), [step] what happened
+     * ("seen", "click", "close", "full"). Nothing personal travels with it.
+     */
+    @Serializable @SerialName("tapped")
+    data class Tapped(val what: String, val step: String) : ClientMessage
+
+    /** The picture of one of the game's own ads, by its id ([HouseAd.id]). */
+    @Serializable @SerialName("askHouseAd")
+    data class AskHouseAd(val id: String) : ClientMessage
+
+    /** Open a player's public profile (point 5); [playerId] empty for one's own. */
+    @Serializable @SerialName("askProfile")
+    data class AskProfile(val playerId: String = "") : ClientMessage
+
+    /** Like a player, once a day per player liked. */
+    @Serializable @SerialName("like")
+    data class Like(val playerId: String) : ClientMessage
+
+    /** Give a player some of one's own dinars, from the amounts the admin allows (GiftRules). */
+    @Serializable @SerialName("gift")
+    data class Gift(val playerId: String, val dinars: Int) : ClientMessage
+
+    /** Wear one of one's own frames, or none with an empty [frame]. Buying one goes through [BuyFrame]. */
+    @Serializable @SerialName("setFrame")
+    data class SetFrame(val frame: String) : ClientMessage
+
+    /** Buy a dinar frame and wear it. */
+    @Serializable @SerialName("buyFrame")
+    data class BuyFrame(val frame: String) : ClientMessage
+
     /** Opens [item] (a look: "WINTER") with dinars, at the price the developer set; answered by [ServerMessage.Wallet]. */
     @Serializable @SerialName("unlock")
     data class Unlock(val item: String) : ClientMessage
@@ -447,6 +503,10 @@ sealed interface ClientMessage {
     /** «العب ويا ناس»: sit this player at a table the server is filling with people. */
     @Serializable @SerialName("findMatch")
     data object FindMatch : ClientMessage
+
+    /** «العب ويا ناس» after a rewarded ad: this match free, counted among the day's ads. */
+    @Serializable @SerialName("matchAfterAd")
+    data object MatchAfterAd : ClientMessage
 
     /**
      * Something the developer's page counts that only the app sees: a notification opened
@@ -529,6 +589,21 @@ sealed interface ClientMessage {
     /** A rewarded ad (Google's or the game's own) was watched to its end: the dinars for it. */
     @Serializable @SerialName("adWatched")
     data object AdWatched : ClientMessage
+
+    /** «بطولة الأسبوع» as it stands for this player, answered with [ServerMessage.Cup]. */
+    @Serializable @SerialName("askCup")
+    data object AskCup : ClientMessage
+
+    /**
+     * Signs up for the week's cup: alone (the server pairs players in the order they came), or
+     * with a friend's short code ([shortCodeOf]) to play beside them.
+     */
+    @Serializable @SerialName("cupSignUp")
+    data class CupSignUp(val partnerCode: String = "") : ClientMessage
+
+    /** Out of the week's cup before it is drawn. */
+    @Serializable @SerialName("cupLeave")
+    data object CupLeave : ClientMessage
 }
 
 /** A player's short code: what friends type to add them. Six letters and digits of their id. */
@@ -592,11 +667,25 @@ enum class Emote {
 
     /** «فيما بعد»: on the soundboard, said in the table's voice. Older phones pass over it. */
     FEEMA_BAAD,
+
+    // The café stickers, all year (point 25): a drawing with its own sound. Older phones pass over them.
+    /** «طاخ!»: a tile slammed down. */
+    STK_SLAM,
+    /** «ملك الطاولة»: a crown. */
+    STK_CROWN,
+    /** «طارت!»: a rocket away. */
+    STK_ROCKET,
+    /** «حبيبي»: a heart. */
+    STK_HEART,
+    /** «هسّ!»: hush. */
+    STK_SHH,
+    /** «دنانير»: coins. */
+    STK_COINS,
     ;
 
     val isFace: Boolean get() = this in FACES
 
-    val isSticker: Boolean get() = this in STICKERS
+    val isSticker: Boolean get() = this in STICKERS || this in CAFE_STICKERS
 
     companion object {
         /** What the soundboard offers, in order. */
@@ -610,6 +699,9 @@ enum class Emote {
 
         /** The winter stickers, in the order the tray shows them. */
         val STICKERS = listOf(STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT)
+
+        /** The café stickers, for everybody all year (point 25). */
+        val CAFE_STICKERS = listOf(STK_SLAM, STK_CROWN, STK_ROCKET, STK_HEART, STK_SHH, STK_COINS)
     }
 }
 
@@ -727,6 +819,28 @@ sealed interface ServerMessage {
     data class SoloSaved(val startedAt: List<Long>) : ServerMessage
 
     /** The developer's switches for this app: ads, how things open, asking for a rating. */
+    /** The picture of one of the game's own ads: JPEG or PNG in base64; empty when there is none. */
+    @Serializable @SerialName("houseAdPicture")
+    data class HouseAdPicture(val id: String, val picture: String) : ServerMessage
+
+    /** A player's public profile; null where there is no such player or no books. */
+    /**
+     * «العب ويا ناس» is not free now and the dinars do not cover [price]: the app offers an ad
+     * ([ClientMessage.MatchAfterAd]) while [adsLeft] lasts, or a way to earn dinars.
+     */
+    @Serializable @SerialName("matchPrice")
+    data class MatchPrice(val price: Int, val dinars: Int, val adsLeft: Int) : ServerMessage
+
+    @Serializable @SerialName("profile")
+    data class Profile(val profile: PublicProfile?) : ServerMessage
+
+    /**
+     * How a like, a gift or a frame went: [what] is "like", "gift" or "frame", [ok] whether it
+     * went, [why] a short reason in words when it did not ("today", "limit", "dinars", "locked").
+     */
+    @Serializable @SerialName("profileAnswer")
+    data class ProfileAnswer(val what: String, val ok: Boolean, val why: String = "", val playerId: String = "") : ServerMessage
+
     @Serializable @SerialName("config")
     data class Config(val config: AppConfig) : ServerMessage
 
@@ -824,6 +938,13 @@ sealed interface ServerMessage {
     /** The answer to [ClientMessage.MyRecord]; null where the server keeps no books. */
     @Serializable @SerialName("record")
     data class Record(val record: PlayerRecord?) : ServerMessage
+
+    /**
+     * The week's cup for this player; null when there is none (switched off, or no books).
+     * [note] is said once: why a sign-up did not go, the cup cancelled, a prize won.
+     */
+    @Serializable @SerialName("cup")
+    data class Cup(val cup: CupView?, val note: String = "") : ServerMessage
 }
 
 /** What the server's books say about one player. */
@@ -990,6 +1111,22 @@ data class AppConfig(
     val matchByLevel: Boolean = false,
     /** The day's dinars, missions, chest, freezes, league, road and pass. */
     val economy: Economy = Economy(),
+    /** The call to become a store tester, and the move to the store's own version (Remote.kt). */
+    val testers: TesterCall = TesterCall(),
+    val storeMove: StoreMove = StoreMove(),
+    /** The game's own ads and how all ads are placed (points 15 to 17). */
+    val houseAds: List<HouseAd> = DEFAULT_HOUSE_ADS,
+    val adRules: AdRules = AdRules(),
+    /** This version's additions, each of which the page can switch off. */
+    val features: Features = Features(),
+    val minBuilds: MinBuilds = MinBuilds(),
+    val gifts: GiftRules = GiftRules(),
+    /** «بطولة الأسبوع»: its day, hour, size and prizes (Remote.kt); on and off is [Features.weeklyCup]. */
+    val weeklyCup: WeeklyCup = WeeklyCup(),
+    /** How the table shows the players and the bones until a player picks their own (TableViews). */
+    val tableView: String = TableViews.ROW,
+    /** The words of the notifications and calls, by key (Words.kt); missing keys keep the game's own. */
+    val words: Map<String, String> = emptyMap(),
 ) {
     // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
     // set to open with a single ad from the admin page instead.

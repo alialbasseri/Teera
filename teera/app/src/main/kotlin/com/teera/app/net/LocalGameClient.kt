@@ -88,6 +88,7 @@ class LocalGameClient(
             is ClientMessage.SetListed -> room.setListed(playerId, message.listed)
             is ClientMessage.Away -> Room.Output.NOTHING
             is ClientMessage.Kick -> room.kick(playerId, message.playerId)
+            is ClientMessage.LetBack -> room.letBack(playerId, message.playerId)
             is ClientMessage.Swap -> room.swap(playerId, message.seated, message.watcher)
             ClientMessage.BackToLobby -> room.backToLobby(playerId)
             is ClientMessage.RenameRoom -> room.rename(playerId, message.name)
@@ -96,11 +97,12 @@ class LocalGameClient(
             // Friends and invitations live on the internet server, not at a table of bots.
             is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
             ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
-            is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen, is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent, is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
+            is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen, is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.Like, is ClientMessage.Gift, is ClientMessage.SetFrame, is ClientMessage.BuyFrame, is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, ClientMessage.MatchAfterAd, is ClientMessage.AppEvent, is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
             is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
             is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
             is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount, ClientMessage.AskProgress, is ClientMessage.ClaimMission,
-            ClientMessage.ClaimChest, ClientMessage.BuyFreeze, is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify -> Room.Output.NOTHING
+            ClientMessage.ClaimChest, ClientMessage.BuyFreeze, is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify,
+            ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> Room.Output.NOTHING
         }
         publish(output)
     }

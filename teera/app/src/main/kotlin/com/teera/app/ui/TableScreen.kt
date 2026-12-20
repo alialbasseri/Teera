@@ -48,6 +48,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.EmojiEmotions
 import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.HeadsetOff
 import androidx.compose.material.icons.rounded.VoiceOverOff
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -181,6 +183,9 @@ fun TableScreen(
     isHost: Boolean = false,
     locked: Boolean = false,
     onKick: ((String) -> Unit)? = null,
+    /** People the host sent out, and letting one back in (point 23). */
+    sentOut: List<com.teera.core.SentOut> = emptyList(),
+    onLetBack: ((String) -> Unit)? = null,
     onSwap: ((seated: String, watcher: String) -> Unit)? = null,
     onFeedback: ((kind: String, text: String, image: com.teera.app.Picture?) -> Unit)? = null,
     onLock: ((Boolean) -> Unit)? = null,
@@ -248,6 +253,7 @@ fun TableScreen(
     var reporting by remember { mutableStateOf<Pair<String, String>?>(null) }
     var scoresOpen by remember { mutableStateOf(false) }
     var feedbackOpen by remember { mutableStateOf(false) }
+    var pickingView by remember { mutableStateOf(false) }
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (ad) {
         androidx.compose.ui.window.Dialog(
@@ -308,6 +314,9 @@ fun TableScreen(
             onKick?.takeIf { isHost && onChat != null && view.others(myId).isNotEmpty() }?.let {
                 MenuOption("طلّع واحد…") { picking = PeopleAction.KICK }
             },
+            onLetBack?.takeIf { isHost && onChat != null && sentOut.isNotEmpty() }?.let {
+                MenuOption("رجّع واحد طلّعته…") { picking = PeopleAction.LET_BACK }
+            },
             onSwap?.takeIf { isHost && onChat != null && view.spectators.isNotEmpty() && !over }?.let {
                 MenuOption("بدّل لاعب ويا متفرج…") { picking = PeopleAction.SWAP }
             },
@@ -329,6 +338,7 @@ fun TableScreen(
             },
             onProposeTarget?.takeIf { !view.spectating && !over && view.targetVote == null && view.targetChoices().isNotEmpty() }
                 ?.let { MenuOption("غيّر النقاط (هسه ${view.rules.target})") { askTarget = true } },
+            MenuOption("طريقة عرض الطاولة: ${com.teera.core.TableViews.nameOf(TableViewNow.current)}") { pickingView = true },
             onFeedback?.let { MenuOption("بلّغ عن مشكلة أو اقترح") { feedbackOpen = true } },
             if (com.teera.app.FullScreen.supported) MenuOption("ملء الشاشة") { com.teera.app.FullScreen.toggle() } else null,
         )
@@ -342,13 +352,27 @@ fun TableScreen(
         // right-to-left order the start is on the right, and play passes to the right.
         val speaking = talk?.speaking.orEmpty()
         fun seatAt(offset: Int) = (view.yourSeat + offset) % 4
+        // The player's own pick of how the table looks (⋮ menu), else the admin page's.
+        val tableView = TableViewNow.current
+        val inRow = tableView == com.teera.core.TableViews.ROW
+        val camera = tableView == com.teera.core.TableViews.CAMERA
         @Composable
         fun Seated(offset: Int, side: Side, modifier: Modifier = Modifier) {
             val seat = seatAt(offset)
             SeatAtTable(
                 view, seat, side, speaking = seat in speaking, modifier = modifier,
                 avatar = { size -> avatarFor(seat, size) },
-                faceSize = 50.dp, stacked = true, sideWidth = SEAT_COLUMN,
+                // At the edges the players sit smaller, so the felt is the bones'.
+                faceSize = EDGE_FACE, stacked = false, sideWidth = EDGE_COLUMN,
+            )
+        }
+        @Composable
+        fun InRow(offset: Int, modifier: Modifier = Modifier) {
+            val seat = seatAt(offset)
+            SeatAtTable(
+                view, seat, Side.TOP, speaking = seat in speaking, modifier = modifier,
+                avatar = { size -> avatarFor(seat, size) },
+                faceSize = ROW_FACE, chip = true,
             )
         }
         Box(
@@ -365,11 +389,19 @@ fun TableScreen(
                 bare = true,
                 // Clear of the chairs on the felt: the line of play never runs under anyone.
                 modifier = Modifier.fillMaxSize().padding(
-                    top = TOP_SEAT_ROOM,
-                    bottom = if (view.spectating) TOP_SEAT_ROOM - 14.dp else 10.dp,
-                    start = SEAT_COLUMN - 4.dp,
-                    end = SEAT_COLUMN - 4.dp,
+                    top = if (inRow) ROW_ROOM else EDGE_TOP_ROOM,
+                    // A player's own edge holds the turn line (below), so the bones stop short of it.
+                    bottom = if (view.spectating) EDGE_TOP_ROOM else 54.dp,
+                    // A little air between the side players and the bones.
+                    start = if (inRow) FELT_LINE_CLEAR else FELT_LINE_CLEAR + EDGE_COLUMN + 4.dp,
+                    end = if (inRow) FELT_LINE_CLEAR else FELT_LINE_CLEAR + EDGE_COLUMN + 4.dp,
                 ),
+                unitsAcross = when {
+                    camera -> CAMERA_UNITS_ACROSS
+                    inRow -> SNAKE_UNITS_ACROSS
+                    else -> EDGE_UNITS_ACROSS
+                },
+                focusEnds = camera,
                 liveArms = selected?.let { armsFor(view, it).toSet() } ?: emptySet(),
                 onArmTapped = tapArm,
                 arrival = arrivalOf(view),
@@ -379,11 +411,45 @@ fun TableScreen(
                 // Seen from this player's chair: their own side of the double faces them.
                 quarterTurns = view.yourSeat,
             )
-            Seated(2, Side.TOP, Modifier.align(Alignment.TopCenter).padding(top = 14.dp))
-            Seated(1, Side.RIGHT, Modifier.align(Alignment.CenterStart).padding(start = 2.dp))
-            Seated(3, Side.LEFT, Modifier.align(Alignment.CenterEnd).padding(end = 2.dp))
+            if (inRow) {
+                // The other three in one row across the head of the felt: the next player on
+                // the reading-start side, the partner in the middle.
+                Row(
+                    // Inside the felt's dotted line, clear of the gold frame.
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = FELT_LINE_CLEAR, end = FELT_LINE_CLEAR, top = FELT_LINE_CLEAR + 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    InRow(1, Modifier.weight(1f))
+                    InRow(2, Modifier.weight(1f))
+                    InRow(3, Modifier.weight(1f))
+                }
+            } else {
+                Seated(2, Side.TOP, Modifier.align(Alignment.TopCenter).padding(top = 10.dp))
+                // Inside the felt's dotted line, both at one height whatever their names and bones.
+                Box(Modifier.align(Alignment.CenterStart).padding(start = FELT_LINE_CLEAR).height(SIDE_SEAT_HEIGHT)) {
+                    Seated(1, Side.RIGHT, Modifier.align(Alignment.TopCenter))
+                }
+                Box(Modifier.align(Alignment.CenterEnd).padding(end = FELT_LINE_CLEAR).height(SIDE_SEAT_HEIGHT)) {
+                    Seated(3, Side.LEFT, Modifier.align(Alignment.TopCenter))
+                }
+            }
             // A watcher sees the one they watch in their own chair, at the foot of the felt.
-            if (view.spectating) Seated(0, Side.TOP, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp))
+            if (view.spectating) Seated(0, Side.TOP, Modifier.align(Alignment.BottomCenter).padding(bottom = FELT_LINE_CLEAR))
+            // Whose turn and what to do, at this player's own edge of the felt (it used to sit in
+            // the tray's row, where the buttons squeezed it to an empty slot).
+            if (!view.spectating) {
+                val line = tableStatus(view, selected, standingIn)
+                if (line.isNotBlank()) Row(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = FELT_LINE_CLEAR + 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (view.isYourMove && view.turnMillisLeft != null) {
+                        OwnTurnClock(view)
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    TurnPill(line, lit = view.isYourMove, modifier = Modifier.testTag("turn-pill"))
+                }
+            }
 
             GivenTile(view)
 
@@ -427,8 +493,36 @@ fun TableScreen(
             speaking = speaking,
         )
 
+    if (pickingView) {
+        Dialog(onDismissRequest = { pickingView = false }) {
+            Plaque {
+                Text("طريقة عرض الطاولة", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
+                Text("الأحجار تكبر بالثلاثة؛ اللي يتغير مكان اللاعبين وحجمهم.", color = Felt.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                com.teera.core.TableViews.ALL.forEach { v ->
+                    val on = v == TableViewNow.current
+                    OutlinedButton(
+                        onClick = { TableViewNow.pick(v); pickingView = false },
+                        modifier = Modifier.fillMaxWidth().testTag("table-view-$v"),
+                        border = androidx.compose.foundation.BorderStroke(if (on) 2.dp else 1.dp, if (on) Felt.Brass else Felt.Muted),
+                    ) { Text((if (on) "✓ " else "") + com.teera.core.TableViews.nameOf(v), color = Felt.Parchment) }
+                }
+            }
+        }
+    }
+
     if (picking == PeopleAction.SWAP) {
         SwapPicker(view.seats, view.spectators, onSwap = { a, b -> onSwap?.invoke(a, b) }, onClose = { picking = null })
+    }
+
+    if (picking == PeopleAction.LET_BACK) {
+        PeopleDialog(
+            title = "ترجّع منو؟",
+            note = "يگدر يرجع للغرفة يتفرج، ويقعد بكرسي إذا فرغ. ما ينطرد مرة ثانية إلا إذا طلّعته.",
+            people = sentOut.map { it.playerId to it.name },
+            label = { "رجّعه" },
+            onPick = { id, _ -> onLetBack?.invoke(id); picking = null },
+            onClose = { picking = null },
+        )
     }
 
     if (picking == PeopleAction.UNBLOCK) {
@@ -598,8 +692,21 @@ fun TableScreen(
 private const val CELEBRATION_MS = 1_900L
 
 /** How wide a side chair on the felt is, and how much of the felt's head the chair across takes. */
-private val SEAT_COLUMN = 64.dp
-private val TOP_SEAT_ROOM = 104.dp
+/** The players at the edges of the felt (two of the three table views): their pictures and columns. */
+private val EDGE_FACE = 38.dp
+private val EDGE_COLUMN = 48.dp
+/** The two side seats' room, the same for both, so they sit level. */
+private val SIDE_SEAT_HEIGHT = 150.dp
+/** How far in from the felt's edge anything sits: past the dotted gold line drawn 10dp in. */
+private val FELT_LINE_CLEAR = 14.dp
+/** Above the bones: the partner's row at the head of the felt. */
+private val EDGE_TOP_ROOM = 66.dp
+/** The other three in one row (the third view): their pictures, and the room above the bones. */
+private val ROW_FACE = 30.dp
+private val ROW_ROOM = 78.dp
+/** Bigger bones where the board is narrower between the side seats, and closer still with the camera. */
+private const val EDGE_UNITS_ACROSS = 10.5f
+private const val CAMERA_UNITS_ACROSS = 10.5f
 
 // -- deciding taps -----------------------------------------------------------
 
@@ -1189,56 +1296,33 @@ private fun Hand(
     // Lines that arrived while the chat was closed.
     var seenChat by remember { mutableStateOf(chat.size) }
     if (chatOpen) seenChat = chat.size
-                val status = when {
-            standingIn && !view.isYourMove -> "تلعب بدال ${view.seatInfo(view.yourSeat)?.name.orEmpty()}"
-                        view.spectating -> "تتفرّج من ورا ${view.seatName(view.yourSeat)}" + when {
-                            view.isDropped(view.yourSeat) -> " — انقطع"
-                            view.actingSeat == view.yourSeat -> " — دوره"
-                            view.hand.isEmpty() -> " — بولاته مخفية"
-                            else -> ""
-                        }
-                        view.phase == Phase.GAME_OVER || view.phase == Phase.MATCH_OVER -> " "
-                        view.isYourMove && view.board.isEmpty -> "افتح بچفت"
-                        // A bone picked that fits two ends, playing for somebody stuck too.
-                        view.isYourMove && selected != null -> "دوس على الجهة اللي تريدها"
-                        view.isYourMove && view.phase == Phase.RESCUE -> "قرارك"
-                        view.isYourMove && view.phase == Phase.TEERA_OFFER -> "قرارك"
-                        view.isYourMove && selected != null -> "دوس على الجهة اللي تريدها"
-                        view.isYourMove -> "دورك"
-                        view.actingSeat?.let(view::isDropped) == true ->
-                            "${view.actingSeat?.let { view.seatInfo(it)?.name }.orEmpty()} انقطع… ننتظره شوي"
-                        else -> "دور ${view.actingSeat?.let { view.seatInfo(it)?.name?.substringBefore(' ') }.orEmpty()}"
-                    }
+    val status = tableStatus(view, selected, standingIn)
     val look = TableLook.current()
     // The tray is a railed panel of its own under the table (design3 WinterTable): the turn
     // pill and the round gold buttons along its head, the bones on a ledge at its foot.
     Box(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 12.dp)) {
     RailedPanel(look, radius = 26.dp, rail = 4.dp, modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
         Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp)) {
+            // One row of round buttons, each named under it, centred: whose turn it is now sits
+            // on the felt at this player's own edge (TableScreen), so nothing here is squeezed.
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.Top,
             ) {
-                if (view.isYourMove && view.turnMillisLeft != null) {
-                    OwnTurnClock(view)
-                    Spacer(Modifier.width(8.dp))
-                }
-                if (!view.spectating) TurnPill(status, lit = view.isYourMove, modifier = Modifier.weight(1f, fill = false).testTag("turn-pill"))
-                Spacer(Modifier.weight(0.01f))
                 if (onStandIn != null) {
                     view.openChairs().firstOrNull { view.isDropped(it) }?.let { seat ->
                         StandInButton(view.seatName(seat)) { onStandIn(seat) }
                         Spacer(Modifier.width(4.dp))
                     }
                 }
-                if (onRaiseAlert != null) AlertButton(onRaiseAlert)
             // The tray: one gold button each, always in the same places, so the thumb
             // learns them. A watcher has the same, and can report from it too; a player
-            // reports from the ⋮ menu, which keeps the row to five.
+            // reports from the ⋮ menu, which keeps the row short.
             Row(
-                Modifier.padding(start = 6.dp).testTag("tray"),
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                Modifier.testTag("tray"),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
             ) {
                 if (talk != null) {
                     TrayButton(
@@ -1247,7 +1331,8 @@ private fun Hand(
                         onClick = talk.onMic,
                     )
                     TrayButton(
-                        if (talk.hearing) Icons.Rounded.RecordVoiceOver else Icons.Rounded.VoiceOverOff,
+                        // Headphones: what the others say comes to this player; off, nobody is heard.
+                        if (talk.hearing) Icons.Rounded.Headphones else Icons.Rounded.HeadsetOff,
                         if (talk.hearing) "اكتم أصواتهم" else "رجّع أصواتهم", "hearing", lit = talk.hearing,
                         onClick = talk.onHearing,
                     )
@@ -1261,10 +1346,11 @@ private fun Hand(
                 TrayButton(null, "وجوه", "faces", lit = trayOpen == true, face = true) {
                     trayOpen = if (trayOpen == true) null else true
                 }
-                TrayButton(Icons.Rounded.Campaign, "أصوات", "sounds", lit = trayOpen == false) {
+                TrayButton(Icons.Rounded.Campaign, "ردود صوتية", "sounds", lit = trayOpen == false) {
                     trayOpen = if (trayOpen == false) null else false
                 }
                 if (onReport != null && view.spectating) TrayButton(Icons.Rounded.Flag, "بلّغ", "report", onClick = onReport)
+                if (onRaiseAlert != null) AlertButton(onRaiseAlert)
             }
             }
             // A watcher sees who else is watching with them, as the mockup's spectator tray.
@@ -1297,6 +1383,8 @@ private fun Hand(
                         if (trayOpen == true) {
                             Column {
                                 FacesTray(pick)
+                                // The café stickers, for everybody, under the faces (point 25).
+                                CafeStickerRow(pick)
                                 // Opened with the winter look: its stickers, under the faces.
                                 if (com.teera.app.ui.theme.Skin.WINTER in com.teera.app.ui.theme.Looks.opened) StickerRow(pick)
                             }
@@ -1689,18 +1777,21 @@ private fun StandInButton(name: String, onClick: () -> Unit) {
 
 @Composable
 private fun AlertButton(onClick: () -> Unit) {
-    Box(
-        Modifier
-            .height(40.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFF3A0E09))
-            .border(1.dp, Felt.Danger, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp)
-            .testTag("raise-alert"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text("خاوة", color = Felt.Parchment, style = MaterialTheme.typography.labelLarge)
+    // Round like the rest of the row and the same size, so the row lines up.
+    Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .shadow(4.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(Color(0xFF3A0E09))
+                    .border(2.dp, Felt.Danger, CircleShape)
+                    .clickable(onClick = onClick)
+                    .testTag("raise-alert"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("خاوة", color = Felt.Parchment, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), maxLines = 1, softWrap = false)
+            }
     }
 }
 
@@ -1830,7 +1921,7 @@ private fun TargetVotePanel(view: PlayerView, vote: com.teera.core.TargetVote, o
     }
 }
 
-private enum class PeopleAction { KICK, BLOCK, UNBLOCK, SWAP, MUTE, REPORT }
+private enum class PeopleAction { KICK, LET_BACK, BLOCK, UNBLOCK, SWAP, MUTE, REPORT }
 
 /** The other people here, players and watchers, by id and name; no bots. */
 internal fun PlayerView.others(myId: String): List<Pair<String, String>> =
@@ -1971,6 +2062,8 @@ private fun GameSummary(
     onBackToLobby: (() -> Unit)? = null,
 ) {
     val result = view.lastGame
+    // «لقطة الضربة»'s picture is drawn with the app's own fonts.
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     var reviewing by remember { mutableStateOf(false) }
     if (reviewing) StepsDialog(view, steps, onClose = { reviewing = false })
     val matchOver = view.phase == Phase.MATCH_OVER
@@ -2063,6 +2156,37 @@ private fun GameSummary(
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onLeave).padding(8.dp),
                 )
             }
+            // «لقطة الضربة» (point 22): a game our side ended, sent to the group with the game's link.
+            if (result != null && !view.spectating && HouseAdsNow.features.finishShot &&
+                result.end != GameEnd.BLOCKED && result.winnerSeat?.let(::teamOf) == view.yourTeam
+            ) {
+                Text(
+                    "📸 شارك لقطة الضربة",
+                    color = Felt.GoldLit,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
+                        val winner = result.winnerSeat?.let { view.seatInfo(it)?.name }.orEmpty().ifBlank { "فريقنا" }
+                        val pips = result.handPips.getOrElse(result.winnerSeat ?: 0) { 0 }
+                        val how = if (result.end == GameEnd.TEERA) "طيّر بـ $pips 🕊️" else "خلّص وأخذ اكس ❌"
+                        val score = "إحنا ${view.scores.getOrElse(view.yourTeam) { 0 }} · هم ${view.scores.getOrElse(1 - view.yourTeam) { 0 }}"
+                        val words = "🁫 لقطة الضربة بطيرة!\n$winner $how\n$score\n" +
+                            "تعال العب ويا جماعتك: ${ProfileNow.link}"
+                        // The finished table as a picture, the same words under it; the words alone if it cannot be drawn.
+                        // The picture's line has no emoji: not every computer's fonts draw them.
+                        val shot = finishShotPicture(
+                            view.board,
+                            quarterTurns = view.yourSeat,
+                            winnerLine = "$winner " + if (result.end == GameEnd.TEERA) "طيّر بـ $pips" else "خلّص وأخذ اكس",
+                            scoreLine = score,
+                            measurer = measurer,
+                        )
+                        if (shot != null) ProfileNow.sharePicture(shot, words) else ProfileNow.share(words)
+                        HouseAdsNow.tap("finish", "share")
+                    }.padding(8.dp).testTag("finish-shot"),
+                )
+            }
+            // The match's end: the game's own card from the admin page, under the result (never mid-match).
+            if (matchOver && !view.spectating) AfterMatchAdCard()
         }
     }
 }
@@ -2245,4 +2369,28 @@ private fun TurnBanner(view: PlayerView, modifier: Modifier = Modifier) {
             Text("دورك!", color = Felt.Ink, style = MaterialTheme.typography.titleLarge)
         }
     }
+}
+
+/** The line under the table that says whose turn it is and what to do now. */
+internal fun tableStatus(view: PlayerView, selected: Domino?, standingIn: Boolean): String {
+    return when {
+            standingIn && !view.isYourMove -> "تلعب بدال ${view.seatInfo(view.yourSeat)?.name.orEmpty()}"
+                        view.spectating -> "تتفرّج من ورا ${view.seatName(view.yourSeat)}" + when {
+                            view.isDropped(view.yourSeat) -> " — انقطع"
+                            view.actingSeat == view.yourSeat -> " — دوره"
+                            view.hand.isEmpty() -> " — بولاته مخفية"
+                            else -> ""
+                        }
+                        view.phase == Phase.GAME_OVER || view.phase == Phase.MATCH_OVER -> " "
+                        view.isYourMove && view.board.isEmpty -> "افتح بچفت"
+                        // A bone picked that fits two ends, playing for somebody stuck too.
+                        view.isYourMove && selected != null -> "دوس على الجهة اللي تريدها"
+                        view.isYourMove && view.phase == Phase.RESCUE -> "قرارك"
+                        view.isYourMove && view.phase == Phase.TEERA_OFFER -> "قرارك"
+                        view.isYourMove && selected != null -> "دوس على الجهة اللي تريدها"
+                        view.isYourMove -> "دورك"
+                        view.actingSeat?.let(view::isDropped) == true ->
+                            "${view.actingSeat?.let { view.seatInfo(it)?.name }.orEmpty()} انقطع… ننتظره شوي"
+                        else -> "دور ${view.actingSeat?.let { view.seatInfo(it)?.name?.substringBefore(' ') }.orEmpty()}"
+                    }
 }

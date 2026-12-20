@@ -82,6 +82,9 @@ class RoomRegistry(
     /** Cups of the people who have come by since the server started, by player id. */
     val cups = ConcurrentHashMap<String, Int>()
 
+    /** The frame each player wears round their picture, as the books keep it (ProfileDesk). */
+    val frames = ConcurrentHashMap<String, String>()
+
     /** Everyone connected, by player id, so friends can find and invite each other. */
     val online = ConcurrentHashMap<String, Present>()
 
@@ -122,6 +125,7 @@ class RoomRegistry(
         while (rooms.containsKey(code)) code = newCode()
         val holder = Holder(Room(code, hostId, rules, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }), this)
         holder.room.cupsOf = { cups[it] ?: 0 }
+        holder.room.framesOf = { frames[it].orEmpty() }
         rooms[code] = holder
         return holder
     }

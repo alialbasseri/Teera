@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.res.painterResource
@@ -161,6 +162,9 @@ fun pickImageFile(): File? {
 
 /** The view model's footing on a computer. */
 abstract class PlatformViewModel(app: PlatformApp) {
+    /** A computer has no home-screen widget. */
+    protected fun homeNews(streak: Int, cups: Int) {}
+
     protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     protected val prefs: DesktopPrefs = app.prefs
     protected val filesDir: File = app.dataDir
@@ -179,6 +183,32 @@ abstract class PlatformViewModel(app: PlatformApp) {
 
     protected open fun onCleared() = Unit
 
+    /**
+     * A shared picture ([png]) on a computer, which has no share sheet: it is saved in the
+     * Pictures folder under a dated name and the folder opens on it, ready to drag into
+     * WhatsApp. Gives the line to show while the caller copies [caption] to the clipboard,
+     * or null if it could not be saved (the caller then shares the words alone).
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun sharePicture(png: ByteArray, caption: String): String? = runCatching {
+        val home = File(System.getProperty("user.home"))
+        val folder = File(home, "Pictures").takeIf { it.isDirectory } ?: home
+        val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH-mm-ss", java.util.Locale.ROOT).format(java.util.Date())
+        val file = File(folder, "Teera $stamp.png")
+        file.writeBytes(png)
+        // Opening a folder can take a moment on Windows: not on the window's own thread.
+        Thread {
+            runCatching {
+                if (System.getProperty("os.name").orEmpty().startsWith("Windows")) {
+                    ProcessBuilder("explorer.exe", "/select,${file.absolutePath}").start()
+                } else {
+                    java.awt.Desktop.getDesktop().open(folder)
+                }
+            }
+        }.apply { isDaemon = true }.start()
+        "انحفظت الصورة بمجلد الصور، والكلام انسخ. الصقه وياها"
+    }.getOrNull()
+
     /** The window is closing. */
     fun close() {
         onCleared()
@@ -194,6 +224,11 @@ internal object Pictures {
     }.getOrNull()
 
     fun show(picture: Picture): ImageBitmap = picture.toComposeImageBitmap()
+
+    /** A picture drawn in the app (a share card) as PNG bytes; null if it cannot be. */
+    fun png(picture: ImageBitmap): ByteArray? = runCatching {
+        org.jetbrains.skia.Image.makeFromBitmap(picture.asSkiaBitmap()).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
+    }.getOrNull()
 
     fun decode(bytes: ByteArray): ImageBitmap? = runCatching {
         org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()
@@ -253,6 +288,9 @@ object FullScreen {
 fun KeepScreenOn() = Unit
 
 /** The computer's system, for the developer's numbers. */
+/** The country this computer is set to, two letters, for the developer's coarse numbers; "" if none. */
+fun regionCode(): String = runCatching { java.util.Locale.getDefault().country.orEmpty() }.getOrDefault("")
+
 fun deviceName(): String = "${System.getProperty("os.name")} ${System.getProperty("os.version")}".trim()
 
 /** The ad's frames (ui/AdOverlay.kt), read from the app once it is shown; null while loading. */

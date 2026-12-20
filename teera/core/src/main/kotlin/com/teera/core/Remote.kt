@@ -1,0 +1,213 @@
+package com.teera.core
+
+import kotlinx.serialization.Serializable
+
+/*
+ * What the developer changes from the admin page after the game is in the stores (Ali, 19 Dec):
+ * the call to become a store tester, the move to the store's own version, the oldest build
+ * that may still play, the game's own ads and where they go, the feature switches and the
+ * words of the notifications. Every field has a safe default, so an app that hears nothing
+ * (an old server, the books asleep) behaves as it did.
+ */
+
+/** How strongly a call shows: not at all, as a card that can be closed, or over the game until tapped. */
+object CallMode {
+    const val OFF = "off"
+    const val BANNER = "banner"
+    const val BLOCK = "block"
+    val ALL = listOf(OFF, BANNER, BLOCK)
+    fun clean(mode: String): String = mode.takeIf { it in ALL } ?: OFF
+}
+
+/**
+ * Asks today's players to become testers of the store version: Google Play wants at least 12
+ * testers for 14 days before it publishes, and TestFlight takes a public link. The app cannot
+ * install anything itself; it opens the link and counts the tap.
+ */
+@Serializable
+data class TesterCall(
+    val mode: String = CallMode.OFF,
+    /** Google Play's closed test opt-in page (play.google.com/apps/testing/...). */
+    val androidUrl: String = "",
+    /** TestFlight's public link (testflight.apple.com/join/...). */
+    val iosUrl: String = "",
+    val title: String = "صير من مختبرين طيرة 🧪",
+    val text: String = "طيرة نازلة على المتجر. انضم للاختبار، ثبّتها من المتجر وخليها عندك أسبوعين حتى تنزل للكل.",
+    val button: String = "انضم للاختبار",
+    /** A closed card comes back after this many hours. */
+    val againHours: Int = 24,
+)
+
+/**
+ * Sends players of the download-page builds to the store's version once it is out: as a card
+ * they may close, or over the game until they go (a build below [belowBuild] only, 0: all).
+ */
+@Serializable
+data class StoreMove(
+    val mode: String = CallMode.OFF,
+    val androidUrl: String = "https://play.google.com/store/apps/details?id=com.teera.app",
+    val iosUrl: String = "",
+    val title: String = "طيرة صارت بالمتجر 🎉",
+    val text: String = "نزّل نسخة المتجر حتى توصلك التحديثات بنفسها. حسابك ودنانيرك تنتقل وياك من تسجل دخول.",
+    val button: String = "روح للمتجر",
+    val belowBuild: Int = 0,
+    val againHours: Int = 24,
+)
+
+/** Where the game's own ads show. */
+object AdSpot {
+    /** Over the table between games. */
+    const val BETWEEN = "between"
+    /** A card on the home page. */
+    const val HOME = "home"
+    /** A card under the match's result. */
+    const val AFTER = "after"
+    val ALL = listOf(BETWEEN, HOME, AFTER)
+}
+
+/**
+ * One of the game's own ads, run from the admin page (points 15 to 17): a picture uploaded
+ * there (fetched over the game's line by [id]), where a tap goes, how often it is picked
+ * against the others ([weight]), where it shows, for whom and between which days.
+ */
+@Serializable
+data class HouseAd(
+    val id: String,
+    val name: String = "",
+    /** "builtin:silencer" plays the Silencer video; "builtin:invite" the invite-a-friend card; else an uploaded picture. */
+    val kind: String = "image",
+    val link: String = "",
+    val button: String = "افتح",
+    val weight: Int = 1,
+    val spots: Set<String> = setOf(AdSpot.BETWEEN),
+    /** Platforms that see it; empty: all. */
+    val platforms: Set<String> = emptySet(),
+    /** Shown to one player at most this many times a day (0: no limit of its own). */
+    val perDay: Int = 0,
+    val startsAt: Long = 0,
+    val endsAt: Long = 0,
+    val on: Boolean = true,
+    /** The picture's shape, width over height, so the app keeps room for it before it loads. */
+    val ratio: Float = 0.5625f,
+) {
+    fun liveAt(now: Long, platform: String, spot: String): Boolean =
+        on && weight > 0 && spot in spots && (platforms.isEmpty() || platform in platforms) &&
+            (startsAt == 0L || now >= startsAt) && (endsAt == 0L || now < endsAt)
+}
+
+val DEFAULT_HOUSE_ADS: List<HouseAd> = listOf(
+    HouseAd("silencer", "Messenger Silencer", kind = "builtin:silencer", link = "https://silencer.techvisi0n.com", button = "نزّله هسه", weight = 1),
+    HouseAd("invite", "اعزم صديق", kind = "builtin:invite", weight = 1),
+)
+
+/**
+ * How ads are placed (point 16): never in the middle of a game, a new player's first games
+ * free of them, a gap in games and minutes, a cap a day, and with [smart] on the gap widens
+ * for a player who keeps closing them at once and at the start of a sitting.
+ */
+@Serializable
+data class AdRules(
+    val everyGames: Int = 3,
+    val minGapMinutes: Int = 4,
+    val maxPerDay: Int = 10,
+    /** A player's first games ever, without an ad. */
+    val freshGames: Int = 3,
+    /** The first games of each sitting, without one. */
+    val sittingGames: Int = 1,
+    val smart: Boolean = true,
+    /** The home card and the result card, on or off. */
+    val homeCard: Boolean = true,
+    val afterCard: Boolean = true,
+)
+
+/** The switches for what this version adds; all on, so the admin page can take one back without an update. */
+@Serializable
+data class Features(
+    val quickPlay: Boolean = true,
+    val missions: Boolean = true,
+    val league: Boolean = true,
+    val road: Boolean = true,
+    val pass: Boolean = true,
+    val likes: Boolean = true,
+    val gifts: Boolean = true,
+    val frames: Boolean = true,
+    val trainingCups: Boolean = true,
+    val shareCard: Boolean = true,
+    val stickers: Boolean = true,
+    val liveActivity: Boolean = true,
+    /** The launcher shows the season's icon (the winter one through the winter season). */
+    val seasonIcon: Boolean = true,
+    val widget: Boolean = true,
+    val letBack: Boolean = true,
+    val friendsOnline: Boolean = true,
+    /** «لقطة الضربة»: the last tile of a game as a picture to send to a story (point 22). */
+    val finishShot: Boolean = true,
+    val weeklyCup: Boolean = true,
+)
+
+/** The oldest build of each platform that may still sit at a table (0: no limit from the page). */
+@Serializable
+data class MinBuilds(val android: Int = 0, val ios: Int = 0, val windows: Int = 0)
+
+/** Gifts from one player to another, in dinars (point 5): the choices, and a day's limit. */
+@Serializable
+data class GiftRules(val choices: List<Int> = listOf(50, 100, 250, 500), val perDay: Int = 1000)
+
+/**
+ * «بطولة الأسبوع» (point 22): a knockout of pairs the server runs by itself once a week, set
+ * from the admin page. [day] is the ISO day of the week (1 Monday … 7 Sunday, 5 Friday) and
+ * [hour] the start in Baghdad's time; sign-up opens [opensHours] before. The on/off switch is
+ * [Features.weeklyCup]. Prizes are dinars to each player of the pair.
+ */
+@Serializable
+data class WeeklyCup(
+    val day: Int = 5,
+    val hour: Int = 21,
+    val opensHours: Int = 48,
+    val teams: Int = 8,
+    val winnerDinars: Int = 500,
+    val runnerUpDinars: Int = 200,
+) {
+    /** Kept within sense whatever the page sent: a real day and hour, a bracket size the game draws. */
+    fun clean(): WeeklyCup = copy(
+        day = day.coerceIn(1, 7),
+        hour = hour.coerceIn(0, 23),
+        // Under a week, so one cup's sign-up never opens before the last one has started.
+        opensHours = opensHours.coerceIn(1, 144),
+        teams = teams.takeIf { it in Tournament.SIZES } ?: 8,
+        winnerDinars = winnerDinars.coerceIn(0, 100_000),
+        runnerUpDinars = runnerUpDinars.coerceIn(0, 100_000),
+    )
+
+    companion object {
+        /** The days as the admin page and the home card name them, Monday first. */
+        val DAY_NAMES = listOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
+
+        fun dayName(day: Int): String = DAY_NAMES.getOrElse(day - 1) { DAY_NAMES[4] }
+    }
+}
+
+/**
+ * The three ways of seeing the table (Ali, Dec 2026), picked by each player from the table's
+ * ⋮ menu; the admin page sets the one a player starts with. Everything else on the table
+ * looks the same in all three: only where the players sit, how big they are and how big the
+ * bones are changes.
+ */
+object TableViews {
+    /** The players smaller, at the edges of the felt where they always sat. */
+    const val EDGES = "edges"
+    /** The three others in one row across the top of the felt, the rest of it for the bones. */
+    const val ROW = "row"
+    /** As [EDGES], with the table brought close to the ends that can be played on. */
+    const val CAMERA = "camera"
+
+    val ALL = listOf(ROW, EDGES, CAMERA)
+
+    fun nameOf(view: String): String = when (view) {
+        EDGES -> "اللاعبين على الحافات"
+        CAMERA -> "كاميرا تقرّب على الأطراف"
+        else -> "اللاعبين بصف فوق"
+    }
+
+    fun valid(view: String?): String = if (view in ALL) view!! else ROW
+}

@@ -261,6 +261,12 @@ fun Emote.stickerName(): String = when (this) {
     Emote.STK_FIREWORKS -> "سنة حلوة"
     Emote.STK_SNOWMAN -> "رجل الثلج"
     Emote.STK_GIFT -> "هدية"
+    Emote.STK_SLAM -> "طاخ!"
+    Emote.STK_CROWN -> "ملك الطاولة"
+    Emote.STK_ROCKET -> "طارت!"
+    Emote.STK_HEART -> "حبيبي"
+    Emote.STK_SHH -> "هسّ!"
+    Emote.STK_COINS -> "دنانير"
     else -> ""
 }
 
@@ -325,7 +331,7 @@ fun StickerArt(emote: Emote, modifier: Modifier = Modifier) {
                 drawArc(Color(0xFFE8C06A), 180f, 180f, false, p(26f, 14f), Size(14 * s, 20 * s), style = Stroke(4 * s))
                 drawArc(Color(0xFFE8C06A), 180f, 180f, false, p(40f, 14f), Size(14 * s, 20 * s), style = Stroke(4 * s))
             }
-            else -> Unit
+            else -> drawCafeSticker(emote, s, ::p)
         }
     }
 }

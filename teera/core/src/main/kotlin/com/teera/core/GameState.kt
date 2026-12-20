@@ -21,6 +21,8 @@ data class Seat(
     val micOn: Boolean = false,
     /** Cups won by coming back seven days running (كاس), shown beside the name to everybody. */
     val cups: Int = 0,
+    /** The frame round their picture (Frames), empty for none. */
+    val frame: String = "",
 )
 
 /** Everything a player can be asked to do. */

@@ -96,7 +96,7 @@ internal object Matchmaker {
         val candidates = records.pushable().filter { it !in busy && now - (lastCalled[it] ?: 0L) >= CALL_GAP_MS }.shuffled().take(CALLS_PER_TABLE)
         for (id in candidates) {
             lastCalled[id] = now
-            pusher.notify(id, "تعال العب طيرة!", "اكو $waiting ينتظرون رابع، تعال كمّل الطاولة", mapOf("code" to holder.room.code, "kind" to "match"))
+            pusher.notify(id, "تعال العب طيرة!", "اكو $waiting ينتظرون رابع، تعال كمّل الطاولة", mapOf("code" to holder.room.code, "kind" to "match", "say" to "match", "w_waiting" to "$waiting"))
         }
     }
 

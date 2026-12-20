@@ -2,4 +2,5 @@
 <resources>
     <!-- طيرة on every phone, whatever its language: it is the game's name, not a translation. -->
     <string name="app_name" translatable="false">طيرة</string>
+    <string name="widget_description">طيرة على الشاشة: أيامك ورا بعض، والعب بدوسة</string>
 </resources>

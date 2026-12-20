@@ -41,7 +41,7 @@ object AppSettings {
     const val KEY = "appConfig"
 
     fun parse(saved: String?): AppConfig =
-        runCatching { Protocol.json.decodeFromString(AppConfig.serializer(), saved.orEmpty()) }.getOrDefault(AppConfig())
+        clean(runCatching { Protocol.json.decodeFromString(AppConfig.serializer(), saved.orEmpty()) }.getOrDefault(AppConfig()))
 
     fun encode(config: AppConfig): String = Protocol.json.encodeToString(AppConfig.serializer(), config)
 
@@ -54,13 +54,50 @@ object AppSettings {
         androidInterstitial = unit(c.androidInterstitial, AppConfig().androidInterstitial),
         iosRewarded = unit(c.iosRewarded, AppConfig().iosRewarded),
         iosInterstitial = unit(c.iosInterstitial, AppConfig().iosInterstitial),
-        unlock = c.unlock.filterKeys { it in UNLOCKABLE }.filterValues { it == UnlockMode.AD || it == UnlockMode.DINAR },
+        // Looks are bought with dinars, never opened by one ad (Ali, 19 Dec): the dinars come from
+        // ads. Said for every look, so apps from before this rule (whose default was "ad") hear it.
+        unlock = UNLOCKABLE.associateWith { UnlockMode.DINAR },
         price = c.price.filterKeys { it in UNLOCKABLE }.mapValues { (_, v) -> v.coerceIn(1, 100_000) },
         reviewEvery = c.reviewEvery.coerceIn(0, 50),
         inviteReward = c.inviteReward.coerceIn(0, 10_000),
         matchWaitSeconds = c.matchWaitSeconds.coerceIn(5, 300),
         economy = cleanEconomy(c.economy),
+        testers = c.testers.copy(
+            mode = com.teera.core.CallMode.clean(c.testers.mode),
+            androidUrl = link(c.testers.androidUrl), iosUrl = link(c.testers.iosUrl),
+            title = c.testers.title.trim().take(60), text = c.testers.text.trim().take(300),
+            button = c.testers.button.trim().take(24).ifEmpty { com.teera.core.TesterCall().button },
+            againHours = c.testers.againHours.coerceIn(1, 24 * 30),
+        ),
+        storeMove = c.storeMove.copy(
+            mode = com.teera.core.CallMode.clean(c.storeMove.mode),
+            androidUrl = link(c.storeMove.androidUrl), iosUrl = link(c.storeMove.iosUrl),
+            title = c.storeMove.title.trim().take(60), text = c.storeMove.text.trim().take(300),
+            button = c.storeMove.button.trim().take(24).ifEmpty { com.teera.core.StoreMove().button },
+            belowBuild = c.storeMove.belowBuild.coerceIn(0, 100_000),
+            againHours = c.storeMove.againHours.coerceIn(1, 24 * 30),
+        ),
+        houseAds = HouseAds.clean(c.houseAds),
+        adRules = c.adRules.copy(
+            everyGames = c.adRules.everyGames.coerceIn(1, 50),
+            minGapMinutes = c.adRules.minGapMinutes.coerceIn(0, 240),
+            maxPerDay = c.adRules.maxPerDay.coerceIn(0, 100),
+            freshGames = c.adRules.freshGames.coerceIn(0, 50),
+            sittingGames = c.adRules.sittingGames.coerceIn(0, 20),
+        ),
+        minBuilds = com.teera.core.MinBuilds(
+            c.minBuilds.android.coerceIn(0, 100_000), c.minBuilds.ios.coerceIn(0, 100_000), c.minBuilds.windows.coerceIn(0, 100_000),
+        ),
+        gifts = com.teera.core.GiftRules(
+            choices = c.gifts.choices.map { it.coerceIn(1, 100_000) }.distinct().sorted().take(6).ifEmpty { com.teera.core.GiftRules().choices },
+            perDay = c.gifts.perDay.coerceIn(0, 1_000_000),
+        ),
+        weeklyCup = c.weeklyCup.clean(),
+        words = c.words.filterKeys { it in com.teera.core.Words.KEYS }.mapValues { (_, v) -> v.trim().take(200) }.filterValues { it.isNotEmpty() },
     )
+
+    /** A web address the app may open: https only, short enough; anything else is dropped. */
+    private fun link(url: String): String = url.trim().takeIf { it.startsWith("https://") && it.length <= 300 && ' ' !in it }.orEmpty()
 
     private fun money(n: Int) = n.coerceIn(0, 100_000)
 
@@ -166,6 +203,6 @@ internal suspend fun payInvites(players: List<String>, records: Records, registr
         val words = WalletWords.friendPlayed(reward)
         val online = registry.online[inviter]
         if (online != null) online.sessions.forEach { it.trySend(ServerMessage.Wallet(now, opened, words)) }
-        else pusher.notify(inviter, "صديقك لعب طيرة!", words, mapOf("kind" to "invite"))
+        else pusher.notify(inviter, "صديقك لعب طيرة!", words, mapOf("kind" to "invite", "say" to "invitePaid", "w_n" to "$reward"))
     }
 }
