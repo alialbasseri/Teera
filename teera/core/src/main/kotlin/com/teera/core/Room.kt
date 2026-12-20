@@ -146,6 +146,7 @@ class Room(
         teamNames = teamNames,
         tournament = tournamentLabel,
         matchmade = matchmade,
+        sentOut = sentOutNames.entries.toList().takeLast(20).map { SentOut(it.key, it.value) },
     )
 
     /** For a tournament match: the teams' names (seats 0 and 2, seats 1 and 3) and the round. */
@@ -162,6 +163,8 @@ class Room(
         private set
     private val invited = HashSet<String>()
     private val sentOut = HashSet<String>()
+    /** The names of the people sent out, for the host's list to let them back (newest last). */
+    private val sentOutNames = LinkedHashMap<String, String>()
 
     fun setLocked(playerId: String, locked: Boolean): Output {
         if (playerId != hostId || this.locked == locked) return Output.NOTHING
@@ -173,6 +176,19 @@ class Room(
     fun invited(playerId: String) {
         invited += playerId
         sentOut -= playerId
+        sentOutNames -= playerId
+    }
+
+    /**
+     * The host takes back sending [target] out (point 23): they may come in again, even into
+     * a locked room, as if invited. They come back as a watcher and can take a chair as usual.
+     */
+    fun letBack(playerId: String, target: String): Output {
+        if (playerId != hostId || target !in sentOut) return Output.NOTHING
+        sentOut -= target
+        sentOutNames -= target
+        invited += target
+        return Output(roomChanged = true)
     }
 
     /** Why [playerId] may not come in, or null if they may. */
@@ -191,13 +207,16 @@ class Room(
     fun kick(playerId: String, target: String): Output {
         if (playerId != hostId || target == hostId) return Output.NOTHING
         val told = listOf(target to ServerMessage.Failure(ErrorCode.KICKED, "صاحب الغرفة طلّعك"))
+        val name = (members[target]?.name ?: watchers[target]?.name)?.trim()?.ifBlank { null } ?: "لاعب"
         if (watchers.containsKey(target)) {
+            sentOutNames[target] = name
             watchers.remove(target)
             standIns.values.remove(target)
             sentOut += target
             return Output(direct = told, roomChanged = true, viewChanged = isStarted)
         }
         val member = members[target] ?: return Output.NOTHING
+        sentOutNames[target] = name
         members.remove(target)
         showingHands -= target
         away -= target
@@ -326,13 +345,15 @@ class Room(
 
     /** A player's cups, as the server knows them (none on a phone's own table). */
     var cupsOf: (String) -> Int = { 0 }
+    /** The frame each player shows round their picture, kept by the server. */
+    var framesOf: (String) -> String = { "" }
 
     private fun seatList(): List<Seat> = (0 until Pack.PLAYERS).map { seat ->
         val member = members.values.firstOrNull { it.seat == seat }
         when {
             member != null -> Seat(
                 seat, member.playerId, member.name, isBot = false, connected = member.connected, avatar = member.avatar,
-                micOn = member.connected && member.playerId in micsOn, cups = cupsOf(member.playerId),
+                micOn = member.connected && member.playerId in micsOn, cups = cupsOf(member.playerId), frame = framesOf(member.playerId),
             )
             bots.containsKey(seat) -> Seat(seat, "bot-$seat", "Bot ${seat + 1}", isBot = true)
             else -> Seat(seat, "", "", isBot = false, connected = false)
@@ -820,7 +841,7 @@ class Room(
                 avatar = member?.avatar ?: seat.avatar,
                 standIn = standIns[seat.seat]?.let { watchers[it]?.name },
                 micOn = member?.connected == true && member.playerId in micsOn,
-                cups = member?.let { cupsOf(it.playerId) } ?: 0,
+                cups = member?.let { cupsOf(it.playerId) } ?: 0, frame = member?.let { framesOf(it.playerId) } ?: "",
             )
         }
         val shared = showingSeats()

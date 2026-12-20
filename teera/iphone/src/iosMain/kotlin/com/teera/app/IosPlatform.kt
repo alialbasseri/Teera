@@ -45,6 +45,9 @@ import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.writeToFile
+import platform.UIKit.UIActivityViewController
+import platform.UIKit.UIImage
+import platform.UIKit.popoverPresentationController
 
 /*
  * What an iPhone does its own way: the iOS answers to the questions the phone's Platform.kt
@@ -176,6 +179,9 @@ fun rememberPicturePicker(onPicked: (Picture) -> Unit): () -> Unit {
 
 /** The view model's footing on an iPhone. */
 abstract class PlatformViewModel(app: PlatformApp) {
+    /** The iPhone widget is not built yet (it needs an extension made in Xcode). */
+    protected fun homeNews(streak: Int, cups: Int) {}
+
     protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     protected val prefs: IosPrefs = app.prefs
     protected val platformApp: PlatformApp = app
@@ -196,6 +202,22 @@ abstract class PlatformViewModel(app: PlatformApp) {
     protected fun pushToken(onToken: (String) -> Unit) = Unit
 
     protected open fun onCleared() = Unit
+
+    /**
+     * A shared picture ([png]) through the iPhone's own share sheet, with [caption] as its
+     * words. Gives "" once the sheet is up, or null if it could not be (the caller then
+     * shares the words alone).
+     */
+    fun sharePicture(png: ByteArray, caption: String): String? {
+        if (png.isEmpty()) return null
+        val image = runCatching { UIImage(data = png.toNSData()) }.getOrNull() ?: return null
+        val top = topController() ?: return null
+        val sheet = UIActivityViewController(activityItems = listOf(image, caption), applicationActivities = null)
+        // On an iPad the sheet needs somewhere to point from.
+        sheet.popoverPresentationController?.sourceView = top.view
+        top.presentViewController(sheet, animated = true, completion = null)
+        return ""
+    }
 }
 
 internal object Pictures {
@@ -208,6 +230,11 @@ internal object Pictures {
     }.getOrNull()
 
     fun show(picture: Picture): ImageBitmap = picture
+
+    /** A picture drawn in the app (a share card) as PNG bytes; null if it cannot be. */
+    fun png(picture: ImageBitmap): ByteArray? = runCatching {
+        Image.makeFromBitmap(picture.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)?.bytes
+    }.getOrNull()
 
     fun decode(bytes: ByteArray): ImageBitmap? = runCatching { Image.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull()
 
@@ -246,6 +273,11 @@ fun KeepScreenOn() {
         onDispose { platform.UIKit.UIApplication.sharedApplication.idleTimerDisabled = false }
     }
 }
+
+/** The country the iPhone is set to, two letters, for the developer's coarse numbers; "" if none. */
+fun regionCode(): String = runCatching {
+    (platform.Foundation.NSLocale.currentLocale.objectForKey(platform.Foundation.NSLocaleCountryCode) as? String).orEmpty()
+}.getOrDefault("")
 
 /** The iPhone's model and iOS version, for the developer's numbers. */
 fun deviceName(): String = runCatching {

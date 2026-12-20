@@ -104,7 +104,11 @@ class AdminState {
     fun isBanned(playerId: String?): Boolean = playerId != null && banned.containsKey(playerId)
 
     /** The build below which an app must update: the page's choice or version.json's, whichever is higher. */
-    fun minimumApp(): Int = maxOf(LatestApp.minimum, settings.minAppVersion)
+    fun minimumApp(): Int = maxOf(LatestApp.minimum, settings.minAppVersion, settings.app.minBuilds.android)
+
+    /** The oldest iPhone and Windows builds that may play: the game's own, or the page's if higher. */
+    fun minimumIos(): Int = maxOf(MIN_IOS_BUILD, settings.app.minBuilds.ios)
+    fun minimumWindows(): Int = maxOf(MIN_WINDOWS_BUILD, settings.app.minBuilds.windows)
 
     suspend fun load(records: Records) {
         banned.putAll(records.bannedPlayers())

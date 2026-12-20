@@ -198,11 +198,11 @@ const val LATEST_APP_NAME = "3.0.1"
 const val SITE_URL = "https://$SITE_HOST"
 
 /** The newest iPhone build (AppInfo.VERSION_CODE in teera/iphone), and the oldest still allowed to play. */
-const val LATEST_IOS_BUILD = 5
+const val LATEST_IOS_BUILD = 6
 const val MIN_IOS_BUILD = 4
 
 /** The newest Windows build (windowsBuild in teera/desktop), and the oldest still allowed to play. */
-const val LATEST_WINDOWS_BUILD = 6
+const val LATEST_WINDOWS_BUILD = 7
 const val MIN_WINDOWS_BUILD = 5
 
 /**
@@ -253,17 +253,18 @@ object WindowsDownload {
         return cached
     }
 
-    /** The current version's installer, if its release is up; null otherwise. */
+    /** The current version's installer, if its release is up: the Teera setup first, else the .msi. */
     private fun current(): String? = runCatching {
         val version = versionIn(fetch(BUILD_FILE)) ?: return null
-        val url = msiFor(version)
-        val probe = java.net.URI(url).toURL().openConnection() as java.net.HttpURLConnection
-        probe.instanceFollowRedirects = false
-        probe.requestMethod = "HEAD"
-        probe.connectTimeout = 4_000
-        probe.readTimeout = 4_000
-        // GitHub answers a file that exists with a redirect to its storage.
-        url.takeIf { probe.responseCode in 200..399 }
+        listOf(setupFor(version), msiFor(version)).firstOrNull { url ->
+            val probe = java.net.URI(url).toURL().openConnection() as java.net.HttpURLConnection
+            probe.instanceFollowRedirects = false
+            probe.requestMethod = "HEAD"
+            probe.connectTimeout = 4_000
+            probe.readTimeout = 4_000
+            // GitHub answers a file that exists with a redirect to its storage.
+            probe.responseCode in 200..399
+        }
     }.getOrNull()
 
     private fun fetch(url: String): String {
@@ -272,6 +273,9 @@ object WindowsDownload {
         connection.readTimeout = 4_000
         return connection.inputStream.use { it.readBytes().decodeToString() }
     }
+
+    /** The setup in Teera's look (desktop/installer), built since 3.0.1. */
+    fun setupFor(version: String) = "https://github.com/alialbasseri/Teera/releases/download/windows-v$version/Teera-$version-Setup.exe"
 
     fun msiFor(version: String) = "https://github.com/alialbasseri/Teera/releases/download/windows-v$version/Teera-$version.msi"
 
@@ -290,7 +294,7 @@ object WindowsDownload {
             val msi = (release["assets"] as? kotlinx.serialization.json.JsonArray).orEmpty()
                 .mapNotNull { (it as? kotlinx.serialization.json.JsonObject)?.get("browser_download_url") as? kotlinx.serialization.json.JsonPrimitive }
                 .map { it.content }
-                .firstOrNull { it.endsWith(".msi") } ?: return@mapNotNull null
+                .let { urls -> urls.firstOrNull { it.endsWith("-Setup.exe") } ?: urls.firstOrNull { it.endsWith(".msi") } } ?: return@mapNotNull null
             version to msi
         }.maxWithOrNull { a, b ->
             a.first.zip(b.first).map { (x, y) -> x.compareTo(y) }.firstOrNull { it != 0 } ?: a.first.size.compareTo(b.first.size)

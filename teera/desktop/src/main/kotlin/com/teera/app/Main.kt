@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -272,6 +273,16 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
         ),
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
+            // A player's public profile, over whichever screen opened it (points 5, 10, 18).
+            com.teera.app.ui.ProfileNow.share = { t -> copy(t) }
+            com.teera.app.ui.ProfileNow.sharePicture = { picture, t ->
+                when (val said = Pictures.png(picture)?.let { viewModel.sharePicture(it, t) }) {
+                    null -> copy(t)
+                    else -> copy(t, said = said)
+                }
+            }
+            viewModel.linkFor("")?.substringBefore("/j/")?.let { com.teera.app.ui.ProfileNow.link = "$it/download" }
+            com.teera.app.ui.ProfileLayer(Modifier.zIndex(5f))
             when (state.screen) {
                 Screen.Menu -> MenuScreen(
                     playerName = state.playerName,
@@ -501,6 +512,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                         isHost = state.isHost,
                         locked = state.room?.locked == true,
                         onKick = { id -> viewModel.kick(id) },
+                        sentOut = state.room?.sentOut.orEmpty(),
+                        onLetBack = { id -> viewModel.letBack(id) },
                         onSwap = { seated, watcher -> viewModel.swap(seated, watcher) },
                         onFeedback = if (state.offline) null else { kind: String, text: String, image: Picture? -> viewModel.sendFeedback(kind, text, image) },
                         onLock = { locked -> viewModel.setLocked(locked) },

@@ -80,16 +80,37 @@ fun Application.gameServer(
     identities: Identities = Identities.NONE,
     /** Who checks a purchase with Google Play or the App Store; nothing passes until it is set up. */
     purchaseCheck: PurchaseCheck = PurchaseCheck.NONE,
+    /** The week's cup's clock: the tests move it to sign-up, the draw and the payout. */
+    clock: () -> Long = System::currentTimeMillis,
 ) {
+    // The economy counted for the admin page, whatever moves the dinars.
+    @Suppress("NAME_SHADOWING")
+    val records: Records = if (records === Records.NONE) records else CountedRecords(records)
     // The server's own scope, for what outlives a connection (a matchmaking table's clock).
     val serverScope: kotlinx.coroutines.CoroutineScope = this
     // A friend who came by an invite played a game: the one who invited them gets their dinars.
     registry.onGamePlayed = { players ->
+        players.forEach { records.track(Tallies.PLAYED, "people", it) }
         launch { payInvites(players, records, registry, pusher, admin.settings.app.inviteReward) }
     }
     val tournaments = Tournaments(records)
+    // «بطولة الأسبوع»: opened, drawn and paid by the server itself (WeeklyCup.kt).
+    val cups = CupDesk(
+        records, tournaments, { admin.settings.app }, clock,
+        tell = { who, message -> registry.online[who]?.sessions?.forEach { it.trySend(message) } },
+        push = { who, title, body -> if (registry.online[who] == null) pusher.notify(who, title, body, mapOf("kind" to "cup")) },
+    )
+    tournaments.onChange = { t -> if (CupClock.isCupId(t.id) && t.champion != null) launch { cups.bracketChanged(t) } }
+    // The draw comes at its hour whether or not anybody has the app open to ask.
+    if (records !== Records.NONE) launch {
+        while (isActive) {
+            runCatching { cups.current() }.onFailure { log.warn("weekly cup: {}", it.message) }
+            delay(30_000)
+        }
+    }
     // Missions, chest, freezes, league, road and pass (Progress.kt).
     val progress = ProgressBook(records)
+    val profiles = ProfileDesk(records)
     registry.onHappening = { seats, happening ->
         launch { countHappening(progress, registry, records, admin.settings.app.economy, seats, happening) }
     }
@@ -190,7 +211,7 @@ fun Application.gameServer(
                         holder.lastCalledAt[absent] = now
                         pusher.notify(
                             absent, "دورك بطيرة!", "الطاولة تنتظرك، ارجع العب",
-                            mapOf("code" to holder.room.code, "kind" to "turn"),
+                            mapOf("code" to holder.room.code, "kind" to "turn", "say" to "turn"),
                         )
                     }
                 } finally {
@@ -333,6 +354,8 @@ fun Application.gameServer(
             var wrongPasswords = 0
             var device = ""
             var platform = ""
+            // When this connection said hello, for the length of the sitting (the developer's numbers).
+            var helloAt = 0L
             // Problems and suggestions sent recently, so one phone cannot flood the inbox.
             val feedbackSent = ArrayDeque<Long>()
 
@@ -437,6 +460,15 @@ fun Application.gameServer(
                             name = message.name.trim().take(24).ifEmpty { "Player" }
                             avatar = message.avatar.take(12).filter { it.isLetterOrDigit() || it == ':' }
                             photo = message.photo?.takeIf { avatar == "photo" && it.length <= MAX_PHOTO_CHARS }
+                            // The photo is kept with the player (point 9), so the account brings it to
+                            // any phone; a phone that says "photo" without one gets it back.
+                            val claimed = message.playerId?.takeIf { it.isNotBlank() }
+                            if (avatar == "photo" && photo == null && claimed != null) {
+                                photo = records.loadBlob(Photos.key(claimed))?.takeIf { it.isNotEmpty() && it.length <= MAX_PHOTO_CHARS }
+                                photo?.let { trySend(ServerMessage.Avatar(claimed, it)) }
+                            } else if (photo != null && claimed != null && Photos.changed(claimed, photo)) {
+                                records.saveBlob(Photos.key(claimed), photo)
+                            }
                             if (avatar == "photo" && photo == null) avatar = ""
                             // The iPhone and Windows apps count their own builds and are updated
                             // their own way: never measured against Android's numbers, never sent the APK.
@@ -461,6 +493,14 @@ fun Application.gameServer(
                             }
                             bookedVersion = booked
                             device = message.device.take(80)
+                            // The developer's numbers (Tallies.kt): an opening, by platform, build and country.
+                            if (helloAt == 0L) {
+                                helloAt = System.currentTimeMillis()
+                                val on = platform.ifBlank { "android" }
+                                records.track(Tallies.OPEN, on, playerId!!)
+                                records.track(Tallies.BUILD, "$on:${message.appVersion}", playerId!!)
+                                Tallies.region(message.region)?.let { records.track(Tallies.REGION, it, playerId!!) }
+                            }
                             records.playerSeen(playerId!!, name, avatar, booked, device)
                             // A first opening right after a click on an ad: that ad's install.
                             records.adFollow("install", Ads.visitorOf(call), platform.ifBlank { "android" }, playerId!!)
@@ -468,6 +508,7 @@ fun Application.gameServer(
                             val visitor = playerId!!
                             launch {
                                 val economy = admin.settings.app.economy
+                                profiles.frameOf(visitor).let { if (it.isEmpty()) registry.frames.remove(visitor) else registry.frames[visitor] = it }
                                 val freezes = progress.freezes(visitor, economy)
                                 progress.seen(visitor, economy)
                                 records.dailyVisit(visitor, freezes)?.let { daily ->
@@ -510,13 +551,13 @@ fun Application.gameServer(
                                 message.platform == "ios" && message.appVersion < LATEST_IOS_BUILD -> trySend(
                                     ServerMessage.UpdateAvailable(
                                         LATEST_IOS_BUILD, LATEST_APP_NAME, "$SITE_URL/ios",
-                                        required = message.appVersion < MIN_IOS_BUILD,
+                                        required = message.appVersion < admin.minimumIos(),
                                     ),
                                 )
                                 message.platform == "windows" && message.appVersion < LATEST_WINDOWS_BUILD -> trySend(
                                     ServerMessage.UpdateAvailable(
                                         LATEST_WINDOWS_BUILD, LATEST_APP_NAME, "$SITE_URL/windows",
-                                        required = message.appVersion < MIN_WINDOWS_BUILD,
+                                        required = message.appVersion < admin.minimumWindows(),
                                     ),
                                 )
                             }
@@ -590,69 +631,9 @@ fun Application.gameServer(
                                 else ServerMessage.PlayerFound(message.shortCode.uppercase(), found.first, found.second.name, found.second.avatar),
                             )
                         }
-                        is ClientMessage.Feedback -> {
-                            val now = System.currentTimeMillis()
-                            while (feedbackSent.isNotEmpty() && now - feedbackSent.first() > FEEDBACK_WINDOW_MS) feedbackSent.removeFirst()
-                            val text = message.text.trim().take(MAX_FEEDBACK_CHARS)
-                            val kind = if (message.kind == "idea") "idea" else "problem"
-                            if (text.length < 2 || feedbackSent.size >= MAX_FEEDBACK_PER_WINDOW) {
-                                trySend(ServerMessage.FeedbackReceived(ok = false))
-                                return@consumeEach
-                            }
-                            feedbackSent.addLast(now)
-                            // A picture only if it is a JPEG of sensible size; otherwise the words alone.
-                            val picture = message.image?.takeIf { it.length <= MAX_FEEDBACK_IMAGE_CHARS }
-                                ?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
-                                ?.takeIf { it.size > 3 && it[0] == 0xFF.toByte() && it[1] == 0xD8.toByte() }
-                            records.saveFeedback(
-                                FeedbackItem(
-                                    id = UUID.randomUUID().toString(),
-                                    playerId = me!!,
-                                    name = name,
-                                    kind = kind,
-                                    text = text,
-                                    appVersion = bookedVersion,
-                                    device = device,
-                                    roomCode = message.roomCode?.take(8),
-                                    atEpochMs = now,
-                                    hasImage = picture != null,
-                                ),
-                                picture,
-                            )
-                            trySend(ServerMessage.FeedbackReceived(ok = true))
-                        }
-
-                        // A player reported for how they behave: into the developer's «الإبلاغات»,
-                        // under the same limit as problems and suggestions.
-                        is ClientMessage.ReportPlayer -> {
-                            val now = System.currentTimeMillis()
-                            while (feedbackSent.isNotEmpty() && now - feedbackSent.first() > FEEDBACK_WINDOW_MS) feedbackSent.removeFirst()
-                            val reason = com.teera.core.REPORT_REASONS.firstOrNull { it.first == message.reason }
-                                ?: com.teera.core.REPORT_REASONS.last()
-                            val about = message.playerId.take(64)
-                            if (about.isBlank() || about == me || feedbackSent.size >= MAX_FEEDBACK_PER_WINDOW) {
-                                trySend(ServerMessage.FeedbackReceived(ok = false))
-                                return@consumeEach
-                            }
-                            feedbackSent.addLast(now)
-                            val details = message.text.trim().take(MAX_FEEDBACK_CHARS)
-                            records.saveFeedback(
-                                FeedbackItem(
-                                    id = UUID.randomUUID().toString(),
-                                    playerId = me!!,
-                                    name = name,
-                                    kind = "player",
-                                    text = reason.second + if (details.isEmpty()) "" else " — $details",
-                                    appVersion = bookedVersion,
-                                    device = device,
-                                    roomCode = message.roomCode?.take(8),
-                                    atEpochMs = now,
-                                    about = about,
-                                    aboutName = message.name.take(48),
-                                ),
-                            )
-                            trySend(ServerMessage.FeedbackReceived(ok = true))
-                        }
+                        // Problems, suggestions and reports, out of line: this function is at the JVM's size limit.
+                        is ClientMessage.Feedback, is ClientMessage.ReportPlayer ->
+                            feedback(message, me!!, name, bookedVersion, device, feedbackSent, records)
 
                         // Gone for good: the records first, then whatever this server holds of them.
                         ClientMessage.DeleteAccount -> {
@@ -682,7 +663,7 @@ fun Application.gameServer(
                             // Not in the app: their phone hears of it anyway, if it can.
                             val pushed = target == null && pusher.canReach(message.playerId)
                             if (pushed) {
-                                pusher.notify(message.playerId, "عزيمة على طيرة", "$name يعزمك على طاولته", mapOf("code" to code, "kind" to "room"))
+                                pusher.notify(message.playerId, "عزيمة على طيرة", "$name يعزمك على طاولته", mapOf("code" to code, "kind" to "room", "say" to "room", "w_name" to name))
                             }
                             trySend(ServerMessage.InviteSent(message.playerId, delivered = target != null, pushed = pushed))
                         }
@@ -691,15 +672,24 @@ fun Application.gameServer(
                         // The in-game ad: one row per step, counted per player on the ads page.
                         is ClientMessage.Unlock -> launch { unlockWithDinars(message, me!!, records, admin.settings.app) }
                         is ClientMessage.UseInvite -> launch { useInvite(message, me!!, records, registry) }
-                        ClientMessage.FindMatch -> {
+                        ClientMessage.FindMatch, ClientMessage.MatchAfterAd -> {
                             val config = admin.settings.app
-                            // The day's first is free; after it, the developer's price in dinars (0: free).
-                            if (!progress.payForMatch(me!!, config.economy)) {
-                                val wallet = records.wallet(me!!)
-                                trySend(ServerMessage.Wallet(wallet?.first ?: 0, wallet?.second.orEmpty(), "اللعب ويا ناس بـ ${config.economy.matchPrice} دينار، ودنانيرك ما تكفي. اتفرج إعلان واربح دنانير"))
+                            if (!config.features.quickPlay) {
+                                trySend(ServerMessage.Wallet(records.wallet(me!!)?.first ?: 0, records.wallet(me!!)?.second.orEmpty(), "اللعب ويا ناس متوقف هسه، جرب بعدين"))
                                 return@consumeEach
                             }
-                            if (config.economy.matchPrice > 0) records.wallet(me!!)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
+                            // The day's first is free; after it, an ad or the developer's price in dinars (0: free).
+                            val before = records.wallet(me!!)?.first ?: 0
+                            val may = if (message == ClientMessage.MatchAfterAd) progress.adMatch(me!!, config.economy) else progress.payForMatch(me!!, config.economy)
+                            if (!may) {
+                                val wallet = records.wallet(me!!)
+                                trySend(ServerMessage.Wallet(wallet?.first ?: 0, wallet?.second.orEmpty(), "اللعب ويا ناس بـ ${config.economy.matchPrice} دينار، ودنانيرك ما تكفي. اتفرج إعلان واربح دنانير"))
+                                trySend(ServerMessage.MatchPrice(config.economy.matchPrice, wallet?.first ?: 0, progress.adsLeft(me!!, config.economy)))
+                                return@consumeEach
+                            }
+                            if (config.economy.matchPrice > 0) records.wallet(me!!)?.let { (dinars, opened) ->
+                                trySend(ServerMessage.Wallet(dinars, opened, if (dinars < before) "دفعت ${before - dinars} دينار للعبة ويا ناس" else ""))
+                            }
                             val level = Matchmaker.levelOf(registry.cups[me!!] ?: 0, config)
                             holder?.let { detach(it, me!!) }
                             val target = Matchmaker.openTable(registry, level)
@@ -755,6 +745,54 @@ fun Application.gameServer(
 
                         is ClientMessage.AdSeen -> if (message.step in IN_GAME_AD_STEPS) {
                             records.adEvent(message.step, IN_GAME_AD, me!!, platform.ifBlank { "android" }, me)
+                        }
+
+                        is ClientMessage.Tapped -> Tallies.tap(message.what, message.step)?.let { dim ->
+                            records.track(Tallies.TAP, dim, me!!)
+                        }
+
+                        is ClientMessage.AskProfile -> launch {
+                            val target = message.playerId.ifBlank { me!! }.take(64)
+                            val present = registry.online[target]
+                            val name = present?.name ?: records.players(target, 5).firstOrNull { it.id == target }?.name.orEmpty()
+                            trySend(ServerMessage.Profile(profiles.profile(me!!, target, name, present?.avatar.orEmpty(), com.teera.core.shortCodeOf(target))))
+                        }
+                        is ClientMessage.Like -> launch {
+                            if (!admin.settings.app.features.likes) return@launch
+                            val answer = profiles.like(me!!, message.playerId.take(64))
+                            trySend(answer)
+                            if (answer.ok) pusher.notify(answer.playerId, "لايك على البروفايل", "$name عجبه بروفايلك ❤️", mapOf("kind" to "like", "say" to "like", "w_name" to name))
+                        }
+                        is ClientMessage.Gift -> launch {
+                            val answer = profiles.gift(me!!, message.playerId.take(64), message.dinars, admin.settings.app)
+                            trySend(answer)
+                            if (answer.ok) {
+                                records.wallet(me!!)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
+                                val wallet = records.wallet(answer.playerId)
+                                val there = registry.online[answer.playerId]
+                                if (there != null && wallet != null) there.sessions.forEach { it.trySend(ServerMessage.Wallet(wallet.first, wallet.second)) }
+                                pusher.notify(
+                                    answer.playerId, "$name دزلك هدية 🎁", "وصلتك ${message.dinars} دينار",
+                                    mapOf("kind" to "gift", "say" to "gift", "w_name" to name, "w_n" to "${message.dinars}"),
+                                )
+                            }
+                        }
+                        is ClientMessage.SetFrame, is ClientMessage.BuyFrame -> launch {
+                            if (!admin.settings.app.features.frames) return@launch
+                            val answer = when (message) {
+                                is ClientMessage.BuyFrame -> profiles.buy(me!!, message.frame.take(24))
+                                else -> profiles.wear(me!!, (message as ClientMessage.SetFrame).frame.take(24))
+                            }
+                            trySend(answer)
+                            if (answer.ok) {
+                                if (answer.why.isEmpty()) registry.frames.remove(me!!) else registry.frames[me!!] = answer.why
+                                if (message is ClientMessage.BuyFrame) records.wallet(me!!)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
+                            }
+                        }
+                        is ClientMessage.AskHouseAd -> launch {
+                            val id = HouseAds.cleanId(message.id)
+                            val picture = if (id.isEmpty()) null else records.loadBlob(HouseAds.pictureKey(id))
+                            trySend(ServerMessage.HouseAdPicture(id, picture.orEmpty()))
                         }
 
                         is ClientMessage.SaveAccount -> {
@@ -851,6 +889,7 @@ fun Application.gameServer(
                                     ),
                                 )
                             }
+                            taken.sumOf { it.games.coerceIn(0, 999) }.takeIf { it > 0 }?.let { records.track(Tallies.PLAYED, "bots", me!!, it.toLong()) }
                             // The bots count for the day's missions and a few stars on the road (not the league).
                             if (taken.isNotEmpty()) launch {
                                 val economy = admin.settings.app.economy
@@ -911,6 +950,8 @@ fun Application.gameServer(
                             swapPhotos(target, me, photo)
                             tournaments.get(t.id)?.let { trySend(ServerMessage.TournamentIs(it.id, it)) }
                         }
+                        // The week's cup, handled out of line: this function is at the JVM's size limit.
+                        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> cupMessage(cups, registry, records, me!!, name, message)
                         ClientMessage.MyRecord -> trySend(ServerMessage.Record(records.recordOf(me!!)))
                         ClientMessage.AskLeaderboard -> trySend(ServerMessage.LeaderboardIs(records.leaderboard()))
                         is ClientMessage.AskMatch -> trySend(
@@ -992,6 +1033,10 @@ fun Application.gameServer(
                 log.warn("socket failed", e)
             } finally {
                 playerId?.let {
+                    if (helloAt > 0) {
+                        val minutes = (System.currentTimeMillis() - helloAt) / 60_000
+                        records.track(Tallies.MINUTES, platform.ifBlank { "android" }, it, minutes.coerceIn(0, 24 * 60))
+                    }
                     registry.left(it, this)
                     // Only the connection the sitting was told on: an old socket closing late does not count.
                     if (registry.solo.remove(it, this)) registry.soloRuns.lostTouch(it)
@@ -1006,6 +1051,103 @@ fun Application.gameServer(
                 }
             }
         }
+    }
+}
+
+/**
+ * A problem or a suggestion for the developer, or a player reported for how they behave
+ * (into «الإبلاغات»), under one limit per connection so a phone cannot flood the inbox.
+ */
+private suspend fun WebSocketSession.feedback(
+    message: ClientMessage,
+    me: String,
+    name: String,
+    bookedVersion: Int,
+    device: String,
+    feedbackSent: ArrayDeque<Long>,
+    records: Records,
+) {
+    when (message) {
+        is ClientMessage.Feedback -> {
+            val now = System.currentTimeMillis()
+            while (feedbackSent.isNotEmpty() && now - feedbackSent.first() > FEEDBACK_WINDOW_MS) feedbackSent.removeFirst()
+            val text = message.text.trim().take(MAX_FEEDBACK_CHARS)
+            val kind = if (message.kind == "idea") "idea" else "problem"
+            if (text.length < 2 || feedbackSent.size >= MAX_FEEDBACK_PER_WINDOW) {
+                trySend(ServerMessage.FeedbackReceived(ok = false))
+                return
+            }
+            feedbackSent.addLast(now)
+            // A picture only if it is a JPEG of sensible size; otherwise the words alone.
+            val picture = message.image?.takeIf { it.length <= MAX_FEEDBACK_IMAGE_CHARS }
+                ?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
+                ?.takeIf { it.size > 3 && it[0] == 0xFF.toByte() && it[1] == 0xD8.toByte() }
+            records.saveFeedback(
+                FeedbackItem(
+                    id = UUID.randomUUID().toString(),
+                    playerId = me,
+                    name = name,
+                    kind = kind,
+                    text = text,
+                    appVersion = bookedVersion,
+                    device = device,
+                    roomCode = message.roomCode?.take(8),
+                    atEpochMs = now,
+                    hasImage = picture != null,
+                ),
+                picture,
+            )
+            trySend(ServerMessage.FeedbackReceived(ok = true))
+        }
+
+        // A player reported for how they behave: into the developer's «الإبلاغات»,
+        // under the same limit as problems and suggestions.
+        is ClientMessage.ReportPlayer -> {
+            val now = System.currentTimeMillis()
+            while (feedbackSent.isNotEmpty() && now - feedbackSent.first() > FEEDBACK_WINDOW_MS) feedbackSent.removeFirst()
+            val reason = com.teera.core.REPORT_REASONS.firstOrNull { it.first == message.reason }
+                ?: com.teera.core.REPORT_REASONS.last()
+            val about = message.playerId.take(64)
+            if (about.isBlank() || about == me || feedbackSent.size >= MAX_FEEDBACK_PER_WINDOW) {
+                trySend(ServerMessage.FeedbackReceived(ok = false))
+                return
+            }
+            feedbackSent.addLast(now)
+            val details = message.text.trim().take(MAX_FEEDBACK_CHARS)
+            records.saveFeedback(
+                FeedbackItem(
+                    id = UUID.randomUUID().toString(),
+                    playerId = me,
+                    name = name,
+                    kind = "player",
+                    text = reason.second + if (details.isEmpty()) "" else " — $details",
+                    appVersion = bookedVersion,
+                    device = device,
+                    roomCode = message.roomCode?.take(8),
+                    atEpochMs = now,
+                    about = about,
+                    aboutName = message.name.take(48),
+                ),
+            )
+            trySend(ServerMessage.FeedbackReceived(ok = true))
+        }
+
+        else -> Unit
+    }
+}
+
+/** «بطولة الأسبوع»: where it stands for this player, signing up (alone or by a friend's code) and leaving. */
+private fun WebSocketSession.cupMessage(cups: CupDesk, registry: RoomRegistry, records: Records, me: String, name: String, message: ClientMessage) {
+    launch {
+        val answer = when (message) {
+            is ClientMessage.CupSignUp -> cups.signUp(me, name, message.partnerCode) { code ->
+                val id = registry.byShortCode(code)?.first ?: records.playerByCode(code)
+                id?.let { it to (registry.online[it]?.name ?: records.players(it, 5).firstOrNull { p -> p.id == it }?.name ?: code) }
+            }
+            ClientMessage.CupLeave -> cups.leave(me)
+            else -> ServerMessage.Cup(cups.viewFor(me))
+        }
+        trySend(answer)
     }
 }
 
@@ -1123,6 +1265,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.SetListed -> room.setListed(playerId, message.listed)
         is ClientMessage.Away -> room.setAway(playerId, message.away)
         is ClientMessage.Kick -> room.kick(playerId, message.playerId)
+        is ClientMessage.LetBack -> room.letBack(playerId, message.playerId)
         is ClientMessage.Swap -> room.swap(playerId, message.seated, message.watcher)
         ClientMessage.BackToLobby -> room.backToLobby(playerId)
         is ClientMessage.RenameRoom -> room.rename(playerId, message.name)
@@ -1130,15 +1273,18 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.SetLocked -> room.setLocked(playerId, message.locked)
         is ClientMessage.Hello, is ClientMessage.CreateRoom, is ClientMessage.JoinRoom,
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
-        ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
+        ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard, ClientMessage.MatchAfterAd,
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
         is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent,
+        is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.Like,
+        is ClientMessage.Gift, is ClientMessage.SetFrame, is ClientMessage.BuyFrame,
         ClientMessage.AskProgress, is ClientMessage.ClaimMission, ClientMessage.ClaimChest, ClientMessage.BuyFreeze,
         is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
-        is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount -> null
+        is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount,
+        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> null
     }
 }
 

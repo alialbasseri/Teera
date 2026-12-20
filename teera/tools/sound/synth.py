@@ -525,8 +525,13 @@ def winter_loop(level=0.5):
     return highpass_fft(out, 70) * level
 
 
-def write_loud(path_stem, signal, outdir, target_db=-18.0, quality=4):
-    """Like write, but brought to one loudness (RMS of the loud part), the peak kept under -1 dB."""
+def write_loud(path_stem, signal, outdir, target_db=-18.0, quality=4, drive=0.0):
+    """
+    Like write, but brought to one loudness (RMS of the loud part), the peak kept under -1 dB.
+    [drive] rounds off the sharpest peaks first (a soft clip), so a hit can be as loud as the rest.
+    """
+    if drive > 0:
+        signal = np.tanh(signal / (np.max(np.abs(signal)) or 1) * drive)
     loud = signal[np.abs(signal) > 0.05 * (np.max(np.abs(signal)) or 1)]
     rms = np.sqrt(np.mean(loud ** 2)) if len(loud) else 1.0
     scaled = signal * (10 ** (target_db / 20) / (rms or 1))
@@ -640,6 +645,99 @@ def write(path_stem, signal, outdir, quality=4):
     print(f"{target}  {os.path.getsize(target) // 1024} KB  {len(signal) / RATE:.1f}s")
 
 
+# ---------------------------------------------------------------- café stickers (3.0.1)
+# The year-round stickers (point 25), written with `synth.py OUT cafe`. Like the rest,
+# made from nothing, so they carry no licence.
+
+CRNG = np.random.default_rng(2101)
+
+
+def stk_slam():
+    """«طاخ!»: a tile slammed down hard, the table answering and the other tiles rattling."""
+    track = silence(1.0)
+    hit = clack(1) * 1.6
+    n = int(0.3 * RATE)
+    t = np.arange(n) / RATE
+    boom = np.sin(2 * np.pi * 95 * t) * np.exp(-t / 0.06) * 1.2
+    track = place(track, hit, 0.0)
+    track = place(track, boom, 0.0)
+    for i in range(6):
+        track = place(track, clack(i % 3) * CRNG.uniform(0.15, 0.35), 0.07 + i * CRNG.uniform(0.025, 0.05))
+    return reverb(track, 0.7, 0.18)
+
+
+def stk_crown():
+    """«ملك الطاولة»: a short fanfare on the qanun, rising to the top note."""
+    track = silence(1.6)
+    for i, (deg, at) in enumerate([(0, 0.0), (2, 0.11), (4, 0.22), (7, 0.36)]):
+        track = place(track, qanun(hz(deg, 1), 1.1, 0.5 + 0.1 * i), at)
+    track = place(track, bell(1760, 1.0, 0.25), 0.36)
+    return reverb(track, 1.0, 0.25)
+
+
+def stk_rocket():
+    """«طارت!»: a whoosh climbing away, then a pop high up."""
+    n = int(0.8 * RATE)
+    t = np.arange(n) / RATE
+    noise = CRNG.normal(0, 1, n)
+    out = np.zeros(n)
+    low = 0.0
+    for i in range(n):
+        low += (0.01 + 0.45 * (t[i] / t[-1]) ** 1.5) * (noise[i] - low)
+        out[i] = low
+    rise = highpass(out) * np.sin(np.pi * t / t[-1]) ** 1.5
+    whistle = np.sin(2 * np.pi * (500 * t + 900 * t ** 2)) * 0.25 * np.sin(np.pi * t / t[-1])
+    track = place(silence(1.3), rise + whistle, 0.0)
+    m = int(0.08 * RATE)
+    pop = highpass(CRNG.normal(0, 1, m)) * np.exp(-np.arange(m) / RATE / 0.01)
+    track = place(track, pop * 1.4, 0.8)
+    return reverb(track, 0.9, 0.22)
+
+
+def stk_heart():
+    """«حبيبي»: two soft rising notes and a glow."""
+    track = silence(1.4)
+    track = place(track, bell(880, 1.0, 0.4), 0.0)
+    track = place(track, bell(1318.5, 1.1, 0.45), 0.14)
+    n = int(0.9 * RATE)
+    t = np.arange(n) / RATE
+    glow = np.sin(2 * np.pi * 440 * t) * env(n, 0.15, 0.4) * 0.18
+    track = place(track, glow, 0.1)
+    return reverb(track, 1.1, 0.3)
+
+
+def stk_shh():
+    """«هسّ!»: a long hush, as you would say it to a table that talks too much."""
+    n = int(0.75 * RATE)
+    t = np.arange(n) / RATE
+    hush = highpass_fft(CRNG.normal(0, 1, n), 2600)
+    shape = np.minimum(1, t / 0.06) * np.minimum(1, (t[-1] - t) / 0.18)
+    return reverb(place(silence(1.0), hush * shape * 0.9, 0.0), 0.4, 0.1)
+
+
+def stk_coins():
+    """«دنانير»: coins dropped into a pile, one after another."""
+    track = silence(1.2)
+    at = 0.0
+    for i in range(8):
+        f = 2400 + CRNG.uniform(-300, 700)
+        track = place(track, bell(f, 0.35, 0.35 * CRNG.uniform(0.6, 1.0)), at)
+        track = place(track, bell(f * 1.5, 0.2, 0.12), at)
+        at += CRNG.uniform(0.05, 0.11)
+    return reverb(track, 0.6, 0.15)
+
+
+def cafe(outdir):
+    """The year-round stickers, each as .ogg (Android), .wav (the computer) and .m4a (iPhone, web)."""
+    os.makedirs(outdir, exist_ok=True)
+    write_loud("stk_slam", stk_slam(), outdir, target_db=-12.0, drive=10.0)
+    write_loud("stk_crown", stk_crown(), outdir, target_db=-18.1, drive=2.0)
+    write_loud("stk_rocket", stk_rocket(), outdir, target_db=-18.2, drive=4.0)
+    write_loud("stk_heart", stk_heart(), outdir, target_db=-15.5)
+    write_loud("stk_shh", stk_shh(), outdir, target_db=-19.4)
+    write_loud("stk_coins", stk_coins(), outdir, target_db=-19.4)
+
+
 def main(outdir):
     os.makedirs(outdir, exist_ok=True)
     for i in range(3):
@@ -667,5 +765,7 @@ def main(outdir):
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[2] == "winter":
         winter(sys.argv[1])
+    elif len(sys.argv) > 2 and sys.argv[2] == "cafe":
+        cafe(sys.argv[1])
     else:
         main(sys.argv[1] if len(sys.argv) > 1 else "out")

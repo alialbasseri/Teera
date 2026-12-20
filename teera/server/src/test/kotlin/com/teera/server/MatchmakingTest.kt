@@ -94,4 +94,27 @@ class MatchmakingTest {
         assertTrue(view.yourSeat in 0..3, "the newcomer plays the chair")
         a.close(); late.close()
     }
+
+    @Test
+    fun `after the day's free game the dinars or an ad pay, and an ad game counts among the day's ads`() = testApplication {
+        val books = SqlRecords(org.h2.jdbcx.JdbcDataSource().apply { setURL("jdbc:h2:mem:${java.util.UUID.randomUUID()};MODE=PostgreSQL;DB_CLOSE_DELAY=-1") })
+        val admin = AdminState().apply {
+            settings = AdminSettings(app = AppConfig(matchWaitSeconds = 60, economy = com.teera.core.Economy(matchPrice = 5000, adsPerDay = 1)))
+        }
+        application { gameServer(records = books, admin = admin) }
+        val ws = createClient { install(WebSockets) }
+        val a = ws.webSocketSession("/ws")
+        a.say(ClientMessage.Hello("Ali", playerId = "ali", appVersion = 99)); a.await<ServerMessage.Daily>()
+        a.say(ClientMessage.FindMatch)
+        assertTrue(a.await<ServerMessage.RoomUpdate>().room.matchmade, "the day's first is free")
+        a.say(ClientMessage.FindMatch)
+        val price = a.await<ServerMessage.MatchPrice>()
+        assertEquals(5000, price.price)
+        assertEquals(1, price.adsLeft)
+        a.say(ClientMessage.MatchAfterAd)
+        assertTrue(a.await<ServerMessage.RoomUpdate>().room.matchmade, "an ad pays for the next")
+        a.say(ClientMessage.MatchAfterAd)
+        assertEquals(0, a.await<ServerMessage.MatchPrice>().adsLeft, "the day's ads are used up")
+        a.close()
+    }
 }

@@ -292,10 +292,10 @@ class RecordsTest {
         records.soloPlayed(com.teera.room.SoloRun("ali", "Ali", 25, "Pixel", now - 5 * 60_000, now))
         records.flush()
         val stats = assertNotNull(runBlocking { records.adminStats() })
-        val today = stats.days.last()
-        assertEquals(2, today.soloRuns)
-        assertEquals(1, today.soloPlayers)
-        assertEquals(25, today.soloMinutes)
+        // Summed over the days: run near midnight (Baghdad), the two games fall on two days.
+        assertEquals(2, stats.days.sumOf { it.soloRuns })
+        assertTrue(stats.days.all { it.soloPlayers <= 1 } && stats.days.any { it.soloPlayers == 1 })
+        assertEquals(25, stats.days.sumOf { it.soloMinutes })
         assertEquals(2, stats.totalSoloRuns)
         assertEquals(25, stats.totalSoloMinutes)
         assertEquals(listOf("Ali" to 25), stats.topSolo)
@@ -320,7 +320,7 @@ class RecordsTest {
         val kept = runBlocking { records.soloRuns(10) }.single()
         assertEquals(listOf(7, 201, 150), listOf(kept.games, kept.myScore, kept.theirScore))
         assertEquals("won" to "HARD", kept.result to kept.difficulty)
-        assertEquals(1, assertNotNull(runBlocking { records.adminStats() }).days.last().soloWon)
+        assertEquals(1, assertNotNull(runBlocking { records.adminStats() }).days.sumOf { it.soloWon })
     }
 
     @Test

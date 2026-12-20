@@ -18,6 +18,7 @@ val notOnIos = listOf(
     "com/teera/app/PlayServices.kt",
     // The phone's own: Android activity, push, screenshots, sound, voice, Wi-Fi discovery.
     "com/teera/app/MainActivity.kt",
+    "com/teera/app/PhoneExtras.kt",
     "com/teera/app/Platform.kt",
     "com/teera/app/Push.kt",
     "com/teera/app/SocialSignIn.kt",

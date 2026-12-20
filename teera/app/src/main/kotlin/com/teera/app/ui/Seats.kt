@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,6 +76,8 @@ fun SeatAtTable(
     stacked: Boolean = false,
     /** The width of a side seat's column. */
     sideWidth: Dp = SIDE_WIDTH,
+    /** One small pill (picture, name, what they are doing, their bones), for a row of seats. */
+    chip: Boolean = false,
 ) {
     val info = view.seatInfo(seat)
     val name = when {
@@ -106,6 +110,9 @@ fun SeatAtTable(
         // One fixed size whatever rings are showing, so a voice or a turn never nudges the seat.
         Box(Modifier.size(faceSize + 12.dp), contentAlignment = Alignment.Center) {
             if (speaking) SpeakingHalo(faceSize + 10.dp)
+            // The frame the player wears (point 10), round the picture and under the turn's clock.
+            val frame = info?.frame.orEmpty().takeIf { info?.isBot != true && HouseAdsNow.features.frames }
+            if (!frame.isNullOrEmpty()) FrameRing(frame, faceSize + 11.dp)
             // A clocked table shows the time running out round the picture; otherwise it breathes.
             if (acting && view.turnMillisLeft != null) TurnClock(view, faceSize + 8.dp)
             else if (acting) TurnRing(faceSize + 2.dp)
@@ -114,7 +121,13 @@ fun SeatAtTable(
                     .size(faceSize)
                     .shadow(if (faceSize > 40.dp) 6.dp else 0.dp, CircleShape)
                     .clip(CircleShape)
-                    .border(if (acting || faceSize > 40.dp) 2.dp else 1.dp, Felt.Brass.copy(alpha = if (acting) 1f else 0.75f), CircleShape),
+                    .border(if (acting || faceSize > 40.dp) 2.dp else 1.dp, Felt.Brass.copy(alpha = if (acting) 1f else 0.75f), CircleShape)
+                    // A person's picture opens their profile: likes, cups, a gift.
+                    .then(
+                        if (info != null && !info.isBot && info.playerId.isNotBlank()) {
+                            Modifier.clickable(onClickLabel = "بروفايل ${info.name}") { ProfileNow.show(info.playerId, info.name, info.avatar) }
+                        } else Modifier,
+                    ),
                 contentAlignment = Alignment.Center,
             ) { avatar(faceSize) }
         }
@@ -122,7 +135,14 @@ fun SeatAtTable(
     val label = @Composable { align: TextAlign ->
         // A fixed width: a long name is cut short with «…» rather than pushing the seat about.
         Column(
-            Modifier.width(if (side == Side.TOP) TOP_NAME_WIDTH else sideWidth),
+            when {
+                chip -> Modifier
+                // Across the top in a row, the name takes only its own room (up to a limit), so
+                // the bones after it sit close by rather than far across the felt.
+                side == Side.TOP && !stacked -> Modifier.widthIn(max = TOP_NAME_WIDTH)
+                side == Side.TOP -> Modifier.width(TOP_NAME_WIDTH)
+                else -> Modifier.width(sideWidth)
+            },
             horizontalAlignment = if (side == Side.TOP && !stacked) Alignment.Start else Alignment.CenterHorizontally,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -154,7 +174,22 @@ fun SeatAtTable(
         }
     }
 
-    if (side == Side.TOP && stacked) {
+    if (chip) {
+        Row(
+            modifier
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
+                .background(Color(0x55120406))
+                .border(1.dp, (if (acting) Felt.Brass else Felt.Brass.copy(alpha = 0.45f)), androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
+                .padding(end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            face()
+            Column(Modifier.weight(1f)) {
+                label(TextAlign.Start)
+                TileBacks(tiles, lying = false, small = true)
+            }
+        }
+    } else if (side == Side.TOP && stacked) {
         Column(
             modifier,
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -173,7 +208,7 @@ fun SeatAtTable(
             face()
             Spacer(Modifier.width(8.dp))
             label(TextAlign.Start)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(TOP_TILES_GAP))
             SeatTiles(view, seat, tiles, lying = false)
         }
     } else {
@@ -222,6 +257,9 @@ private val FACE_BOX = 52.dp
 
 /** How much room the partner's name has across the table. */
 private val TOP_NAME_WIDTH = 116.dp
+
+/** Between the partner's name and their bones across the top: as far as «دوره» sits under the name. */
+private val TOP_TILES_GAP = 10.dp
 
 /** How wide a seat on the side of the table is; the board fits between two of them. */
 val SIDE_WIDTH = 62.dp
@@ -308,14 +346,14 @@ private fun TurnRing(size: Dp) {
  * in a stack for the players either side: what you would see from your chair.
  */
 @Composable
-fun TileBacks(count: Int, lying: Boolean) {
+fun TileBacks(count: Int, lying: Boolean, small: Boolean = false) {
     if (count <= 0) return
     // A long hand folds into a second row or column rather than running off the table.
     val perLine = 7
     val lines = (count + perLine - 1) / perLine
-    val long = 15.dp
-    val short = 8.dp
-    val gap = 2.dp
+    val long = if (small) 9.dp else 15.dp
+    val short = if (small) 5.dp else 8.dp
+    val gap = if (small) 1.5.dp else 2.dp
     val across = if (lying) long else short
     val along = if (lying) short else long
     val inLine = minOf(count, perLine)

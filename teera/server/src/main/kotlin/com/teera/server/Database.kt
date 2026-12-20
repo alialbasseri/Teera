@@ -377,6 +377,27 @@ class SqlRecords(
         fun after(day: String, n: Long) = java.time.LocalDate.parse(day).plusDays(n).toString()
         val backNextDay = newcomers.count { (id, day) -> after(day, 1) in visitsOf[id].orEmpty() }
         val backInWeek = newcomers.count { (id, day) -> (1L..7L).any { after(day, it) in visitsOf[id].orEmpty() } }
+        // Day 30: of those new 30 to 60 days ago, who came by again in their fifth week.
+        val elders = db.prepareStatement("SELECT id, first_seen FROM players WHERE first_seen >= ? AND first_seen < ?").use {
+            it.setLong(1, startOfDay(now - 60L * 24 * 3600 * 1000)); it.setLong(2, startOfDay(now - 30L * 24 * 3600 * 1000))
+            it.executeQuery().use { row -> buildList { while (row.next()) add(row.getString(1) to dayOf(row.getLong(2))) } }
+        }
+        val elderVisits = HashMap<String, MutableSet<String>>()
+        if (elders.isNotEmpty()) {
+            db.prepareStatement("SELECT player_id, on_day FROM visits WHERE on_day >= ?").use {
+                it.setString(1, dayOf(now - 60L * 24 * 3600 * 1000))
+                it.executeQuery().use { row -> while (row.next()) elderVisits.getOrPut(row.getString(1)) { HashSet() } += row.getString(2) }
+            }
+        }
+        val backMonth = elders.count { (id, day) -> (28L..34L).any { after(day, it) in elderVisits[id].orEmpty() } }
+        // The first steps of the newcomers: opened the app, played the bots, played people.
+        val newIds = newcomers.map { it.first }.toSet()
+        fun idsIn(sql: String): Set<String> = if (newIds.isEmpty()) emptySet() else db.prepareStatement(sql).use {
+            it.setLong(1, month)
+            it.executeQuery().use { row -> buildSet { while (row.next()) row.getString(1)?.let { id -> if (id in newIds) add(id) } } }
+        }
+        val playedBots = idsIn("SELECT DISTINCT player_id FROM solo_runs WHERE started_at >= ?")
+        val playedPeople = idsIn("SELECT DISTINCT s.player_id FROM match_seats s JOIN matches m ON m.id = s.match_id WHERE m.started_at >= ?")
         val streakTop = db.prepareStatement(
             "SELECT name, streak FROM players WHERE streak IS NOT NULL AND streak > 1 AND streak_day >= ? ORDER BY streak DESC",
         ).use {
@@ -394,6 +415,8 @@ class SqlRecords(
             mau = distinctSince(monthAgo),
             retentionDay1 = if (newcomers.isEmpty()) 0 else backNextDay * 100 / newcomers.size,
             retentionWeek = if (newcomers.isEmpty()) 0 else backInWeek * 100 / newcomers.size,
+            retentionMonth = if (elders.isEmpty()) 0 else backMonth * 100 / elders.size,
+            funnel = listOf(newcomers.size, (playedBots + playedPeople).size, playedPeople.size),
             accounts = count("SELECT COUNT(*) FROM accounts"),
             cups = count("SELECT COALESCE(SUM(cups), 0) FROM players"),
             streaks = streakTop,
@@ -549,6 +572,11 @@ class SqlRecords(
             run("DELETE FROM reminders WHERE player_id = ?")
             run("DELETE FROM devices WHERE player_id = ?")
             run("DELETE FROM solo_runs WHERE player_id = ?")
+            run("DELETE FROM tallies WHERE player_id = ?")
+            run("DELETE FROM likes WHERE liker = ?")
+            run("DELETE FROM likes WHERE target = ?")
+            run("UPDATE gifts SET giver = '' WHERE giver = ?")
+            run("DELETE FROM gifts WHERE target = ?")
             run("DELETE FROM feedback WHERE player_id = ?")
             // Others' reports about them stay for the developer, without the name.
             run("UPDATE feedback SET about = '', about_name = '' WHERE about = ?")
@@ -561,6 +589,8 @@ class SqlRecords(
             run("UPDATE purchases SET player_id = '' WHERE player_id = ?")
             run("DELETE FROM players WHERE id = ?")
             db.prepareStatement("DELETE FROM blobs WHERE k = ?").use { it.setString(1, "p:$playerId".take(80)); it.executeUpdate() }
+            db.prepareStatement("DELETE FROM blobs WHERE k = ?").use { it.setString(1, com.teera.room.Photos.key(playerId).take(80)); it.executeUpdate() }
+            db.prepareStatement("DELETE FROM blobs WHERE k = ?").use { it.setString(1, com.teera.room.ProfileDesk.frameKey(playerId).take(80)); it.executeUpdate() }
             db.commit()
             true
         } catch (e: Exception) {
@@ -817,6 +847,100 @@ class SqlRecords(
         db.prepareStatement("SELECT content FROM blobs WHERE k = ?").use {
             it.setString(1, key.take(80))
             it.executeQuery().use { row -> if (row.next()) row.getString(1) else null }
+        }
+    }
+
+    override suspend fun like(liker: String, target: String, day: String): Boolean = queued(false) { db ->
+        if (liker == target) return@queued false
+        val seen = db.prepareStatement("SELECT 1 FROM likes WHERE on_day = ? AND liker = ? AND target = ?").use {
+            it.setString(1, day); it.setString(2, liker.take(64)); it.setString(3, target.take(64))
+            it.executeQuery().use { r -> r.next() }
+        }
+        if (seen) return@queued false
+        db.prepareStatement("INSERT INTO likes (on_day, liker, target, at_ms) VALUES (?, ?, ?, ?)").use {
+            it.setString(1, day); it.setString(2, liker.take(64)); it.setString(3, target.take(64)); it.setLong(4, clock())
+            it.executeUpdate()
+        }
+        true
+    }
+
+    override suspend fun likesOf(target: String, asker: String, day: String): Pair<Int, Boolean> = read(0 to false) { db ->
+        val all = db.prepareStatement("SELECT COUNT(*) FROM likes WHERE target = ?").use {
+            it.setString(1, target); it.executeQuery().use { r -> if (r.next()) r.getInt(1) else 0 }
+        }
+        val today = asker.isNotEmpty() && db.prepareStatement("SELECT 1 FROM likes WHERE on_day = ? AND liker = ? AND target = ?").use {
+            it.setString(1, day); it.setString(2, asker); it.setString(3, target)
+            it.executeQuery().use { r -> r.next() }
+        }
+        all to today
+    }
+
+    override suspend fun giveDinars(from: String, to: String, dinars: Int, day: String, perDay: Int): String? = queued("dinars") { db ->
+        if (from == to || dinars <= 0) return@queued "dinars"
+        val given = db.prepareStatement("SELECT COALESCE(SUM(dinars), 0) FROM gifts WHERE on_day = ? AND giver = ?").use {
+            it.setString(1, day); it.setString(2, from); it.executeQuery().use { r -> if (r.next()) r.getLong(1) else 0L }
+        }
+        if (given + dinars > perDay) return@queued "limit"
+        val (have, opened) = walletIn(db, from)
+        if (have < dinars) return@queued "dinars"
+        db.autoCommit = false
+        try {
+            keepWallet(db, from, have - dinars to opened)
+            val (theirs, theirOpened) = walletIn(db, to)
+            keepWallet(db, to, (theirs.toLong() + dinars).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() to theirOpened)
+            db.prepareStatement("INSERT INTO gifts (on_day, giver, target, dinars, at_ms) VALUES (?, ?, ?, ?, ?)").use {
+                it.setString(1, day); it.setString(2, from.take(64)); it.setString(3, to.take(64)); it.setInt(4, dinars); it.setLong(5, clock())
+                it.executeUpdate()
+            }
+            db.commit()
+            null
+        } catch (e: Exception) {
+            db.rollback()
+            throw e
+        } finally {
+            db.autoCommit = true
+        }
+    }
+
+    override suspend fun giftsTo(target: String): Int = read(0) { db ->
+        db.prepareStatement("SELECT COALESCE(SUM(dinars), 0) FROM gifts WHERE target = ?").use {
+            it.setString(1, target); it.executeQuery().use { r -> if (r.next()) r.getLong(1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() else 0 }
+        }
+    }
+
+    override suspend fun trainingWins(playerId: String): Map<String, Int> = read(emptyMap()) { db ->
+        db.prepareStatement("SELECT COALESCE(difficulty, ''), COUNT(*) FROM solo_runs WHERE player_id = ? AND result = 'won' GROUP BY difficulty").use {
+            it.setString(1, playerId)
+            it.executeQuery().use { r ->
+                buildMap { while (r.next()) put(r.getString(1).uppercase(), r.getInt(2)) }
+            }
+        }
+    }
+
+    override fun track(name: String, dim: String, playerId: String, amount: Long) = write("tally") { db ->
+        val day = com.teera.room.GameClock.day(clock())
+        val key = listOf(day, name.take(24), dim.take(40), playerId.take(64))
+        val updated = db.prepareStatement("UPDATE tallies SET times = times + ? WHERE on_day = ? AND what = ? AND dim = ? AND player_id = ?").use {
+            it.setLong(1, amount); key.forEachIndexed { i, v -> it.setString(i + 2, v) }
+            it.executeUpdate()
+        }
+        if (updated == 0) {
+            db.prepareStatement("INSERT INTO tallies (on_day, what, dim, player_id, times) VALUES (?, ?, ?, ?, ?)").use {
+                key.forEachIndexed { i, v -> it.setString(i + 1, v) }; it.setLong(5, amount)
+                it.executeUpdate()
+            }
+        }
+    }
+
+    override suspend fun tallies(days: Int): List<com.teera.room.Tally> = read(emptyList()) { db ->
+        val from = com.teera.room.GameClock.day(clock() - days.coerceIn(1, 400) * 24L * 3600_000L)
+        db.prepareStatement(
+            "SELECT on_day, what, dim, COUNT(*), SUM(times) FROM tallies WHERE on_day > ? GROUP BY on_day, what, dim ORDER BY on_day",
+        ).use {
+            it.setString(1, from)
+            it.executeQuery().use { r ->
+                buildList { while (r.next()) add(com.teera.room.Tally(r.getString(1), r.getString(2), r.getString(3), r.getInt(4), r.getLong(5))) }
+            }
         }
     }
 
@@ -1698,6 +1822,34 @@ class SqlRecords(
                         inviter VARCHAR(64) NOT NULL,
                         at_ms BIGINT NOT NULL,
                         rewarded BOOLEAN NOT NULL)""",
+                )
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS likes (
+                        on_day VARCHAR(10) NOT NULL,
+                        liker VARCHAR(64) NOT NULL,
+                        target VARCHAR(64) NOT NULL,
+                        at_ms BIGINT NOT NULL,
+                        PRIMARY KEY (on_day, liker, target))""",
+                )
+                sql.execute("CREATE INDEX IF NOT EXISTS likes_target ON likes (target)")
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS gifts (
+                        on_day VARCHAR(10) NOT NULL,
+                        giver VARCHAR(64) NOT NULL,
+                        target VARCHAR(64) NOT NULL,
+                        dinars INT NOT NULL,
+                        at_ms BIGINT NOT NULL)""",
+                )
+                sql.execute("CREATE INDEX IF NOT EXISTS gifts_giver ON gifts (giver, on_day)")
+                sql.execute("CREATE INDEX IF NOT EXISTS gifts_target ON gifts (target)")
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS tallies (
+                        on_day VARCHAR(10) NOT NULL,
+                        what VARCHAR(24) NOT NULL,
+                        dim VARCHAR(40) NOT NULL,
+                        player_id VARCHAR(64) NOT NULL,
+                        times BIGINT NOT NULL,
+                        PRIMARY KEY (on_day, what, dim, player_id))""",
                 )
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS blobs (

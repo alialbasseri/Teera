@@ -52,4 +52,18 @@ class RoomControlTest {
         assertTrue(chair.isBot && chair.connected)
         if (room.game!!.actingSeat == seat) assertTrue(room.awaitingBot())
     }
+
+    @Test
+    fun `the host can let somebody they sent out back in, even into a locked room`() {
+        val room = lobby()
+        room.setLocked("a", true)
+        room.kick("a", "b")
+        assertEquals(listOf(SentOut("b", "Sara")), room.info().sentOut)
+        assertEquals(Room.Output.NOTHING, room.letBack("b", "b"), "only the host lets people back")
+        assertEquals(ErrorCode.KICKED, room.refusal("b"))
+        assertTrue(room.letBack("a", "b").roomChanged)
+        assertNull(room.refusal("b"), "let back, they may come in though the room is locked")
+        assertTrue(room.info().sentOut.isEmpty())
+        assertEquals(Room.Output.NOTHING, room.letBack("a", "b"), "nothing to take back twice")
+    }
 }

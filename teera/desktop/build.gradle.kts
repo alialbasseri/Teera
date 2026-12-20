@@ -29,6 +29,7 @@ val shared = rootProject.file("app/src/main/kotlin")
 val phoneOnly = listOf(
     "com/teera/app/PlayServices.kt",
     "com/teera/app/MainActivity.kt",
+    "com/teera/app/PhoneExtras.kt",
     "com/teera/app/Platform.kt",
     "com/teera/app/Push.kt",
     "com/teera/app/SocialSignIn.kt",
@@ -85,7 +86,7 @@ tasks.test {
 }
 
 /** The Windows build number the server books this app under (see Hello.platform). */
-val windowsBuild = 6
+val windowsBuild = 7
 val windowsVersion = "3.0.1"
 
 val writeAppInfo by tasks.registering {

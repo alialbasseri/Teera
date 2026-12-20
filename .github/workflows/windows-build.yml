@@ -44,7 +44,27 @@ jobs:
         run: ./gradlew.bat :core:test :desktop:test --no-daemon --console=plain
 
       - name: Build the installers
-        run: ./gradlew.bat :desktop:packageMsi :desktop:packageExe --no-daemon --console=plain
+        run: ./gradlew.bat :desktop:packageMsi :desktop:createDistributable --no-daemon --console=plain
+
+      # The setup in Teera's look (point 21): the app the desktop module packed, wrapped by
+      # Inno Setup with the café pictures and the dominoes' animation (desktop/installer).
+      - name: Build the Teera setup
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi | Select-Object -First 1
+          $version = $msi.BaseName -replace '^Teera-', ''
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          $app = (Resolve-Path desktop/build/compose/binaries/main/app/Teera).Path
+          $out = Join-Path (Get-Location) 'desktop/build/compose/binaries/main/setup'
+          Push-Location desktop/installer
+          # The setup's pictures are drawn here (make_art.py); the Arabic words come ready in text/.
+          python -m pip install --quiet pillow
+          python make_art.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $iscc "/DAppVersion=$version" "/DAppSource=$app" "/DOutDir=$out" teera.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
 
       - name: Find the version
         id: version
@@ -60,7 +80,7 @@ jobs:
           name: Teera-Windows
           path: |
             teera/desktop/build/compose/binaries/main/msi/*.msi
-            teera/desktop/build/compose/binaries/main/exe/*.exe
+            teera/desktop/build/compose/binaries/main/setup/*.exe
           if-no-files-found: error
 
       # Each version has its release, windows-v<version>; the game page's /windows finds the
@@ -74,7 +94,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           msi=$(ls desktop/build/compose/binaries/main/msi/*.msi | head -1)
-          exe=$(ls desktop/build/compose/binaries/main/exe/*.exe | head -1)
+          exe=$(ls desktop/build/compose/binaries/main/setup/*-Setup.exe | head -1)
           tag="windows-v$VERSION"
           # GitHub now and then refuses the token for a moment: try a few times.
           for attempt in 1 2 3 4 5; do

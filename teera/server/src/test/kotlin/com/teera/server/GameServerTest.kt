@@ -388,8 +388,8 @@ class RoomLinkTest {
             while (true) {
                 val frame = current.incoming.receive() as? Frame.Text ?: continue
                 val message = Protocol.decodeServer(frame.readText())
-                // The switches and the wallet come to every app; what matters is what comes next.
-                if (message !is ServerMessage.Pong && message !is ServerMessage.Config && message !is ServerMessage.Wallet) return@withTimeout message
+                // The switches, the wallet and the missions come to every app; what matters is what comes next.
+                if (message !is ServerMessage.Pong && message !is ServerMessage.Config && message !is ServerMessage.Wallet && message !is ServerMessage.Progress) return@withTimeout message
             }
             @Suppress("UNREACHABLE_CODE") error("unreachable")
         }
@@ -495,7 +495,8 @@ class RoomLinkTest {
                 told += playerId to title
             }
         }
-        application { gameServer(pusher = pusher) }
+        // A short clock, so the bots hand Ali his turn quickly even on a busy machine.
+        application { gameServer(registry = RoomRegistry(turnSeconds = 2), pusher = pusher) }
         val ws = createClient { install(WebSockets) }
 
         // Sara's phone told the server where to reach it, then she closed the app.
@@ -522,7 +523,7 @@ class RoomLinkTest {
         ali.await<ServerMessage.RoomUpdate> { it.room.seats.count { s -> s.isBot } == 3 }
         ali.say(ClientMessage.StartMatch)
         ali.say(ClientMessage.Away(true))
-        withTimeout(15_000) { while (told.none { it == ("ali" to "دورك بطيرة!") }) kotlinx.coroutines.delay(50) }
+        withTimeout(30_000) { while (told.none { it == ("ali" to "دورك بطيرة!") }) kotlinx.coroutines.delay(50) }
     }
 
     @Test
@@ -726,6 +727,9 @@ class RoomLinkTest {
         ]"""
         assertEquals("https://x/windows-v1.1.0/Teera-1.1.0.msi", com.teera.room.WindowsDownload.newestMsi(releases))
         assertEquals(null, com.teera.room.WindowsDownload.newestMsi("[]"))
+        // From 3.0.1 the Teera setup comes first where the release has one.
+        val withSetup = releases.replace("Teera-1.1.0.exe", "Teera-1.1.0-Setup.exe")
+        assertEquals("https://x/windows-v1.1.0/Teera-1.1.0-Setup.exe", com.teera.room.WindowsDownload.newestMsi(withSetup))
         assertEquals("1.1.0", com.teera.room.WindowsDownload.versionIn("val windowsBuild = 2\nval windowsVersion = \"1.1.0\"\n"))
         assertEquals(
             "https://github.com/alialbasseri/Teera/releases/download/windows-v1.1.0/Teera-1.1.0.msi",
