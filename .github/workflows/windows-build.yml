@@ -19,8 +19,26 @@ permissions:
   contents: write
 
 jobs:
+  setup-art:
+    name: Draw the setup's pictures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw them (Pillow on Linux shapes the Arabic)
+        working-directory: teera/desktop/installer
+        run: |
+          sudo apt-get install -y -qq libfribidi0 > /dev/null
+          python3 -m pip install --quiet pillow
+          python3 make_art.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Teera-setup-art
+          path: teera/desktop/installer/art/*.bmp
+          if-no-files-found: error
+
   build-windows:
     name: Build Teera for Windows
+    needs: setup-art
     runs-on: windows-latest
     defaults:
       run:
@@ -47,7 +65,12 @@ jobs:
         run: ./gradlew.bat :desktop:packageMsi :desktop:createDistributable --no-daemon --console=plain
 
       # The setup in Teera's look (point 21): the app the desktop module packed, wrapped by
-      # Inno Setup with the café pictures and the dominoes' animation (desktop/installer).
+      # Inno Setup as one window of Teera's own, walnut and felt (desktop/installer).
+      - uses: actions/download-artifact@v4
+        with:
+          name: Teera-setup-art
+          path: teera/desktop/installer/art
+
       - name: Build the Teera setup
         shell: pwsh
         run: |
@@ -58,10 +81,7 @@ jobs:
           $app = (Resolve-Path desktop/build/compose/binaries/main/app/Teera).Path
           $out = Join-Path (Get-Location) 'desktop/build/compose/binaries/main/setup'
           Push-Location desktop/installer
-          # The setup's pictures are drawn here (make_art.py); the Arabic words come ready in text/.
-          python -m pip install --quiet pillow
-          python make_art.py
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The setup's pictures (art\) were drawn on Ubuntu by the setup-art job.
           & $iscc "/DAppVersion=$version" "/DAppSource=$app" "/DOutDir=$out" teera.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location

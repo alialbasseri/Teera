@@ -1,186 +1,252 @@
-"""Draws the Windows setup's pictures in Teera's café look (point 21).
+"""Draws the Windows setup's one window in Teera's café look (point 21, second design).
 
-Run:  python3 make_art.py  (needs Pillow with raqm for the Arabic). Writes, beside itself:
-  wizard.bmp         the big picture on the welcome and finish pages (328x628, shown at 164x314)
-  small.bmp          the small mark at the top of the other pages (110x110)
-  frames/fNN.bmp     the welcome picture's animation: dominoes laid one by one, then a teera
-  strip/sNN.bmp      a short strip for the installing page, a tile sliding along the felt
+Run:  python3 make_art.py  (needs Pillow with raqm for the Arabic: the workflows draw on Ubuntu).
+Writes art/ beside itself, for every screen scale the setup picks from (100, 125, 150, 200 %):
+  welcome@S.bmp   the window on opening: the name, the felt with the bones, «نصّب طيرة»
+  install@S.bmp   the same window while the files go in, with an empty progress rail
+  fill@S.bmp      the rail full, laid over the empty one as far as the setup has got
+  done@S.bmp      the window when it has finished, with «العب هسه»
+  go@S.bmp        the install button alone (cut from welcome), so a click on it can be caught
+  play@S.bmp      the play button alone (cut from done)
+  later@S.bmp     the «بعدين» link alone (cut from done)
+Everything is drawn at its final size, so nothing is stretched on screen.
 """
 import math
 import os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
-# Arabic needs shaping: Pillow's raqm where it has it (Linux), else arabic_reshaper and
-# python-bidi (pip install arabic-reshaper python-bidi), as on the Windows build machine.
-RAQM = features.check("raqm")
-
-
-TEXT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "text")
-
-
-def rtl(img, xy, text, font, fill):
-    """Arabic words, centred on [xy]. Where Pillow cannot shape Arabic (Windows' Pillow has
-    no raqm), the words drawn on a machine that can, kept in text/, are laid in their place."""
-    import hashlib
-    key = hashlib.sha1(f"{text}|{os.path.basename(font.path)}|{font.size}|{fill}".encode()).hexdigest()[:12]
-    path = os.path.join(TEXT_DIR, key + ".png")
-    if RAQM:
-        box = ImageDraw.Draw(img).textbbox((0, 0), text, font=font, anchor="lt", direction="rtl")
-        layer = Image.new("RGBA", (box[2] - box[0] + 8, box[3] - box[1] + 8), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).text((4 - box[0], 4 - box[1]), text, font=font, fill=fill, anchor="lt", direction="rtl")
-        os.makedirs(TEXT_DIR, exist_ok=True)
-        if not os.path.exists(path):
-            layer.save(path)
-    else:
-        layer = Image.open(path)
-    img.paste(layer, (int(xy[0] - layer.width / 2), int(xy[1] - layer.height / 2)), layer)
-
+if not features.check("raqm"):
+    raise SystemExit("make_art.py needs Pillow with raqm to shape the Arabic (it has it on Linux)")
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = os.path.join(HERE, "..", "..", "app", "src", "main", "res", "font", "aref_ruqaa_bold.ttf")
-FONT2 = os.path.join(HERE, "..", "..", "app", "src", "main", "res", "font", "el_messiri_medium.ttf")
-W, H = 328, 628
-WALNUT_TOP, WALNUT, WALNUT_FOOT = (85, 55, 31), (58, 38, 22), (30, 19, 9)
-BRASS, BRASS_LIT, BRASS_DEEP = (217, 177, 102), (240, 215, 154), (166, 124, 46)
-IVORY, IVORY_EDGE, PIP = (248, 241, 226), (216, 205, 182), (47, 42, 36)
-FELT = (23, 92, 62)
+OUT = os.path.join(HERE, "art")
+FONTS = os.path.join(HERE, "..", "..", "app", "src", "main", "res", "font")
+RUQAA = os.path.join(FONTS, "aref_ruqaa_bold.ttf")
+MESSIRI = os.path.join(FONTS, "el_messiri_medium.ttf")
+MESSIRI_BOLD = os.path.join(FONTS, "el_messiri_bold.ttf")
+
+# The window, in points at 100 %; the setup's Pascal uses the same numbers (teera.iss).
+W, H = 640, 400
+GO = (372, 270, 572, 320)        # the install button
+TRACK = (352, 300, 592, 312)     # the progress rail
+PLAY = (372, 268, 572, 318)      # the play button
+LATER = (432, 330, 512, 356)     # «بعدين»
+SCALES = [100, 125, 150, 200]
+
+WALNUT_LIT, WALNUT, WALNUT_DEEP = (92, 60, 34), (52, 33, 18), (24, 15, 8)
+BRASS, BRASS_LIT, BRASS_DEEP = (214, 172, 96), (244, 218, 158), (150, 108, 40)
+IVORY, IVORY_EDGE, PIP = (250, 244, 230), (214, 202, 178), (44, 38, 32)
+FELT_LIT, FELT, FELT_DEEP = (36, 122, 84), (22, 90, 60), (12, 56, 37)
+MUTED = (176, 152, 118)
 
 
-def gradient(w, h, stops):
-    img = Image.new("RGB", (w, h))
-    d = ImageDraw.Draw(img)
+def text_layer(text, font, fill):
+    """Arabic words as a picture, shaped by Pillow's raqm (Linux; the workflows draw on Ubuntu)."""
+    box = ImageDraw.Draw(Image.new("RGBA", (1, 1))).textbbox((0, 0), text, font=font, anchor="ls", direction="rtl")
+    layer = Image.new("RGBA", (box[2] - box[0] + 16, box[3] - box[1] + 16), (0, 0, 0, 0))
+    ImageDraw.Draw(layer).text((8 - box[0], 8 - box[1]), text, font=font, fill=fill, anchor="ls", direction="rtl")
+    return layer
+
+
+def words(img, center, text, font, fill, shadow=True):
+    layer = text_layer(text, font, fill)
+    x, y = int(center[0] - layer.width / 2), int(center[1] - layer.height / 2)
+    if shadow:
+        sh = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        sh.putalpha(layer.getchannel("A").point(lambda a: a * 0.55))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(1, font.size // 18))), (x, y + max(1, font.size // 24)))
+    img.alpha_composite(layer, (x, y))
+
+
+def radial(w, h, center, radius, inner, outer):
+    img = Image.new("RGB", (w, h), outer)
+    px = img.load()
+    cx, cy = center
     for y in range(h):
-        t = y / max(1, h - 1)
-        seg = min(int(t * (len(stops) - 1)), len(stops) - 2)
-        lt = t * (len(stops) - 1) - seg
-        a, b = stops[seg], stops[seg + 1]
-        d.line([(0, y), (w, y)], fill=tuple(int(a[i] + (b[i] - a[i]) * lt) for i in range(3)))
+        for x in range(w):
+            t = min(1.0, math.hypot(x - cx, (y - cy) * 1.15) / radius)
+            t = t * t * (3 - 2 * t)
+            px[x, y] = tuple(int(inner[i] + (outer[i] - inner[i]) * t) for i in range(3))
     return img
 
 
-def grain(img):
-    """A little wood grain, so the walnut is not flat."""
-    d = ImageDraw.Draw(img, "RGBA")
-    for i in range(0, img.width, 7):
-        wave = [(i + 3 * math.sin(y / 37 + i), y) for y in range(0, img.height, 6)]
-        d.line(wave, fill=(0, 0, 0, 22), width=1)
-    return img
+def wood(img, s):
+    """Fine walnut grain: long soft waves, barely there."""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    step = max(3, int(5 * s))
+    for i, y0 in enumerate(range(-step, img.height + step, step)):
+        amp = (2 + (i * 7) % 5) * s
+        pts = [(x, y0 + amp * math.sin(x / (90 * s) + i * 1.7)) for x in range(0, img.width + 8, 8)]
+        d.line(pts, fill=(0, 0, 0, 18 if i % 3 else 30), width=max(1, int(s)))
+    return Image.alpha_composite(img.convert("RGBA"), layer.filter(ImageFilter.GaussianBlur(0.6 * s)))
 
 
 PIPS = {
-    0: [], 1: [(0.5, 0.5)], 2: [(0.25, 0.25), (0.75, 0.75)], 3: [(0.25, 0.25), (0.5, 0.5), (0.75, 0.75)],
-    4: [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)],
-    5: [(0.25, 0.25), (0.75, 0.25), (0.5, 0.5), (0.25, 0.75), (0.75, 0.75)],
-    6: [(0.25, 0.2), (0.75, 0.2), (0.25, 0.5), (0.75, 0.5), (0.25, 0.8), (0.75, 0.8)],
+    0: [], 1: [(0.5, 0.5)], 2: [(0.27, 0.27), (0.73, 0.73)], 3: [(0.27, 0.27), (0.5, 0.5), (0.73, 0.73)],
+    4: [(0.27, 0.27), (0.73, 0.27), (0.27, 0.73), (0.73, 0.73)],
+    5: [(0.27, 0.27), (0.73, 0.27), (0.5, 0.5), (0.27, 0.73), (0.73, 0.73)],
+    6: [(0.27, 0.22), (0.73, 0.22), (0.27, 0.5), (0.73, 0.5), (0.27, 0.78), (0.73, 0.78)],
 }
 
 
-def tile(a, b, scale=1.0, vertical=True):
-    """One bone: ivory with a brass rivet, [a] over [b]."""
-    tw, th = int(46 * scale), int(92 * scale)
-    if not vertical:
-        tw, th = th, tw
-    pad = 8
+def bone(a, b, s, angle=0.0):
+    """One ivory bone, [a] over [b], [s] times its 100 % size, turned by [angle] degrees."""
+    tw, th = int(52 * s), int(104 * s)
+    pad = int(24 * s)
     img = Image.new("RGBA", (tw + pad * 2, th + pad * 2), (0, 0, 0, 0))
-    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([pad + 3, pad + 5, pad + tw + 3, pad + th + 5], radius=int(8 * scale), fill=(0, 0, 0, 120))
-    img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(4)))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([pad, pad, pad + tw, pad + th], radius=int(8 * scale), fill=IVORY, outline=IVORY_EDGE, width=2)
-    if vertical:
-        d.line([(pad + 6, pad + th / 2), (pad + tw - 6, pad + th / 2)], fill=IVORY_EDGE, width=2)
-        halves = [(pad, pad, tw, th / 2, a), (pad, pad + th / 2, tw, th / 2, b)]
-    else:
-        d.line([(pad + tw / 2, pad + 6), (pad + tw / 2, pad + th - 6)], fill=IVORY_EDGE, width=2)
-        halves = [(pad, pad, tw / 2, th, a), (pad + tw / 2, pad, tw / 2, th, b)]
-    r = max(2, int(4 * scale))
-    for x0, y0, hw, hh, n in halves:
-        for px, py in PIPS[n]:
-            cx, cy = x0 + px * hw, y0 + py * hh
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([pad + 3 * s, pad + 7 * s, pad + tw + 3 * s, pad + th + 7 * s], radius=int(9 * s), fill=(0, 0, 0, 150))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(7 * s)))
+    body = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(body)
+    d.rounded_rectangle([pad, pad, pad + tw, pad + th], radius=int(9 * s), fill=IVORY, outline=IVORY_EDGE, width=max(1, int(1.5 * s)))
+    # A soft light from the top left on the ivory.
+    hi = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(hi).rounded_rectangle([pad + 3 * s, pad + 3 * s, pad + tw * 0.55, pad + th * 0.45], radius=int(8 * s), fill=(255, 255, 255, 60))
+    body = Image.alpha_composite(body, hi.filter(ImageFilter.GaussianBlur(6 * s)))
+    d = ImageDraw.Draw(body)
+    d.line([(pad + 7 * s, pad + th / 2), (pad + tw - 7 * s, pad + th / 2)], fill=IVORY_EDGE, width=max(1, int(2 * s)))
+    r = 4.6 * s
+    for y0, n in ((pad, a), (pad + th / 2, b)):
+        for px_, py_ in PIPS[n]:
+            cx, cy = pad + px_ * tw, y0 + py_ * th / 2
             d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=PIP)
-    cx, cy = (pad + tw / 2, pad + th / 2)
-    d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=BRASS)
-    return img
+    cx, cy = pad + tw / 2, pad + th / 2
+    d.ellipse([cx - 3.4 * s, cy - 3.4 * s, cx + 3.4 * s, cy + 3.4 * s], fill=BRASS, outline=BRASS_DEEP)
+    img = Image.alpha_composite(img, body)
+    return img.rotate(angle, resample=Image.BICUBIC, expand=True)
 
 
-def frame_base():
-    img = grain(gradient(W, H, [WALNUT_TOP, WALNUT, WALNUT_FOOT]))
+def soft(img, draw):
+    """Translucent strokes blended onto [img] (Pillow writes, not blends, on RGBA pictures)."""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw(ImageDraw.Draw(layer))
+    img.alpha_composite(layer)
+
+
+def pill(img, box, s, label, font, top, bottom, text_fill):
+    x0, y0, x1, y1 = [v * s for v in box]
+    rad = (y1 - y0) / 2
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([x0, y0 + 4 * s, x1, y1 + 4 * s], radius=rad, fill=(0, 0, 0, 140))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6 * s)))
+    grad = Image.new("RGBA", (int(x1 - x0), int(y1 - y0)))
+    gd = ImageDraw.Draw(grad)
+    for y in range(grad.height):
+        t = y / max(1, grad.height - 1)
+        gd.line([(0, y), (grad.width, y)], fill=tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,))
+    mask = Image.new("L", grad.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, grad.width - 1, grad.height - 1], radius=rad, fill=255)
+    img.paste(grad, (int(x0), int(y0)), mask)
+    gloss = Image.new("RGBA", grad.size, (0, 0, 0, 0))
+    gd = ImageDraw.Draw(gloss)
+    for y in range(int(grad.height * 0.5)):
+        gd.line([(0, y), (grad.width, y)], fill=(255, 255, 255, int(55 * (1 - y / (grad.height * 0.5)))))
+    glossed = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    glossed.paste(gloss, (int(x0), int(y0)), Image.composite(gloss.getchannel("A"), Image.new("L", gloss.size, 0), mask))
+    img.alpha_composite(glossed)
+    ImageDraw.Draw(img).rounded_rectangle([x0, y0, x1, y1], radius=rad, outline=BRASS_DEEP, width=max(1, int(s)))
+    words(img, ((x0 + x1) / 2, (y0 + y1) / 2 + 1 * s), label, font, text_fill, shadow=False)
+
+
+def base(s, tagline=True):
+    w, h = W * s, H * s
+    img = radial(int(w), int(h), (w * 0.34, h * 0.48), w * 0.75, WALNUT_LIT, WALNUT_DEEP)
+    img = wood(img, s)
     d = ImageDraw.Draw(img, "RGBA")
-    # The felt the tiles are laid on, inside a brass rail.
-    d.rounded_rectangle([22, 150, W - 22, H - 150], radius=26, fill=FELT, outline=BRASS, width=4)
-    d.rounded_rectangle([30, 158, W - 30, H - 158], radius=20, outline=(255, 255, 255, 25), width=2)
-    d.rounded_rectangle([6, 6, W - 6, H - 6], radius=18, outline=BRASS_DEEP, width=3)
-    title = ImageFont.truetype(FONT, 76)
-    sub = ImageFont.truetype(FONT2, 24)
-    rtl(img, (W / 2, 78), "طيرة", title, BRASS_LIT)
-    rtl(img, (W / 2, 128), "دومينا عراقية", sub, BRASS)
-    rtl(img, (W / 2, H - 92), "العب ويا جماعتك", sub, (240, 215, 154, 230))
-    rtl(img, (W / 2, H - 56), "على الكمبيوتر", sub, (167, 146, 116))
+    # The felt table on the left, inside its brass rail, as at the game's table.
+    cx, cy, rx, ry = 172 * s, 200 * s, 138 * s, 150 * s
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([cx - rx - 30 * s, cy - ry - 30 * s, cx + rx + 30 * s, cy + ry + 30 * s], fill=(0, 0, 0, 120))
+    img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(26 * s)))
+    felt = radial(int(rx * 2), int(ry * 2), (rx * 0.85, ry * 0.7), rx * 1.25, FELT_LIT, FELT_DEEP).convert("RGBA")
+    mask = Image.new("L", felt.size, 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, felt.width - 1, felt.height - 1], fill=255)
+    img.paste(felt, (int(cx - rx), int(cy - ry)), mask)
+    ImageDraw.Draw(img).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=BRASS, width=max(2, int(4 * s)))
+
+    def ring(d):
+        d.ellipse([cx - rx + 7 * s, cy - ry + 7 * s, cx + rx - 7 * s, cy + ry - 7 * s], outline=(255, 255, 255, 30), width=max(1, int(1.5 * s)))
+        # A ring of tiny brass stars on the felt, as on the table's cloth.
+        for k in range(18):
+            a = k / 18 * math.tau
+            x, y = cx + (rx - 20 * s) * math.cos(a), cy + (ry - 20 * s) * math.sin(a)
+            d.ellipse([x - 1.3 * s, y - 1.3 * s, x + 1.3 * s, y + 1.3 * s], fill=(214, 172, 96, 110))
+    soft(img, ring)
+    # Three bones fanned on the felt, a teera's last play.
+    for (a, b, ang, dx, dy) in ((5, 3, 24, -58, 10), (6, 6, 0, 0, -6), (2, 6, -24, 58, 10)):
+        piece = bone(a, b, s, ang)
+        img.alpha_composite(piece, (int(cx + dx * s - piece.width / 2), int(cy + dy * s - piece.height / 2)))
+    # A thin brass line round the window's edge.
+    soft(img, lambda d: d.rectangle([0, 0, w - 1, h - 1], outline=(150, 108, 40, 160), width=max(1, int(s))))
+    # The name, on the right.
+    words(img, (472 * s, 104 * s), "طيرة", ImageFont.truetype(RUQAA, int(96 * s)), BRASS_LIT)
+    words(img, (472 * s, 170 * s), "دومينا عراقية", ImageFont.truetype(MESSIRI, int(25 * s)), BRASS)
+    soft(img, lambda d: d.line([(432 * s, 196 * s), (512 * s, 196 * s)], fill=(214, 172, 96, 110), width=max(1, int(s))))
+    if tagline:
+        words(img, (472 * s, 222 * s), "العب ويا جماعتك أو ويا البوتات", ImageFont.truetype(MESSIRI, int(15 * s)), MUTED, shadow=False)
     return img
 
 
-# The line of play: where each tile ends, in order, as on the felt.
-CHAIN = [
-    ((W / 2 - 23, 276), (6, 6), True),
-    ((W / 2 - 23, 182), (3, 6), True),
-    ((W / 2 - 23, 370), (6, 1), True),
-    ((W / 2 - 23 - 94, 182), (5, 3), False),
-    ((W / 2 + 25, 416), (1, 4), False),
-]
+def welcome(s):
+    img = base(s)
+    pill(img, GO, s, "نصّب طيرة", ImageFont.truetype(MESSIRI_BOLD, int(21 * s)), BRASS_LIT, BRASS_DEEP, WALNUT_DEEP)
+    words(img, (472 * s, 345 * s), "يتنصّب لحسابك بس، وما يحتاج صلاحيات", ImageFont.truetype(MESSIRI, int(12.5 * s)), MUTED, shadow=False)
+    return img
 
 
-def compose(progress):
-    """The picture with the first [progress] tiles laid (a fraction is a tile on its way)."""
-    img = frame_base().convert("RGBA")
-    if progress >= len(CHAIN):
-        # «طيرة!»: the brass glow of a finished teera, under the tiles.
-        glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        g = ImageDraw.Draw(glow)
-        k = min(1.0, progress - len(CHAIN))
-        g.ellipse([W / 2 - 115 * k, 322 - 150 * k, W / 2 + 115 * k, 322 + 150 * k], fill=(240, 215, 154, int(80 * k)))
-        img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(22)))
-    for i, ((x, y), (a, b), vertical) in enumerate(CHAIN):
-        t = progress - i
-        if t <= 0:
-            break
-        t = min(1.0, t)
-        ease = 1 - (1 - t) ** 3
-        sx, sy = x + (1 - ease) * (-60 if i % 2 else 60), y - (1 - ease) * 180
-        piece = tile(a, b, 1.0, vertical)
-        if t < 1:
-            piece = piece.rotate((1 - ease) * (25 if i % 2 else -25), resample=Image.BICUBIC, expand=True)
-        img.alpha_composite(piece, (int(sx - 8), int(sy - 8)))
-    return img.convert("RGB")
+def rail(img, s, full):
+    x0, y0, x1, y1 = [v * s for v in TRACK]
+    soft(img, lambda d: d.rounded_rectangle([x0 - 2 * s, y0 - 2 * s, x1 + 2 * s, y1 + 2 * s], radius=(y1 - y0) / 2 + 2 * s, fill=(0, 0, 0, 90)))
+    ImageDraw.Draw(img).rounded_rectangle([x0, y0, x1, y1], radius=(y1 - y0) / 2, fill=FELT_DEEP, outline=BRASS_DEEP, width=max(1, int(s)))
+    if full:
+        grad = Image.new("RGBA", (int(x1 - x0), int(y1 - y0)))
+        gd = ImageDraw.Draw(grad)
+        for x in range(grad.width):
+            t = x / max(1, grad.width - 1)
+            gd.line([(x, 0), (x, grad.height)], fill=tuple(int(BRASS_DEEP[i] + (BRASS_LIT[i] - BRASS_DEEP[i]) * t) for i in range(3)) + (255,))
+        mask = Image.new("L", grad.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, grad.width - 1, grad.height - 1], radius=grad.height / 2, fill=255)
+        img.paste(grad, (int(x0), int(y0)), mask)
+        soft(img, lambda d: d.line([(x0 + 4 * s, y0 + 3 * s), (x1 - 4 * s, y0 + 3 * s)], fill=(255, 255, 255, 80), width=max(1, int(s))))
 
 
-def strip(t):
-    """The installing page's strip: a tile sliding along a short felt, again and again."""
-    sw, sh = 480, 70
-    img = gradient(sw, sh, [WALNUT, WALNUT_FOOT])
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([6, 12, sw - 6, sh - 12], radius=14, fill=FELT, outline=BRASS, width=2)
-    rgba = img.convert("RGBA")
-    for k in range(3):
-        x = ((t + k / 3.0) % 1.0) * (sw + 80) - 80
-        rgba.alpha_composite(tile(k + 2, 6 - k, 0.42, False), (int(x), 12))
-    return rgba.convert("RGB")
+def installing(s, full):
+    img = base(s)
+    words(img, (472 * s, 272 * s), "دنرتّب الطاولة…", ImageFont.truetype(MESSIRI, int(19 * s)), IVORY)
+    rail(img, s, full)
+    return img
+
+
+def done(s):
+    img = base(s, tagline=False)
+    pill(img, PLAY, s, "العب هسه", ImageFont.truetype(MESSIRI_BOLD, int(21 * s)), BRASS_LIT, BRASS_DEEP, WALNUT_DEEP)
+    words(img, ((LATER[0] + LATER[2]) / 2 * s, (LATER[1] + LATER[3]) / 2 * s), "بعدين", ImageFont.truetype(MESSIRI, int(14 * s)), MUTED, shadow=False)
+    words(img, (472 * s, 230 * s), "طيرة جاهزة، وأيقونتها على سطح المكتب", ImageFont.truetype(MESSIRI, int(15 * s)), IVORY, shadow=False)
+    return img
+
+
+def crop(img, box, s):
+    return img.crop(tuple(int(round(v * s)) for v in box))
 
 
 def main():
-    os.makedirs(os.path.join(HERE, "frames"), exist_ok=True)
-    os.makedirs(os.path.join(HERE, "strip"), exist_ok=True)
-    steps = 24
-    for n in range(steps):
-        progress = n / (steps - 1) * (len(CHAIN) + 1)
-        compose(progress).save(os.path.join(HERE, "frames", f"f{n:02d}.bmp"))
-    compose(len(CHAIN) + 1).save(os.path.join(HERE, "wizard.bmp"))
-    for n in range(16):
-        strip(n / 16).save(os.path.join(HERE, "strip", f"s{n:02d}.bmp"))
-    small = Image.new("RGB", (110, 110), WALNUT)
-    d = ImageDraw.Draw(small)
-    d.rounded_rectangle([2, 2, 107, 107], radius=22, fill=WALNUT_TOP, outline=BRASS, width=3)
-    small.paste(tile(6, 6, 0.8).convert("RGB").resize((46, 88)), (32, 11))
-    small.save(os.path.join(HERE, "small.bmp"))
-    compose(len(CHAIN) + 1).resize((W // 2, H // 2), Image.LANCZOS).save(os.path.join(HERE, "preview.png"))
+    os.makedirs(OUT, exist_ok=True)
+    for pct in SCALES:
+        s = pct / 100
+        wel = welcome(s).convert("RGB")
+        wel.save(os.path.join(OUT, f"welcome@{pct}.bmp"))
+        crop(wel, GO, s).save(os.path.join(OUT, f"go@{pct}.bmp"))
+        installing(s, False).convert("RGB").save(os.path.join(OUT, f"install@{pct}.bmp"))
+        crop(installing(s, True).convert("RGB"), TRACK, s).save(os.path.join(OUT, f"fill@{pct}.bmp"))
+        dn = done(s).convert("RGB")
+        dn.save(os.path.join(OUT, f"done@{pct}.bmp"))
+        crop(dn, PLAY, s).save(os.path.join(OUT, f"play@{pct}.bmp"))
+        crop(dn, LATER, s).save(os.path.join(OUT, f"later@{pct}.bmp"))
+        if pct == 200:
+            for name, pic in (("preview-welcome", wel), ("preview-done", dn), ("preview-install", installing(s, False).convert("RGB"))):
+                pic.save(os.path.join(HERE, name + ".png"))
+    # The small icon the uninstaller and Windows' list of apps show stays the game's own icon.
 
 
 if __name__ == "__main__":

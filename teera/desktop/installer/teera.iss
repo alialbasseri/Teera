@@ -1,8 +1,10 @@
-﻿; The Windows setup in Teera's café look (point 21): walnut and brass pictures, dominoes laid
-; one by one on the welcome page, a tile sliding along the felt while it installs, and the words
-; in Iraqi Arabic. Built by the Windows workflow from the app the desktop module packs:
-;   iscc /DAppVersion=3.0.1 /DAppSource=<createDistributable's Teera folder> /DOutDir=<out> teera.iss
-; The pictures come from make_art.py beside this file.
+﻿; The Windows setup in Teera's café look (point 21, second design): one window of its own,
+; walnut and felt with the bones on the table, like the game; no wizard pages. «نصّب طيرة»
+; installs, a brass rail fills while the files go in, then «العب هسه». Built by the Windows
+; workflow from the app the desktop module packs:
+;   iscc /DAppVersion=3.0.0 /DAppSource=<createDistributable's Teera folder> /DOutDir=<out> teera.iss
+; The pictures come from make_art.py beside this file (art\), drawn at each screen scale so
+; nothing is stretched. /SHOTS=1 walks through the window by itself (the workflow's pictures).
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -28,7 +30,10 @@ VersionInfoDescription=Teera - Iraqi dominoes
 DefaultDirName={localappdata}\Teera
 DefaultGroupName=Teera
 DisableProgramGroupPage=yes
-DisableDirPage=auto
+DisableDirPage=yes
+DisableWelcomePage=no
+DisableReadyPage=yes
+DisableFinishedPage=no
 PrivilegesRequired=lowest
 OutputDir={#OutDir}
 OutputBaseFilename=Teera-{#AppVersion}-Setup
@@ -36,15 +41,12 @@ SetupIconFile=..\icon\teera.ico
 UninstallDisplayIcon={app}\Teera.exe
 UninstallDisplayName=طيرة
 WizardStyle=modern
-WizardSizePercent=110
-WizardImageFile=wizard.bmp
-WizardImageStretch=yes
-WizardSmallImageFile=small.bmp
+WizardResizable=no
 Compression=lzma2/max
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-CloseApplications=yes
+CloseApplications=force
 RestartApplications=no
 
 [Languages]
@@ -52,29 +54,32 @@ Name: "ar"; MessagesFile: "compiler:Default.isl,arabic.isl"
 
 [Files]
 Source: "{#AppSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "frames\*.bmp"; Flags: dontcopy
-Source: "strip\*.bmp"; Flags: dontcopy
+Source: "art\*.bmp"; Flags: dontcopy
 
 [Icons]
 Name: "{userprograms}\طيرة"; Filename: "{app}\Teera.exe"
-Name: "{userdesktop}\طيرة"; Filename: "{app}\Teera.exe"; Tasks: desktopicon
-
-[Tasks]
-Name: "desktopicon"; Description: "حط أيقونة على سطح المكتب"; GroupDescription: "إضافات:"
+Name: "{userdesktop}\طيرة"; Filename: "{app}\Teera.exe"
 
 [Run]
 Filename: "{app}\Teera.exe"; Description: "شغّل طيرة هسه"; Flags: nowait postinstall skipifsilent
 
 [Code]
 const
-  FRAMES = 24;
-  STRIPS = 16;
+  { The window and its parts in points at 100 %, as in make_art.py. }
+  ART_W = 640;  ART_H = 400;
+  GO_L = 372;  GO_T = 270;
+  TRACK_L = 352;  TRACK_T = 300;  TRACK_R = 592;  TRACK_B = 312;
+  PLAY_L = 372;  PLAY_T = 268;
+  LATER_L = 432;  LATER_T = 330;
+  BRASS = $60ACD6;  { Teera's brass, as Windows writes colours (blue, green, red) }
 
 var
-  Welcome: TBitmapImage;
-  Strip: TBitmapImage;
-  Frame, StripFrame: Integer;
-  TimerId: LongWord;
+  Pct: Integer;
+  Back, GoBtn, Fill, PlayBtn, LaterBtn: TBitmapImage;
+  Percent: TLabel;
+  FillFull: Integer;
+  NextLeft, BackLeft, CancelLeft: Integer;
+  ShotTimer, PlaceTimer: LongWord;
 
 function SetTimer(hWnd: LongWord; nIDEvent, uElapse: LongWord; lpTimerFunc: LongWord): LongWord;
   external 'SetTimer@user32.dll stdcall';
@@ -85,83 +90,197 @@ function KillTimer(hWnd: LongWord; uIDEvent: LongWord): BOOL;
 function MsiEnumRelatedProducts(lpUpgradeCode: String; dwReserved, iProductIndex: DWORD; lpProductBuf: String): UINT;
   external 'MsiEnumRelatedProductsW@msi.dll stdcall';
 
-function TwoDigits(N: Integer): String;
+function S(V: Integer): Integer;
 begin
-  Result := IntToStr(N);
-  if N < 10 then Result := '0' + Result;
+  Result := V * Pct div 100;
 end;
 
-procedure ShowFrame;
+{ The pictures were drawn for 100, 125, 150 and 200 %: the one nearest the screen's. }
+function PickScale: Integer;
 var
-  Name: String;
+  X: Integer;
 begin
-  Name := 'f' + TwoDigits(Frame) + '.bmp';
-  Welcome.Bitmap.LoadFromFile(ExpandConstant('{tmp}\') + Name);
+  X := ScaleX(100);
+  if X <= 112 then Result := 100
+  else if X <= 137 then Result := 125
+  else if X <= 175 then Result := 150
+  else Result := 200;
 end;
 
-procedure Tick(Wnd: HWND; Msg: UINT; IdEvent: UINT_PTR; Time: DWORD);
+function ArtPath(Name: String): String;
 begin
-  if (WizardForm.CurPageID = wpWelcome) or (WizardForm.CurPageID = wpFinished) then begin
-    { The dominoes are laid one by one, then the picture rests on the finished line. }
-    if Frame < FRAMES - 1 then begin
-      Frame := Frame + 1;
-      ShowFrame;
-    end;
+  Result := ExpandConstant('{tmp}\') + Name + '@' + IntToStr(Pct) + '.bmp';
+end;
+
+procedure Extract(Name: String);
+begin
+  ExtractTemporaryFile(Name + '@' + IntToStr(Pct) + '.bmp');
+end;
+
+function Picture(Name: String; L, T: Integer): TBitmapImage;
+begin
+  Result := TBitmapImage.Create(WizardForm);
+  Result.Parent := WizardForm;
+  Result.Stretch := False;
+  Result.Bitmap.LoadFromFile(ArtPath(Name));
+  Result.Left := S(L);
+  Result.Top := S(T);
+  Result.Width := Result.Bitmap.Width;
+  Result.Height := Result.Bitmap.Height;
+end;
+
+procedure PressNext;
+begin
+  WizardForm.NextButton.OnClick(WizardForm.NextButton);
+end;
+
+procedure GoClick(Sender: TObject);
+begin
+  PressNext;
+end;
+
+procedure PlayClick(Sender: TObject);
+begin
+  PressNext;
+end;
+
+procedure LaterClick(Sender: TObject);
+begin
+  if WizardForm.RunList.Items.Count > 0 then
+    WizardForm.RunList.Checked[0] := False;
+  PressNext;
+end;
+
+{ Inno's own pages and buttons stay working underneath; on Teera's screens they are out of sight. }
+procedure StockVisible(Show: Boolean);
+begin
+  WizardForm.OuterNotebook.Visible := Show;
+  WizardForm.Bevel.Visible := Show;
+  if Show then begin
+    WizardForm.NextButton.Left := NextLeft;
+    WizardForm.BackButton.Left := BackLeft;
+    WizardForm.CancelButton.Left := CancelLeft;
+  end else begin
+    WizardForm.NextButton.Left := -2000;
+    WizardForm.BackButton.Left := -2000;
+    WizardForm.CancelButton.Left := -2000;
   end;
-  if WizardForm.CurPageID = wpInstalling then begin
-    StripFrame := (StripFrame + 1) mod STRIPS;
-    Strip.Bitmap.LoadFromFile(ExpandConstant('{tmp}\s') + TwoDigits(StripFrame) + '.bmp');
-  end;
+end;
+
+{ Where Teera's parts sit. Set again once the window is on screen, because a right-to-left
+  setup mirrors its controls when it first shows, and the pictures must stay where drawn. }
+procedure PlaceAll;
+begin
+  Back.Left := 0;  Back.Top := 0;
+  GoBtn.Left := S(GO_L);  GoBtn.Top := S(GO_T);
+  Fill.Left := S(TRACK_L);  Fill.Top := S(TRACK_T);
+  PlayBtn.Left := S(PLAY_L);  PlayBtn.Top := S(PLAY_T);
+  LaterBtn.Left := S(LATER_L);  LaterBtn.Top := S(LATER_T);
+  Percent.Left := S(TRACK_L);  Percent.Top := S(TRACK_B + 8);
+end;
+
+procedure PlaceTick(Wnd: HWND; Msg: UINT; IdEvent: UINT_PTR; Time: DWORD);
+begin
+  KillTimer(0, PlaceTimer);
+  PlaceTimer := 0;
+  PlaceAll;
+end;
+
+procedure ShotTick(Wnd: HWND; Msg: UINT; IdEvent: UINT_PTR; Time: DWORD);
+begin
+  if WizardForm.CurPageID = wpWelcome then PressNext
+  else if WizardForm.CurPageID = wpFinished then LaterClick(nil);
 end;
 
 procedure InitializeWizard;
-var
-  I: Integer;
 begin
-  for I := 0 to FRAMES - 1 do ExtractTemporaryFile('f' + TwoDigits(I) + '.bmp');
-  for I := 0 to STRIPS - 1 do ExtractTemporaryFile('s' + TwoDigits(I) + '.bmp');
+  Pct := PickScale;
+  Extract('welcome');
+  Extract('install');
+  Extract('done');
+  Extract('go');
+  Extract('fill');
+  Extract('play');
+  Extract('later');
 
-  { The moving picture sits exactly over the welcome page's own. }
-  Welcome := TBitmapImage.Create(WizardForm);
-  Welcome.Parent := WizardForm.WizardBitmapImage.Parent;
-  Welcome.Left := WizardForm.WizardBitmapImage.Left;
-  Welcome.Top := WizardForm.WizardBitmapImage.Top;
-  Welcome.Width := WizardForm.WizardBitmapImage.Width;
-  Welcome.Height := WizardForm.WizardBitmapImage.Height;
-  Welcome.Stretch := True;
-  Frame := 0;
-  ShowFrame;
+  WizardForm.Caption := 'طيرة';
+  WizardForm.ClientWidth := S(ART_W);
+  WizardForm.ClientHeight := S(ART_H);
+  WizardForm.Position := poScreenCenter;
+  NextLeft := WizardForm.NextButton.Left;
+  BackLeft := WizardForm.BackButton.Left;
+  CancelLeft := WizardForm.CancelButton.Left;
 
-  { The felt strip under the progress bar while the files go in. }
-  Strip := TBitmapImage.Create(WizardForm);
-  Strip.Parent := WizardForm.InstallingPage;
-  Strip.Left := WizardForm.ProgressGauge.Left;
-  Strip.Top := WizardForm.ProgressGauge.Top + WizardForm.ProgressGauge.Height + ScaleY(18);
-  Strip.Width := WizardForm.ProgressGauge.Width;
-  Strip.Height := ScaleY(48);
-  Strip.Stretch := True;
-  Strip.Bitmap.LoadFromFile(ExpandConstant('{tmp}\s00.bmp'));
+  Back := Picture('welcome', 0, 0);
+  GoBtn := Picture('go', GO_L, GO_T);
+  GoBtn.Cursor := crHandPoint;
+  GoBtn.OnClick := @GoClick;
+  Fill := Picture('fill', TRACK_L, TRACK_T);
+  FillFull := Fill.Width;
+  Fill.Width := 0;
+  PlayBtn := Picture('play', PLAY_L, PLAY_T);
+  PlayBtn.Cursor := crHandPoint;
+  PlayBtn.OnClick := @PlayClick;
+  LaterBtn := Picture('later', LATER_L, LATER_T);
+  LaterBtn.Cursor := crHandPoint;
+  LaterBtn.OnClick := @LaterClick;
 
-  TimerId := SetTimer(0, 0, 110, CreateCallback(@Tick));
+  Percent := TLabel.Create(WizardForm);
+  Percent.Parent := WizardForm;
+  Percent.Transparent := True;
+  Percent.AutoSize := False;
+  Percent.Alignment := taCenter;
+  Percent.Left := S(TRACK_L);
+  Percent.Top := S(TRACK_B + 8);
+  Percent.Width := S(TRACK_R - TRACK_L);
+  Percent.Height := S(20);
+  Percent.Font.Name := 'Segoe UI';
+  Percent.Font.Size := 9;
+  Percent.Font.Color := BRASS;
+  Percent.Caption := '';
+
+  PlaceTimer := SetTimer(0, 0, 60, CreateCallback(@PlaceTick));
+  if ExpandConstant('{param:SHOTS|0}') = '1' then
+    ShotTimer := SetTimer(0, 0, 2500, CreateCallback(@ShotTick));
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
+var
+  Ours: Boolean;
 begin
+  Ours := (CurPageID = wpWelcome) or (CurPageID = wpInstalling) or (CurPageID = wpFinished);
+  StockVisible(not Ours);
+  Back.Visible := Ours;
+  GoBtn.Visible := CurPageID = wpWelcome;
+  Fill.Visible := CurPageID = wpInstalling;
+  Percent.Visible := CurPageID = wpInstalling;
+  PlayBtn.Visible := CurPageID = wpFinished;
+  LaterBtn.Visible := CurPageID = wpFinished;
+  PlaceAll;
+  if CurPageID = wpWelcome then Back.Bitmap.LoadFromFile(ArtPath('welcome'));
+  if CurPageID = wpInstalling then Back.Bitmap.LoadFromFile(ArtPath('install'));
   if CurPageID = wpFinished then begin
-    { The finish page lays the line again, on its own picture. }
-    Welcome.Parent := WizardForm.WizardBitmapImage2.Parent;
-    Welcome.Left := WizardForm.WizardBitmapImage2.Left;
-    Welcome.Top := WizardForm.WizardBitmapImage2.Top;
-    Welcome.Width := WizardForm.WizardBitmapImage2.Width;
-    Welcome.Height := WizardForm.WizardBitmapImage2.Height;
-    Frame := 0;
-    ShowFrame;
+    Back.Bitmap.LoadFromFile(ArtPath('done'));
+    { «العب هسه» opens the game; «بعدين» closes without it. }
+    if WizardForm.RunList.Items.Count > 0 then WizardForm.RunList.Checked[0] := True;
   end;
+end;
+
+procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
+var
+  Done: Extended;
+begin
+  if MaxProgress <= 0 then Exit;
+  Done := CurProgress / MaxProgress;
+  if Done > 1 then Done := 1;
+  Fill.Width := Round(FillFull * Done);
+  Percent.Caption := IntToStr(Round(Done * 100)) + '%';
 end;
 
 procedure DeinitializeSetup;
 begin
-  if TimerId <> 0 then KillTimer(0, TimerId);
+  if ShotTimer <> 0 then KillTimer(0, ShotTimer);
+  if PlaceTimer <> 0 then KillTimer(0, PlaceTimer);
 end;
 
 procedure RemoveOldMsi;
