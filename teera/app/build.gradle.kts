@@ -18,13 +18,14 @@ android {
         versionCode = 35
         versionName = "3.0"
 
-        // Ali's server on Render (see DEPLOY.md); -Pteera.server=... points a build elsewhere.
+        // The room server: teera-test for a build from any branch but the live one (the
+        // root build.gradle.kts says why); -Pteera.server=... points a build elsewhere.
         // AdMob's app id is read from the manifest, so it cannot come from the server: Google's
         // test app until -Pteera.admobApp=ca-app-pub-... (the real one) is given to a build.
         manifestPlaceholders["admobAppId"] = project.findProperty("teera.admobApp") ?: "ca-app-pub-3940256099942544~3347511713"
         buildConfigField(
             "String", "SERVER_URL",
-            "\"${project.findProperty("teera.server") ?: "wss://teera.techvisi0n.com/ws"}\"",
+            "\"${rootProject.extra["teeraAppServer"]}\"",
         )
     }
 
@@ -56,6 +57,11 @@ android {
 
     buildTypes {
         release {
+            // What goes to the stores plays on the live server, whichever branch built it.
+            buildConfigField(
+                "String", "SERVER_URL",
+                "\"${project.findProperty("teera.server") ?: rootProject.extra["teeraLiveServer"]}\"",
+            )
             signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true

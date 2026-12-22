@@ -167,7 +167,7 @@ fun Application.gameServer(
             for (holder in registry.all()) {
                 if (!holder.lock.tryLock()) continue
                 try {
-                    var output = holder.room.expireTurnIfDue() + holder.room.expireAlertIfDue()
+                    var output = holder.room.expireTurnIfDue() + holder.room.expireAlertIfDue() + holder.room.noteBotCovers()
                     // A bot thinks from the moment its turn comes, as on the phone, however
                     // quickly the person before it played.
                     if (holder.room.awaitingBot()) {
@@ -429,7 +429,14 @@ fun Application.gameServer(
                         Protocol.decodeClient(text)
                     } catch (e: Exception) {
                         log.debug("bad frame: {}", e.message)
-                        fail(ErrorCode.BAD_MESSAGE, "Could not read that message")
+                        // A message from an app newer than this server reads as JSON with a
+                        // type: say so, rather than that it was garbled, so the app need not
+                        // show anybody an error for a feature the server is about to get.
+                        val newer = runCatching {
+                            (Protocol.json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject)?.containsKey("t") == true
+                        }.getOrDefault(false)
+                        if (newer) fail(ErrorCode.UNSUPPORTED, "This server does not know that message yet")
+                        else fail(ErrorCode.BAD_MESSAGE, "Could not read that message")
                         return@consumeEach
                     }
 

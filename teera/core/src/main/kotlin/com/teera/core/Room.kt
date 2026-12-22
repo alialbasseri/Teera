@@ -220,10 +220,12 @@ class Room(
         members.remove(target)
         showingHands -= target
         away -= target
+        covered -= target
+        val note = if (isStarted && !isOver()) toTheOthers(target, "$name طلع من الطاولة، يكمل بوت بكرسيه") else Output.NOTHING
         if (isStarted) bots[member.seat] = Difficulty.NORMAL
         sentOut += target
         invited -= target
-        return Output(direct = told, roomChanged = true, viewChanged = isStarted)
+        return Output(direct = told, roomChanged = true, viewChanged = isStarted) + note
     }
 
     // -- calling people back ------------------------------------------------------
@@ -355,7 +357,7 @@ class Room(
                 seat, member.playerId, member.name, isBot = false, connected = member.connected, avatar = member.avatar,
                 micOn = member.connected && member.playerId in micsOn, cups = cupsOf(member.playerId), frame = framesOf(member.playerId),
             )
-            bots.containsKey(seat) -> Seat(seat, "bot-$seat", "Bot ${seat + 1}", isBot = true)
+            bots.containsKey(seat) -> Seat(seat, "bot-$seat", BOT_NAME, isBot = true)
             else -> Seat(seat, "", "", isBot = false, connected = false)
         }
     }
@@ -401,7 +403,10 @@ class Room(
     fun standIn(playerId: String, seat: Int?): Output {
         if (!watchers.containsKey(playerId) || !isStarted) return Output.NOTHING
         if (seat == null) {
-            return if (standIns.values.remove(playerId)) Output(roomChanged = true, viewChanged = true) else Output.NOTHING
+            if (!standIns.values.remove(playerId)) return Output.NOTHING
+            val note = if (isOver()) Output.NOTHING
+                else toTheOthers(playerId, "${nameOf(watchers[playerId]?.name)} قام من الكرسي، يلعب بوت بمكانه")
+            return Output(roomChanged = true, viewChanged = true) + note
         }
         if (seat !in 0 until Pack.PLAYERS || standIns.containsKey(seat) || standIns.containsValue(playerId)) {
             return Output.NOTHING
@@ -463,7 +468,9 @@ class Room(
             existing.avatar = avatar
             // Back in their own chair: whoever stood in goes back to watching.
             standIns.remove(existing.seat)
-            return Output(roomChanged = true, viewChanged = isStarted)
+            // The table was told a bot had their chair: now it hears they are back.
+            val back = if (covered.remove(playerId) && isStarted) toTheOthers(playerId, "${nameOf(name)} رجع لكرسيه") else Output.NOTHING
+            return Output(roomChanged = true, viewChanged = isStarted) + back
         }
         watchers[playerId]?.let { existing ->
             existing.name = name
@@ -511,9 +518,13 @@ class Room(
     }
 
     fun disconnect(playerId: String): Output {
-        if (watchers.remove(playerId) != null) {
-            standIns.values.remove(playerId)
-            return Output(roomChanged = true, viewChanged = isStarted)
+        watchers.remove(playerId)?.let { watcher ->
+            // Somebody playing a chair for a bot (a latecomer at a table the server filled) or for
+            // a dropped player: the bot has the chair again, and the table hears it.
+            val note = if (standIns.values.remove(playerId) && isStarted && !isOver()) {
+                toTheOthers(playerId, "${nameOf(watcher.name)} طلع من الطاولة، يلعب بوت بكرسيه")
+            } else Output.NOTHING
+            return Output(roomChanged = true, viewChanged = isStarted) + note
         }
         val member = members[playerId] ?: return Output.NOTHING
         member.connected = false
@@ -530,7 +541,7 @@ class Room(
         if (watchers.containsKey(playerId)) return disconnect(playerId)
         // Walking away mid-match keeps the chair, as a dropped line does: a bot covers it
         // and they can come back to it. Only before the deal does leaving free the seat.
-        if (isStarted && members.containsKey(playerId)) return disconnect(playerId)
+        if (isStarted && members.containsKey(playerId)) return disconnect(playerId) + botTookOver(playerId, "طلع من الطاولة")
         showingHands -= playerId
         members.remove(playerId) ?: return Output.NOTHING
         if (hostId == playerId) hostId = members.keys.firstOrNull() ?: hostId
@@ -605,6 +616,7 @@ class Room(
         if (state.phase != Phase.MATCH_OVER) return Output.NOTHING
         if (seatOf(playerId) == null && !watchers.containsKey(playerId)) return Output.NOTHING
         members.values.removeAll { !it.connected }
+        covered.retainAll(members.keys)
         // A table the server filled: whoever took a bot's (or a gone player's) chair keeps
         // it for the next match, as a player, rather than going back to watching.
         if (matchmade) {
@@ -648,6 +660,48 @@ class Room(
         val member = members.values.firstOrNull { it.seat == seat } ?: return true
         if (member.connected) return false
         return clock() - (member.goneSince ?: Long.MIN_VALUE / 2) >= RECONNECT_GRACE_MS
+    }
+
+    // -- a bot in somebody's chair ------------------------------------------------
+
+    /** Players whose chair a bot is keeping, and the table has been told so. */
+    private val covered = HashSet<String>()
+
+    private fun isOver(): Boolean = game?.let { it.phase == Phase.MATCH_OVER } ?: true
+
+    private fun nameOf(name: String?): String = name?.trim()?.ifBlank { null } ?: "لاعب"
+
+    /** A line for everybody at the table but [playerId]. */
+    private fun toTheOthers(playerId: String, text: String): Output {
+        val note = ServerMessage.TableNote(text)
+        return Output(direct = humanIds().filter { it != playerId }.map { it to note })
+    }
+
+    /**
+     * [playerId] has gone mid-match and a bot keeps their chair: the rest of the table hears
+     * it once («علي طلع من الطاولة، يلعب بوت بكرسيه لحد ما يرجع»), so nobody wonders why
+     * their partner suddenly plays like a machine.
+     */
+    private fun botTookOver(playerId: String, how: String): Output {
+        val member = members[playerId] ?: return Output.NOTHING
+        if (!isStarted || isOver() || standIns.containsKey(member.seat) || !covered.add(playerId)) return Output.NOTHING
+        return toTheOthers(playerId, "${nameOf(member.name)} $how، يلعب بوت بكرسيه لحد ما يرجع")
+    }
+
+    /**
+     * Somebody whose line dropped and who has stayed away past [RECONNECT_GRACE_MS]: from now
+     * on a bot plays for them, and the table is told. The server's ticker calls this.
+     */
+    fun noteBotCovers(): Output {
+        if (!isStarted || isOver()) return Output.NOTHING
+        val now = clock()
+        var output = Output.NOTHING
+        for (member in members.values.toList()) {
+            if (member.connected || member.playerId in covered) continue
+            if (now - (member.goneSince ?: continue) < RECONNECT_GRACE_MS) continue
+            output += botTookOver(member.playerId, "انقطع")
+        }
+        return output
     }
 
     /** Plays one bot move. Callers space these out so the table reads at human speed. */
@@ -834,7 +888,7 @@ class Room(
             val member = members[seat.playerId]
             // Sent out mid-match: a bot has that chair now, and says so.
             if (member == null && !seat.isBot && bots.containsKey(seat.seat)) {
-                return@map seat.copy(isBot = true, name = "Bot ${seat.seat + 1}", connected = true)
+                return@map seat.copy(isBot = true, name = BOT_NAME, connected = true)
             }
             seat.copy(
                 connected = seat.isBot || member?.connected == true,
@@ -984,6 +1038,13 @@ class Room(
 
         /** Watchers' seat numbers, for voice and chat, start after the four chairs. */
         const val WATCHER_SEAT_BASE = 4
+
+        /**
+         * What a bot's chair is called wherever the table names it («دور بوت», «بدال البوت»):
+         * Arabic, as the game is. It was "Bot 2" before December 2026, and the phones still
+         * treat a name starting "Bot " as a bot's for servers that say so.
+         */
+        const val BOT_NAME = "بوت"
 
         /** How long the table waits for somebody whose connection dropped before covering for them. */
         const val RECONNECT_GRACE_MS = 25_000L

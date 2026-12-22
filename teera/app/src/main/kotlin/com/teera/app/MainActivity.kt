@@ -30,7 +30,6 @@ import com.teera.app.ui.theme.Felt
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -574,7 +573,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
             }
 
             // Short notices drop in from the top, over the scores, never over the bones.
-            SnackbarHost(snackbars, Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
+            com.teera.app.ui.TeeraSnackbarHost(snackbars, Modifier.align(Alignment.TopCenter).padding(top = 6.dp))
 
             // The server is holding the seat; say so, so nobody thinks the game froze.
             if (state.link == Link.LOST && state.screen != Screen.Menu) {

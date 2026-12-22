@@ -1,0 +1,163 @@
+package com.teera.app
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.teera.app.ui.theme.TeeraTheme
+import com.teera.core.Difficulty
+import com.teera.core.Phase
+import com.teera.core.PlayerView
+import com.teera.core.Room
+import com.teera.core.Rules
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.test.Test
+
+/**
+ * The seats (a card with the picture set in its top edge), «خاوة» and the notice, in each of the
+ * table's views and on a phone, a small phone and a computer, only when asked:
+ * gradlew :desktop:test --tests '*SeatOptionsRender*' -Pteera.options=D:/Teera-build/i15-options
+ */
+@OptIn(ExperimentalTestApi::class)
+class SeatOptionsRender {
+    private val out = System.getProperty("teera.options")?.takeIf { it.isNotBlank() }?.let { File(it).apply { mkdirs() } }
+
+    /** A table [minBoard] bones in, seen from seat 0, with people round it. */
+    private fun table(minBoard: Int = 5): PlayerView {
+        val room = Room("LOOK", "me", Rules.DEFAULT, clock = { 0L })
+        room.join("me", "علي")
+        (1..3).forEach { room.setBot("me", it, true, Difficulty.NORMAL) }
+        room.start("me", seed = 11)
+        // Played on until this player's turn with [minBoard] bones down; failing that, the
+        // longest table seen on this player's own turn.
+        var best: PlayerView? = null
+        for (step in 0 until 400) {
+            val v = room.viewFor("me")!!
+            if (v.actingSeat == 0 && v.phase == Phase.IN_PLAY && v.board.size >= (best?.board?.size ?: 0)) best = v
+            if (v.board.size >= minBoard && v.actingSeat == 0) break
+            val game = room.game ?: break
+            if (game.phase != Phase.IN_PLAY) break
+            if (room.awaitingBot()) room.stepBot() else v.legalMoves.firstOrNull()?.let { room.move("me", it) }
+        }
+        val now = room.viewFor("me")!!
+        val v = if (now.actingSeat == 0 && now.phase == Phase.IN_PLAY) now else best ?: now
+        val people = listOf(
+            com.teera.core.Seat(0, "me", "علي", avatar = "p:1", micOn = true),
+            com.teera.core.Seat(1, "s", "سارة", avatar = "p:4"),
+            com.teera.core.Seat(2, "o", "عمر", avatar = "p:6", micOn = true),
+            com.teera.core.Seat(3, "n", "عبدالرحمن البغدادي", avatar = "p:2", connected = false),
+        )
+        return v.copy(seats = people)
+    }
+
+    private fun <T> onUi(block: () -> T): T {
+        var result: Result<T>? = null
+        javax.swing.SwingUtilities.invokeAndWait { result = runCatching(block) }
+        return result!!.getOrThrow()
+    }
+
+    private fun shot(view: PlayerView, w: Int, h: Int, file: File, scale: Float = 2f, notice: Boolean = true) {
+        // The word that comes when a player leaves, as the app shows it while the table is up.
+        com.teera.app.ui.NoticeSpot.message = if (notice) "عبدالرحمن طلع من الطاولة، يلعب بوت بكرسيه لحد ما يرجع" else null
+        val scene = onUi {
+            androidx.compose.ui.ImageComposeScene((w * scale).toInt(), (h * scale).toInt(), Density(scale)) {
+                TeeraTheme(dark = true) {
+                    Box(Modifier.fillMaxSize()) {
+                        com.teera.app.ui.TableScreen(
+                            view = view, onMove = {}, onNextGame = {}, onLeave = {},
+                            talk = com.teera.app.ui.Talk(micOn = true, talking = false, hearing = true),
+                            chat = emptyList(), onChat = {}, myId = "me",
+                            onReport = { _, _, _, _, _ -> },
+                            onRaiseAlert = {},
+                            avatarFor = { seat, size -> com.teera.app.ui.Avatar(view.seatInfo(seat)?.avatar.orEmpty(), view.seatInfo(seat)?.name.orEmpty(), size) },
+                        )
+                    }
+                }
+            }
+        }
+        // The scene only moves on when drawn: draw it for six seconds (the deal and the last bone landing), then keep the last.
+        val end = System.nanoTime() + 6_000_000_000L
+        while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
+        val image = onUi { scene.render(System.nanoTime()) }
+        file.writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
+        onUi { scene.close() }
+    }
+
+    @Test
+    fun options() {
+        val dir = out ?: return
+        val view = table()
+        val sizes = listOf("phone-390x844" to (390 to 844), "realme-360x800" to (360 to 800), "small-320x568" to (320 to 568), "windows-1366x768" to (1366 to 768))
+        for ((tag, look) in listOf("1-row" to com.teera.core.TableViews.ROW, "2-edges" to com.teera.core.TableViews.EDGES, "3-camera" to com.teera.core.TableViews.CAMERA)) {
+            com.teera.app.ui.TableViewNow.chosen = look
+            for ((name, size) in sizes) shot(view, size.first, size.second, File(dir, "view$tag-$name.png"), if (size.first > 1000) 1f else 2f)
+        }
+        com.teera.app.ui.TableViewNow.chosen = null
+    }
+
+    /**
+     * Every view on the eleven sizes of the review, early in a game and late in one (where the
+     * rows run to the felt's edge and turn), only when asked:
+     * gradlew :desktop:test --tests '*SeatOptionsRender.everyView*' -Pteera.options=<dir>
+     */
+    @Test
+    fun everyView() {
+        val dir = out ?: return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
+        )
+        val games = listOf("early" to table(5), "late" to table(16))
+        for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA)) {
+            com.teera.app.ui.TableViewNow.chosen = look
+            for ((when_, view) in games) for ((name, size) in sizes) {
+                val folder = File(dir, "$tag-$when_").apply { mkdirs() }
+                // Early in the game the table is quiet (tea and coffee in the corners); late, a
+                // player has left and the word about it shows.
+                shot(view, size.first, size.second, File(folder, "$name.png"), if (size.first > 1000) 1f else 2f, notice = when_ == "late")
+            }
+        }
+        com.teera.app.ui.TableViewNow.chosen = null
+    }
+
+    /**
+     * The same long game as a watcher sees it, in every view on every size:
+     * gradlew :desktop:test --tests '*SeatOptionsRender.watcherView*' -Pteera.options=<dir>
+     */
+    @Test
+    fun watcherView() {
+        val dir = out ?: return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
+        )
+        val played = table(16)
+        val watching = played.copy(
+            spectating = true, hand = emptyList(), legalMoves = emptyList(),
+            spectators = listOf(com.teera.core.Seat(4, "w1", "حسن", avatar = "p:7")),
+        )
+        for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA)) {
+            com.teera.app.ui.TableViewNow.chosen = look
+            for ((name, size) in sizes) {
+                val folder = File(dir, "$tag-watch").apply { mkdirs() }
+                shot(watching, size.first, size.second, File(folder, "$name.png"), if (size.first > 1000) 1f else 2f)
+            }
+        }
+        com.teera.app.ui.TableViewNow.chosen = null
+    }
+}

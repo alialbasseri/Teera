@@ -367,21 +367,35 @@ fun TableScreen(
             )
         }
         @Composable
-        fun InRow(offset: Int, modifier: Modifier = Modifier) {
+        fun InRow(offset: Int, stackedPill: Boolean, modifier: Modifier = Modifier) {
             val seat = seatAt(offset)
             SeatAtTable(
                 view, seat, Side.TOP, speaking = seat in speaking, modifier = modifier,
                 avatar = { size -> avatarFor(seat, size) },
-                faceSize = ROW_FACE, chip = true,
+                faceSize = if (stackedPill) ROW_FACE_NARROW else ROW_FACE,
+                chip = true, chipStacked = stackedPill,
             )
         }
-        Box(
+        // A word from the game shows in the turn line's place on this felt, not over the score or
+        // the bones (a watcher's own chair sits there, so a watcher has it at the top).
+        androidx.compose.runtime.DisposableEffect(view.spectating) {
+            NoticeSpot.onTable = !view.spectating
+            onDispose { NoticeSpot.onTable = false; NoticeSpot.message = null }
+        }
+        androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(start = 14.dp, end = 14.dp, bottom = 10.dp)
                 .then(if (com.teera.app.ui.theme.Looks.winter) Modifier.snowCap(thick = 10.dp, inset = 26.dp) else Modifier),
         ) {
+        // Each of the three in the row gets a third of the felt: on a phone that is too narrow
+        // for the picture beside the name, so there they stand one under the other.
+        val rowSlot = (maxWidth - (12.dp + FELT_LINE_CLEAR) * 2 - ROW_GAP * 2) / 3
+        val rowStacked = rowSlot < ROW_WIDE_SLOT
+        val topRoomAcross = maxWidth - (12.dp + FELT_LINE_CLEAR + EDGE_COLUMN + 4.dp) * 2
+        val noticeAcross = maxWidth - (12.dp + FELT_LINE_CLEAR) * 2
+        val roomForCups = maxHeight >= CUPS_MIN_FELT
         RailedPanel(look, radius = 30.dp, rail = 12.dp, modifier = Modifier.fillMaxSize()) {
             FeltBed(Modifier.fillMaxSize())
             BoardView(
@@ -389,7 +403,11 @@ fun TableScreen(
                 bare = true,
                 // Clear of the chairs on the felt: the line of play never runs under anyone.
                 modifier = Modifier.fillMaxSize().padding(
-                    top = if (inRow) ROW_ROOM else EDGE_TOP_ROOM,
+                    top = when {
+                        !inRow -> EDGE_TOP_ROOM
+                        rowStacked -> ROW_ROOM_STACKED
+                        else -> ROW_ROOM
+                    },
                     // A player's own edge holds the turn line (below), so the bones stop short of it.
                     bottom = if (view.spectating) EDGE_TOP_ROOM else 54.dp,
                     // A little air between the side players and the bones.
@@ -404,7 +422,7 @@ fun TableScreen(
                 focusEnds = camera,
                 liveArms = selected?.let { armsFor(view, it).toSet() } ?: emptySet(),
                 onArmTapped = tapArm,
-                arrival = arrivalOf(view),
+                arrival = arrivalOf(view, inRow),
                 // The last tile of a game won by going out is slammed down.
                 slam = (view.phase == com.teera.core.Phase.GAME_OVER || view.phase == com.teera.core.Phase.MATCH_OVER) &&
                     view.lastGame?.end == com.teera.core.GameEnd.X,
@@ -417,41 +435,75 @@ fun TableScreen(
                 Row(
                     // Inside the felt's dotted line, clear of the gold frame.
                     Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = FELT_LINE_CLEAR, end = FELT_LINE_CLEAR, top = FELT_LINE_CLEAR + 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(ROW_GAP),
                 ) {
-                    InRow(1, Modifier.weight(1f))
-                    InRow(2, Modifier.weight(1f))
-                    InRow(3, Modifier.weight(1f))
+                    // Each card in the middle of its third: on a phone it fills the third, on a
+                    // wide screen it stops at the card's own width.
+                    for (offset in 1..3) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                            InRow(offset, rowStacked)
+                        }
+                    }
                 }
             } else {
-                Seated(2, Side.TOP, Modifier.align(Alignment.TopCenter).padding(top = 10.dp))
-                // Inside the felt's dotted line, both at one height whatever their names and bones.
-                Box(Modifier.align(Alignment.CenterStart).padding(start = FELT_LINE_CLEAR).height(SIDE_SEAT_HEIGHT)) {
-                    Seated(1, Side.RIGHT, Modifier.align(Alignment.TopCenter))
+                // The partner's card stays between the two side columns, so on a small phone it
+                // never reaches over them.
+                Seated(2, Side.TOP, Modifier.align(Alignment.TopCenter).padding(top = 10.dp).widthIn(max = topRoomAcross))
+                // Inside the felt's dotted line, both at one height whatever their names and bones,
+                // in the felt's middle; the partner's card sits between them, so a short felt still
+                // has the whole column of bones.
+                Box(
+                    Modifier.align(Alignment.CenterStart).fillMaxHeight()
+                        .padding(start = FELT_LINE_CLEAR, top = FELT_LINE_CLEAR, bottom = FELT_LINE_CLEAR),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.heightIn(max = SIDE_SEAT_HEIGHT).height(SIDE_SEAT_HEIGHT)) {
+                        Seated(1, Side.RIGHT, Modifier.align(Alignment.TopCenter))
+                    }
                 }
-                Box(Modifier.align(Alignment.CenterEnd).padding(end = FELT_LINE_CLEAR).height(SIDE_SEAT_HEIGHT)) {
-                    Seated(3, Side.LEFT, Modifier.align(Alignment.TopCenter))
+                Box(
+                    Modifier.align(Alignment.CenterEnd).fillMaxHeight()
+                        .padding(end = FELT_LINE_CLEAR, top = FELT_LINE_CLEAR, bottom = FELT_LINE_CLEAR),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.heightIn(max = SIDE_SEAT_HEIGHT).height(SIDE_SEAT_HEIGHT)) {
+                        Seated(3, Side.LEFT, Modifier.align(Alignment.TopCenter))
+                    }
                 }
             }
             // A watcher sees the one they watch in their own chair, at the foot of the felt.
-            if (view.spectating) Seated(0, Side.TOP, Modifier.align(Alignment.BottomCenter).padding(bottom = FELT_LINE_CLEAR))
+            if (view.spectating) Seated(0, Side.TOP, Modifier.align(Alignment.BottomCenter).padding(bottom = FELT_LINE_CLEAR).widthIn(max = topRoomAcross))
             // Whose turn and what to do, at this player's own edge of the felt (it used to sit in
             // the tray's row, where the buttons squeezed it to an empty slot).
+            // A word from the game (a player left, a bot sits in) takes the turn line's place for
+            // its few seconds; the clock stays.
             if (!view.spectating) {
                 val line = tableStatus(view, selected, standingIn)
-                if (line.isNotBlank()) Row(
+                val notice = NoticeSpot.message
+                if (line.isNotBlank() || notice != null) Row(
                     Modifier.align(Alignment.BottomCenter).padding(bottom = FELT_LINE_CLEAR + 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (view.isYourMove && view.turnMillisLeft != null) {
+                    val clock = view.isYourMove && view.turnMillisLeft != null
+                    if (clock) {
                         OwnTurnClock(view)
                         Spacer(Modifier.width(6.dp))
                     }
-                    TurnPill(line, lit = view.isYourMove, modifier = Modifier.testTag("turn-pill"))
+                    if (notice != null) TableNotice(notice, Modifier.widthIn(max = noticeAcross - if (clock) 48.dp else 0.dp))
+                    else TurnPill(line, lit = view.isYourMove, modifier = Modifier.testTag("turn-pill"))
                 }
             }
 
-            GivenTile(view)
+            // A glass of tea and a cup of coffee in the two bottom corners of the felt, below the
+            // line of play, as the café table always had them. A word from the game takes the
+            // whole width for its few seconds, and the two stand back meanwhile. On a felt too short
+            // to keep them clear of the chairs they stay off the table. They come with the café's
+            // sounds: with those turned off, the table is bare.
+            val cups = sound.cafeOn && roomForCups && (view.spectating || NoticeSpot.message == null)
+            if (cups) TeaGlass(Modifier.align(Alignment.BottomEnd).padding(end = CUP_INSET, bottom = FELT_LINE_CLEAR + 4.dp).size(32.dp, 38.dp))
+            if (cups) CoffeeCup(Modifier.align(Alignment.BottomStart).padding(start = CUP_INSET, bottom = FELT_LINE_CLEAR + 6.dp).size(37.dp, 30.dp))
+
+            GivenTile(view, inRow)
 
             Celebration(view, visible = over && !showSummary, modifier = Modifier.fillMaxSize())
 
@@ -693,17 +745,57 @@ private const val CELEBRATION_MS = 1_900L
 
 /** How wide a side chair on the felt is, and how much of the felt's head the chair across takes. */
 /** The players at the edges of the felt (two of the three table views): their pictures and columns. */
-private val EDGE_FACE = 38.dp
-private val EDGE_COLUMN = 48.dp
+private val EDGE_FACE = 34.dp
+private val EDGE_COLUMN = 58.dp
 /** The two side seats' room, the same for both, so they sit level. */
 private val SIDE_SEAT_HEIGHT = 150.dp
 /** How far in from the felt's edge anything sits: past the dotted gold line drawn 10dp in. */
 private val FELT_LINE_CLEAR = 14.dp
+
+/** The tea and the coffee stand this far in from the felt's side, clear of its corner flowers. */
+private val CUP_INSET = 36.dp
+
+/** The shortest felt that has room for the tea and the coffee below the chairs at its sides. */
+private val CUPS_MIN_FELT = 300.dp
 /** Above the bones: the partner's row at the head of the felt. */
-private val EDGE_TOP_ROOM = 66.dp
+private val EDGE_TOP_ROOM = 114.dp
+/**
+ * The tray's buttons, centred, ten apart where there is room; where there is not (a very
+ * small phone), closer, down to two, so every button shows whole.
+ */
+private object TrayArrangement : Arrangement.Horizontal {
+    override val spacing = 2.dp
+
+    override fun androidx.compose.ui.unit.Density.arrange(
+        totalSize: Int,
+        sizes: IntArray,
+        layoutDirection: LayoutDirection,
+        outPositions: IntArray,
+    ) {
+        if (sizes.isEmpty()) return
+        val sum = sizes.sum()
+        val gaps = sizes.size - 1
+        val gap = if (gaps == 0) 0 else ((totalSize - sum) / gaps).coerceIn(spacing.roundToPx(), 10.dp.roundToPx())
+        var x = ((totalSize - sum - gap * gaps) / 2).coerceAtLeast(0)
+        val order = if (layoutDirection == LayoutDirection.Rtl) sizes.indices.reversed() else sizes.indices
+        for (i in order) {
+            outPositions[i] = x
+            x += sizes[i] + gap
+        }
+    }
+}
+
 /** The other three in one row (the third view): their pictures, and the room above the bones. */
-private val ROW_FACE = 30.dp
-private val ROW_ROOM = 78.dp
+private val ROW_FACE = 34.dp
+/** On a phone, where each card has only a third of the felt, the picture a little smaller. */
+private val ROW_FACE_NARROW = 30.dp
+/** The room above the bones: the three cards, picture set into the top edge of each. */
+private val ROW_ROOM = 116.dp
+private val ROW_ROOM_STACKED = 112.dp
+/** Between the three cards in the row. */
+private val ROW_GAP = 5.dp
+/** A third of the felt narrower than this is a phone's: the pictures a little smaller. */
+private val ROW_WIDE_SLOT = 150.dp
 /** Bigger bones where the board is narrower between the side seats, and closer still with the camera. */
 private const val EDGE_UNITS_ACROSS = 10.5f
 private const val CAMERA_UNITS_ACROSS = 10.5f
@@ -784,22 +876,27 @@ private fun handHighlights(view: PlayerView, rescueMode: RescueMode?): Set<Domin
 }
 
 /** The tile the last move put down, and the seat it came from, so it can fly in. */
-private fun arrivalOf(view: PlayerView): Arrival? =
+private fun arrivalOf(view: PlayerView, inRow: Boolean = false): Arrival? =
     view.events.firstNotNullOfOrNull {
         when (it) {
-            is GameEvent.Opened -> Arrival(it.domino, spotOf(view, it.seat))
-            is GameEvent.Played -> Arrival(it.domino, spotOf(view, it.seat))
-            is GameEvent.PlayedFor -> Arrival(it.domino, spotOf(view, it.rescuer))
+            is GameEvent.Opened -> Arrival(it.domino, spotOf(view, it.seat, inRow))
+            is GameEvent.Played -> Arrival(it.domino, spotOf(view, it.seat, inRow))
+            is GameEvent.PlayedFor -> Arrival(it.domino, spotOf(view, it.rescuer, inRow))
             else -> null
         }
     }
 
-internal fun spotOf(view: PlayerView, seat: Int): SeatSpot =
+/**
+ * Where a seat's bones come from on the felt. With the other three in a row across the top,
+ * the two at the sides sit at the top's two ends, so their bones come down from there rather
+ * than in from the felt's edge.
+ */
+internal fun spotOf(view: PlayerView, seat: Int, inRow: Boolean = false): SeatSpot =
     when ((seat - view.yourSeat + 4) % 4) {
         0 -> SeatSpot.BOTTOM
-        1 -> SeatSpot.SIDE_START
+        1 -> if (inRow) SeatSpot.TOP_START else SeatSpot.SIDE_START
         2 -> SeatSpot.TOP_MIDDLE
-        else -> SeatSpot.SIDE_END
+        else -> if (inRow) SeatSpot.TOP_END else SeatSpot.SIDE_END
     }
 
 // -- the rail ----------------------------------------------------------------
@@ -1063,10 +1160,10 @@ private fun EmoteBubble(shown: ShownEmote, modifier: Modifier = Modifier) {
  * it to the hand that has to take it.
  */
 @Composable
-private fun GivenTile(view: PlayerView) {
+private fun GivenTile(view: PlayerView, inRow: Boolean = false) {
     val gave = view.events.filterIsInstance<GameEvent.Gave>().lastOrNull() ?: return
-    val from = spotOf(view, gave.from)
-    val to = spotOf(view, gave.to)
+    val from = spotOf(view, gave.from, inRow)
+    val to = spotOf(view, gave.to, inRow)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val travel = remember(view) { Animatable(0f) }
     LaunchedEffect(view) { travel.animateTo(1f, tween(520, easing = FastOutSlowInEasing)) }
@@ -1320,8 +1417,10 @@ private fun Hand(
             // learns them. A watcher has the same, and can report from it too; a player
             // reports from the ⋮ menu, which keeps the row short.
             Row(
-                Modifier.testTag("tray"),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                // The rest of the row, so on a very small phone the buttons close up a little
+                // rather than the last of them being cut at the edge.
+                Modifier.weight(1f).testTag("tray"),
+                horizontalArrangement = TrayArrangement,
                 verticalAlignment = Alignment.Top,
             ) {
                 if (talk != null) {
@@ -1777,21 +1876,29 @@ private fun StandInButton(name: String, onClick: () -> Unit) {
 
 @Composable
 private fun AlertButton(onClick: () -> Unit) {
-    // Round like the rest of the row and the same size, so the row lines up.
-    Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .shadow(4.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(Color(0xFF3A0E09))
-                    .border(2.dp, Felt.Danger, CircleShape)
-                    .clickable(onClick = onClick)
-                    .testTag("raise-alert"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("خاوة", color = Felt.Parchment, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), maxLines = 1, softWrap = false)
-            }
+    // The one call in the row, so a plaque rather than another round button: gold rim, red
+    // enamel, the word large. As tall as the round buttons, so the row lines up.
+    val plaque = RoundedCornerShape(21.dp)
+    Box(Modifier.height(42.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(64.dp, 40.dp)
+                .shadow(4.dp, plaque)
+                .clip(plaque)
+                .background(Brush.verticalGradient(listOf(Color(0xFFFFF0C2), Color(0xFFEBC56E), Color(0xFFC99A45), Color(0xFFA67C2E))))
+                .padding(2.5.dp)
+                .clip(plaque)
+                .background(Brush.verticalGradient(listOf(Color(0xFFD8473A), Color(0xFF9E241A), Color(0xFF6A130D))))
+                .clickable(onClick = onClick)
+                .testTag("raise-alert"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "خاوة", color = Felt.Parchment,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                maxLines = 1, softWrap = false,
+            )
+        }
     }
 }
 
@@ -2374,7 +2481,10 @@ private fun TurnBanner(view: PlayerView, modifier: Modifier = Modifier) {
 /** The line under the table that says whose turn it is and what to do now. */
 internal fun tableStatus(view: PlayerView, selected: Domino?, standingIn: Boolean): String {
     return when {
-            standingIn && !view.isYourMove -> "تلعب بدال ${view.seatInfo(view.yourSeat)?.name.orEmpty()}"
+            standingIn && !view.isYourMove -> "تلعب بدال " + view.seatInfo(view.yourSeat).let { chair ->
+                // A bot's chair is the bot's, said in Arabic, never its English "Bot 2".
+                if (chair == null || chair.isBot || chair.name.startsWith("Bot ")) "البوت" else chair.name.trim()
+            }
                         view.spectating -> "تتفرّج من ورا ${view.seatName(view.yourSeat)}" + when {
                             view.isDropped(view.yourSeat) -> " — انقطع"
                             view.actingSeat == view.yourSeat -> " — دوره"

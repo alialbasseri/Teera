@@ -513,7 +513,10 @@ private fun armTarget(layout: BoardLayout.Layout, arm: Arm): Pair<Float, Float> 
  * along the top in the order the seats are drawn.
  */
 enum class SeatSpot {
-    BOTTOM, SIDE_START, TOP_MIDDLE, SIDE_END;
+    BOTTOM, SIDE_START, TOP_MIDDLE, SIDE_END,
+
+    /** The two ends of the row across the top, where the side players sit in that table view. */
+    TOP_START, TOP_END;
 
     /**
      * The point on the table nearest that seat: the partner across the top, the other two
@@ -524,6 +527,8 @@ enum class SeatSpot {
         TOP_MIDDLE -> Offset(width / 2f, height * 0.02f)
         SIDE_START -> Offset(if (rtl) width * 0.98f else width * 0.02f, height * 0.5f)
         SIDE_END -> Offset(if (rtl) width * 0.02f else width * 0.98f, height * 0.5f)
+        TOP_START -> Offset(if (rtl) width * 0.83f else width * 0.17f, height * 0.02f)
+        TOP_END -> Offset(if (rtl) width * 0.17f else width * 0.83f, height * 0.02f)
     }
 }
 

@@ -713,6 +713,12 @@ enum class ErrorCode {
     ROOM_LOCKED,
     /** The host sent this player out of the room. */
     KICKED,
+    /**
+     * A well-formed message this server cannot follow: the app is newer than the server (a
+     * message type, or a value such as a new sound, it does not know yet). Apps that know
+     * this code keep quiet about it; older ones cannot read it and pass over it.
+     */
+    UNSUPPORTED,
 }
 
 @Serializable

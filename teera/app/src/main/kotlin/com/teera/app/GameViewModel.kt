@@ -265,6 +265,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     /** Whether the current table is on the internet server, the one worth coming back to. */
     private var onInternet = false
 
+    /** Whether the player has been told once that the server is older than this app. */
+    private var toldServerIsOlder = false
+
     /**
      * What the table should sound like, one change at a time. The screen plays these; the
      * view model only decides them, so the decision is the same online and off.
@@ -854,6 +857,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
 
             is ServerMessage.Failure -> {
+                // A server older than this app: said once, quietly, not after every tap.
+                if (message.code == ErrorCode.UNSUPPORTED) {
+                    if (toldServerIsOlder) { _state.update { it.copy(connecting = false) }; return }
+                    toldServerIsOlder = true
+                }
                 if (message.code == ErrorCode.ROOM_NOT_FOUND) rememberRoom(null)
                 // Sent out by the host: back to the menu, and no way back offered.
                 if (message.code == ErrorCode.KICKED && _state.value.room != null) {
@@ -2208,8 +2216,14 @@ private fun ServerMessage.Failure.explain(): String = when (code) {
     ErrorCode.SEAT_TAKEN -> "هذا الكرسي محجوز"
     ErrorCode.NOT_ENOUGH_PLAYERS -> "لازم أربعة، أو كمّلوا ببوتات"
     ErrorCode.VERSION_MISMATCH -> "نسختك قديمة، نزّل النسخة الجديدة من التطبيق"
-    else -> message
+    ErrorCode.UNSUPPORTED -> "هذا الشي يشتغل بعد ما يتحدّث السيرفر، جرّب بعد شوي"
+    ErrorCode.INTERNAL -> message.takeIf(::isArabic) ?: "صار خلل بالسيرفر، جرّب بعد شوي"
+    // The server's own words go to the table only when they are written for it, in Arabic;
+    // its English is for the logs ("Could not read that message").
+    else -> message.takeIf(::isArabic) ?: "صار خلل بالاتصال، جرّب مرة ثانية"
 }
+
+private fun isArabic(text: String): Boolean = text.any { it in '\u0600'..'\u06FF' }
 
 private fun com.teera.core.Rejection.explain(): String = when (this) {
     com.teera.core.Rejection.NOT_YOUR_TURN -> "مو دورك"

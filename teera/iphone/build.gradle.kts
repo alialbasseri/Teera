@@ -33,6 +33,19 @@ val notOnIos = listOf(
 
 val ktorVersion = "2.3.12"
 
+/** The room server this build talks to: teera-test unless built from the live branch (root build.gradle.kts). */
+val writeServerInfo by tasks.registering {
+    val out = layout.buildDirectory.dir("generated/serverinfo")
+    val server = rootProject.extra["teeraAppServer"].toString()
+    inputs.property("server", server)
+    outputs.dir(out)
+    doLast {
+        val file = out.get().file("com/teera/app/IosBuildInfo.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText("package com.teera.app\n\ninternal object IosBuildInfo {\n    const val SERVER_URL = \"$server\"\n}\n")
+    }
+}
+
 kotlin {
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
@@ -46,6 +59,7 @@ kotlin {
         // iOS answers (IosPlatform.kt) directly, as on the phone they call Platform.kt.
         iosMain {
             kotlin.srcDir(shared)
+            kotlin.srcDir(writeServerInfo)
             kotlin.exclude(notOnIos)
         }
         commonMain {

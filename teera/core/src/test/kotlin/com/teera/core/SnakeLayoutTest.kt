@@ -23,6 +23,7 @@ class SnakeLayoutTest {
     }
 
     /** A whole game's worth of bones laid at random, as far as they go. */
+
     private fun randomBoard(seed: Int): Board {
         val random = Random(seed)
         val pool = (0..6).flatMap { a -> (a..6).map { b -> Domino.of(a, b) } }.toMutableList()
@@ -65,8 +66,10 @@ class SnakeLayoutTest {
         for (seed in 0 until 100) {
             val board = randomBoard(seed)
             val layout = BoardLayout.compute(board, 6f, 8f)
-            // Rows bend before the reach (plus the step across); the arm stepping on may go further.
-            assertTrue(layout.width <= 2 * 6f + 2f || layout.height > 2 * 8f, "seed $seed: ${layout.width}×${layout.height}")
+            // Rows bend at the reach (plus the step across); the arm stepping on may go further,
+            // and a bone after a double runs straight on, and a step across carries on past a
+            // double, so a double is never a corner: up to a bone and a half further across.
+            assertTrue(layout.width <= 2 * 6f + 5.5f || layout.height > 2 * 8f, "seed $seed: ${layout.width}×${layout.height}")
             val straight = BoardLayout.compute(board)
             assertTrue(
                 maxOf(layout.width / 13f, layout.height / 17f) <= maxOf(straight.width / 13f, straight.height / 17f) + 0.001f,
@@ -99,6 +102,86 @@ class SnakeLayoutTest {
             when (it.arm) {
                 Arm.EAST, Arm.WEST -> assertEquals(0f, it.centreY)
                 else -> assertEquals(0f, it.centreX)
+            }
+        }
+    }
+
+    /**
+     * Ali, Dec 22 2026: where a row turned right after a double, the next bone lay on top of
+     * the double, offset, and the turn looked crooked. A double lies across the line, and a
+     * turn after it comes straight off its end, so the bone after a double is always square
+     * with it: straight on along the line, or straight off its end.
+     */
+    @Test
+    fun `a turn after a double comes straight off its end`() {
+        for (seed in 0 until 300) {
+            val board = randomBoard(seed)
+            for ((rx, ry) in listOf(3.75f to 8.6f, 5.5f to 5.9f, 4f to 6f, 3f to 3f, 7f to 9f)) {
+                val layout = BoardLayout.compute(board, rx, ry)
+                for (arm in Arm.ALL) {
+                    layout.placements.filter { it.arm == arm }.zipWithNext { a, b ->
+                        if (a.domino.isDouble) {
+                            val ddx = b.centreX - a.centreX
+                            val ddy = b.centreY - a.centreY
+                            assertTrue(
+                                kotlin.math.abs(ddx) < 0.001f || kotlin.math.abs(ddy) < 0.001f,
+                                "seed $seed reach $rx×$ry $arm: ${b.domino} sits off to the side of ${a.domino}",
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `every double lies across the line`() {
+        for (seed in 0 until 200) {
+            val layout = BoardLayout.compute(randomBoard(seed), 5f, 7f)
+            layout.placements.filter { !it.isCentre && it.domino.isDouble }.forEach {
+                val expected = if (it.dirX != 0) 90f else 0f
+                assertEquals(expected, it.rotationDegrees, "seed $seed: ${it.domino} on ${it.arm} lies along the line")
+            }
+        }
+    }
+
+    @Test
+    fun `a double never sits at the corner of a turn`() {
+        for ((reachX, reachY) in listOf(5f to 7f, 5.5f to 5.9f, 4f to 6f, 7f to 4.5f, 6f to 9f)) {
+            for (seed in 0 until 300) {
+                val layout = BoardLayout.compute(randomBoard(seed), reachX, reachY)
+                for (arm in Arm.ALL) {
+                    val tiles = layout.placements.filter { it.arm == arm }
+                    tiles.zipWithNext().forEach { (a, b) ->
+                        if (a.domino.isDouble) {
+                            assertTrue(
+                                a.dirX == b.dirX && a.dirY == b.dirY,
+                                "seed $seed reach $reachX,$reachY: the bone after ${a.domino} on $arm turns at the double",
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a row runs straight to its reach before it turns`() {
+        for (seed in 0 until 100) {
+            val layout = BoardLayout.compute(randomBoard(seed), 5.5f, 5.9f)
+            for (arm in Arm.ALL) {
+                val tiles = layout.placements.filter { it.arm == arm }
+                val firstTurn = tiles.indexOfFirst { it.dirX != tiles.first().dirX || it.dirY != tiles.first().dirY }
+                if (firstTurn <= 0) continue
+                val last = tiles[firstTurn - 1]
+                // A turn may come one bone early so that a double never sits at its corner.
+                if (tiles[firstTurn].domino.isDouble) continue
+                val (ax, ay) = tiles.first().dirX to tiles.first().dirY
+                val span = if (last.domino.isDouble) 0.5f else 1f
+                val end = (last.centreX * ax + last.centreY * ay) + span
+                val reach = if (ax != 0) 5.5f else 5.9f
+                // The row only turned because the next bone would have passed the reach.
+                assertTrue(end + 2f > reach, "seed $seed $arm turned at $end, well short of $reach")
             }
         }
     }

@@ -39,7 +39,7 @@ class HappeningsTest {
         val happenings = playOut(room, "ali")
 
         val start = assertIs<Room.Happening.MatchStarted>(happenings.first())
-        assertEquals(listOf("Ali", "Bot 2", "Bot 3", "Bot 4"), start.seats.map { it.name })
+        assertEquals(listOf("Ali", "بوت", "بوت", "بوت"), start.seats.map { it.name })
 
         val end = assertIs<Room.Happening.MatchFinished>(happenings.last())
         assertEquals(room.game!!.losingTeam, end.losingTeam)

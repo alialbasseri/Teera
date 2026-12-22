@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,9 +80,18 @@ fun SeatAtTable(
     sideWidth: Dp = SIDE_WIDTH,
     /** One small pill (picture, name, what they are doing, their bones), for a row of seats. */
     chip: Boolean = false,
+    /**
+     * A pill too narrow for the picture and the name side by side (a phone, a third of its
+     * width each): everything one under the other and centred, so no name is cut.
+     */
+    chipStacked: Boolean = false,
 ) {
     val info = view.seatInfo(seat)
+    // Somebody playing the chair for a bot or a dropped player: it is them the table sees, and
+    // the line under says whose chair it is, short enough to show whole on a small phone.
+    val standIn = info?.standIn?.trim()?.ifBlank { null }
     val name = when {
+        standIn != null -> standIn
         info == null || info.name.isBlank() -> "لاعب"
         info.isBot -> "بوت"
         else -> info.name.trim() + cupsMark(info.cups)
@@ -91,7 +102,7 @@ fun SeatAtTable(
     val dropped = view.isDropped(seat)
     val tiles = view.handCounts.getOrElse(seat) { 0 }
     val status = when {
-        info?.standIn != null -> "يلعب بداله ${info.standIn}"
+        standIn != null -> if (info?.isBot != false || info.name.startsWith("Bot ")) "بدال البوت" else "بدال ${info.name.trim().split(" ").first()}"
         dropped -> "انقطع"
         stuck -> "گلى"
         acting -> "دوره"
@@ -108,7 +119,7 @@ fun SeatAtTable(
 
     val face = @Composable {
         // One fixed size whatever rings are showing, so a voice or a turn never nudges the seat.
-        Box(Modifier.size(faceSize + 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(faceSize + if (chip) 8.dp else 12.dp), contentAlignment = Alignment.Center) {
             if (speaking) SpeakingHalo(faceSize + 10.dp)
             // The frame the player wears (point 10), round the picture and under the turn's clock.
             val frame = info?.frame.orEmpty().takeIf { info?.isBot != true && HouseAdsNow.features.frames }
@@ -135,15 +146,9 @@ fun SeatAtTable(
     val label = @Composable { align: TextAlign ->
         // A fixed width: a long name is cut short with «…» rather than pushing the seat about.
         Column(
-            when {
-                chip -> Modifier
-                // Across the top in a row, the name takes only its own room (up to a limit), so
-                // the bones after it sit close by rather than far across the felt.
-                side == Side.TOP && !stacked -> Modifier.widthIn(max = TOP_NAME_WIDTH)
-                side == Side.TOP -> Modifier.width(TOP_NAME_WIDTH)
-                else -> Modifier.width(sideWidth)
-            },
-            horizontalAlignment = if (side == Side.TOP && !stacked) Alignment.Start else Alignment.CenterHorizontally,
+            // The card round it sets the width; a long name is cut short with «…».
+            Modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // A person's microphone, on or off, by their name; bots have none.
@@ -174,55 +179,41 @@ fun SeatAtTable(
         }
     }
 
-    if (chip) {
-        Row(
-            modifier
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-                .background(Color(0x55120406))
-                .border(1.dp, (if (acting) Felt.Brass else Felt.Brass.copy(alpha = 0.45f)), androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-                .padding(end = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            face()
-            Column(Modifier.weight(1f)) {
-                label(TextAlign.Start)
-                TileBacks(tiles, lying = false, small = true)
-            }
-        }
-    } else if (side == Side.TOP && stacked) {
+    // The card's edge says what is happening to them: gold for their turn, green for a partner,
+    // red for someone dropped or stuck.
+    val cardEdge = when {
+        dropped || stuck -> Felt.Danger
+        acting -> Felt.Brass
+        partner -> Felt.Playable.copy(alpha = 0.75f)
+        else -> Felt.Brass.copy(alpha = 0.4f)
+    }
+    val cardFill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xF02A1B0E), Color(0xF0150D06)))
+    val faceBox = faceSize + if (chip) 8.dp else 12.dp
+    val card = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    // Every seat, in every view of the table: a card with the picture set into its top edge, as
+    // a badge, and inside it the name, what they are doing and their bones, all on its middle line.
+    // Across the top (the row of three, the partner, a watcher's own chair) the bones stand in a
+    // row; at the sides of the felt they lie in a column, and the card is the side's width.
+    val atSide = !chip && side != Side.TOP
+    // The two side cards fill their seat's whole height, so they stand the same size whatever
+    // each one says, with the bones at the foot of both.
+    Box(modifier.then(if (atSide) Modifier.fillMaxHeight() else Modifier), contentAlignment = Alignment.TopCenter) {
         Column(
-            modifier,
+            Modifier
+                .padding(top = faceBox / 2)
+                .then(if (atSide) Modifier.width(sideWidth).fillMaxHeight() else Modifier.widthIn(max = CARD_WIDTH).fillMaxWidth())
+                .clip(card)
+                .background(cardFill)
+                .border(1.dp, cardEdge, card)
+                .padding(start = 4.dp, end = 4.dp, top = faceBox / 2 + 1.dp, bottom = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            face()
             label(TextAlign.Center)
-            Spacer(Modifier.height(3.dp))
-            SeatTiles(view, seat, tiles, lying = false)
+            Spacer(Modifier.height(if (atSide) 4.dp else 3.dp))
+            if (atSide) Spacer(Modifier.weight(1f))
+            SeatTiles(view, seat, tiles, lying = atSide, small = true)
         }
-    } else if (side == Side.TOP) {
-        Row(
-            modifier.padding(vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            face()
-            Spacer(Modifier.width(8.dp))
-            label(TextAlign.Start)
-            Spacer(Modifier.width(TOP_TILES_GAP))
-            SeatTiles(view, seat, tiles, lying = false)
-        }
-    } else {
-        Column(
-            modifier.width(sideWidth).padding(vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            face()
-            Spacer(Modifier.height(3.dp))
-            label(TextAlign.Center)
-            Spacer(Modifier.height(6.dp))
-            SeatTiles(view, seat, tiles, lying = true)
-        }
+        face()
     }
 }
 
@@ -231,9 +222,9 @@ fun SeatAtTable(
  * themselves when that player lets them be seen.
  */
 @Composable
-private fun SeatTiles(view: PlayerView, seat: Int, count: Int, lying: Boolean) {
+private fun SeatTiles(view: PlayerView, seat: Int, count: Int, lying: Boolean, small: Boolean = false) {
     val shown = if (view.spectating) view.revealedAt(seat) else emptyList()
-    if (shown.isEmpty()) TileBacks(count, lying) else FaceUpTiles(shown, lying)
+    if (shown.isEmpty()) TileBacks(count, lying, small) else FaceUpTiles(shown, lying)
 }
 
 /** A shown hand, small: a column of bones lying on their side, or a row standing up. */
@@ -255,11 +246,10 @@ fun FaceUpTiles(tiles: List<com.teera.core.Domino>, lying: Boolean) {
 /** The picture's place, rings and all. */
 private val FACE_BOX = 52.dp
 
-/** How much room the partner's name has across the table. */
-private val TOP_NAME_WIDTH = 116.dp
+/** The widest a seat's card grows, on a wide screen; on a phone it is a third of the felt. */
+private val CARD_WIDTH = 150.dp
 
-/** Between the partner's name and their bones across the top: as far as «دوره» sits under the name. */
-private val TOP_TILES_GAP = 10.dp
+
 
 /** How wide a seat on the side of the table is; the board fits between two of them. */
 val SIDE_WIDTH = 62.dp

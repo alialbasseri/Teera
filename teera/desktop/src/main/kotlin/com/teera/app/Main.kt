@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -553,7 +552,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                 com.teera.app.ui.InvitedDialog(invite, onAccept = viewModel::acceptInvite, onLater = viewModel::dismissInvite)
             }
 
-            SnackbarHost(snackbars, Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
+            com.teera.app.ui.TeeraSnackbarHost(snackbars, Modifier.align(Alignment.TopCenter).padding(top = 6.dp))
 
             if (state.link == Link.LOST && state.screen != Screen.Menu) {
                 Text(

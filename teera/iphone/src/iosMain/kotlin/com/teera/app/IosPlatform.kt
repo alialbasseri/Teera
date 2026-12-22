@@ -78,7 +78,8 @@ object AppInfo {
     /** The iPhone build number the server books (as 10000 + this). Up by one each release. */
     const val VERSION_CODE = 6
     const val VERSION_NAME = "3.0"
-    const val SERVER_URL = "wss://teera.techvisi0n.com/ws"
+    /** teera-test unless the build came from the live branch (iphone/build.gradle.kts). */
+    const val SERVER_URL = IosBuildInfo.SERVER_URL
     const val PLATFORM = "ios"
 
     /** Whether this app can play a table on the Wi-Fi (the menu's «وايفاي»). */
