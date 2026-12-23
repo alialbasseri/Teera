@@ -193,4 +193,47 @@ class UniqueNamesTest {
         assertEquals(1, view.unnamed)
         assertEquals(3, view.keep)
     }
+
+    @Test
+    fun `a player changes their own name once every two weeks`() = testApplication {
+        val books = books()
+        var now = 1_000_000_000_000L
+        val day = 24L * 60 * 60 * 1000
+        application { gameServer(records = books, admin = unique(), clock = { now }) }
+        val ws = createClient { install(WebSockets) }
+        val zain = ws.webSocketSession("/ws")
+        zain.say(ClientMessage.Hello("زين", playerId = "zain", appVersion = 99, platform = "android"))
+        zain.await<ServerMessage.Welcome>()
+
+        // The first change is free; it starts the two weeks.
+        zain.say(ClientMessage.ClaimName("زين العابدين"))
+        assertTrue(zain.await<ServerMessage.NameSet>().ok)
+        assertEquals(now, books.heldName("zain")?.renamedAt)
+
+        // Five days on: another change waits nine more days, checked and claimed alike;
+        // the same name spelled a little differently is still theirs.
+        now += 5 * day
+        zain.say(ClientMessage.CheckName("زينو"))
+        val check = zain.await<ServerMessage.NameCheck>()
+        assertFalse(check.free)
+        assertEquals(Names.renameWait(14, 9), check.problem)
+        assertEquals("تكدر تغيّر اسمك بعد 9 أيام، مرة كل 14 يوم", check.problem)
+        zain.say(ClientMessage.ClaimName("زينو"))
+        val refused = zain.await<ServerMessage.NameSet>()
+        assertFalse(refused.ok)
+        assertEquals("زين العابدين", refused.name)
+        zain.say(ClientMessage.CheckName("زين العابدين ⭐"))
+        assertTrue(zain.await<ServerMessage.NameCheck>().free)
+
+        // Changed on the phone while away: the server keeps the name they have.
+        val again = ws.webSocketSession("/ws")
+        again.say(ClientMessage.Hello("زينو", playerId = "zain", appVersion = 99, platform = "android"))
+        assertEquals("زين العابدين", again.await<ServerMessage.Welcome>().let { books.heldName("zain")?.name })
+
+        // Fourteen days after the first change it is theirs to make again.
+        now += 9 * day
+        zain.say(ClientMessage.ClaimName("زينو"))
+        assertTrue(zain.await<ServerMessage.NameSet>().ok)
+        assertEquals("زينو", books.heldName("zain")?.name)
+    }
 }

@@ -15,10 +15,30 @@ import kotlinx.serialization.Serializable
  * Nothing is checked until the developer switches it on ([NameRules.unique]), which putting
  * the names in order on the admin page does ([NamePlan]); nor where no books are kept.
  */
-class NameBook(private val records: Records, private val rules: () -> NameRules) {
+class NameBook(
+    private val records: Records,
+    private val now: () -> Long = System::currentTimeMillis,
+    private val rules: () -> NameRules,
+) {
     val on: Boolean get() = records.keepsNames && rules().unique
 
     private val extra: List<String> get() = rules().reserved
+
+    /**
+     * What [held]'s player is told if they change their own name before [NameRules.renameDays]
+     * have passed since they last did; null when they may. Never for a player still choosing
+     * after another was found to hold their name, nor before their first change.
+     */
+    private fun tooSoon(held: HeldName?): String? {
+        val every = rules().renameDays
+        if (every <= 0 || held == null || held.was != null || held.renamedAt <= 0) return null
+        val left = held.renamedAt + every * DAY - now()
+        return if (left > 0) Names.renameWait(every, ((left + DAY - 1) / DAY).toInt()) else null
+    }
+
+    /** When a change from [held] to a name read as [key] is the player's own change of name. */
+    private fun ownChange(held: HeldName?, key: String): Long? =
+        if (held != null && held.was == null && Names.key(held.name) != key) now() else null
 
     /** A name the app treats as "no name yet": the app asks for one before anything else. */
     private fun unnamed(name: String) = Names.clean(name).let { it.length < Names.MIN || Names.key(it) == Names.key("Player") || Names.key(it) == Names.key("لاعب") }
@@ -35,7 +55,9 @@ class NameBook(private val records: Records, private val rules: () -> NameRules)
         Names.problem(name, extra)?.let { return ServerMessage.NameCheck(name, false, it) }
         if (!on) return ServerMessage.NameCheck(name, true)
         val key = Names.key(name)
-        val mine = records.heldName(playerId)?.let { Names.key(it.name) == key } == true
+        val held = records.heldName(playerId)
+        val mine = held?.let { Names.key(it.name) == key } == true
+        if (!mine) tooSoon(held)?.let { return ServerMessage.NameCheck(name, false, it) }
         val free = mine || key in records.freeNames(listOf(key))
         return ServerMessage.NameCheck(name, free, if (free) "" else TAKEN, if (free) emptyList() else suggestions(name, playerId.hashCode()))
     }
@@ -45,7 +67,10 @@ class NameBook(private val records: Records, private val rules: () -> NameRules)
         val name = Names.clean(wanted)
         Names.problem(name, extra)?.let { return ServerMessage.NameSet(false, current, it) }
         if (!on) return ServerMessage.NameSet(true, name)
-        return if (records.holdName(playerId, name)) ServerMessage.NameSet(true, name)
+        val held = records.heldName(playerId)
+        val key = Names.key(name)
+        if (held == null || Names.key(held.name) != key) tooSoon(held)?.let { return ServerMessage.NameSet(false, current, it) }
+        return if (records.holdName(playerId, name, renamedAt = ownChange(held, key))) ServerMessage.NameSet(true, name)
         else ServerMessage.NameSet(false, current, TAKEN, suggestions(name, playerId.hashCode()))
     }
 
@@ -78,7 +103,9 @@ class NameBook(private val records: Records, private val rules: () -> NameRules)
             if (held.name != name && usable(name)) records.holdName(playerId, name)
             return Settled(if (usable(name)) name else held.name)
         }
-        if (usable(name) && records.holdName(playerId, name)) return Settled(name)
+        // A name changed on the phone while away counts as a change of their own.
+        if (usable(name)) tooSoon(held)?.let { return Settled(held!!.name, ServerMessage.NameSet(false, held.name, it)) }
+        if (usable(name) && records.holdName(playerId, name, renamedAt = ownChange(held, key))) return Settled(name)
         // Their name is somebody else's (or the game's).
         if (held != null) {
             // They had one already: keep it, and say the new one could not be.
@@ -104,6 +131,7 @@ class NameBook(private val records: Records, private val rules: () -> NameRules)
         const val SUGGESTIONS = 3
         /** The name to number when a player's own cannot be anybody's (reserved, or no letters). */
         const val STAND_IN_BASE = "طيار"
+        const val DAY = 24L * 60 * 60 * 1000
     }
 }
 

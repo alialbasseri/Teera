@@ -765,9 +765,9 @@ class SqlRecords(
     override val keepsNames: Boolean get() = true
 
     override suspend fun heldName(playerId: String): com.teera.room.HeldName? = read(null) { db ->
-        db.prepareStatement("SELECT name, was FROM names WHERE player_id = ?").use {
+        db.prepareStatement("SELECT name, was, renamed_ms FROM names WHERE player_id = ?").use {
             it.setString(1, playerId.take(64))
-            it.executeQuery().use { r -> if (r.next()) com.teera.room.HeldName(r.getString(1), r.getString(2)) else null }
+            it.executeQuery().use { r -> if (r.next()) com.teera.room.HeldName(r.getString(1), r.getString(2), r.getLong(3)) else null }
         }
     }
 
@@ -782,7 +782,7 @@ class SqlRecords(
         wanted.toSet() - held
     }
 
-    override suspend fun holdName(playerId: String, name: String, was: String?): Boolean = queued(false) { db ->
+    override suspend fun holdName(playerId: String, name: String, was: String?, renamedAt: Long?): Boolean = queued(false) { db ->
         val id = playerId.take(64)
         val key = com.teera.core.Names.key(name).take(64)
         if (key.isEmpty()) return@queued false
@@ -791,20 +791,24 @@ class SqlRecords(
             it.executeQuery().use { r -> if (r.next()) r.getString(1) else null }
         }
         if (holder != null && holder != id) return@queued false
+        val renamed = renamedAt ?: db.prepareStatement("SELECT MAX(renamed_ms) FROM names WHERE player_id = ?").use {
+            it.setString(1, id)
+            it.executeQuery().use { r -> if (r.next()) r.getLong(1) else 0L }
+        }
         db.autoCommit = false
         try {
             db.prepareStatement("DELETE FROM names WHERE player_id = ? AND k <> ?").use { it.setString(1, id); it.setString(2, key); it.executeUpdate() }
             if (holder == null) {
-                db.prepareStatement("INSERT INTO names (k, player_id, name, was, at_ms) VALUES (?, ?, ?, ?, ?)").use {
+                db.prepareStatement("INSERT INTO names (k, player_id, name, was, at_ms, renamed_ms) VALUES (?, ?, ?, ?, ?, ?)").use {
                     it.setString(1, key); it.setString(2, id); it.setString(3, name.take(48))
                     if (was == null) it.setNull(4, Types.VARCHAR) else it.setString(4, was.take(48))
-                    it.setLong(5, clock()); it.executeUpdate()
+                    it.setLong(5, clock()); it.setLong(6, renamed); it.executeUpdate()
                 }
             } else {
-                db.prepareStatement("UPDATE names SET name = ?, was = ? WHERE k = ?").use {
+                db.prepareStatement("UPDATE names SET name = ?, was = ?, renamed_ms = ? WHERE k = ?").use {
                     it.setString(1, name.take(48))
                     if (was == null) it.setNull(2, Types.VARCHAR) else it.setString(2, was.take(48))
-                    it.setString(3, key); it.executeUpdate()
+                    it.setLong(3, renamed); it.setString(4, key); it.executeUpdate()
                 }
             }
             db.prepareStatement("UPDATE players SET name = ? WHERE id = ?").use { it.setString(1, name.take(48)); it.setString(2, id); it.executeUpdate() }
@@ -1960,6 +1964,7 @@ class SqlRecords(
                         was VARCHAR(48),
                         at_ms BIGINT NOT NULL)""",
                 )
+                sql.execute("ALTER TABLE names ADD COLUMN IF NOT EXISTS renamed_ms BIGINT DEFAULT 0")
                 sql.execute("CREATE INDEX IF NOT EXISTS names_player ON names (player_id)")
                 sql.execute("CREATE INDEX IF NOT EXISTS solo_runs_started ON solo_runs (started_at)")
                 sql.execute("CREATE INDEX IF NOT EXISTS solo_runs_player ON solo_runs (player_id)")

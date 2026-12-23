@@ -33,15 +33,19 @@ class NamesRender {
     /** The books' names only, in memory: enough for the server to check them. */
     private class NameBooks : Records {
         private val names = HashMap<String, Triple<String, String, String?>>()
+        private val renamed = HashMap<String, Long>()
         override val keepsNames get() = true
         override suspend fun heldName(playerId: String) = synchronized(names) {
-            names.values.firstOrNull { it.first == playerId }?.let { HeldName(it.second, it.third) }
+            names.values.firstOrNull { it.first == playerId }?.let { HeldName(it.second, it.third, renamed[playerId] ?: 0L) }
         }
         override suspend fun freeNames(keys: List<String>) = synchronized(names) { keys.filter { it !in names }.toSet() }
-        override suspend fun holdName(playerId: String, name: String, was: String?) = synchronized(names) {
+        override suspend fun holdName(playerId: String, name: String, was: String?, renamedAt: Long?) = synchronized(names) {
             val key = Names.key(name)
             val holder = names[key]
             if (holder != null && holder.first != playerId) return@synchronized false
+            if (renamedAt != null) renamed[playerId] = renamedAt
+            // Scene 5's player changed their name five days ago.
+            if (name.startsWith("حيدر") && playerId !in renamed) renamed[playerId] = System.currentTimeMillis() - 5 * 24L * 60 * 60 * 1000
             names.entries.removeIf { it.value.first == playerId }
             names[key] = Triple(playerId, name, was)
             true
@@ -132,12 +136,22 @@ class NamesRender {
                     onUi { s.close(); m.close() }
                     NameDesk.check = null
                 }
+                // 5: changing the name again before two weeks have passed.
+                run {
+                    val m = model(port, "حيدر $label".take(16))
+                    NameDesk.draft = "حيدر البغدادي"
+                    onUi { m.showProfile() }
+                    val s = scene(m, w, h)
+                    shoot(s, "$label-5-rename-too-soon", 2_500)
+                    onUi { s.close(); m.close() }
+                    NameDesk.check = null
+                }
             }
         } finally {
             server.stop(100, 500)
             System.setProperty("teera.noPresence", "true")
         }
-        for (scene in 1..4) sheet(out, scene)
+        for (scene in 1..5) sheet(out, scene)
     }
 
     /** All sizes of one picture side by side, small, in one JPEG to look at quickly. */

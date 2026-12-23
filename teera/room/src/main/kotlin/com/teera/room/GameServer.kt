@@ -112,7 +112,7 @@ fun Application.gameServer(
     val progress = ProgressBook(records)
     val profiles = ProfileDesk(records)
     /** One name, one player (review item 16), once the admin page switches it on. */
-    val names = NameBook(records) { admin.settings.app.names }
+    val names = NameBook(records, clock) { admin.settings.app.names }
     registry.onHappening = { seats, happening ->
         launch { countHappening(progress, registry, records, admin.settings.app.economy, seats, happening) }
     }

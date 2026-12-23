@@ -94,8 +94,9 @@ interface Records {
      * Makes [name] [playerId]'s, letting go of any other name they held, and writes it on their
      * row; [was] is the name another player held first, while they have not chosen. False if
      * somebody else holds it. Taken in turn with every other write, so two cannot both win.
+     * [renamedAt]: when the player changed their own name (null keeps what was there).
      */
-    suspend fun holdName(playerId: String, name: String, was: String? = null): Boolean = true
+    suspend fun holdName(playerId: String, name: String, was: String? = null, renamedAt: Long? = null): Boolean = true
 
     /** Every player kept, with what decides who keeps a name two of them have (NamePlan). */
     suspend fun namedPlayers(): List<NamedPlayer> = emptyList()
@@ -236,7 +237,12 @@ interface Records {
 
 /** A player kept under an email (Accounts). */
 /** A name a player holds; [was] the one they had, when another player held it first and they have not chosen yet. */
-data class HeldName(val name: String, val was: String? = null)
+data class HeldName(
+    val name: String,
+    val was: String? = null,
+    /** When the player last changed their own name (0: never; NameRules.renameDays). */
+    val renamedAt: Long = 0,
+)
 
 /** A player as putting the names in order sees them. */
 data class NamedPlayer(val id: String, val name: String, val firstSeen: Long, val lastSeen: Long, val matches: Int, val email: String = "")

@@ -20,9 +20,26 @@ data class NameRules(
     val unique: Boolean = false,
     /** More names nobody may take (besides [Names.RESERVED]), as typed on the admin page. */
     val reserved: List<String> = emptyList(),
+    /**
+     * Days a player waits between two changes of their own name (0: no wait), set on the
+     * admin page. Choosing the first name, and choosing again after another player was found
+     * to hold it, never count.
+     */
+    val renameDays: Int = 14,
 )
 
 object Names {
+
+    /** «يوم», «يومين», «5 أيام», «14 يوم», as Iraqis count days. */
+    fun days(n: Int): String = when {
+        n <= 1 -> "يوم"
+        n == 2 -> "يومين"
+        n in 3..10 -> "$n أيام"
+        else -> "$n يوم"
+    }
+
+    /** What a player is told when they change their name again too soon. */
+    fun renameWait(every: Int, left: Int): String = "تكدر تغيّر اسمك بعد ${days(left)}، مرة كل ${days(every)}"
     const val MIN = 2
     const val MAX = 16
 

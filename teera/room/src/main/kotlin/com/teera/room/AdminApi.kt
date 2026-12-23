@@ -399,13 +399,15 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
 
     // -- one name, one player (NameBook.kt) -------------------------------------------
 
-    suspend fun setNamesOn(on: Boolean) {
-        val app = admin.settings.app.copy(names = admin.settings.app.names.copy(unique = on))
+    suspend fun setNames(rules: com.teera.core.NameRules) {
+        val app = admin.settings.app.copy(names = rules)
         admin.settings = admin.settings.copy(app = app)
         records.saveSetting(AppSettings.KEY, AppSettings.encode(app))
         val words = ServerMessage.Config(app)
         registry.online.values.forEach { present -> present.sessions.forEach { it.trySend(words) } }
     }
+
+    suspend fun setNamesOn(on: Boolean) = setNames(admin.settings.app.names.copy(unique = on))
 
     // What putting the names in order would do: nothing changes until it is applied.
     get("/names") {
@@ -424,6 +426,15 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         setNamesOn(true)
         audit("الأسماء: ترتّبت، ${changes.size} لاعب تغيّر اسمه، وصار كل اسم لواحد بس")
         call.json(NamePlanView.serializer(), NamePlan.view(players, admin.settings.app.names, held).copy(changes = changes))
+    }
+
+    // How many days a player waits between two changes of their own name (0: no wait).
+    post("/names/rename-days") {
+        if (!call.allowed()) return@post
+        val days = call.receiveText().trim().toIntOrNull()?.coerceIn(0, 365) ?: return@post call.respondText("""{"ok":false}""", ContentType.Application.Json, HttpStatusCode.BadRequest)
+        setNames(admin.settings.app.names.copy(renameDays = days))
+        audit(if (days == 0) "الأسماء: اللاعب يغيّر اسمه وقت ما يريد" else "الأسماء: اللاعب يغيّر اسمه مرة كل $days يوم")
+        call.ok()
     }
 
     post("/names/off") {

@@ -94,7 +94,7 @@ object AppSettings {
         ),
         weeklyCup = c.weeklyCup.clean(),
         words = c.words.filterKeys { it in com.teera.core.Words.KEYS }.mapValues { (_, v) -> v.trim().take(200) }.filterValues { it.isNotEmpty() },
-        names = c.names.copy(reserved = c.names.reserved.map { it.trim().take(24) }.filter { it.isNotEmpty() }.distinct().take(200)),
+        names = c.names.copy(reserved = c.names.reserved.map { it.trim().take(24) }.filter { it.isNotEmpty() }.distinct().take(200), renameDays = c.names.renameDays.coerceIn(0, 365)),
     )
 
     /** A web address the app may open: https only, short enough; anything else is dropped. */
