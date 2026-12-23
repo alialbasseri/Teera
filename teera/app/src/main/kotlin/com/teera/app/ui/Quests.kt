@@ -226,7 +226,7 @@ internal fun EarnCard(v: ProgressView?, onEarn: () -> Unit, dinars: Int? = null)
 
 /** The ad card's title: what one ad pays now (Ali, 20 Dec: «إعلان = 100» was unclear). */
 internal fun earnTitle(v: ProgressView?): String =
-    if (v != null && v.adsLeft == 0) "إعلانات اليوم خلصت" else "${v?.adDinars ?: 100} $COIN لكل إعلان"
+    if (v != null && v.adsLeft == 0) "إعلانات اليوم خلصت" else "${v?.adDinars ?: 100}\u00A0$COIN\u00A0للإعلان"
 
 /** The ad card's line: how many ads are left at this reward today, and what comes after. */
 internal fun earnLine(v: ProgressView?): String {

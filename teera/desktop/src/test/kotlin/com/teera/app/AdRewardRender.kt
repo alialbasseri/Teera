@@ -65,15 +65,15 @@ class AdRewardRender {
         "d-done" to view(0, 0, 0, 0),
     )
 
+    private fun inSight(node: androidx.compose.ui.semantics.SemanticsNode, screen: androidx.compose.ui.geometry.Rect): Boolean {
+        val b = node.boundsInRoot
+        return node.layoutInfo.isPlaced && b.width > 0f && b.left >= screen.left - 1f && b.right <= screen.right + 1f
+    }
+
     /** The ad card is on the page in sight (a pager keeps the pages beside it laid out too, off screen). */
     private fun DesktopComposeUiTest.cardShown(): Boolean {
         val screen = onNodeWithTag("screen").fetchSemanticsNode().boundsInRoot
-        return listOf("لكل إعلان", "إعلانات اليوم خلصت").any { words ->
-            onAllNodesWithText(words, substring = true, useUnmergedTree = true).fetchSemanticsNodes().any {
-                val b = it.boundsInRoot
-                b.width > 0f && b.left >= screen.left - 1f && b.right <= screen.right + 1f
-            }
-        }
+        return onAllNodesWithTag("earn", useUnmergedTree = true).fetchSemanticsNodes().any { inSight(it, screen) }
     }
 
     private fun DesktopComposeUiTest.untilCard() {
@@ -153,7 +153,10 @@ class AdRewardRender {
                 onNodeWithTag("tab:SHOP").performClick(); mainClock.advanceTimeBy(900)
                 javax.swing.SwingUtilities.invokeAndWait { model.hearForTest(ServerMessage.Progress(states[0].second)) }
                 mainClock.advanceTimeBy(600)
-                onNodeWithTag("earn-ad").performClick(); mainClock.advanceTimeBy(2000)
+                val screen = onNodeWithTag("screen").fetchSemanticsNode().boundsInRoot
+                val earn = onAllNodesWithTag("earn-ad", useUnmergedTree = true)
+                val at = earn.fetchSemanticsNodes().indexOfFirst { inSight(it, screen) }.coerceAtLeast(0)
+                earn[at].performClick(); mainClock.advanceTimeBy(2000)
                 shot("$name-w1-ad-playing")
                 // The ad runs to its end (its pictures, or the wait when they never come).
                 // Its clock is the real one, so real time passes beside the test clock.

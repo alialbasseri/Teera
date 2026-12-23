@@ -399,6 +399,12 @@ internal suspend fun tellProgress(book: ProgressBook, registry: RoomRegistry, re
     }
 }
 
+/** A rewarded ad watched to its end: pay it (the day's ladder) and tell the player's open apps. */
+internal suspend fun payAdWatched(book: ProgressBook, registry: RoomRegistry, records: Records, id: String, e: Economy) {
+    val got = book.adWatched(id, e)
+    tellProgress(book, registry, records, id, e, wallet = true, note = adNote(got, book.adRun(id, e)))
+}
+
 /**
  * What the player reads after a rewarded ad: what it paid and what the next ones pay, or that
  * the day's are used up.
