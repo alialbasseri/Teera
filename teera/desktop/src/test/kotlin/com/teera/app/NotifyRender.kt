@@ -58,9 +58,9 @@ class NotifyRender {
                 }
             }
             pass(600)
-            onNodeWithTag("reminders").performScrollTo(); pass(400)
+            onNodeWithTag("reminders", useUnmergedTree = true).performScrollTo(); pass(400)
             shot("screen", "notify-$name-1-profile")
-            onNodeWithTag("reminders").performClick(); pass(600)
+            onNodeWithTag("reminders", useUnmergedTree = true).performClick(); pass(600)
             shot("notifyDialog", "notify-$name-2-all-day")
             onNodeWithTag("hours-evening").performClick(); pass(400)
             shot("notifyDialog", "notify-$name-3-evening")
