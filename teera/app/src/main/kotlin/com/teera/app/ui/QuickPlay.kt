@@ -40,6 +40,7 @@ object QuickPlayNow {
     var onAd: () -> Unit = {}
     var onEarn: () -> Unit = {}
     var onPay: () -> Unit = {}
+    var onTicket: () -> Unit = {}
 }
 
 @Composable
@@ -79,6 +80,9 @@ fun QuickPlayChoice() {
                 Choice("🪙 العب بـ ${asked.price} دينار", primary = asked.adsLeft == 0, tag = "quick-pay") { QuickPlayNow.asked = null; QuickPlayNow.onPay() }
             } else {
                 Choice("🪙 اربح دنانير", primary = asked.adsLeft == 0, tag = "quick-earn") { QuickPlayNow.asked = null; QuickPlayNow.onEarn() }
+            }
+            if (asked.ticketPrice > 0 && asked.dinars >= asked.ticketPrice) {
+                Choice("🎟️ تذكرة اليوم بـ ${asked.ticketPrice}: بلا حدود لنص الليل", primary = false, tag = "quick-ticket") { QuickPlayNow.asked = null; QuickPlayNow.onTicket() }
             }
             Text("ويا الأصدقاء والبوتات ببلاش دايماً", color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
             Text("باچر ترجع ${if (asked.freePerDay == 1) "لعبتك المجانية" else "ألعابك المجانية"}", color = Felt.Muted, fontSize = 12.sp)

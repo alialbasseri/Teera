@@ -427,6 +427,11 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         if (!call.allowed()) return@get
         call.json(ListSerializer(com.teera.core.StoreItem.serializer()), com.teera.core.Store.CATALOG)
     }
+    // The game's own sets and seasons, for the page to start from when the developer set none.
+    get("/store/defaults") {
+        if (!call.allowed()) return@get
+        call.json(com.teera.core.StoreRules.serializer(), com.teera.core.StoreRules(sets = com.teera.core.Store.DEFAULT_SETS, seasons = com.teera.core.Store.DEFAULT_SEASONS))
+    }
     // «شغّل القفل»: from now on a newcomer starts with the starter things only; everybody the
     // books know now keeps the old things for good. «طفّي القفل»: everything old free for all again.
     post("/store/lock") {

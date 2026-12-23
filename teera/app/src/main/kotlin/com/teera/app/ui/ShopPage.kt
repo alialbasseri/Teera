@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -90,6 +91,17 @@ object Shelf {
     var useBones: (BoneStyle) -> Unit = {}
     var useAvatar: (Int) -> Unit = {}
     var useTheme: (String) -> Unit = {}
+    /** Buy [StoreItem] for a friend (their id); and today's ticket for play with strangers. */
+    var gift: (StoreItem, String) -> Unit = { _, _ -> }
+    var ticket: () -> Unit = {}
+    /** This player's friends (id to name), to give things to. */
+    var friends by mutableStateOf<List<Pair<String, String>>>(emptyList())
+    /** The thing being given: its list of friends is open. */
+    var giftFor by mutableStateOf<StoreItem?>(null)
+
+    fun hasTicket(): Boolean = Store.hasTicket(opened, today())
+
+    fun now(): Long = com.teera.app.nowMillis()
 
     fun has(id: String): Boolean {
         val item = Store.item(id) ?: return true
@@ -219,9 +231,9 @@ private sealed interface Tag {
 private fun tagOf(item: StoreItem): Tag {
     if (Shelf.inUse(item)) return Tag.Using
     if (Shelf.has(item.id)) return Tag.Owned
-    if (!Store.forSale(item, Shelf.rules)) {
+    if (!Store.forSale(item, Shelf.rules, Shelf.now())) {
         val frame = Frames.byId(item.id.removePrefix("frame:"))
-        return Tag.Earned(Store.howToGet(item, Shelf.rules).ifEmpty { frame?.hint.orEmpty() }.ifEmpty { "مو متوفر هسه" })
+        return Tag.Earned(Store.howToGet(item, Shelf.rules, Shelf.now()).ifEmpty { frame?.hint.orEmpty() }.ifEmpty { "مو متوفر هسه" })
     }
     return Tag.Price(Shelf.priceOf(item), Store.priceOf(item, Shelf.rules))
 }
@@ -263,11 +275,84 @@ private fun ItemTile(item: StoreItem, width: Dp, height: Dp) {
             )
             TagLine(tag, compact = true)
         }
-        if (item.fresh && tag !is Tag.Owned && tag != Tag.Using) {
-            Box(
-                Modifier.align(Alignment.TopStart).offset(x = 6.dp, y = 6.dp).clip(RoundedCornerShape(50))
-                    .background(Color(0xFFC0392B)).padding(horizontal = 6.dp, vertical = 1.dp),
-            ) { Text("جديد", color = Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
+        val left = Store.seasonDaysLeft(item, Shelf.rules, Shelf.now())
+        if (left != null && tag !is Tag.Owned && tag != Tag.Using) {
+            CornerChip(if (left == 1) "آخر يوم" else "باقي $left يوم", Modifier.align(Alignment.TopStart), Color(0xFFC0392B))
+        } else if (item.fresh && tag !is Tag.Owned && tag != Tag.Using) {
+            CornerChip("جديد", Modifier.align(Alignment.TopStart), Color(0xFFC0392B))
+        }
+        RarityChip(Store.rarityOf(item, Shelf.rules), Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp))
+    }
+}
+
+/** A small mark in a tile's corner: «جديد», or the days left in a season. */
+@Composable
+private fun CornerChip(text: String, modifier: Modifier, color: Color) {
+    Box(
+        modifier.offset(x = 6.dp, y = 6.dp).clip(RoundedCornerShape(50)).background(color).padding(horizontal = 6.dp, vertical = 1.dp),
+    ) { Text(text, color = Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+}
+
+/** «نادر» in lapis, «أسطوري» in gold; an ordinary thing carries no mark. */
+@Composable
+private fun RarityChip(rarity: Int, modifier: Modifier) {
+    if (rarity <= 0) return
+    val legendary = rarity >= 2
+    Box(
+        modifier.clip(RoundedCornerShape(50))
+            .background(if (legendary) Home3.gold else Brush.verticalGradient(listOf(Color(0xFF2B5DA8), Color(0xFF16355F))))
+            .border(1.dp, if (legendary) Color(0x80FFF8DD) else Color(0x804F86D6), RoundedCornerShape(50))
+            .padding(horizontal = 6.dp, vertical = 1.dp),
+    ) { Text(Store.RARITY_NAMES[rarity.coerceIn(0, 2)], color = if (legendary) Home3.GoldInk else Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+}
+
+/** «تذكرة اليوم»: play with strangers without limit until midnight, for the dinars the admin set. */
+@Composable
+private fun TicketCard(price: Int) {
+    val shape = RoundedCornerShape(16.dp)
+    val held = Shelf.hasTicket()
+    Row(
+        Modifier.fillMaxWidth().goldCard(shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("store-ticket"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("🎟️", fontSize = 28.sp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("تذكرة اليوم", color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(if (held) "تذكرتك فعّالة لنص الليل" else "العب ويا ناس بلا حدود لنص الليل", color = Felt.Muted, fontSize = 12.sp)
+        }
+        if (held) Text("✓", color = green, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        else GoldSlab(Modifier.width(88.dp).height(42.dp).testTag("store-ticket-buy"), corner = 12.dp, onClick = { Shelf.ticket() }) {
+            CoinText("$price\u00A0🪙", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+}
+
+/** One set: its things, how many are here, and the prize for the last one. */
+@Composable
+private fun SetCard(set: com.teera.core.StoreSet) {
+    val shape = RoundedCornerShape(16.dp)
+    val items = set.items.mapNotNull { Store.item(it) }
+    val have = items.count { Shelf.has(it.id) }
+    val paid = Store.setDone(set.id) in Shelf.opened
+    Column(
+        Modifier.fillMaxWidth().goldCard(shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("store-set-${set.id}"),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(set.name, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            if (paid) Text("✓ خذيت الجائزة", color = green, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            else CoinText("الجائزة ${set.prize}\u00A0🪙", color = Felt.GoldLit, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            items.forEach { item ->
+                val mine = Shelf.has(item.id)
+                Box(Modifier.clickable { Shelf.offer = item }) {
+                    Box(Modifier.alpha(if (mine) 1f else 0.45f)) { StoreThumb(item, 40.dp) }
+                    if (mine) Text("✓", color = green, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomEnd))
+                }
+            }
+            Text("عندك $have من ${items.size}", color = Felt.Muted, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
         }
     }
 }
@@ -312,12 +397,13 @@ private fun StrangersCard(free: Int, price: Int) {
 }
 
 private const val FEATURED = "featured"
+private const val SETS = "sets"
 
 /** The section chips under the wallet line, sliding sideways where they do not fit. */
 @Composable
 private fun SectionChips(sections: List<String>, chosen: String, onPick: (String) -> Unit) {
     val scroll = rememberScrollState()
-    val all = listOf(FEATURED) + sections
+    val all = listOf(FEATURED) + (if (Store.setsOf(Shelf.rules).isNotEmpty()) listOf(SETS) else emptyList()) + sections
     // The chosen chip is brought into view (also when the store opens on a section from elsewhere).
     val seen = remember(all) { all.associateWith { androidx.compose.foundation.relocation.BringIntoViewRequester() } }
     androidx.compose.runtime.LaunchedEffect(chosen) { seen[chosen]?.bringIntoView() }
@@ -352,7 +438,7 @@ private fun SectionChips(sections: List<String>, chosen: String, onPick: (String
                     .testTag("store-section-$s"),
             ) {
                 Text(
-                    if (s == FEATURED) "المميز" else StoreSection.nameOf(s),
+                    when (s) { FEATURED -> "المميز"; SETS -> "المجموعات"; else -> StoreSection.nameOf(s) },
                     color = if (on) Home3.GoldInk else Felt.Parchment, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 )
             }
@@ -368,7 +454,7 @@ private fun SectionChips(sections: List<String>, chosen: String, onPick: (String
 internal fun ShopPage(money: Money, quests: Quests, onLooks: () -> Unit, modifier: Modifier) {
     val rules = Shelf.rules
     val sections = StoreSection.ALL.filter { it !in rules.sectionsOff }
-    var chosen by remember { mutableStateOf(Shelf.section.takeIf { it in sections } ?: FEATURED) }
+    var chosen by remember { mutableStateOf(Shelf.section.takeIf { it in sections || it == SETS } ?: FEATURED) }
     androidx.compose.runtime.LaunchedEffect(Unit) { Shelf.section = "" }
     val v = quests.view
     Column(modifier) {
@@ -387,6 +473,7 @@ internal fun ShopPage(money: Money, quests: Quests, onLooks: () -> Unit, modifie
                     Store.dealOf(Shelf.today(), rules)?.let { deal -> add { DealCard(deal) } }
                     add { EarnCard(v = v, dinars = null, onEarn = quests.onEarn) }
                     add { StrangersCard(money.config.economy.freeMatchesPerDay, money.config.economy.matchPrice) }
+                    if (rules.dayTicketPrice > 0 && money.config.economy.matchPrice > 0) add { TicketCard(rules.dayTicketPrice) }
                     if (v != null) add { FreezeCard(v, quests.onFreeze) }
                     if (money.config.purchasesOn) {
                         add { ShopHeading("بفلوس حقيقية", "من خلال Google Play أو App Store") }
@@ -397,6 +484,9 @@ internal fun ShopPage(money: Money, quests: Quests, onLooks: () -> Unit, modifie
                             else ShopRow("بلا إعلانات", "ماكو إعلانات بين الگيمات، للأبد", money.prices[com.teera.core.Products.NO_ADS], "buy-noads") { money.onBuy(com.teera.core.Products.NO_ADS) }
                         }
                     }
+                } else if (chosen == SETS) {
+                    add { ShopHeading("المجموعات", "كمّل المجموعة وخذ جائزتها مرة وحدة") }
+                    Store.setsOf(rules).forEach { set -> add { SetCard(set) } }
                 } else {
                     val items = Store.CATALOG.filter { it.section == chosen && it.id !in rules.off }
                         .filter { it.section != StoreSection.FRAMES || HouseAdsNow.features.frames }
@@ -467,7 +557,11 @@ fun StoreOffer() {
         ) {
             StoreThumb(item, 112.dp)
             Text(item.name, color = Felt.GoldLit, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Text(StoreSection.nameOf(item.section), color = Felt.Muted, fontSize = 13.sp)
+            val rarity = Store.rarityOf(item, Shelf.rules)
+            Text(StoreSection.nameOf(item.section) + if (rarity > 0) " · " + Store.RARITY_NAMES[rarity] else "", color = Felt.Muted, fontSize = 13.sp)
+            Store.seasonDaysLeft(item, Shelf.rules, Shelf.now())?.let { left ->
+                Text(if (left == 1) "آخر يوم بموسم ${Store.seasonOf(item, Shelf.rules)?.name.orEmpty()}" else "يتباع بموسم ${Store.seasonOf(item, Shelf.rules)?.name.orEmpty()} بس، باقي $left يوم", color = Home3.Cream, fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
             val emote = emoteOf(item)
             if (emote != null && item.section == StoreSection.VOICES) {
                 OfferButton("🔊 اسمعه", primary = false, tag = "store-hear") { Shelf.hear(emote) }
@@ -489,7 +583,55 @@ fun StoreOffer() {
                 Tag.Using -> Text("تستخدمه هسه", color = Felt.GoldLit, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 is Tag.Earned -> Text("تنفتح من: ${tag.how}", color = Home3.Cream, fontSize = 14.sp, textAlign = TextAlign.Center)
             }
+            if (Shelf.rules.giftsOn && item.section != StoreSection.FRAMES && Store.forSale(item, Shelf.rules, Shelf.now()) && Shelf.friends.isNotEmpty()) {
+                OfferButton("🎁 هدّيه لصديق", primary = false, tag = "store-gift") { Shelf.giftFor = item; Shelf.offer = null }
+            }
             Text("سكّر", color = Felt.Muted, fontSize = 13.sp, modifier = Modifier.clickable { Shelf.offer = null }.padding(4.dp).testTag("store-close"))
+        }
+    }
+}
+
+/** «هدّيه لصديق»: the friends to give [Shelf.giftFor] to, paid from this player's dinars. */
+@Composable
+fun GiftPicker() {
+    val item = Shelf.giftFor ?: return
+    com.teera.app.BackPress(true) { Shelf.giftFor = null }
+    val price = Shelf.priceOf(item)
+    val dinars = ProfileNow.dinars ?: 0
+    Box(
+        Modifier.fillMaxSize().background(Color(0xCC000000))
+            .clickable(remember { MutableInteractionSource() }, indication = null) { Shelf.giftFor = null }
+            .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.widthIn(max = 380.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(shopBack)
+                .border(1.5.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(24.dp))
+                .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                .padding(20.dp)
+                .testTag("store-gift-picker"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            StoreThumb(item, 64.dp)
+            Text("تهدي «${item.name}» لمنو؟", color = Felt.GoldLit, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            CoinText("من دنانيرك: ${price}\u00A0🪙 · عندك ${dinars}\u00A0🪙", color = Felt.Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+            // A few friends at a time, sideways like every list of the game.
+            PagedList(Shelf.friends, rowHeight = 48.dp, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp)) { (id, name) ->
+                Row(
+                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x22FFFFFF)).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(name, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+                    if (dinars >= price) {
+                        GoldSlab(Modifier.width(72.dp).height(34.dp).testTag("store-gift-$id"), corner = 10.dp, onClick = { Shelf.gift(item, id); Shelf.giftFor = null }) {
+                            Text("دزّها", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+            if (dinars < price) OfferButton("🎬 اتفرج إعلان واربح دنانير", primary = true, tag = "store-gift-earn") { Shelf.giftFor = null; Shelf.earn() }
+            Text("سكّر", color = Felt.Muted, fontSize = 13.sp, modifier = Modifier.clickable { Shelf.giftFor = null }.padding(4.dp))
         }
     }
 }

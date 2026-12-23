@@ -480,14 +480,24 @@ textarea{min-height:90px;resize:vertical}
           <label class="mini" style="flex:1">كم لعبة ببلاش باليوم<input class="field" id="shopFree" type="number" min="0" max="50"></label>
           <label class="mini" style="flex:1">بعدها: إعلان كامل أو دينار (0 = دايماً ببلاش)<input class="field" id="shopMatchPrice" type="number" min="0"></label>
           <label class="mini" style="flex:1">خصم عرض اليوم ٪ (0 = بدون)<input class="field" id="shopDeal" type="number" min="0" max="90"></label>
+          <label class="mini" style="flex:1">تذكرة اليوم: لعب بلا حدود لنص الليل (0 = بدون)<input class="field" id="shopTicket" type="number" min="0"></label>
         </div>
+        <div class="toolbar"><label class="mini" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="shopGifts"> اللاعب يكدر يشتري شي هدية للاعب ثاني</label></div>
         <p class="note">ويا الأصدقاء والبوتات ببلاش دايماً. الإعلان يحسب من إعلانات اليوم.</p>
         <div class="t" style="margin-top:8px">الأقسام اللي تطلع</div>
         <div class="toolbar" id="shopSections"></div>
       </div>
+      <div class="card" style="margin-top:14px"><h3>المجموعات <span class="note">اللي يكمّل كل أشياء المجموعة ياخذ الجائزة مرة وحدة. تختار أشياء كل مجموعة من عمود «المجموعة» بالجدول تحت.</span></h3>
+        <table id="shopSets"><thead><tr><th>الاسم</th><th>الجائزة (دينار)</th><th>الأشياء</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="toolbar"><button class="btn" id="shopSetAdd">+ مجموعة</button></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>المواسم <span class="note">أشياء الموسم تتباع بس بين التاريخين كل سنة (شهر-يوم)، واللي عنده يبقى عنده. تختار أشياءه من عمود «الموسم».</span></h3>
+        <table id="shopSeasons"><thead><tr><th>الاسم</th><th>من (شهر-يوم)</th><th>لحد</th><th>الأشياء</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="toolbar"><button class="btn" id="shopSeasonAdd">+ موسم</button></div>
+      </div>
       <div class="card" style="margin-top:14px"><h3>الأشياء <span class="note">«بداية» = عند كل لاعب جديد من أول يوم. «يتباع» طافي = ينشال من المتجر (اللي عنده يبقى عنده). السعر الفاضي = سعر اللعبة.</span></h3>
         <div class="toolbar"><label class="mini" style="width:200px">القسم<select class="field" id="shopFilter"></select></label><span class="spacer"></span><button class="btn gold" id="shopSave">احفظ</button></div>
-        <table id="shopTable"><thead><tr><th>الشي</th><th>القسم</th><th>سعر اللعبة</th><th>السعر</th><th>بداية</th><th>يتباع</th><th>شلون ينفتح</th></tr></thead><tbody></tbody></table>
+        <table id="shopTable"><thead><tr><th>الشي</th><th>القسم</th><th>سعر اللعبة</th><th>السعر</th><th>الندرة</th><th>المجموعة</th><th>الموسم</th><th>بداية</th><th>يتباع</th><th>شلون ينفتح</th></tr></thead><tbody></tbody></table>
       </div>
     </section>
 
@@ -1649,12 +1659,18 @@ textarea{min-height:90px;resize:vertical}
   var A = window.teeraAdmin; if (!A) return;
   var $ = function (id) { return document.getElementById(id); };
   var NAMES = { frames: "الإطارات", felts: "قماش الطاولة", bones: "البولات", avatars: "الصور", voices: "الأصوات", stickers: "الستيكرات", themes: "الثيمات" };
-  var catalog = [], draft = null;
+  var catalog = [], draft = null, defaults = { sets: [], seasons: [] };
+  var RARITY = ["تلقائي", "عادي", "نادر", "أسطوري"];
   function rules() { var a = A.app() || {}; return a.store || {}; }
   function draw() {
     var a = A.app(); if (!a || !catalog.length) return;
     var r = rules(), e = a.economy || {};
-    draft = draft || { prices: Object.assign({}, r.prices || {}), off: (r.off || []).slice(), starter: r.starter ? r.starter.slice() : null, sectionsOff: (r.sectionsOff || []).slice() };
+    draft = draft || {
+      prices: Object.assign({}, r.prices || {}), off: (r.off || []).slice(), starter: r.starter ? r.starter.slice() : null, sectionsOff: (r.sectionsOff || []).slice(),
+      rarity: Object.assign({}, r.rarity || {}),
+      sets: JSON.parse(JSON.stringify(r.sets || defaults.sets || [])),
+      seasons: JSON.parse(JSON.stringify(r.seasons || defaults.seasons || [])).map(function (s) { s.items = (s.items || []).slice(); return s; })
+    };
     var on = (r.lockSince || 0) > 0;
     $("shopLockNote").textContent = on ? "شغّال من " + new Date(r.lockSince).toLocaleDateString("en-GB") : "طافي";
     $("shopLock").textContent = on ? "طفّي القفل" : "شغّل القفل من هسه";
@@ -1662,6 +1678,17 @@ textarea{min-height:90px;resize:vertical}
     $("shopFree").value = e.freeMatchesPerDay == null ? 1 : e.freeMatchesPerDay;
     $("shopMatchPrice").value = e.matchPrice == null ? 100 : e.matchPrice;
     $("shopDeal").value = r.dealPercent == null ? 30 : r.dealPercent;
+    $("shopTicket").value = r.dayTicketPrice == null ? 300 : r.dayTicketPrice;
+    $("shopGifts").checked = r.giftsOn !== false;
+    var nameOf = {}; catalog.forEach(function (i) { nameOf[i.id] = i.name; });
+    $("shopSets").querySelector("tbody").innerHTML = draft.sets.map(function (s, k) {
+      return '<tr><td><input class="field" data-setname="' + k + '" value="' + A.esc(s.name) + '"></td><td><input class="field" type="number" min="0" style="width:90px" dir="ltr" data-setprize="' + k + '" value="' + (s.prize || 0) + '"></td><td class="note">' +
+        A.esc((s.items || []).map(function (id) { return nameOf[id] || id; }).join("، ")) + '</td><td><button class="btn" data-setdel="' + k + '">شيل</button></td></tr>';
+    }).join("");
+    $("shopSeasons").querySelector("tbody").innerHTML = draft.seasons.map(function (s, k) {
+      return '<tr><td><input class="field" data-seaname="' + k + '" value="' + A.esc(s.name) + '"></td><td><input class="field" style="width:80px" dir="ltr" placeholder="12-01" data-seafrom="' + k + '" value="' + A.esc(s.from) + '"></td><td><input class="field" style="width:80px" dir="ltr" placeholder="02-28" data-seauntil="' + k + '" value="' + A.esc(s.until) + '"></td><td class="note">' +
+        A.esc((s.items || []).map(function (id) { return nameOf[id] || id; }).join("، ")) + '</td><td><button class="btn" data-seadel="' + k + '">شيل</button></td></tr>';
+    }).join("");
     $("shopSections").innerHTML = Object.keys(NAMES).map(function (k) {
       return '<label class="mini" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-sec="' + k + '"' + (draft.sectionsOff.indexOf(k) < 0 ? " checked" : "") + "> " + NAMES[k] + "</label>";
     }).join("");
@@ -1673,6 +1700,9 @@ textarea{min-height:90px;resize:vertical}
       var earned = i.earned || (i.section === "frames" && !i.price ? "مجاني أو باللعب" : "");
       return "<tr><td>" + A.esc(i.name) + (i.fresh ? ' <span class="note">جديد</span>' : "") + "</td><td>" + NAMES[i.section] + "</td><td>" + (i.price || 0) +
         '</td><td><input class="field" type="number" min="0" style="width:80px" dir="ltr" data-price="' + A.esc(i.id) + '" value="' + (price == null ? "" : price) + '"' + (earned ? " disabled" : "") + "></td>" +
+        '<td><select class="field" data-rarity="' + A.esc(i.id) + '">' + RARITY.map(function (n, v) { var cur = draft.rarity[i.id] == null ? 0 : draft.rarity[i.id] + 1; return '<option value="' + v + '"' + (cur === v ? " selected" : "") + ">" + n + "</option>"; }).join("") + "</select></td>" +
+        '<td><select class="field" data-set="' + A.esc(i.id) + '"><option value="">-</option>' + draft.sets.map(function (s, k) { return '<option value="' + k + '"' + ((s.items || []).indexOf(i.id) >= 0 ? " selected" : "") + ">" + A.esc(s.name) + "</option>"; }).join("") + "</select></td>" +
+        '<td><select class="field" data-season="' + A.esc(i.id) + '"><option value="">-</option>' + draft.seasons.map(function (s, k) { return '<option value="' + k + '"' + ((s.items || []).indexOf(i.id) >= 0 ? " selected" : "") + ">" + A.esc(s.name) + "</option>"; }).join("") + "</select></td>" +
         '<td><input type="checkbox" data-starter="' + A.esc(i.id) + '"' + (starter.indexOf(i.id) >= 0 ? " checked" : "") + (i.section === "frames" || i.section === "themes" ? " disabled" : "") + "></td>" +
         '<td><input type="checkbox" data-sell="' + A.esc(i.id) + '"' + (draft.off.indexOf(i.id) < 0 ? " checked" : "") + "></td><td class=\"note\">" + A.esc(earned) + "</td></tr>";
     }).join("");
@@ -1693,14 +1723,44 @@ textarea{min-height:90px;resize:vertical}
     draft.off = off;
     draft.sectionsOff = [];
     document.querySelectorAll("#shopSections [data-sec]").forEach(function (el) { if (!el.checked) draft.sectionsOff.push(el.dataset.sec); });
+    document.querySelectorAll("#shopTable [data-rarity]").forEach(function (el) {
+      var v = parseInt(el.value, 10) || 0; if (v === 0) delete draft.rarity[el.dataset.rarity]; else draft.rarity[el.dataset.rarity] = v - 1;
+    });
+    document.querySelectorAll("#shopTable [data-set]").forEach(function (el) {
+      var id = el.dataset.set;
+      draft.sets.forEach(function (s, k) { s.items = (s.items || []).filter(function (x) { return x !== id; }); if (el.value !== "" && +el.value === k) s.items.push(id); });
+    });
+    document.querySelectorAll("#shopTable [data-season]").forEach(function (el) {
+      var id = el.dataset.season;
+      draft.seasons.forEach(function (s, k) { s.items = (s.items || []).filter(function (x) { return x !== id; }); if (el.value !== "" && +el.value === k) s.items.push(id); });
+    });
+    document.querySelectorAll("#shopSets [data-setname]").forEach(function (el) { draft.sets[+el.dataset.setname].name = el.value.trim(); });
+    document.querySelectorAll("#shopSets [data-setprize]").forEach(function (el) { draft.sets[+el.dataset.setprize].prize = Math.max(0, parseInt(el.value, 10) || 0); });
+    document.querySelectorAll("#shopSeasons [data-seaname]").forEach(function (el) { draft.seasons[+el.dataset.seaname].name = el.value.trim(); });
+    document.querySelectorAll("#shopSeasons [data-seafrom]").forEach(function (el) { draft.seasons[+el.dataset.seafrom].from = el.value.trim(); });
+    document.querySelectorAll("#shopSeasons [data-seauntil]").forEach(function (el) { draft.seasons[+el.dataset.seauntil].until = el.value.trim(); });
   }
+  function newId(prefix, list) { var n = list.length + 1; while (list.some(function (s) { return s.id === prefix + n; })) n++; return prefix + n; }
+  $("shopSetAdd").addEventListener("click", function () { collect(); draft.sets.push({ id: newId("set", draft.sets), name: "مجموعة جديدة", items: [], prize: 300 }); draw(); });
+  $("shopSeasonAdd").addEventListener("click", function () { collect(); draft.seasons.push({ id: newId("season", draft.seasons), name: "موسم جديد", from: "03-01", until: "03-31", items: [] }); draw(); });
+  document.getElementById("page-shop").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-setdel],[data-seadel]"); if (!b) return;
+    collect();
+    if (b.dataset.setdel != null) draft.sets.splice(+b.dataset.setdel, 1); else draft.seasons.splice(+b.dataset.seadel, 1);
+    draw();
+  });
   $("shopFilter").addEventListener("change", function () { collect(); draw(); });
   $("shopSave").addEventListener("click", function () {
     var a = A.app(); if (!a) return A.toast("انتظر لحد ما تنزل الإعدادات");
     collect();
     var r = Object.assign({}, rules(), {
       veteransGetNew: $("shopVetNew").checked, prices: draft.prices, off: draft.off, starter: draft.starter, sectionsOff: draft.sectionsOff,
-      dealPercent: Math.max(0, Math.min(90, parseInt($("shopDeal").value, 10) || 0))
+      dealPercent: Math.max(0, Math.min(90, parseInt($("shopDeal").value, 10) || 0)),
+      dayTicketPrice: Math.max(0, parseInt($("shopTicket").value, 10) || 0),
+      giftsOn: $("shopGifts").checked,
+      rarity: draft.rarity,
+      sets: draft.sets.filter(function (s) { return s.name && s.items.length; }),
+      seasons: draft.seasons.filter(function (s) { return s.name && /^\d{2}-\d{2}$/.test(s.from) && /^\d{2}-\d{2}$/.test(s.until); })
     });
     var e = Object.assign({}, a.economy || {}, {
       freeMatchesPerDay: Math.max(0, parseInt($("shopFree").value, 10) || 0),
@@ -1720,7 +1780,7 @@ textarea{min-height:90px;resize:vertical}
   document.querySelectorAll('.nav[data-page="shop"]').forEach(function (b) {
     b.addEventListener("click", function () {
       if (catalog.length) return draw();
-      A.api("/store/catalog").then(function (list) { catalog = list || []; draw(); });
+      A.api("/store/defaults").then(function (d) { defaults = d || defaults; return A.api("/store/catalog"); }).then(function (list) { catalog = list || []; draw(); });
     });
   });
 })();

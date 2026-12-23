@@ -1201,6 +1201,16 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         client?.send(ClientMessage.PayMatch) ?: _state.update { it.copy(walletNote = "تحتاج إنترنت") }
     }
 
+    /** Set while a day ticket bought from the play card waits for its wallet, to look for a table then. */
+    private var ticketThenMatch = false
+
+    /** «تذكرة اليوم»: bought on the game's line; from the play card the table is looked for once it is held. */
+    fun buyDayTicket(thenMatch: Boolean = false) {
+        val link = (if (thenMatch) client ?: presence else presence ?: client) ?: return _state.update { it.copy(walletNote = "تحتاج إنترنت") }
+        ticketThenMatch = thenMatch && client != null
+        link.send(ClientMessage.Unlock(com.teera.core.Store.DAY_TICKET))
+    }
+
     /**
      * Buys a thing of the store with dinars: a frame through its own desk (it is worn at once),
      * a look the way looks open, anything else by name. The server answers with the wallet.
@@ -1370,6 +1380,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 walletHeard = true
                 keepOwnLooks()
                 pendingSkin?.let { skin -> if (skin.name in message.opened) { pendingSkin = null; useSkin(skin) } }
+                if (ticketThenMatch && com.teera.core.Store.hasTicket(message.opened, com.teera.app.ui.Shelf.today())) { ticketThenMatch = false; client?.send(ClientMessage.FindMatch) }
                 if (message.note.isNotEmpty()) pendingSkin = null
                 _state.update {
                     it.copy(
@@ -1407,6 +1418,15 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                         message.why == "limit" -> "خلص حد هدايا اليوم"
                         message.why == "dinars" -> "ما عندك دنانير كافية"
                         else -> "ما وصلت الهدية"
+                    }
+                    "giftItem" -> {
+                        if (!message.ok) _state.update { s -> s.copy(walletNote = when (message.why) {
+                            "owned" -> "صديقك عنده هالشي"
+                            "dinars" -> "ما عندك دنانير كافية"
+                            "off" -> "الهدايا متوقفة هسه"
+                            else -> "ما وصلت الهدية"
+                        }) }
+                        ""
                     }
                     "frame" -> when {
                         message.ok -> { now.myFrame = message.why; if (message.why.isEmpty()) "شلت الإطار" else "لبست الإطار ✨" }
@@ -1673,6 +1693,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.QuickPlayNow.onAd = ::matchWithAd
         com.teera.app.ui.QuickPlayNow.onEarn = ::earnWithAd
         com.teera.app.ui.QuickPlayNow.onPay = ::matchWithDinars
+        com.teera.app.ui.QuickPlayNow.onTicket = { buyDayTicket(thenMatch = true) }
         // The store (ShopPage.kt): what this phone last heard it owns, and what it may do there.
         loadShelf()
         com.teera.app.ui.Shelf.buy = ::buyItem
@@ -1681,6 +1702,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.Shelf.useFelt = ::chooseFelt
         com.teera.app.ui.Shelf.useBones = ::chooseBones
         com.teera.app.ui.Shelf.useAvatar = ::choosePreset
+        com.teera.app.ui.Shelf.ticket = { buyDayTicket(thenMatch = false) }
+        com.teera.app.ui.Shelf.gift = { item, friend -> toPresence(ClientMessage.GiftItem(friend, item.id)) }
         com.teera.app.ui.Shelf.useTheme = { name -> com.teera.app.ui.theme.Skin.entries.firstOrNull { it.name == name }?.let(::chooseSkin) }
         com.teera.app.ui.ProfileNow.like = { id -> toPresence(ClientMessage.Like(id)) }
         com.teera.app.ui.ProfileNow.gift = { id, dinars -> toPresence(ClientMessage.Gift(id, dinars)) }
