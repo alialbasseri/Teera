@@ -53,7 +53,9 @@ class StoreRender {
     /** A newcomer under the locks: the starter things, two bought, the felt and a picture of the new ones. */
     private fun dress() {
         Shelf.rules = StoreRules(lockSince = 1_798_000_000_000L)
-        Shelf.opened = setOf("voice:maqamat", "felt:lapis", "avatar:9", "sticker:crown")
+        Shelf.opened = setOf("voice:maqamat", "felt:lapis", "avatar:9", "sticker:crown", "avatar:8", "avatar:11")
+        Shelf.friends = listOf("sara" to "سارة", "omar" to "عمر البغدادي", "zain" to "زين")
+        Shelf.giftFor = null
         Shelf.myFrames = setOf("wood", "brass", "ivory", "lapis", "olive", "copper")
         Shelf.myAvatar = "p:9"
         Shelf.myName = "علي البصري"
@@ -107,6 +109,8 @@ class StoreRender {
                 onNodeWithTag("screen").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
                 val settle = { mainClock.advanceTimeBy(700); javax.swing.SwingUtilities.invokeAndWait { flow.value = flow.value.copy(dinars = 1250); dress() }; mainClock.advanceTimeBy(500) }
                 pages("store-$name-0-featured", settle)
+                onNodeWithTag("store-section-sets").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                pages("store-$name-0s-sets", settle)
                 com.teera.core.StoreSection.ALL.forEachIndexed { i, section ->
                     onNodeWithTag("store-section-$section").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
                     pages("store-$name-${i + 1}-$section", settle)
@@ -123,18 +127,19 @@ class StoreRender {
         val cases = listOf(
             "voice-buy" to "voice:feema_baad", "avatar-short" to "avatar:15", "frame-won" to "frame:streak30",
             "felt-use" to "felt:lapis", "bones-buy" to "bone:brass", "sticker-won" to "sticker:snowman",
-            "frame-buy" to "frame:phoenix", "theme" to "WINTER",
+            "frame-buy" to "frame:phoenix", "theme" to "WINTER", "gift-picker" to "avatar:12",
         )
         for ((name, size) in sizes.filter { it.first in few }) {
             for ((case, id) in cases) {
                 runDesktopComposeUiTest(size.first * 2, size.second * 2) {
                     mainClock.autoAdvance = false
-                    javax.swing.SwingUtilities.invokeAndWait { dress(); if (case == "avatar-short") com.teera.app.ui.ProfileNow.dinars = 120; Shelf.offer = Store.item(id) }
+                    javax.swing.SwingUtilities.invokeAndWait { dress(); if (case == "avatar-short") com.teera.app.ui.ProfileNow.dinars = 120; if (case == "gift-picker") Shelf.giftFor = Store.item(id) else Shelf.offer = Store.item(id) }
                     setContent {
                         CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
                             TeeraTheme(dark = true) {
                                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Felt.Table, Felt.Deep))).testTag("screen")) {
                                     com.teera.app.ui.StoreOffer()
+                                    com.teera.app.ui.GiftPicker()
                                 }
                             }
                         }
