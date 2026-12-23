@@ -1,6 +1,15 @@
-﻿start 2026-12-23T19:21:10.3191179+03:00
-head c86501b6
+﻿start 2026-12-23T20:02:50.5567382+03:00
+head 9ca94f33
 compile exit 0
-render exit 0; shots 242
-sheets 112
+render exit 1; shots 40
+gradlew.bat : Unexpected exception thrown.
+    + CategoryInfo          : NotSpecified: (Unexpected exception thrown.:String) [], RemoteException
+org.gradle.internal.remote.internal.MessageIOException: Could not write '/127.0.0.1:63199'.
+Caused by: java.io.IOException: Connection reset by peer
+> Task :desktop:test FAILED
+FAILURE: Build failed with an exception.
+Execution failed for task ':desktop:test'.
+  This problem might be caused by incorrect test process configuration.
+BUILD FAILED in 29m 29s
+sheets 11
 drive copied
