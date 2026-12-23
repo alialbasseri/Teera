@@ -1,6 +1,7 @@
-﻿start 2026-12-23T18:55:30.3437969+03:00
-Updating files: 100% (2095/2095), done.
-HEAD is now at 5fa222e0 Item 10: the phone's own table knows PayMatch
+﻿start 2026-12-23T19:11:08.3013065+03:00
+fatal: ambiguous argument 'FETCH_HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
 head 5fa222e0
 compile exit 0
 render exit 1; shots 45
@@ -11,7 +12,6 @@ StoreRender > shop FAILED
 > Task :desktop:test FAILED
 FAILURE: Build failed with an exception.
 Execution failed for task ':desktop:test'.
-BUILD FAILED in 7m 4s
+BUILD FAILED in 6m 29s
 sheets 12
 drive copied
-Preparing worktree (new branch 'item10-pics')
