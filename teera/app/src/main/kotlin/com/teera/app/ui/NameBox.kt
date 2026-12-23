@@ -188,3 +188,44 @@ internal fun NameTakenDialog(taken: ServerMessage.NameTaken) {
         }
     }
 }
+
+/**
+ * «غيّر اسمك», from the profile: the new name is checked as it is typed, and kept only once the
+ * server says it is free (or with no server, on the phone). Closes once the name has changed.
+ */
+@Composable
+internal fun RenameDialog(current: String, onClose: () -> Unit) {
+    var typed by remember { mutableStateOf(NameDesk.draft.ifEmpty { current }.also { NameDesk.draft = "" }) }
+    val same = Names.clean(typed) == Names.clean(current)
+    AskAboutName(typed, skip = same)
+    // The server took it: the profile shows the new name.
+    var asked by remember { mutableStateOf(false) }
+    LaunchedEffect(current) { if (asked) onClose() }
+    val ok = !same && Names.problem(typed) == null && NameDesk.mayChoose(typed)
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
+        Plaque {
+            Text("غيّر اسمك", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            OutlinedTextField(
+                value = typed,
+                onValueChange = { typed = it.take(Names.MAX) },
+                label = { Text("اسمك") },
+                singleLine = true,
+                colors = nameFieldColors(),
+                modifier = Modifier.fillMaxWidth().testTag("rename-field"),
+            )
+            if (!same) NameAnswer(typed, onPick = { typed = it })
+            GoldButton(
+                if (NameDesk.busy) "لحظة…" else "احفظ الاسم",
+                { if (ok && !NameDesk.busy) { asked = true; NameDesk.choose(typed) } },
+                Modifier.testTag("rename-save"),
+                enabled = ok && !NameDesk.busy,
+            )
+            Text(
+                "رجوع",
+                color = Felt.Muted,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clickable(onClick = onClose).padding(horizontal = 16.dp, vertical = 6.dp).testTag("rename-close"),
+            )
+        }
+    }
+}

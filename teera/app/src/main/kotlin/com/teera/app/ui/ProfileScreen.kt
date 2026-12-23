@@ -84,9 +84,9 @@ fun ProfileScreen(
     onAdPrivacy: (() -> Unit)? = null,
 ) {
     var askDelete by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    // The name as it is being typed; the player's own once it is saved.
-    var typedName by androidx.compose.runtime.remember(name) { androidx.compose.runtime.mutableStateOf(NameDesk.draft.ifEmpty { name }.also { NameDesk.draft = "" }) }
-    AskAboutName(typedName, skip = needsName(typedName) || com.teera.core.Names.clean(typedName) == com.teera.core.Names.clean(name))
+    // «غيّر اسمك»: the new name is checked before it is kept (NameBox.kt).
+    var renaming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(NameDesk.draft.isNotEmpty()) }
+    if (renaming) RenameDialog(name, onClose = { renaming = false })
     if (askDelete) DeleteAccountDialog(onDelete = { onDeleteAccount?.invoke() }, onClose = { askDelete = false })
     WalnutRoom {
         Column(Modifier.fillMaxSize()) {
@@ -128,11 +128,12 @@ fun ProfileScreen(
                     Spacer(Modifier.height(12.dp))
                     },
                     {
-                    // One block, so the name's answer never lands on the next page of the profile.
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Tapping the name opens «غيّر اسمك», where it is checked: one name, one player (NameBox.kt).
+                    Box(Modifier.fillMaxWidth()) {
                         OutlinedTextField(
-                            value = typedName,
-                            onValueChange = { typedName = it.take(16) },
+                            value = name,
+                            onValueChange = {},
+                            readOnly = true,
                             label = { Text("اسمك") },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
@@ -146,23 +147,7 @@ fun ProfileScreen(
                             ),
                             modifier = Modifier.fillMaxWidth().testTag("profile-name"),
                         )
-                        // A changed name is checked, then kept with «احفظ الاسم»: one name, one player (NameBox.kt).
-                        if (com.teera.core.Names.clean(typedName) != com.teera.core.Names.clean(name)) {
-                            Column(
-                                Modifier.fillMaxWidth().padding(top = 8.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                NameAnswer(typedName, onPick = { typedName = it })
-                                val ok = !needsName(typedName) && NameDesk.mayChoose(typedName)
-                                BrassButton(
-                                    if (NameDesk.busy) "لحظة…" else "احفظ الاسم",
-                                    { if (ok && !NameDesk.busy) NameDesk.choose(typedName) },
-                                    Modifier.fillMaxWidth().testTag("profile-name-save"),
-                                    enabled = ok && !NameDesk.busy,
-                                )
-                            }
-                        }
+                        Box(Modifier.matchParentSize().clickable { renaming = true })
                     }
                     },
                     {
