@@ -484,6 +484,14 @@ sealed interface ClientMessage {
     @Serializable @SerialName("gift")
     data class Gift(val playerId: String, val dinars: Int) : ClientMessage
 
+    /**
+     * Buy [item] of the store for another player, as a gift: paid from one's own dinars at today's
+     * price, if the store allows gifts and they do not own it already. Answered by
+     * [ServerMessage.ProfileAnswer] ("giftItem"), the wallet, and a note to them.
+     */
+    @Serializable @SerialName("giftItem")
+    data class GiftItem(val playerId: String, val item: String) : ClientMessage
+
     /** Wear one of one's own frames, or none with an empty [frame]. Buying one goes through [BuyFrame]. */
     @Serializable @SerialName("setFrame")
     data class SetFrame(val frame: String) : ClientMessage
@@ -839,7 +847,7 @@ sealed interface ServerMessage {
      * ([ClientMessage.MatchAfterAd]) while [adsLeft] lasts, or a way to earn dinars.
      */
     @Serializable @SerialName("matchPrice")
-    data class MatchPrice(val price: Int, val dinars: Int, val adsLeft: Int, val freePerDay: Int = 1) : ServerMessage
+    data class MatchPrice(val price: Int, val dinars: Int, val adsLeft: Int, val freePerDay: Int = 1, val ticketPrice: Int = 0) : ServerMessage
 
     @Serializable @SerialName("profile")
     data class Profile(val profile: PublicProfile?) : ServerMessage

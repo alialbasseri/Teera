@@ -75,11 +75,46 @@ data class StoreRules(
     val sectionsOff: Set<String> = emptySet(),
     /** One thing a day at a lower price, picked by the day («عرض اليوم»); its discount in percent (0: off). */
     val dealPercent: Int = 30,
+    /** «تذكرة اليوم»: play with strangers without limit until Baghdad midnight, for these dinars (0: off). */
+    val dayTicketPrice: Int = 300,
+    /** Things may be bought for another player as a gift. */
+    val giftsOn: Boolean = true,
+    /** A rarity the developer set by item id (0 عادي, 1 نادر, 2 أسطوري); missing ones go by price. */
+    val rarity: Map<String, Int> = emptyMap(),
+    /** The sets with a prize when all is owned; null keeps the game's own ([Store.DEFAULT_SETS]). */
+    val sets: List<StoreSet>? = null,
+    /** Things sold only in their season each year; null keeps the game's own ([Store.DEFAULT_SEASONS]). */
+    val seasons: List<StoreSeason>? = null,
 )
+
+/** A set («مجموعة»): own every one of [items] and [prize] dinars come once. */
+@Serializable
+data class StoreSet(val id: String, val name: String, val items: List<String>, val prize: Int)
+
+/**
+ * A season («موسم»): [items] are sold only from [from] to [until] each year, as "MM-dd" in
+ * Baghdad's calendar (a season may run over the new year: "12-01" to "02-28"). Owners keep them.
+ */
+@Serializable
+data class StoreSeason(val id: String, val name: String, val from: String, val until: String, val items: Set<String>)
 
 object Store {
     /** Kept among the opened things of every player who was there when the locks came on. */
     const val VETERAN = "pack:veteran"
+
+    /** What the store page asks to buy for a day ticket; kept as [ticketFor] that day. */
+    const val DAY_TICKET = "ticket:day"
+
+    fun ticketFor(day: Long): String = "ticket:$day"
+
+    /** Does a player with [opened] hold a day ticket for [day]. */
+    fun hasTicket(opened: Collection<String>, day: Long): Boolean = ticketFor(day) in opened
+
+    /** Kept once a set's prize was paid. */
+    fun setDone(id: String): String = "set:$id"
+
+    /** The rarities' names, for the marks on the tiles. */
+    val RARITY_NAMES = listOf("عادي", "نادر", "أسطوري")
 
     /** The day as Baghdad counts it (UTC+3), for the day's deal: the same on the server and every phone. */
     fun dayOf(ms: Long): Long = (ms + 3 * 3_600_000L) / 86_400_000L
@@ -195,6 +230,75 @@ object Store {
         add(StoreItem("WINTER", StoreSection.THEMES, "ثيم الشتاء", price = DEFAULT_LOOK_PRICE))
     }
 
+    /** The game's own sets: the pictures and looks that belong together. */
+    val DEFAULT_SETS = listOf(
+        StoreSet("babylon", "بابل وسومر", listOf(avatarId(0), avatarId(5), avatarId(14), avatarId(15)), 300),
+        StoreSet("cafe", "قعدة القهوة", listOf(avatarId(2), avatarId(8), avatarId(9), avatarId(11)), 300),
+        StoreSet("tigris", "ليالي دجلة", listOf(avatarId(7), avatarId(10), avatarId(13), feltId("TURQUOISE")), 300),
+        StoreSet("gems", "الأحجار الكريمة", listOf(feltId("LAPIS"), feltId("EMERALD"), feltId("ROYAL"), boneId("LAPIS")), 400),
+    )
+
+    /** The game's own seasons: winter's things come back every winter. */
+    val DEFAULT_SEASONS = listOf(
+        StoreSeason("winter", "الشتاء", "12-01", "02-28", setOf("WINTER", boneId("ICE"))),
+    )
+
+    fun setsOf(rules: StoreRules): List<StoreSet> = rules.sets ?: DEFAULT_SETS
+
+    fun seasonsOf(rules: StoreRules): List<StoreSeason> = rules.seasons ?: DEFAULT_SEASONS
+
+    /** 0 عادي, 1 نادر, 2 أسطوري: as the developer set it, else by its price or how it is won. */
+    fun rarityOf(item: StoreItem, rules: StoreRules): Int = (rules.rarity[item.id] ?: when {
+        priceOf(item, rules) >= 1000 -> 2
+        priceOf(item, rules) >= 400 || item.earned.isNotEmpty() -> 1
+        else -> 0
+    }).coerceIn(0, 2)
+
+    /** Month and day in Baghdad, as one number (12-01 is 1201), for the seasons. */
+    private fun monthDay(ms: Long): Int {
+        // Days since 1970 in Baghdad, to a civil date (H. Hinnant's days_from_civil, reversed).
+        val z = (ms + 3 * 3_600_000L).floorDiv(86_400_000L) + 719_468
+        val era = z.floorDiv(146_097L)
+        val doe = z - era * 146_097
+        val yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365
+        val doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+        val mp = (5 * doy + 2) / 153
+        val day = (doy - (153 * mp + 2) / 5 + 1).toInt()
+        val month = (if (mp < 10) mp + 3 else mp - 9).toInt()
+        return month * 100 + day
+    }
+
+    private fun parseMonthDay(s: String): Int? {
+        val parts = s.split("-")
+        val m = parts.getOrNull(0)?.toIntOrNull() ?: return null
+        val d = parts.getOrNull(1)?.toIntOrNull() ?: return null
+        return if (m in 1..12 && d in 1..31) m * 100 + d else null
+    }
+
+    fun inSeason(season: StoreSeason, ms: Long): Boolean {
+        val from = parseMonthDay(season.from) ?: return false
+        val until = parseMonthDay(season.until) ?: return false
+        val now = monthDay(ms)
+        return if (from <= until) now in from..until else now >= from || now <= until
+    }
+
+    /** The season [item] belongs to, if any. */
+    fun seasonOf(item: StoreItem, rules: StoreRules): StoreSeason? = seasonsOf(rules).firstOrNull { item.id in it.items }
+
+    /** Whole days left in [item]'s season (counting today), or null when it has none or is out of season. */
+    fun seasonDaysLeft(item: StoreItem, rules: StoreRules, ms: Long): Int? {
+        val season = seasonOf(item, rules) ?: return null
+        if (!inSeason(season, ms)) return null
+        var days = 0
+        var t = ms
+        while (inSeason(season, t) && days < 400) { days++; t += 86_400_000L }
+        return days
+    }
+
+    /** The sets [opened] has just completed and not been paid for. */
+    fun setsToPay(opened: Collection<String>, rules: StoreRules): List<StoreSet> =
+        setsOf(rules).filter { set -> set.prize > 0 && setDone(set.id) !in opened && set.items.isNotEmpty() && set.items.all { owns(it, opened, rules) } }
+
     private val byId: Map<String, StoreItem> = CATALOG.associateBy { it.id }
 
     fun item(id: String): StoreItem? = byId[id]
@@ -216,9 +320,10 @@ object Store {
         return if (dealOf(day, rules)?.id == item.id) full - full * rules.dealPercent.coerceIn(0, 90) / 100 else full
     }
 
-    /** May [item] be bought with dinars from the store page now. */
-    fun forSale(item: StoreItem, rules: StoreRules): Boolean =
-        item.earned.isEmpty() && item.id !in rules.off && item.section !in rules.sectionsOff && priceOf(item, rules) > 0
+    /** May [item] be bought with dinars from the store page now ([now]: for the seasons). */
+    fun forSale(item: StoreItem, rules: StoreRules, now: Long = currentTimeMillis()): Boolean =
+        item.earned.isEmpty() && item.id !in rules.off && item.section !in rules.sectionsOff && priceOf(item, rules) > 0 &&
+            seasonOf(item, rules)?.let { inSeason(it, now) } != false
 
     /**
      * Does a player with [opened] have [id]. Things outside the catalog are not the store's to
@@ -239,10 +344,10 @@ object Store {
     fun starterOf(rules: StoreRules): Set<String> = rules.starter ?: defaultStarter
 
     /** What the page says a frame, prize or locked thing needs, when it is not for sale. */
-    fun howToGet(item: StoreItem, rules: StoreRules): String = when {
+    fun howToGet(item: StoreItem, rules: StoreRules, now: Long = currentTimeMillis()): String = when {
         item.earned.isNotEmpty() -> item.earned
         item.id in rules.off -> "مو متوفر هسه"
-        else -> ""
+        else -> seasonOf(item, rules)?.takeIf { !inSeason(it, now) }?.let { "يرجع بموسم ${it.name}" } ?: ""
     }
 
     /** The admin page's numbers kept within sense. */
@@ -253,5 +358,9 @@ object Store {
         starter = r.starter?.filter { it in byId }?.toSet(),
         sectionsOff = r.sectionsOff.filter { it in StoreSection.ALL }.toSet(),
         dealPercent = r.dealPercent.coerceIn(0, 90),
+        dayTicketPrice = r.dayTicketPrice.coerceIn(0, 100_000),
+        rarity = r.rarity.filterKeys { it in byId }.mapValues { (_, v) -> v.coerceIn(0, 2) },
+        sets = r.sets?.map { s -> s.copy(id = s.id.take(20), name = s.name.take(40), items = s.items.filter { it in byId }.distinct().take(12), prize = s.prize.coerceIn(0, 100_000)) }?.filter { it.id.isNotBlank() && it.items.isNotEmpty() }?.take(20),
+        seasons = r.seasons?.map { s -> s.copy(id = s.id.take(20), name = s.name.take(40), items = s.items.filter { it in byId }.toSet()) }?.filter { it.id.isNotBlank() && parseMonthDay(it.from) != null && parseMonthDay(it.until) != null }?.take(20),
     )
 }

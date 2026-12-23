@@ -94,4 +94,24 @@ class StoreTest {
         assertEquals(setOf("voice:afya"), clean.off)
         assertEquals(90, clean.dealPercent)
     }
+
+    @Test
+    fun seasonsRarityAndSets() {
+        val r = StoreRules()
+        val winter = Store.item("WINTER")!!
+        val jan = 1767225600000L + 10 * 86_400_000L  // 2026-01-11
+        val jul = 1782864000000L                     // 2026-07-01
+        assertTrue(Store.forSale(winter, r, jan))
+        assertFalse(Store.forSale(winter, r, jul))
+        assertEquals("يرجع بموسم الشتاء", Store.howToGet(winter, r, jul))
+        assertEquals(49, Store.seasonDaysLeft(winter, r, jan))
+        assertEquals(2, Store.rarityOf(Store.item("frame:phoenix")!!, r))
+        assertEquals(0, Store.rarityOf(Store.item("avatar:5")!!, r))
+        assertEquals(1, Store.rarityOf(Store.item("avatar:5")!!, r.copy(rarity = mapOf("avatar:5" to 1))))
+        val lockOn = r.copy(lockSince = 1)
+        val babylon = Store.DEFAULT_SETS.first { it.id == "babylon" }
+        assertTrue(Store.setsToPay(babylon.items, lockOn).any { it.id == "babylon" })
+        assertTrue(Store.setsToPay(babylon.items + Store.setDone("babylon"), lockOn).none { it.id == "babylon" })
+        assertTrue(Store.hasTicket(listOf(Store.ticketFor(7)), 7))
+    }
 }

@@ -127,4 +127,72 @@ class StoreItemsTest {
         assertTrue(a.await<ServerMessage.RoomUpdate>().room.matchmade, "an ad pays for the next")
         a.close()
     }
+
+    @Test
+    fun `a day ticket makes every game with strangers free until midnight`() = testApplication {
+        val books = books()
+        runBlocking { books.addDinars("ali", 1000) }
+        val admin = AdminState().apply {
+            settings = AdminSettings(app = AppConfig(matchWaitSeconds = 60, economy = Economy(matchPrice = 100, freeMatchesPerDay = 0, adsPerDay = 0), store = StoreRules(dayTicketPrice = 300)))
+        }
+        application { gameServer(records = books, admin = admin) }
+        val a = createClient { install(WebSockets) }.webSocketSession("/ws")
+        a.say(ClientMessage.Hello("Ali", playerId = "ali", appVersion = 99)); a.await<ServerMessage.Daily>()
+        a.say(ClientMessage.FindMatch)
+        assertEquals(300, a.await<ServerMessage.MatchPrice>().ticketPrice)
+        val before = runBlocking { books.wallet("ali") }!!.first
+        a.say(ClientMessage.Unlock(Store.DAY_TICKET))
+        a.await<ServerMessage.Wallet> { w -> w.opened.any { it.startsWith("ticket:") } }
+        assertEquals(before - 300, runBlocking { books.wallet("ali") }!!.first)
+        repeat(3) {
+            a.say(ClientMessage.FindMatch)
+            assertTrue(a.await<ServerMessage.RoomUpdate>().room.matchmade, "game ${it + 1} on the ticket")
+        }
+        assertEquals(before - 300, runBlocking { books.wallet("ali") }!!.first, "nothing more paid")
+        a.close()
+    }
+
+    @Test
+    fun `the last piece of a set pays its prize once`() = testApplication {
+        val books = books()
+        val set = com.teera.core.StoreSet("two", "اثنين", listOf("felt:lapis", "felt:royal"), 250)
+        runBlocking { books.addDinars("ali", 2000) }
+        val admin = AdminState().apply { settings = AdminSettings(app = AppConfig(store = StoreRules(dealPercent = 0, sets = listOf(set), prices = mapOf("felt:lapis" to 100, "felt:royal" to 100)))) }
+        application { gameServer(records = books, admin = admin) }
+        val a = createClient { install(WebSockets) }.webSocketSession("/ws")
+        a.say(ClientMessage.Hello("Ali", playerId = "ali", appVersion = 99)); a.await<ServerMessage.Daily>()
+        val before = a.await<ServerMessage.Wallet>().dinars
+        a.say(ClientMessage.Unlock("felt:lapis")); a.await<ServerMessage.Wallet> { "felt:lapis" in it.opened }
+        a.say(ClientMessage.Unlock("felt:royal"))
+        val done = a.await<ServerMessage.Wallet> { Store.setDone("two") in it.opened }
+        assertEquals(before - 200 + 250, done.dinars)
+        assertTrue("اثنين" in done.note, done.note)
+        a.close()
+    }
+
+    @Test
+    fun `an item is given to another player, paid by the giver, never twice`() = testApplication {
+        val books = books()
+        runBlocking { books.addDinars("ali", 1000); books.playerSeen("sara", "Sara", ""); books.flush() }
+        val admin = AdminState().apply { settings = AdminSettings(app = AppConfig(store = StoreRules(dealPercent = 0, prices = mapOf("avatar:9" to 300)))) }
+        application { gameServer(records = books, admin = admin) }
+        val ws = createClient { install(WebSockets) }
+        val sara = ws.webSocketSession("/ws")
+        sara.say(ClientMessage.Hello("Sara", playerId = "sara", appVersion = 99)); sara.await<ServerMessage.Daily>()
+        val a = ws.webSocketSession("/ws")
+        a.say(ClientMessage.Hello("Ali", playerId = "ali", appVersion = 99)); a.await<ServerMessage.Daily>()
+        val before = a.await<ServerMessage.Wallet>().dinars
+        a.say(ClientMessage.GiftItem("sara", "avatar:9"))
+        assertTrue(a.await<ServerMessage.ProfileAnswer> { it.what == "giftItem" }.ok)
+        assertEquals(before - 300, a.await<ServerMessage.Wallet> { it.dinars < before }.dinars)
+        val came = sara.await<ServerMessage.Wallet> { "avatar:9" in it.opened }
+        assertTrue("Ali" in came.note, came.note)
+        a.say(ClientMessage.GiftItem("sara", "avatar:9"))
+        val again = a.await<ServerMessage.ProfileAnswer> { it.what == "giftItem" }
+        assertEquals(false to "owned", again.ok to again.why)
+        a.say(ClientMessage.GiftItem("ali", "avatar:10"))
+        assertEquals("self", a.await<ServerMessage.ProfileAnswer> { it.what == "giftItem" }.why)
+        assertEquals(before - 300, runBlocking { books.wallet("ali") }!!.first)
+        a.close(); sara.close()
+    }
 }

@@ -744,6 +744,7 @@ fun Application.gameServer(
                             trySend(answer)
                             if (answer.ok) pusher.notify(answer.playerId, "لايك على البروفايل", "$name عجبه بروفايلك ❤️", mapOf("kind" to "like", "say" to "like", "w_name" to name))
                         }
+                        is ClientMessage.GiftItem -> launch { giftItem(message, me!!, name, records, admin.settings.app, registry, pusher) }
                         is ClientMessage.Gift -> launch {
                             val answer = profiles.gift(me!!, message.playerId.take(64), message.dinars, admin.settings.app)
                             trySend(answer)
@@ -1243,8 +1244,11 @@ private suspend fun WebSocketSession.findMatch(
     }
     val economy = config.economy
     val before = records.wallet(me)?.first ?: 0
-    val may = when (message) {
-        ClientMessage.MatchAfterAd -> progress.adMatch(me, economy)
+    // A day ticket («تذكرة اليوم») lets the player play with strangers without limit until midnight.
+    val ticket = economy.matchPrice > 0 && com.teera.core.Store.hasTicket(records.wallet(me)?.second.orEmpty(), com.teera.core.Store.dayOf(System.currentTimeMillis()))
+    val may = when {
+        ticket -> true
+        message == ClientMessage.MatchAfterAd -> progress.adMatch(me, economy)
         else -> progress.payForMatch(me, economy, pay = message == ClientMessage.PayMatch)
     }
     if (!may) {
@@ -1252,7 +1256,7 @@ private suspend fun WebSocketSession.findMatch(
         val dinars = wallet?.first ?: 0
         // Asked to pay without the dinars: said once in words; otherwise the card says it all.
         if (message == ClientMessage.PayMatch) trySend(ServerMessage.Wallet(dinars, wallet?.second.orEmpty(), "دنانيرك ما تكفي. اتفرج إعلان والعب، أو اربح دنانير"))
-        trySend(ServerMessage.MatchPrice(economy.matchPrice, dinars, progress.adsLeft(me, economy), economy.freeMatchesPerDay))
+        trySend(ServerMessage.MatchPrice(economy.matchPrice, dinars, progress.adsLeft(me, economy), economy.freeMatchesPerDay, config.store.dayTicketPrice))
         return null
     }
     if (economy.matchPrice > 0) records.wallet(me)?.let { (dinars, opened) ->
@@ -1315,7 +1319,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
         is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent,
         is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.Like,
-        is ClientMessage.Gift, is ClientMessage.SetFrame, is ClientMessage.BuyFrame,
+        is ClientMessage.Gift, is ClientMessage.GiftItem, is ClientMessage.SetFrame, is ClientMessage.BuyFrame,
         ClientMessage.AskProgress, is ClientMessage.ClaimMission, ClientMessage.ClaimChest, ClientMessage.BuyFreeze,
         is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,

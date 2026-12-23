@@ -137,6 +137,9 @@ interface Records {
      */
     suspend fun grantEveryone(item: String): Int = 0
 
+    /** [price] dinars from [from], [item] to [to]'s opened things, in one go; [from]'s wallet after, or null (too few). */
+    suspend fun giftItem(from: String, to: String, item: String, price: Int): Pair<Int, List<String>>? = null
+
     /** Whether the store's [token] was already counted, and counts it now if not. */
     suspend fun firstUseOfPurchase(token: String, playerId: String, product: String): Boolean = false
 
