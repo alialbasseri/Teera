@@ -25,21 +25,33 @@ object Push {
     /** What kind of notification it was (turn, room, invite, reminder, admin, update). */
     const val EXTRA_KIND = "kind"
 
-    private val options = FirebaseOptions.Builder()
-        .setApplicationId("1:825571352727:android:068965d404da5ee29e49d2")
+    /**
+     * Firebase's id for each Android app in Ali's "teera" project: the test build
+     * (com.teera.app.debug) and the store build (com.teera.app). An empty id means that
+     * app is not added in Firebase yet, and that build goes without notifications.
+     */
+    private val appIds = mapOf(
+        "com.teera.app.debug" to "1:825571352727:android:068965d404da5ee29e49d2",
+        // Firebase console > Project settings > Add app > Android, package com.teera.app: its App ID here.
+        "com.teera.app" to STORE_APP_ID,
+    )
+
+    private fun options(appId: String) = FirebaseOptions.Builder()
+        .setApplicationId(appId)
         .setApiKey("AIzaSyDyhuwKIjZpEKfTvIA0BHvIjE2zRIGBnng")
         .setProjectId("teera-eb215")
         .setGcmSenderId("825571352727")
         .build()
 
-    /** Only the build Firebase knows (the debug package); tests and other builds go without. */
-    private fun usable(): Boolean =
-        BuildConfig.APPLICATION_ID == "com.teera.app.debug" && System.getProperty("teera.noPresence") != "true"
+    private fun appId(): String? = appIds[BuildConfig.APPLICATION_ID]?.takeIf { it.isNotBlank() }
+
+    /** Only a build Firebase knows; tests and other builds go without. */
+    private fun usable(): Boolean = appId() != null && System.getProperty("teera.noPresence") != "true"
 
     fun start(context: Context) {
         if (!usable()) return
         runCatching {
-            if (FirebaseApp.getApps(context).isEmpty()) FirebaseApp.initializeApp(context, options)
+            if (FirebaseApp.getApps(context).isEmpty()) FirebaseApp.initializeApp(context, options(appId()!!))
         }
         if (Build.VERSION.SDK_INT >= 26) {
             val manager = context.getSystemService(NotificationManager::class.java)
@@ -70,6 +82,9 @@ object Push {
 
     private fun prefs(context: Context) = context.getSharedPreferences("dominoes", Context.MODE_PRIVATE)
 }
+
+/** The store build's App ID in Firebase, once Ali has added com.teera.app there. */
+private const val STORE_APP_ID = ""
 
 /**
  * Firebase's side of it. With the app closed the phone shows the notification itself;

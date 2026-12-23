@@ -201,9 +201,8 @@ abstract class PlatformViewModel(app: PlatformApp) {
         bytes.toNSData().writeToFile("$dataDir/$name", atomically = true)
     }
 
-    /** No push messages without an Apple developer account. */
-    @Suppress("UNUSED_PARAMETER")
-    protected fun pushToken(onToken: (String) -> Unit) = Unit
+    /** Apple's device token, as the Swift app hands it over (IosPush); asked for once at start. */
+    protected fun pushToken(onToken: (String) -> Unit) = IosPush.token(prefs, onToken)
 
     protected open fun onCleared() = Unit
 
@@ -302,3 +301,40 @@ fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteA
 /** «Reduce Motion» in the iPhone's settings: no falling snow then. */
 @Composable
 fun reducedMotion(): Boolean = remember { platform.UIKit.UIAccessibilityIsReduceMotionEnabled() }
+
+/**
+ * Notifications on the iPhone, straight from Apple (no Firebase): the Swift app asks the
+ * player once (Apple's own question), registers with Apple and hands the device token
+ * over here; it goes to the server as "apns:" and the token in hex, and the server sends
+ * through Apple with Ali's key (ApnsSender).
+ */
+object IosPush {
+    private const val KEY = "pushToken"
+    private var starter: PushStarter? = null
+    private var waiting: ((String) -> Unit)? = null
+    private var prefs: IosPrefs? = null
+
+    fun use(push: PushStarter) {
+        starter = push
+    }
+
+    fun token(prefs: IosPrefs, onToken: (String) -> Unit) {
+        this.prefs = prefs
+        waiting = onToken
+        prefs.getString(KEY, null)?.let(onToken)
+        // Apple's question the first time, then only a fresh token (it can change).
+        starter?.register()
+    }
+
+    fun arrived(hex: String) {
+        if (hex.isBlank()) return
+        val token = "apns:" + hex.lowercase()
+        prefs?.edit()?.putString(KEY, token)?.apply()
+        waiting?.invoke(token)
+    }
+}
+
+/** Done by the Swift app (TeeraApp.swift, PushBridge): Apple's question and registration. */
+interface PushStarter {
+    fun register()
+}

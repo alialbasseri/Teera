@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
+import kotlin.js.JsString
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineDispatcher
@@ -193,6 +194,9 @@ fun facePainter(name: String): Painter = remember(name) {
     WebAssets.faces[name]?.let { BitmapPainter(it) } ?: ColorPainter(Color.Transparent)
 }
 
+private fun jsPushToken(onToken: (JsString) -> Unit): Unit =
+    js("{ if (window.teeraPush) window.teeraPush.token((t) => onToken(t)); }")
+
 /** A browser cannot photograph its own page; a report goes without the screen. */
 @Composable
 fun rememberScreenshot(): Picture? = null
@@ -230,9 +234,8 @@ abstract class PlatformViewModel(app: PlatformApp) {
         runCatching { localStorage.setItem("teera.file.$name", base64(bytes)) }
     }
 
-    /** No push messages in a browser: the page is open or it is not. */
-    @Suppress("UNUSED_PARAMETER")
-    protected fun pushToken(onToken: (String) -> Unit) = Unit
+    /** The browser's address for notifications, once the player allowed them (index.html, teeraPush). */
+    protected fun pushToken(onToken: (String) -> Unit) = jsPushToken { token -> onToken(token.toString()) }
 
     protected open fun onCleared() = Unit
 

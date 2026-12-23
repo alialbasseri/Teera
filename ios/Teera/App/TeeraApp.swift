@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import AuthenticationServices
+import UserNotifications
 import TeeraKit
 
 /// Teera on the iPhone. The game itself is the same Kotlin code as on Android and Windows
@@ -8,6 +9,8 @@ import TeeraKit
 @main
 struct TeeraApp: App {
     @Environment(\.scenePhase) private var phase
+    // Apple hands the device token for notifications to an app delegate.
+    @UIApplicationDelegateAdaptor(PushBridge.self) private var push
 
     init() {
         // Our sounds mix with the player's own music rather than stopping it.
@@ -15,6 +18,7 @@ struct TeeraApp: App {
         try? AVAudioSession.sharedInstance().setActive(true)
         MainKt.useAppleSignIn(starter: AppleSignIn.shared)
         MainKt.useAds(bridge: Ads.shared)
+        MainKt.usePush(starter: PushBridge.shared)
     }
 
     var body: some Scene {
@@ -74,5 +78,45 @@ final class AppleSignIn: NSObject, AppleSignInStarter, ASAuthorizationController
         UIApplication.shared.connectedScenes
             .compactMap { ($0 as? UIWindowScene)?.windows.first { $0.isKeyWindow } }
             .first ?? ASPresentationAnchor()
+    }
+}
+
+/// Notifications straight from Apple: the player is asked once (Apple's own question), the
+/// iPhone registers, and the device token goes to the Kotlin game, which hands it to the
+/// server ("apns:" and the hex). A tap opens the room the notification was about.
+final class PushBridge: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate, PushStarter {
+    /// The one Kotlin asks to register; Apple's answers come to the delegate SwiftUI makes.
+    static let shared = PushBridge()
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    func register() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            guard granted else { return }
+            DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() }
+        }
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        MainKt.pushTokenArrived(token: deviceToken.map { String(format: "%02x", $0) }.joined())
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {}
+
+    // In the game already: it hears invitations over its own connection, so nothing is shown.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([])
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        let code = response.notification.request.content.userInfo["code"] as? String ?? ""
+        MainKt.pushOpened(code: code)
+        completionHandler()
     }
 }

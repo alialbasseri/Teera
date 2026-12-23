@@ -30,6 +30,46 @@
   const supported = (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,95,0,0])); } catch (e) { return false; } })();
   if (!supported) document.getElementById("hint").textContent = "متصفحك قديم وما يشغّل اللعبة. حدّثه، أو نزّل اللعبة على تليفونك من الصفحة الرئيسية.";
 </script>
+<script>
+  // Notifications in the browser (Chrome, Edge, Firefox; Safari on a Mac, and on an iPhone
+  // once the page is added to the home screen), through Firebase like the Android phones.
+  // The two values come from Firebase (the web app's App ID, and the Web Push key pair);
+  // empty, the page goes without. The browser asks the player once, at their first tap.
+  window.TEERA_WEB_PUSH = { appId: "", vapidKey: "" };
+  window.teeraPush = (() => {
+    const cfg = window.TEERA_WEB_PUSH;
+    const can = cfg.appId && cfg.vapidKey && "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
+    const waiting = [];
+    let token = null, loading = null;
+    const sdk = "https://www.gstatic.com/firebasejs/10.12.2/";
+    const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const fetchToken = () => {
+      if (loading) return loading;
+      loading = load(sdk + "firebase-app-compat.js").then(() => load(sdk + "firebase-messaging-compat.js")).then(async () => {
+        if (!firebase.apps.length) firebase.initializeApp({ apiKey: "AIzaSyDyhuwKIjZpEKfTvIA0BHvIjE2zRIGBnng", projectId: "teera-eb215", messagingSenderId: "825571352727", appId: cfg.appId });
+        const reg = await navigator.serviceWorker.register("push-sw.js?app=" + encodeURIComponent(cfg.appId));
+        token = await firebase.messaging().getToken({ vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
+        if (token) waiting.splice(0).forEach((cb) => cb(token));
+      }).catch((e) => { console.log("teera push:", e); loading = null; });
+      return loading;
+    };
+    if (can && Notification.permission === "default" && !localStorage.getItem("teera.pushAsked")) {
+      // At the first tap: browsers only show their question after the player did something.
+      document.addEventListener("pointerdown", () => {
+        localStorage.setItem("teera.pushAsked", "1");
+        Notification.requestPermission().then((p) => { if (p === "granted") fetchToken(); });
+      }, { once: true, capture: true });
+    }
+    return {
+      token(cb) {
+        if (!can) return;
+        if (token) { cb(token); return; }
+        waiting.push(cb);
+        if (Notification.permission === "granted") fetchToken();
+      },
+    };
+  })();
+</script>
 <script src="teera.js"></script>
 </body>
 </html>

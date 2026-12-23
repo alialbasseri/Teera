@@ -86,6 +86,18 @@ fun useAppleSignIn(starter: AppleSignInStarter) {
     appleStarter = starter
 }
 
+/** The Swift app's notifications part (PushBridge in TeeraApp.swift), handed over at start. */
+@Suppress("unused")
+fun usePush(starter: PushStarter) = IosPush.use(starter)
+
+/** Apple's device token for this iPhone, in hex, once Apple gave it. */
+@Suppress("unused")
+fun pushTokenArrived(token: String) = onMain { IosPush.arrived(token) }
+
+/** A notification was tapped; [code] is the room it was about, if any. */
+@Suppress("unused")
+fun pushOpened(code: String) = onMain { if (code.isNotBlank()) model.openLink(code) }
+
 @Suppress("unused")
 fun appleSignedIn(token: String) = onMain { model.signInWith("apple", token) }
 

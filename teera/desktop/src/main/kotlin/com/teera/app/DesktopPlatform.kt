@@ -177,9 +177,8 @@ abstract class PlatformViewModel(app: PlatformApp) {
     }
     protected val platformApp: PlatformApp = app
 
-    /** No push messages on a computer: the app is open or it is not. */
-    @Suppress("UNUSED_PARAMETER")
-    protected fun pushToken(onToken: (String) -> Unit) = Unit
+    /** A computer's notifications wait in the server's box until the tray asks (DesktopPush). */
+    protected fun pushToken(onToken: (String) -> Unit) = onToken(DesktopPush.token(prefs))
 
     protected open fun onCleared() = Unit
 

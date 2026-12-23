@@ -41,10 +41,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Notification
+import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import com.teera.app.net.Link
 import com.teera.app.sound.SoundEngine
@@ -63,6 +66,62 @@ fun main() {
     val model = GameViewModel(app)
     val sound = SoundEngine(app.prefs)
     application {
+        // Closing the window keeps Teera in the tray (by the clock), so invitations, «دورك»
+        // and the reminders still reach this computer as Windows' own notifications; the
+        // tray's menu quits for good. A player who switched every notification off quits at once.
+        var shown by remember { mutableStateOf(true) }
+        val tray = rememberTrayState()
+        var tapCode by remember { mutableStateOf<String?>(null) }
+        fun quit() {
+            model.leave()
+            model.close()
+            sound.release()
+            exitApplication()
+        }
+        fun open() {
+            shown = true
+            model.setForeground(true)
+            tapCode?.let(model::openLink)
+            tapCode = null
+        }
+        fun hide() {
+            if (!java.awt.SystemTray.isSupported() || !DesktopPush.wanted(model.state.value.notify)) return quit()
+            model.leave()
+            model.setForeground(false)
+            shown = false
+            // Said once, so nobody wonders where the game went.
+            if (!app.prefs.getBoolean("trayTold", false)) {
+                app.prefs.edit().putBoolean("trayTold", true).apply()
+                tray.sendNotification(Notification("طيرة بعدها هنا", "تبقى جنب الساعة حتى توصلك العزايم والتذكيرات. للطلعة: كليك يمين عليها ← اطلع من طيرة"))
+            }
+        }
+        if (!shown) Tray(
+            icon = painterResource("icon.png"),
+            state = tray,
+            tooltip = "طيرة",
+            onAction = { open() },
+            menu = {
+                Item("افتح طيرة", onClick = { open() })
+                Item("اطلع من طيرة", onClick = { quit() })
+            },
+        )
+        // In the tray: ask the server's box every few minutes. Back on screen: one last ask
+        // empties it, so what the player saw in the game is not shown again later.
+        LaunchedEffect(shown) {
+            val token = DesktopPush.token(app.prefs)
+            if (shown) {
+                DesktopPush.take(model.state.value.serverUrl, token)
+                return@LaunchedEffect
+            }
+            while (true) {
+                kotlinx.coroutines.delay(15_000)
+                for (note in DesktopPush.take(model.state.value.serverUrl, token)) {
+                    note.code?.let { tapCode = it }
+                    tray.sendNotification(Notification(note.title, note.body))
+                }
+                kotlinx.coroutines.delay(DesktopPush.EVERY_MS - 15_000)
+            }
+        }
         // Never Windows' own light frame: the game draws its own wooden bar (TitleBar) with the
         // same three buttons, and full screen (F11) has no bar at all.
         val full = FullScreen.on
@@ -74,12 +133,8 @@ fun main() {
         )
         Window(
             undecorated = true,
-            onCloseRequest = {
-                model.leave()
-                model.close()
-                sound.release()
-                exitApplication()
-            },
+            visible = shown,
+            onCloseRequest = { hide() },
             state = windowState,
             title = "طيرة",
             icon = painterResource("icon.png"),
@@ -111,12 +166,7 @@ fun main() {
                             windowState.placement =
                                 if (windowState.placement == WindowPlacement.Maximized) WindowPlacement.Floating else WindowPlacement.Maximized
                         },
-                        onClose = {
-                            model.leave()
-                            model.close()
-                            sound.release()
-                            exitApplication()
-                        },
+                        onClose = { hide() },
                     )
                     Box(Modifier.weight(1f)) { TeeraApp(sound, model) }
                 }
