@@ -25,7 +25,7 @@ html.g-nodots .g-dot{display:none}
 .g-t{border:1px solid var(--line2);border-radius:14px;background:var(--panel);margin-bottom:8px;overflow:hidden}
 .g-t>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);line-height:1.5}
 .g-t>summary::-webkit-details-marker{display:none}
-.g-t>summary:after{content:"";margin-inline-start:auto;flex:0 0 auto;width:8px;height:8px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;position:relative;top:-2px}
+.g-t>summary:after{content:"";margin-inline-start:auto;flex:0 0 auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;position:relative;top:-2px}
 .g-t[open]>summary:after{transform:rotate(-135deg);top:2px}
 .g-t[open]>summary{color:var(--gold-hi);border-bottom:1px solid var(--line2)}
 .g-t .star{color:var(--amber);font-size:12px;font-weight:400}
@@ -70,6 +70,14 @@ html.g-nodots .g-dot{display:none}
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  // English names, links and {name} placeholders inside Arabic lines, each kept whole and left to right.
+  var LATIN = /[A-Za-z{][A-Za-z0-9{}._:\/\-~@?=+]*(?: [A-Za-z0-9{}._:\/\-~@?=+]+)*/g;
+  var rich = function (s) {
+    var raw = String(s == null ? "" : s), out = "", at = 0, m;
+    LATIN.lastIndex = 0;
+    while ((m = LATIN.exec(raw))) { out += esc(raw.slice(at, m.index)) + '<bdi dir="ltr">' + esc(m[0]) + "</bdi>"; at = m.index + m[0].length; }
+    return out + esc(raw.slice(at));
+  };
 
   /*
    * The guide's words. Each page: its title, a line on what it is for, and its topics.
@@ -289,12 +297,12 @@ html.g-nodots .g-dot{display:none}
     var s = '<details class="g-t" data-p="' + p.id + '" data-i="' + i + '"><summary>' + esc(t.t) +
       (t.star ? ' <span class="star">★ مهم</span>' : "") + (soon ? ' <span class="g-soon">يجي ويا التحديث الجاي</span>' : "") +
       (hit ? ' <span class="g-hit">· ' + esc(p.title) + "</span>" : "") + '</summary><div class="g-in">';
-    if (t.what) s += "<p>" + esc(t.what) + "</p>";
-    if (t.table) s += "<table>" + t.table.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>";
-    if (t.how) s += '<span class="g-lab">شلون</span><ol>' + t.how.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>";
-    if (t.why) s += '<div class="g-why"><span class="g-lab" style="margin:0">ليش يهم</span>' + esc(t.why) + "</div>";
-    if (t.warn) s += '<div class="g-warn">⚠️ ' + esc(t.warn) + "</div>";
-    if (t.tip) s += '<div class="g-tip">💡 ' + esc(t.tip) + "</div>";
+    if (t.what) s += "<p>" + rich(t.what) + "</p>";
+    if (t.table) s += "<table>" + t.table.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + rich(r[1]) + "</td></tr>"; }).join("") + "</table>";
+    if (t.how) s += '<span class="g-lab">شلون</span><ol>' + t.how.map(function (h) { return "<li>" + rich(h) + "</li>"; }).join("") + "</ol>";
+    if (t.why) s += '<div class="g-why"><span class="g-lab" style="margin:0">ليش يهم</span>' + rich(t.why) + "</div>";
+    if (t.warn) s += '<div class="g-warn">⚠️ ' + rich(t.warn) + "</div>";
+    if (t.tip) s += '<div class="g-tip">💡 ' + rich(t.tip) + "</div>";
     if (el) s += '<div class="g-foot"><button class="btn" data-show="' + p.id + ":" + i + '">وريني وين</button></div>';
     return s + "</div></details>";
   }
