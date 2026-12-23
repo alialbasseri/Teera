@@ -44,6 +44,7 @@ fun main() {
         com.teera.room.NotifyGate(
             fcm, records, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO),
             words = { admin.settings.app.words },
+            defaults = { admin.settings.app.notifyDefault },
         )
     } ?: com.teera.room.Pusher.NONE
     LoggerFactory.getLogger("Main").info("notifications: {}", if (pusher === com.teera.room.Pusher.NONE) "off" else "on")
@@ -61,7 +62,7 @@ fun main() {
                 .getOrNull()?.let { LoggerFactory.getLogger("Main").info("new version announced to {}", it) }
         }
     }
-    // The evening reminders need the books (who to reach, what they were sent) and notifications.
+    // The «يلا نلعب» reminders need the books (who to reach, what they were sent) and notifications.
     if (records is SqlRecords && pusher !== com.teera.room.Pusher.NONE) {
         Reminders(records, pusher, registry, switchedOn = { admin.settings.remindersOn })
             .start(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()))

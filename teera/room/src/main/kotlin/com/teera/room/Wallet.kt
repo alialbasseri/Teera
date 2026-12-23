@@ -59,6 +59,11 @@ object AppSettings {
         unlock = UNLOCKABLE.associateWith { UnlockMode.DINAR },
         price = c.price.filterKeys { it in UNLOCKABLE }.mapValues { (_, v) -> v.coerceIn(1, 100_000) },
         reviewEvery = c.reviewEvery.coerceIn(0, 50),
+        // The default hours: known blocks only, the cap as a player may set it.
+        notifyDefault = c.notifyDefault.copy(
+            blocks = c.notifyDefault.blocks.filter { b -> com.teera.core.DayBlock.ALL.any { it.first == b } }.toSet(),
+            cap = c.notifyDefault.cap.coerceIn(0, 10),
+        ),
         inviteReward = c.inviteReward.coerceIn(0, 10_000),
         matchWaitSeconds = c.matchWaitSeconds.coerceIn(5, 300),
         economy = cleanEconomy(c.economy),

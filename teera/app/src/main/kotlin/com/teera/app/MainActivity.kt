@@ -433,6 +433,18 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onReminders = viewModel::setReminders,
                     notify = state.notify,
                     onNotify = viewModel::setNotify,
+                    onTestPush = {
+                        // Off in the phone's settings: say so and open Teera's notification settings there.
+                        val allowed = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+                        viewModel.testPush(allowed)
+                        if (!allowed) runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    },
                     accountEmail = state.accountEmail,
                     accountBusy = state.accountBusy,
                     onSaveAccount = viewModel::saveAccount,

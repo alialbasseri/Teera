@@ -524,9 +524,21 @@ textarea{min-height:90px;resize:vertical}
     <section class="page" id="page-settings">
       <div class="head"><h1>الإعدادات</h1><span class="spacer"></span><form class="logout" method="post" action="/admin/logout"><button class="btn red" type="submit">اطلع من اللوحة</button></form></div>
       <div class="card">
-        <div class="setting"><div style="flex:1"><div class="t">التذكيرات المسائية</div><div class="note">«يلا نلعب»… من العصر لنص الليل.</div></div><label class="switch"><input type="checkbox" id="remindersOn"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">التذكيرات «يلا نلعب»</div><div class="note">وتذكيرات المهام والسلسلة والدوري. توصل بالأوقات اللي تحت، وكل لاعب يكدر يغيّر أوقاته من بروفايله.</div></div><label class="switch"><input type="checkbox" id="remindersOn"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">أقل نسخة أندرويد مسموحة</div><div class="note">الأقدم منها لازم تحدّث حتى تلعب. 0 يعني حسب version.json.</div></div><input class="field" id="minApp" type="number" min="0" style="width:110px"></div>
         <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveSettings">احفظ</button></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>أوقات الإشعارات الافتراضية 🔔 <span class="note">للاعبين اللي ما اختاروا أوقاتهم بنفسهم. بتوقيت بغداد.</span></h3>
+        <div class="toolbar" id="ndBlocks">
+          <label class="mini"><input type="checkbox" data-nd="morning"> الصبح 6–12</label>
+          <label class="mini"><input type="checkbox" data-nd="noon"> الظهر 12–4</label>
+          <label class="mini"><input type="checkbox" data-nd="asr"> العصر 4–8</label>
+          <label class="mini"><input type="checkbox" data-nd="evening"> الليل 8–12</label>
+          <label class="mini"><input type="checkbox" data-nd="late"> بعد نص الليل</label>
+        </div>
+        <div class="toolbar"><label class="mini" style="width:220px">أكثر شي باليوم<select class="field" id="ndCap"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
+        <p class="note">الأصل: طول اليوم من الصبح لنص الليل، 3 باليوم موزعة على اليوم (الصبح والعصر والليل). اللاعب يكدر يختار «بس بالمسا» أو أوقات ثانية، واختياره يبقى إله. الدور والعزايم توصل بأي وقت.</p>
+        <div class="toolbar"><span class="spacer"></span><button class="btn gold" id="ndSave">احفظ</button></div>
       </div>
       <div class="card" style="margin-top:14px">
         <h3 style="margin:0 0 6px">الإعلانات والمتجر والدعوات</h3>
@@ -1602,9 +1614,25 @@ textarea{min-height:90px;resize:vertical}
   $("auditRefresh").addEventListener("click", loadAudit);
   document.querySelectorAll('.nav[data-page="audit"]').forEach(function (b) { b.addEventListener("click", loadAudit); });
 
+  // ---- the default hours of the notifications ------------------------------------------
+  var ndDirty = false;
+  function drawNotifyDefault(a) {
+    var d = a.notifyDefault || {}, blocks = d.blocks || ["morning", "noon", "asr", "evening"];
+    document.querySelectorAll("[data-nd]").forEach(function (x) { x.checked = blocks.indexOf(x.dataset.nd) >= 0; });
+    $("ndCap").value = String(d.cap == null ? 3 : d.cap);
+  }
+  $("ndBlocks").addEventListener("change", function () { ndDirty = true; });
+  $("ndCap").addEventListener("change", function () { ndDirty = true; });
+  $("ndSave").addEventListener("click", function () {
+    var blocks = []; document.querySelectorAll("[data-nd]").forEach(function (x) { if (x.checked) blocks.push(x.dataset.nd); });
+    if (!blocks.length) return toast("اختار وكت واحد على الأقل، أو طفّي التذكيرات من المفتاح فوق");
+    saveApp(function (app) { app.notifyDefault = { blocks: blocks, cap: parseInt($("ndCap").value, 10) || 3 }; }, function () { ndDirty = false; });
+  });
+
   // ---- kept in step with the overview, which comes every ten seconds ------------------
   window.addEventListener("teera-overview", function (e) {
     var a = e.detail && e.detail.settings && e.detail.settings.app; if (!a) return;
+    if (!ndDirty) drawNotifyDefault(a);
     if (!houseDirty) { house = JSON.parse(JSON.stringify(a.houseAds || [])); drawHouse(); }
     if (!rulesDirty) drawRules(a.adRules);
     if (!storeDirty) drawStore(a);

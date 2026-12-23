@@ -34,6 +34,14 @@ import com.teera.core.DayBlock
 import com.teera.core.NotifyKind
 import com.teera.core.NotifyPrefs
 
+/**
+ * The admin page's hours and cap for players who have not set their own (AppConfig.notifyDefault),
+ * kept in step with the server by the view model; the profile shows a player's hours through it.
+ */
+object NotifyNow {
+    var adminDefault by mutableStateOf(com.teera.core.NotifyDefault())
+}
+
 /** One line for the profile: what comes and when. */
 internal fun NotifySummary(p: NotifyPrefs): String {
     val on = NotifyKind.CHOICES.count { p.allows(it.first) }
@@ -47,7 +55,13 @@ internal fun NotifySummary(p: NotifyPrefs): String {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun NotifyDialog(current: NotifyPrefs, onSave: (NotifyPrefs) -> Unit, onClose: () -> Unit) {
+internal fun NotifyDialog(
+    current: NotifyPrefs,
+    onSave: (NotifyPrefs) -> Unit,
+    onClose: () -> Unit,
+    /** «جرّب إشعار», where this device can get notifications (Android). */
+    onTest: (() -> Unit)? = null,
+) {
     var p by remember { mutableStateOf(current) }
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
         Column(
@@ -69,6 +83,11 @@ internal fun NotifyDialog(current: NotifyPrefs, onSave: (NotifyPrefs) -> Unit, o
             }
             Text("أوقات التذكيرات", color = Felt.Brass, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
             Text("الدور والعزايم توصل بأي وقت إذا شغّالة", color = Felt.Muted, fontSize = 11.sp)
+            // All day, or the evening alone: one tap each; the blocks under them for anything else.
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Chip("طول اليوم", p.blocks == DayBlock.DEFAULT, "hours-allDay") { p = p.copy(blocks = DayBlock.DEFAULT) }
+                Chip("بس بالمسا", p.blocks == DayBlock.EVENING, "hours-evening") { p = p.copy(blocks = DayBlock.EVENING) }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayBlock.ALL.forEach { (id, words, _) ->
                     val on = id in p.blocks
@@ -79,8 +98,18 @@ internal fun NotifyDialog(current: NotifyPrefs, onSave: (NotifyPrefs) -> Unit, o
                 Text("أكثر شي باليوم", color = Felt.Brass, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 listOf(1, 2, 3, 5).forEach { n -> Chip("$n", p.cap == n, "cap-$n") { p = p.copy(cap = n) } }
             }
+            if (onTest != null) {
+                Row(
+                    Modifier.fillMaxWidth().height(36.dp).clip(RoundedCornerShape(10.dp))
+                        .clickable { onClose(); onTest() }.padding(horizontal = 4.dp).testTag("notifyTest"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("توصلك الإشعارات؟", color = Felt.Parchment, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text("جرّب إشعار ‹", color = Felt.Brass, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
-                GoldSlab(Modifier.weight(1f).height(46.dp).testTag("notifySave"), corner = 12.dp, onClick = { onSave(p); onClose() }) {
+                GoldSlab(Modifier.weight(1f).height(46.dp).testTag("notifySave"), corner = 12.dp, onClick = { onSave(p.copy(chosen = true)); onClose() }) {
                     Text("احفظ", color = Home3.GoldInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
                 Box(

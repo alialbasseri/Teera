@@ -88,7 +88,7 @@ data class RoomRow(
 data class AdminSettings(
     /** Apps older than this build are told they must update. 0 leaves it to version.json. */
     val minAppVersion: Int = 0,
-    /** Whether the evening reminders go out at all. */
+    /** Whether the «يلا نلعب» reminders (and the smart nudges) go out at all. */
     val remindersOn: Boolean = true,
     /** Every app's switches: ads, how things open, ratings, the store, invites (Wallet.kt). */
     val app: com.teera.core.AppConfig = com.teera.core.AppConfig(),

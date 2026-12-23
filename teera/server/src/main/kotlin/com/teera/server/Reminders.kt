@@ -1,5 +1,10 @@
 package com.teera.server
 
+import com.teera.core.DayBlock
+import com.teera.core.NotifyDefault
+import com.teera.core.NotifyKind
+import com.teera.core.NotifyPrefs
+import com.teera.room.NotifyGate
 import com.teera.room.Pusher
 import com.teera.room.RoomRegistry
 import java.time.Instant
@@ -9,16 +14,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 
 private val log = LoggerFactory.getLogger("Reminders")
 
 /**
- * The evening nudges: up to three a day, from after the afternoon prayer to midnight
- * (Baghdad time), each person at their own minute so the phones do not all buzz at once.
+ * The «يلا نلعب» nudges, all day by default: up to the player's day's cap (three unless they
+ * set another), spread over the hours they allow (out of the box morning to midnight; «بس
+ * بالمسا» is their own choice, and the admin page sets the default for everyone who has not
+ * chosen). Each person comes at their own minute so the phones do not all buzz at once.
  * Nobody is nudged while they have the app open or opened it in the last two hours, and
- * people away for a while get fewer. Each person goes through the lines in their own
- * order, so with three a day nothing repeats for a month.
+ * people away for a while get fewer. Each person goes through the lines in their own order,
+ * so nothing repeats for a month.
  */
 class Reminders(
     private val books: SqlRecords,
@@ -28,8 +36,8 @@ class Reminders(
     /** The developer can stop them all from the page. */
     private val switchedOn: () -> Boolean = { true },
 ) {
-    /** The three windows, by hour of day: from, until (exclusive), in minutes since midnight. */
-    private val slots = listOf(16 * 60 to 19 * 60, 19 * 60 to 22 * 60, 22 * 60 to 23 * 60 + 45)
+    /** The player's own choices, when the notifications go through them (the cloud server). */
+    private val gate = pusher as? NotifyGate
 
     fun start(scope: CoroutineScope) = scope.launch(Dispatchers.IO) {
         while (isActive) {
@@ -44,35 +52,57 @@ class Reminders(
         val now = clock()
         val time = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), SqlRecords.ZONE)
         val minute = time.hour * 60 + time.minute
-        val slot = slots.indexOfFirst { (from, until) -> minute in from until until }
+        val slot = SLOTS.indexOfFirst { (_, window) -> minute in window }
         if (slot < 0) return 0
+        val (block, window) = SLOTS[slot]
+        // Kept in the books from 10 up, apart from the old evening windows' 0 to 2.
+        val kept = 10 + slot
         val day = time.toLocalDate().toString()
-        val board = runCatching { kotlinx.coroutines.runBlocking { books.leaderboard() } }.getOrNull()
+        val board = runCatching { runBlocking { books.leaderboard() } }.getOrNull()
         val live = registry.all().count { it.room.liveGame() != null }
         var sent = 0
         for (person in books.reachable()) {
             if (registry.online.containsKey(person.playerId)) continue
             if (now - person.lastSeen < 2 * 3600 * 1000L) continue
-            // Away a week: one a day. Away a month: one every three days.
+            // This player's reminder hours today: spread over what they allow, up to their cap.
+            val hours = gate?.let { runBlocking { it.hoursOf(person.playerId) } } ?: NotifyPrefs().withDefault(NotifyDefault())
+            val mine = DayBlock.spread(hours.blocks, hours.cap)
+            if (block !in mine) continue
+            // Away a week: one a day, the day's last. Away a month: one every three days.
             val awayDays = (now - person.lastSeen) / (24 * 3600 * 1000L)
-            if (awayDays >= 7 && slot != 1) continue
+            if (awayDays >= 7 && block != (if ("evening" in mine) "evening" else mine.last())) continue
             if (awayDays >= 30 && time.dayOfYear % 3 != 0) continue
             // Their own minute in the window.
-            val (from, until) = slots[slot]
-            val offset = Math.floorMod("${person.playerId}|$day|$slot".hashCode(), until - from)
-            if (minute < from + offset) continue
-            if (books.reminded(person.playerId, day, slot)) continue
+            val offset = Math.floorMod("${person.playerId}|$day|$slot".hashCode(), window.last - window.first + 1)
+            if (minute < window.first + offset) continue
+            if (books.reminded(person.playerId, day, kept)) continue
+            // Not past the day's cap the other nudges may have used already.
+            if (gate != null && !runBlocking { gate.wouldGo(person.playerId, NotifyKind.REMINDER) }) continue
 
             val count = books.remindersSent(person.playerId)
             val title = board?.titles?.firstOrNull { it.playerId == person.playerId }?.title
             val rank = board?.players?.indexOfFirst { it.playerId == person.playerId }?.takeIf { it in 0..9 }?.plus(1)
             val (line, words) = ReminderLines.pick(person.playerId, count, person.name, title, rank, live)
-            books.noteReminder(person.playerId, day, slot, line)
+            books.noteReminder(person.playerId, day, kept, line)
             pusher.notify(person.playerId, words.first, words.second, mapOf("kind" to "reminder"))
             sent++
         }
         if (sent > 0) log.info("reminders sent: {}", sent)
         return sent
+    }
+
+    companion object {
+        /**
+         * When in each block of the day a reminder may come (minutes since midnight, Baghdad
+         * time): late enough in the morning, never deep in the night.
+         */
+        val SLOTS: List<Pair<String, IntRange>> = listOf(
+            "morning" to (10 * 60 until 12 * 60),
+            "noon" to (13 * 60 until 16 * 60),
+            "asr" to (16 * 60 + 30 until 20 * 60),
+            "evening" to (20 * 60 + 30 until 23 * 60 + 45),
+            "late" to (0 until 60 + 30),
+        )
     }
 }
 

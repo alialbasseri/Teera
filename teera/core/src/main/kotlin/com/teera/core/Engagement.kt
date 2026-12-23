@@ -1,6 +1,7 @@
 package com.teera.core
 
 import kotlinx.serialization.Serializable
+import kotlin.math.roundToInt
 
 /**
  * The reasons to come back, all set by the developer from the admin page (point J): the day's
@@ -176,9 +177,31 @@ data class NotifyPrefs(
     val blocks: Set<String> = DayBlock.DEFAULT,
     /** Nudges a day at most (reminders, missions, «تعال العب», friends). */
     val cap: Int = 3,
+    /** The player set the hours and the cap themselves; until then the page's default holds ([NotifyDefault]). */
+    val chosen: Boolean = false,
 ) {
     fun allows(kind: String): Boolean = kind !in off
+
+    /**
+     * Whether the hours and the cap are the player's own. An app from before [chosen] sent the
+     * old default when nobody had touched it, so that one counts as not chosen too.
+     */
+    fun ownHours(): Boolean = chosen || cap != 3 || (blocks != DayBlock.DEFAULT && blocks != DayBlock.OLD_DEFAULT)
+
+    /** What holds for this player: their own hours and cap, or the page's default until they set any. */
+    fun withDefault(default: NotifyDefault): NotifyPrefs =
+        if (ownHours()) this else copy(blocks = default.blocks, cap = default.cap)
 }
+
+/**
+ * The hours and the day's cap of every player who has not set their own, from the admin page
+ * (AppConfig.notifyDefault). Out of the box: all day, morning to midnight, three a day.
+ */
+@Serializable
+data class NotifyDefault(
+    val blocks: Set<String> = DayBlock.DEFAULT,
+    val cap: Int = 3,
+)
 
 object NotifyKind {
     const val TURN = "turn"
@@ -212,7 +235,30 @@ object DayBlock {
         Triple("evening", "الليل 8–12", 20 until 24),
         Triple("late", "بعد نص الليل", 0 until 6),
     )
-    val DEFAULT: Set<String> = setOf("noon", "asr", "evening")
+    /** All day, morning to midnight: reminders come at any time of the day unless the player chose fewer hours. */
+    val DEFAULT: Set<String> = setOf("morning", "noon", "asr", "evening")
+
+    /** The evening only, after the afternoon prayer to midnight: the player's own choice («بس بالمسا»). */
+    val EVENING: Set<String> = setOf("asr", "evening")
+
+    /** What the apps kept as the default before 3.0's all-day default. */
+    internal val OLD_DEFAULT: Set<String> = setOf("noon", "asr", "evening")
 
     fun of(hour: Int): String = ALL.firstOrNull { hour in it.third }?.first ?: "late"
+
+    /**
+     * The blocks a day's «يلا نلعب» reminders go in, for a player allowing [blocks] and [cap] a
+     * day: spread over the day, from the first block to the last (all day, three a day: the
+     * morning, after the afternoon prayer, the night). One a day goes at night when allowed.
+     */
+    fun spread(blocks: Set<String>, cap: Int): List<String> {
+        val open = ALL.map { it.first }.filter { it in blocks }
+        val n = open.size
+        return when {
+            n == 0 || cap <= 0 -> emptyList()
+            cap >= n -> open
+            cap == 1 -> listOf(if ("evening" in open) "evening" else open.last())
+            else -> (0 until cap).map { open[(it * (n - 1).toDouble() / (cap - 1)).roundToInt()] }.distinct()
+        }
+    }
 }

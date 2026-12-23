@@ -511,7 +511,8 @@ sealed interface ClientMessage {
     /**
      * Something the developer's page counts that only the app sees: a notification opened
      * (push_opened:KIND), the rating window asked for (review_asked), the invite card in
-     * the house ads tapped (invite_ad), an invite link shared (invite_shared).
+     * the house ads tapped (invite_ad), an invite link shared (invite_shared), «جرّب إشعار»
+     * pressed (push_check: the server sends a test notification, PushChecks).
      */
     @Serializable @SerialName("appEvent")
     data class AppEvent(val name: String) : ClientMessage
@@ -1133,6 +1134,8 @@ data class AppConfig(
     val tableView: String = TableViews.ROW,
     /** The words of the notifications and calls, by key (Words.kt); missing keys keep the game's own. */
     val words: Map<String, String> = emptyMap(),
+    /** The hours and the day's cap for players who have not set their own (Engagement.kt). */
+    val notifyDefault: NotifyDefault = NotifyDefault(),
 ) {
     // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
     // set to open with a single ad from the admin page instead.

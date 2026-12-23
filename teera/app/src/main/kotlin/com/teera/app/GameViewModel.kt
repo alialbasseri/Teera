@@ -1122,6 +1122,18 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         if (remind != _state.value.reminders) setReminders(remind)
     }
 
+    /** «جرّب إشعار»: the server sends a test notification in a few seconds, or says why it can't. */
+    fun testPush(allowedOnPhone: Boolean = true) {
+        // Switched off for Teera in the phone's own settings: nothing could show.
+        if (!allowedOnPhone) {
+            _state.update { it.copy(notice = "إشعارات طيرة مقفولة بإعدادات التليفون. شغّلها وارجع جرّب") }
+            return
+        }
+        if (presence == null) startPresence()
+        presence?.send(ClientMessage.AppEvent("push_check"))
+            ?: _state.update { it.copy(notice = "ماكو اتصال بالسيرفر هسه، جرّب بعد شوية") }
+    }
+
     private fun loadNotify(): com.teera.core.NotifyPrefs = prefs.getString(KEY_NOTIFY, null)?.let {
         runCatching { com.teera.core.Protocol.json.decodeFromString(com.teera.core.NotifyPrefs.serializer(), it) }.getOrNull()
     } ?: com.teera.core.NotifyPrefs(off = if (prefs.getBoolean(KEY_REMINDERS, true)) emptySet() else setOf(com.teera.core.NotifyKind.REMINDER))
@@ -1304,6 +1316,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 pickHomeAd(message.config)
                 com.teera.app.ui.HouseAdsNow.features = message.config.features
                 com.teera.app.ui.TableViewNow.adminDefault = com.teera.core.TableViews.valid(message.config.tableView)
+                com.teera.app.ui.NotifyNow.adminDefault = message.config.notifyDefault
                 com.teera.app.ui.ProfileNow.giftChoices = message.config.gifts.choices
                 // One's own frame, for the picture on the home page.
                 if (message.config.features.frames) askProfile("")
@@ -1750,6 +1763,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 it.copy(notice = if (message.ok) "وصل، شكراً! راح نقراه" else "ما وصل. جرّب بعد شوية")
             }
             is ServerMessage.Announcement -> _state.update { it.copy(announcement = message.text) }
+            // A short word from the server off the table, such as the answer to «جرّب إشعار».
+            is ServerMessage.TableNote -> _state.update { it.copy(notice = message.text) }
             // This player's own photo, kept with the account on the server (point 9).
             is ServerMessage.Avatar -> if (message.playerId == playerId) scope.launch(Dispatchers.Default) {
                 decodePhoto(message.photo)?.let { picture -> _state.update { it.copy(photos = it.photos + (playerId to picture)) } }

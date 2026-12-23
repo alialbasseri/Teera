@@ -67,6 +67,8 @@ fun ProfileScreen(
     /** Which notifications come, in which hours, how many a day. */
     notify: com.teera.core.NotifyPrefs = com.teera.core.NotifyPrefs(),
     onNotify: (com.teera.core.NotifyPrefs) -> Unit = {},
+    /** «جرّب إشعار»: only where this device can get notifications. */
+    onTestPush: (() -> Unit)? = null,
     /** The email this player is kept under, if any; saving it, or signing in to another. */
     accountEmail: String? = null,
     accountBusy: Boolean = false,
@@ -209,6 +211,8 @@ fun ProfileScreen(
                     {
                     // Notifications: kinds, hours of the day and a day's cap, all the player's.
                     var notifyOpen by remember { mutableStateOf(false) }
+                    // The player's own hours, or the admin page's default until they set theirs.
+                    val hours = notify.withDefault(NotifyNow.adminDefault)
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -221,11 +225,11 @@ fun ProfileScreen(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text("الإشعارات 🔔", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
-                            Text(NotifySummary(notify), color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+                            Text(NotifySummary(hours), color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
                         }
                         Text("اضبطها ‹", color = Felt.Brass, style = MaterialTheme.typography.labelLarge)
                     }
-                    if (notifyOpen) NotifyDialog(notify, onNotify, onClose = { notifyOpen = false })
+                    if (notifyOpen) NotifyDialog(hours, onNotify, onClose = { notifyOpen = false }, onTest = onTestPush)
                     },
                     {
                     Spacer(Modifier.height(14.dp))

@@ -709,17 +709,7 @@ fun Application.gameServer(
                             }
                             swapPhotos(target, me!!, photo)
                         }
-                        is ClientMessage.AppEvent -> {
-                            appEventCampaign(message.name)?.let { (kind, campaign) ->
-                                records.adEvent(kind, campaign, me!!, platform.ifBlank { "android" }, me!!)
-                            }
-                            if (message.name == "invite_shared") launch {
-                                val economy = admin.settings.app.economy
-                                if (progress.did(me!!, name, avatar, economy, listOf(Deed(com.teera.core.MissionKind.INVITE)))) {
-                                    tellProgress(progress, registry, records, me!!, economy)
-                                }
-                            }
-                        }
+                        is ClientMessage.AppEvent -> appEvent(message.name, me!!, name, avatar, platform, records, progress, registry, admin, pusher)
                         ClientMessage.AskProgress -> launch {
                             trySend(ServerMessage.Progress(progress.view(me!!, admin.settings.app.economy), progress.takeNote(me!!)))
                         }
@@ -878,40 +868,8 @@ fun Application.gameServer(
                             }
 
                         // Games against the bots kept on the phone, maybe played with no internet.
-                        is ClientMessage.SoloGames -> {
-                            val now = System.currentTimeMillis()
-                            val taken = message.games.take(SOLO_GAMES_AT_ONCE).filter { game ->
-                                game.endedAt > game.startedAt && game.endedAt - game.startedAt <= SoloRuns.MAX_MS &&
-                                    game.startedAt > now - SOLO_OLDEST_MS && game.startedAt < now + SOLO_CLOCK_SLACK_MS
-                            }
-                            for (game in taken) {
-                                records.soloPlayed(
-                                    SoloRun(
-                                        playerId = me!!, name = name, appVersion = bookedVersion, device = device,
-                                        startedAt = game.startedAt, endedAt = game.endedAt,
-                                        games = game.games.coerceIn(0, 999), result = game.result.take(8),
-                                        myScore = game.myScore, theirScore = game.theirScore,
-                                        difficulty = game.difficulty.take(8), target = game.target,
-                                        sentAt = now,
-                                    ),
-                                )
-                            }
-                            taken.sumOf { it.games.coerceIn(0, 999) }.takeIf { it > 0 }?.let { records.track(Tallies.PLAYED, "bots", me!!, it.toLong()) }
-                            // The bots count for the day's missions and a few stars on the road (not the league).
-                            if (taken.isNotEmpty()) launch {
-                                val economy = admin.settings.app.economy
-                                val games = taken.sumOf { it.games.coerceIn(0, 30) }
-                                val wins = taken.filter { it.result == "won" }
-                                val deeds = listOfNotNull(
-                                    Deed(com.teera.core.MissionKind.BOTS, games).takeIf { games > 0 },
-                                    Deed(com.teera.core.MissionKind.BOT_WIN, wins.size).takeIf { wins.isNotEmpty() },
-                                )
-                                val stars = wins.sumOf { economy.starsBotWin[it.difficulty.uppercase()] ?: 1 }
-                                if (progress.did(me!!, name, avatar, economy, deeds, stars = stars)) tellProgress(progress, registry, records, me!!, economy)
-                            }
-                            // Even the ones refused: the phone has no reason to keep sending them.
-                            trySend(ServerMessage.SoloSaved(message.games.take(SOLO_GAMES_AT_ONCE).map { it.startedAt }))
-                        }
+                        is ClientMessage.SoloGames ->
+                            trySend(soloGames(message, me!!, name, avatar, bookedVersion, device, records, progress, registry, admin))
 
                         // Tournaments: a bracket of pairs, each match played in its own room.
                         is ClientMessage.CreateTournament -> {
@@ -1345,5 +1303,68 @@ internal suspend fun WebSocketSession.trySend(message: ServerMessage) {
         throw e
     } catch (e: Exception) {
         log.debug("dropping frame for a closed socket: {}", e.message)
+    }
+}
+
+/**
+ * Games against the bots on the player's own device (ClientMessage.SoloGames): kept for the
+ * developer's numbers, counted for the day's missions and the road. The answer says which
+ * the phone can forget. Kept out of the session's message handling, whose method is near
+ * the JVM's size limit.
+ */
+private fun kotlinx.coroutines.CoroutineScope.soloGames(
+    message: ClientMessage.SoloGames, me: String, name: String, avatar: String, bookedVersion: Int, device: String,
+    records: Records, progress: ProgressBook, registry: RoomRegistry, admin: AdminState,
+): ServerMessage {
+    val now = System.currentTimeMillis()
+    val taken = message.games.take(SOLO_GAMES_AT_ONCE).filter { game ->
+        game.endedAt > game.startedAt && game.endedAt - game.startedAt <= SoloRuns.MAX_MS &&
+            game.startedAt > now - SOLO_OLDEST_MS && game.startedAt < now + SOLO_CLOCK_SLACK_MS
+    }
+    for (game in taken) {
+        records.soloPlayed(
+            SoloRun(
+                playerId = me, name = name, appVersion = bookedVersion, device = device,
+                startedAt = game.startedAt, endedAt = game.endedAt,
+                games = game.games.coerceIn(0, 999), result = game.result.take(8),
+                myScore = game.myScore, theirScore = game.theirScore,
+                difficulty = game.difficulty.take(8), target = game.target,
+                sentAt = now,
+            ),
+        )
+    }
+    taken.sumOf { it.games.coerceIn(0, 999) }.takeIf { it > 0 }?.let { records.track(Tallies.PLAYED, "bots", me, it.toLong()) }
+    // The bots count for the day's missions and a few stars on the road (not the league).
+    if (taken.isNotEmpty()) launch {
+        val economy = admin.settings.app.economy
+        val games = taken.sumOf { it.games.coerceIn(0, 30) }
+        val wins = taken.filter { it.result == "won" }
+        val deeds = listOfNotNull(
+            Deed(com.teera.core.MissionKind.BOTS, games).takeIf { games > 0 },
+            Deed(com.teera.core.MissionKind.BOT_WIN, wins.size).takeIf { wins.isNotEmpty() },
+        )
+        val stars = wins.sumOf { economy.starsBotWin[it.difficulty.uppercase()] ?: 1 }
+        if (progress.did(me, name, avatar, economy, deeds, stars = stars)) tellProgress(progress, registry, records, me, economy)
+    }
+    // Even the ones refused: the phone has no reason to keep sending them.
+    return ServerMessage.SoloSaved(message.games.take(SOLO_GAMES_AT_ONCE).map { it.startedAt })
+}
+
+/**
+ * Something only the app sees (ClientMessage.AppEvent): counted for the developer's numbers;
+ * an invite shared counts for the invite mission; «جرّب إشعار» sends a test notification.
+ * Kept out of the session's message handling, whose method is near the JVM's size limit.
+ */
+private fun io.ktor.websocket.WebSocketSession.appEvent(
+    event: String, me: String, name: String, avatar: String, platform: String,
+    records: Records, progress: ProgressBook, registry: RoomRegistry, admin: AdminState, pusher: Pusher,
+) {
+    appEventCampaign(event)?.let { (kind, campaign) -> records.adEvent(kind, campaign, me, platform.ifBlank { "android" }, me) }
+    if (event == PushChecks.EVENT) PushChecks.of(pusher).answer(me, this)
+    if (event == "invite_shared") launch {
+        val economy = admin.settings.app.economy
+        if (progress.did(me, name, avatar, economy, listOf(Deed(com.teera.core.MissionKind.INVITE)))) {
+            tellProgress(progress, registry, records, me, economy)
+        }
     }
 }

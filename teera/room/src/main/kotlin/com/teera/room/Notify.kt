@@ -3,12 +3,15 @@ package com.teera.room
 import com.teera.core.DayBlock
 import com.teera.core.Economy
 import com.teera.core.LEAGUE_TIERS
+import com.teera.core.NotifyDefault
 import com.teera.core.NotifyKind
 import com.teera.core.NotifyPrefs
 import com.teera.core.Protocol
+import com.teera.core.ServerMessage
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /*
@@ -47,6 +50,8 @@ class NotifyGate(
     private val clock: () -> Long = System::currentTimeMillis,
     /** The admin page's own words for the notifications (Words.kt), by key. */
     private val words: () -> Map<String, String> = { emptyMap() },
+    /** The admin page's hours and cap for players who have not set their own. */
+    private val defaults: () -> NotifyDefault = { NotifyDefault() },
 ) : Pusher {
     private val prefs = ConcurrentHashMap<String, NotifyPrefs>()
     private val sent = ConcurrentHashMap<String, Pair<String, Int>>()
@@ -62,7 +67,7 @@ class NotifyGate(
             val day = GameClock.day(now)
             val hour = Instant.ofEpochMilli(now).atZone(GameClock.ZONE).hour
             val today = sent[playerId]?.takeIf { it.first == day }?.second ?: 0
-            if (!NotifyRules.mayGo(prefsOf(playerId), kind, hour, today)) return@launch
+            if (!NotifyRules.mayGo(hoursOf(playerId), kind, hour, today)) return@launch
             if (kind in NotifyKind.NUDGES) sent[playerId] = day to today + 1
             val (t, b) = say(title, body, data)
             inner.notify(playerId, t, b, data)
@@ -85,6 +90,16 @@ class NotifyGate(
     suspend fun prefsOf(playerId: String): NotifyPrefs = prefs[playerId]
         ?: (records.loadBlob("n:$playerId")?.let { runCatching { Protocol.json.decodeFromString(NotifyPrefs.serializer(), it) }.getOrNull() } ?: NotifyPrefs())
             .also { prefs[playerId] = it }
+
+    /** What holds for this player now: their own hours and cap, or the page's default. */
+    suspend fun hoursOf(playerId: String): NotifyPrefs = prefsOf(playerId).withDefault(defaults())
+
+    /** Whether a nudge of [kind] would pass now, before it is made (the reminders ask first). */
+    suspend fun wouldGo(playerId: String, kind: String): Boolean {
+        val now = clock()
+        val today = sent[playerId]?.takeIf { it.first == GameClock.day(now) }?.second ?: 0
+        return NotifyRules.mayGo(hoursOf(playerId), kind, Instant.ofEpochMilli(now).atZone(GameClock.ZONE).hour, today)
+    }
 
     fun set(playerId: String, choice: NotifyPrefs) {
         val clean = NotifyRules.clean(choice)
@@ -178,5 +193,56 @@ class FriendWatch(private val pusher: Pusher, private val registry: RoomRegistry
             told[key] = day
             pusher.notify(w, "$name هسه أونلاين 🟢", "تعال العبوا سوا", mapOf("kind" to NotifyKind.FRIEND, "say" to "friend", "w_name" to name))
         }
+    }
+}
+
+/**
+ * «جرّب إشعار» in the player's notification settings: a test notification to their own device
+ * a few seconds later, so they can close the app and see it come, or the reason none can.
+ * One a minute for a player.
+ */
+class PushChecks(
+    private val pusher: Pusher,
+    private val scope: CoroutineScope,
+    private val clock: () -> Long,
+    private val wait: Long = WAIT_MS,
+) {
+    private val last = ConcurrentHashMap<String, Long>()
+
+    /** The answer the player sees at once; the notification follows after [wait]. */
+    fun ask(playerId: String): ServerMessage {
+        val now = clock()
+        if ((last[playerId] ?: Long.MIN_VALUE / 2) > now - 60_000) return ServerMessage.TableNote("جرّبت قبل شوية، انطر دقيقة وجرّب مرة ثانية")
+        if (!pusher.canReach(playerId)) return ServerMessage.TableNote(UNREACHED)
+        last[playerId] = now
+        scope.launch {
+            delay(wait)
+            pusher.notify(playerId, "إشعار تجربة 🔔", "الإشعارات توصلك، كلشي تمام", mapOf("kind" to KIND))
+        }
+        return ServerMessage.TableNote("سدّ طيرة هسه، يوصلك إشعار تجربة بعد ١٠ ثواني")
+    }
+
+    /** [ask], answered on the player's own line. */
+    fun answer(playerId: String, session: io.ktor.websocket.WebSocketSession) {
+        val said = ask(playerId)
+        session.launch { session.trySend(said) }
+    }
+
+    companion object {
+        const val KIND = "test"
+
+        /** The app's event (ClientMessage.AppEvent) for «جرّب إشعار». */
+        const val EVENT = "push_check"
+
+        private val each = ConcurrentHashMap<Pusher, PushChecks>()
+
+        /** The server's one for its sender: the test outlives the player's line (they close the app). */
+        fun of(pusher: Pusher): PushChecks = each.getOrPut(pusher) {
+            PushChecks(pusher, CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default), System::currentTimeMillis)
+        }
+        const val WAIT_MS = 10_000L
+
+        /** Said when the server holds no address for this device's notifications. */
+        const val UNREACHED = "ما وصلنا عنوان هذا الجهاز للإشعارات بعد. الإشعارات هسه توصل لتطبيق أندرويد بس: افتحه وانطيه إذن الإشعارات"
     }
 }
