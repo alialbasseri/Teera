@@ -113,6 +113,7 @@ object AppSettings {
         freezeMax = e.freezeMax.coerceIn(0, 10),
         adDinars = money(e.adDinars),
         adsPerDay = e.adsPerDay.coerceIn(0, 50),
+        adLater = e.adLater.filter { it.dinars > 0 && it.count > 0 }.take(5).map { com.teera.core.AdStep(money(it.dinars), it.count.coerceIn(1, 50)) },
         winDinars = money(e.winDinars),
         leagueSize = e.leagueSize.coerceIn(5, 100),
         leagueUp = e.leagueUp.coerceIn(0, 20),

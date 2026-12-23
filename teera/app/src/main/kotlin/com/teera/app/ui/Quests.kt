@@ -103,7 +103,7 @@ internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit) {
                 add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
                 v.missions.forEach { mission -> add { MissionCard(mission, quests.onClaim) } }
                 add { ChestCard(v, quests.onChest) }
-                add { EarnCard(v, dinars, quests.onEarn) }
+                add { EarnCard(v, quests.onEarn, dinars ?: 0) }
                 add { FreezeCard(v, quests.onFreeze) }
                 add { Heading("طريق النجوم ⭐ ${v.stars}", "النجوم من الفوز ويا ناس وعلى البوتات") }
                 add { StepsRow(v.road, v.stars, "⭐", "road") { quests.onStep(it, false) } }
@@ -161,7 +161,7 @@ private fun MissionCard(m: MissionView, onClaim: (String) -> Unit) {
 
 /** A card with a mark on the side, words, and an action (or its state) at the end. */
 @Composable
-private fun ActionCard(mark: String, title: String, sub: String, tag: String, action: @Composable () -> Unit, extra: @Composable () -> Unit = {}) {
+private fun ActionCard(mark: String, title: String, sub: String, tag: String, action: @Composable () -> Unit, extra: @Composable () -> Unit = {}, subLines: Int = 1, titleLines: Int = 1) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 78.dp).goldCard(shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag(tag),
@@ -170,8 +170,12 @@ private fun ActionCard(mark: String, title: String, sub: String, tag: String, ac
     ) {
         Text(mark, fontSize = 28.sp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            CoinText(title, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            CoinText(sub, color = Felt.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CoinText(title, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+            // A line that may wrap (the ad card's) keeps its lines close, as one sentence.
+            CoinText(
+                sub, color = Felt.Muted, fontSize = 12.sp, maxLines = subLines, overflow = TextOverflow.Ellipsis,
+                style = if (subLines > 1) androidx.compose.material3.LocalTextStyle.current.copy(lineHeight = 17.sp) else androidx.compose.material3.LocalTextStyle.current,
+            )
             extra()
         }
         action()
@@ -207,12 +211,40 @@ private fun ChestCard(v: ProgressView, onChest: () -> Unit) {
 }
 
 @Composable
-internal fun EarnCard(v: ProgressView?, dinars: Int?, onEarn: () -> Unit) {
+internal fun EarnCard(v: ProgressView?, onEarn: () -> Unit, dinars: Int? = null) {
     val left = v?.adsLeft ?: 1
     ActionCard(
-        "📺", "إعلان = ${v?.adDinars ?: 100} 🪙", if (left > 0) "باقيلك $left اليوم · عندك ${dinars ?: 0} 🪙" else "خلصت إعلانات اليوم", "earn",
+        "📺", earnTitle(v), earnLine(v), "earn",
         action = { if (left > 0) ActionButton("اتفرج", "earn-ad", onEarn) else ActionState("باچر") },
+        // The wallet on its own line where the page shows it nowhere else (the missions page).
+        extra = { if (dinars != null) CoinText("عندك $dinars $COIN", color = Felt.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        // Whole words on every screen: the lines wrap rather than end in «…».
+        subLines = 4,
+        titleLines = 2,
     )
+}
+
+/** The ad card's title: what one ad pays now (Ali, 20 Dec: «إعلان = 100» was unclear). */
+internal fun earnTitle(v: ProgressView?): String =
+    if (v != null && v.adsLeft == 0) "إعلانات اليوم خلصت" else "${v?.adDinars ?: 100} $COIN لكل إعلان"
+
+/** The ad card's line: how many ads are left at this reward today, and what comes after. */
+internal fun earnLine(v: ProgressView?): String {
+    if (v == null) return "اتفرج إعلان للآخر وتاخذ الدنانير"
+    if (v.adsLeft == 0) return "ترجع بنص الليل"
+    // Older servers send only the total left, all at one reward.
+    val here = v.adsAtThisPay.takeIf { it > 0 } ?: v.adsLeft
+    val now = "باقيلك ${adsCount(here)} اليوم"
+    // No break between the number, its coin and «للإعلان»: they go to a new line together.
+    return if (v.adThenDinars in 1 until v.adDinars) "$now، بعدها ${v.adThenDinars}\u00A0$COIN\u00A0للإعلان" else now
+}
+
+/** "إعلان واحد", "إعلانين", "3 إعلانات", "11 إعلان": the count as it is said. */
+internal fun adsCount(n: Int): String = when {
+    n == 1 -> "إعلان واحد"
+    n == 2 -> "إعلانين"
+    n in 3..10 -> "$n إعلانات"
+    else -> "$n إعلان"
 }
 
 @Composable
@@ -349,7 +381,7 @@ internal fun StorePage(money: Money, quests: Quests, onLooks: () -> Unit, onBack
             gap = 10.dp,
             blocks = buildList<@Composable () -> Unit> {
                 add { Heading("دنانيرك: ${money.dinars ?: 0} 🪙", "تجمعها من الدخول اليومي والمهام والإعلانات والفوز") }
-                add { EarnCard(v, money.dinars, quests.onEarn) }
+                add { EarnCard(v, quests.onEarn) }
                 add {
                     val winter = "WINTER"
                     val owned = com.teera.app.ui.theme.Skin.entries.firstOrNull { it.name == winter }?.let { it in com.teera.app.ui.theme.Looks.opened } == true

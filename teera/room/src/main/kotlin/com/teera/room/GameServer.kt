@@ -746,7 +746,7 @@ fun Application.gameServer(
                         ClientMessage.AdWatched -> launch {
                             val economy = admin.settings.app.economy
                             val got = progress.adWatched(me!!, economy)
-                            tellProgress(progress, registry, records, me!!, economy, wallet = true, note = if (got > 0) "أخذت $got دينار 🪙" else "خلصت إعلانات اليوم، ارجع باچر")
+                            tellProgress(progress, registry, records, me!!, economy, wallet = true, note = adNote(got, progress.adRun(me!!, economy)))
                         }
                         is ClientMessage.Purchased -> launch { purchased(message, me!!, records, purchaseCheck) }
 
