@@ -375,8 +375,9 @@ internal fun ShopPage(money: Money, quests: Quests, onLooks: () -> Unit, modifie
         CoinText("دنانيرك: ${money.dinars ?: 0} 🪙", color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         SectionChips(sections, chosen) { chosen = it }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
+            // Full width like every page of the game (title and chips line up); tiles a little larger on wide screens.
             val wide = maxWidth >= 600.dp
-            val width = if (wide) minOf(maxWidth, 760.dp) else maxWidth
+            val width = maxWidth
             val gap = 10.dp
             val cols = ((width + gap) / ((if (wide) 120.dp else 104.dp) + gap)).toInt().coerceIn(3, 7)
             val tileW = (width - gap * (cols - 1)) / cols

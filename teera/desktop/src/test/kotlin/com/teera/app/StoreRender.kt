@@ -90,7 +90,8 @@ class StoreRender {
     @Test
     fun shop() {
         if (out == null) return
-        for ((name, size) in sizes) {
+        val only = System.getProperty("teera.size").orEmpty().split(",").filter { it.isNotBlank() }
+        for ((name, size) in sizes.filter { only.isEmpty() || it.first in only }) {
             val (model, flow) = model()
             runDesktopComposeUiTest(size.first * 2, size.second * 2) {
                 mainClock.autoAdvance = false
