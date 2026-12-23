@@ -268,6 +268,12 @@ fun Emote.stickerName(): String = when (this) {
     Emote.STK_HEART -> "حبيبي"
     Emote.STK_SHH -> "هسّ!"
     Emote.STK_COINS -> "دنانير"
+    Emote.STK_KAAK -> "كعك السيد"
+    Emote.STK_NOOMI -> "نومي بصرة"
+    Emote.STK_GAHWA -> "فنجان قهوة"
+    Emote.STK_MIHBAS -> "محبس"
+    Emote.STK_KNOCK -> "دگّة!"
+    Emote.STK_ZAALAN -> "زعلان"
     else -> ""
 }
 

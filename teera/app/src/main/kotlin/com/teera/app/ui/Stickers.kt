@@ -117,6 +117,91 @@ internal fun DrawScope.drawCafeSticker(emote: Emote, s: Float, p: (Float, Float)
                 drawLine(Ivory, Offset(c.x, c.y - 4 * s), Offset(c.x, c.y + 4 * s), 1.8f * s, StrokeCap.Round)
             }
         }
+        // The store's new stickers (Ali, 23 Dec), in the same brass, walnut and ivory.
+        Emote.STK_KAAK -> {
+            // كعك السيد: a ring biscuit with sesame.
+            drawCircle(GoldDeep, 25 * s, p(40f, 43f))
+            drawCircle(Color(0xFFD9A54E), 24 * s, p(40f, 41f))
+            drawCircle(Color(0xFF3A2414), 9 * s, p(40f, 41f))
+            drawCircle(Color(0xB3F2CC7E), 17 * s, p(40f, 40f), style = Stroke(3 * s))
+            for (i in 0 until 14) {
+                val a = i * 2 * PI.toFloat() / 14 + 0.2f
+                val r = 16.5f + if (i % 2 == 1) 3f else -3f
+                val cx = 40 + r * cos(a)
+                val cy = 41 + r * sin(a)
+                val t = a + 1f
+                drawLine(Ivory, p(cx - 1.4f * cos(t), cy - 1.4f * sin(t)), p(cx + 1.4f * cos(t), cy + 1.4f * sin(t)), 1.8f * s, StrokeCap.Round)
+            }
+        }
+        Emote.STK_NOOMI -> {
+            // نومي بصرة: a dried lime, its lines and its little stalk.
+            drawCircle(Color(0xFF5B3A1C), 22 * s, p(40f, 44f))
+            drawCircle(Color(0xFF8C5A2B), 21 * s, p(40f, 42f))
+            listOf(
+                floatArrayOf(200f, 80f, 24f, 26f, 32f, 34f), floatArrayOf(-20f, 80f, 24f, 26f, 32f, 34f),
+                floatArrayOf(240f, 60f, 30f, 24f, 20f, 38f), floatArrayOf(-60f, 60f, 30f, 24f, 20f, 38f), floatArrayOf(100f, 70f, 22f, 30f, 36f, 30f),
+            ).forEach { v ->
+                drawArc(Color(0xCC5B3A1C), v[0], v[1], false, p(v[2], v[3]), Size(v[4] * s, v[5] * s), style = Stroke(1.4f * s, cap = StrokeCap.Round))
+            }
+            drawOval(Color(0x8CB98247), p(27f, 28f), Size(13 * s, 8 * s))
+            drawCircle(Color(0xFF3D2410), 3 * s, p(40f, 21f))
+            drawLine(Color(0xFF6B8E3A), p(41f, 21f), p(48f, 15f), 2.4f * s, StrokeCap.Round)
+        }
+        Emote.STK_GAHWA -> {
+            // فنجان قهوة: a small cup without a handle, its gold band, the coffee and its steam.
+            drawOval(GoldDeep, p(22f, 62f), Size(36 * s, 8 * s))
+            val cup = Path().apply {
+                moveTo(24 * s, 36 * s); lineTo(56 * s, 36 * s)
+                cubicTo(55 * s, 52 * s, 50 * s, 62 * s, 40 * s, 62 * s)
+                cubicTo(30 * s, 62 * s, 25 * s, 52 * s, 24 * s, 36 * s); close()
+            }
+            drawPath(cup, Ivory)
+            drawOval(Color(0xFF3A2414), p(24f, 32f), Size(32 * s, 8 * s))
+            drawLine(Gold, p(26f, 44f), p(54f, 44f), 3f * s)
+            listOf(34f, 42f).forEachIndexed { i, x ->
+                val steam = Path().apply { moveTo(x * s, 28 * s); cubicTo((x - 5) * s, 22 * s, (x + 5) * s, 18 * s, x * s, 12 * s) }
+                drawPath(steam, Ivory.copy(alpha = 0.7f - 0.2f * i), style = Stroke(2.2f * s, cap = StrokeCap.Round))
+            }
+        }
+        Emote.STK_MIHBAS -> {
+            // محبس: a gold ring with a ruby, shining.
+            drawOval(GoldDeep, p(18f, 40f), Size(44 * s, 26 * s))
+            drawOval(Color(0xFF3A2414), p(24f, 45f), Size(32 * s, 16 * s))
+            drawOval(Gold, p(18f, 38f), Size(44 * s, 26 * s), style = Stroke(6 * s))
+            drawOval(Color(0xCCF6DE9C), p(20f, 39f), Size(40 * s, 23 * s), style = Stroke(1.6f * s))
+            drawPath(Path().apply { moveTo(40 * s, 18 * s); lineTo(49 * s, 27 * s); lineTo(40 * s, 39 * s); lineTo(31 * s, 27 * s); close() }, Ruby)
+            drawPath(Path().apply { moveTo(40 * s, 18 * s); lineTo(44 * s, 27 * s); lineTo(40 * s, 39 * s); close() }, Color(0x99FF8A80))
+            listOf(p(24f, 20f), p(58f, 18f), p(62f, 32f)).forEach { c ->
+                drawLine(Ivory, Offset(c.x - 3 * s, c.y), Offset(c.x + 3 * s, c.y), 1.6f * s, StrokeCap.Round)
+                drawLine(Ivory, Offset(c.x, c.y - 3 * s), Offset(c.x, c.y + 3 * s), 1.6f * s, StrokeCap.Round)
+            }
+        }
+        Emote.STK_KNOCK -> {
+            // دگّة: a fist coming down on the table.
+            drawRoundRect(GoldDeep, p(10f, 60f), Size(60 * s, 8 * s), CornerRadius(3 * s))
+            drawRoundRect(Color(0xFF6B4422), p(10f, 64f), Size(60 * s, 4 * s), CornerRadius(2 * s))
+            drawRoundRect(Color(0xFFC98B5A), p(33f, 8f), Size(16 * s, 16 * s), CornerRadius(4 * s))
+            drawRoundRect(Color(0xFFC98B5A), p(25f, 20f), Size(32 * s, 26 * s), CornerRadius(10 * s))
+            for (i in 0 until 4) drawRoundRect(Color(0xFFE0A472), p(26f + i * 7.5f, 40f), Size(7.5f * s, 15 * s), CornerRadius(3.7f * s))
+            for (i in 1 until 4) drawLine(Color(0xFF8A5A34), p(26f + i * 7.5f, 44f), p(26f + i * 7.5f, 52f), 1f * s)
+            drawRoundRect(Color(0xFFE0A472), p(52f, 26f), Size(9 * s, 16 * s), CornerRadius(4.5f * s))
+            listOf(Triple(18f, 54f, 200f), Triple(62f, 54f, -20f), Triple(14f, 62f, 180f), Triple(66f, 62f, 0f)).forEach { (x, y, a) ->
+                val r = a * PI.toFloat() / 180f
+                drawLine(Gold, p(x, y), p(x + 7 * cos(r), y + 7 * sin(r)), 3f * s, StrokeCap.Round)
+            }
+        }
+        Emote.STK_ZAALAN -> {
+            // زعلان: a cross face.
+            drawCircle(GoldDeep, 25 * s, p(40f, 43f))
+            drawCircle(Gold, 24 * s, p(40f, 41f))
+            drawCircle(Walnut, 3f * s, p(31f, 40f))
+            drawCircle(Walnut, 3f * s, p(49f, 40f))
+            drawLine(Walnut, p(25f, 31f), p(35f, 35f), 3f * s, StrokeCap.Round)
+            drawLine(Walnut, p(55f, 31f), p(45f, 35f), 3f * s, StrokeCap.Round)
+            drawArc(Walnut, 200f, 140f, false, p(30f, 52f), Size(20 * s, 12 * s), style = Stroke(3f * s, cap = StrokeCap.Round))
+            drawOval(Ruby.copy(alpha = 0.35f), p(22f, 44f), Size(8 * s, 5 * s))
+            drawOval(Ruby.copy(alpha = 0.35f), p(50f, 44f), Size(8 * s, 5 * s))
+        }
         else -> Unit
     }
 }
@@ -127,8 +212,10 @@ internal fun CafeStickerRow(onPick: (Emote) -> Unit) {
     if (!HouseAdsNow.features.stickers) return
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("ستيكرات القهوة", color = Felt.Brass, fontSize = 12.sp)
+        // Six to a row: the first six, then the store's new ones.
+        Emote.CAFE_STICKERS.chunked(6).forEach { row ->
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
-            Emote.CAFE_STICKERS.forEach { sticker ->
+            row.forEach { sticker ->
                 Box(
                     Modifier
                         .size(48.dp)
@@ -145,6 +232,7 @@ internal fun CafeStickerRow(onPick: (Emote) -> Unit) {
                     if (!mine) LockMark(Modifier.align(Alignment.BottomEnd).padding(2.dp), size = 15.dp)
                 }
             }
+        }
         }
     }
 }

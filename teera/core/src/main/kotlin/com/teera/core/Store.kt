@@ -173,6 +173,14 @@ object Store {
         Emote.AFYA -> "عفية"
         Emote.MAQAMAT -> "وحّد المقامات"
         Emote.FEEMA_BAAD -> "فيما بعد"
+        Emote.YA_SALAM -> "يا سلام!"
+        Emote.SAKKIRHA -> "سكّرها"
+        Emote.KHALLI_NSHOOF -> "خلّي نشوف"
+        Emote.MINU_LIABHA -> "هاي منو لعبها؟"
+        Emote.WALAK_SHNU -> "ولك شنو هذا!"
+        Emote.ALA_KEIFAK -> "على كيفك"
+        Emote.YALLA_KHALLISNI -> "يلا خلّصني"
+        Emote.DAGGEIT -> "دگّيت"
         else -> e.name
     }
 
@@ -189,6 +197,12 @@ object Store {
         Emote.STK_HEART -> "حبيبي"
         Emote.STK_SHH -> "هسّ"
         Emote.STK_COINS -> "دنانير"
+        Emote.STK_KAAK -> "كعك السيد"
+        Emote.STK_NOOMI -> "نومي بصرة"
+        Emote.STK_GAHWA -> "فنجان قهوة"
+        Emote.STK_MIHBAS -> "محبس"
+        Emote.STK_KNOCK -> "دگّة"
+        Emote.STK_ZAALAN -> "زعلان"
         else -> e.name
     }
 
@@ -221,11 +235,13 @@ object Store {
             add(StoreItem(avatarId(i), StoreSection.AVATARS, name, price = if (i < OLD_AVATARS) 200 else 300, starter = i in STARTER_AVATARS, legacy = i < OLD_AVATARS, fresh = i >= OLD_AVATARS))
         }
         Emote.BOARD.forEach { e ->
-            add(StoreItem(voiceId(e), StoreSection.VOICES, voiceName(e), price = 150, starter = e in STARTER_VOICES, legacy = true))
+            val fresh = e in Emote.NEW_VOICES
+            add(StoreItem(voiceId(e), StoreSection.VOICES, voiceName(e), price = if (fresh) 200 else 150, starter = e in STARTER_VOICES, legacy = !fresh, fresh = fresh))
         }
         (Emote.CAFE_STICKERS + Emote.STICKERS).forEach { e ->
             val id = stickerId(e)
-            add(StoreItem(id, StoreSection.STICKERS, stickerName(e), price = 120, starter = e in STARTER_STICKERS, legacy = true, earned = prizeOf(id)))
+            val fresh = e in Emote.NEW_STICKERS
+            add(StoreItem(id, StoreSection.STICKERS, stickerName(e), price = if (fresh) 150 else 120, starter = e in STARTER_STICKERS, legacy = !fresh, fresh = fresh, earned = prizeOf(id)))
         }
         add(StoreItem("WINTER", StoreSection.THEMES, "ثيم الشتاء", price = DEFAULT_LOOK_PRICE))
     }

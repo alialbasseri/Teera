@@ -1123,6 +1123,14 @@ private fun Emote.words(): String = when (this) {
     Emote.AFYA -> "عفية!"
     Emote.MAQAMAT -> "وحّد المقامات"
     Emote.FEEMA_BAAD -> "فيما بعد"
+    Emote.YA_SALAM -> "يا سلام!"
+    Emote.SAKKIRHA -> "سكّرها"
+    Emote.KHALLI_NSHOOF -> "خلّي نشوف"
+    Emote.MINU_LIABHA -> "هاي منو لعبها؟"
+    Emote.WALAK_SHNU -> "ولك شنو هذا!"
+    Emote.ALA_KEIFAK -> "على كيفك"
+    Emote.YALLA_KHALLISNI -> "يلا خلّصني"
+    Emote.DAGGEIT -> "دگّيت"
     else -> ""
 }
 
@@ -2146,6 +2154,14 @@ private fun Emote.label(): String = when (this) {
     Emote.AFYA -> "عفية"
     Emote.MAQAMAT -> "وحّد المقامات"
     Emote.FEEMA_BAAD -> "فيما بعد"
+    Emote.YA_SALAM -> "يا سلام!"
+    Emote.SAKKIRHA -> "سكّرها"
+    Emote.KHALLI_NSHOOF -> "خلّي نشوف"
+    Emote.MINU_LIABHA -> "هاي منو لعبها؟"
+    Emote.WALAK_SHNU -> "ولك شنو هذا!"
+    Emote.ALA_KEIFAK -> "على كيفك"
+    Emote.YALLA_KHALLISNI -> "يلا خلّصني"
+    Emote.DAGGEIT -> "دگّيت"
     else -> ""
 }
 

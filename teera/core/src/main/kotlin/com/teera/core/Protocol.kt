@@ -693,6 +693,36 @@ enum class Emote {
     STK_SHH,
     /** «دنانير»: coins. */
     STK_COINS,
+
+    // From the store (Ali, 23 Dec): new voices in the table's voice, and new café stickers. Older phones pass over them.
+    /** «يا سلام!» */
+    YA_SALAM,
+    /** «سكّرها» */
+    SAKKIRHA,
+    /** «خلّي نشوف» */
+    KHALLI_NSHOOF,
+    /** «هاي منو لعبها؟» (its recording is still to come; not on the board yet) */
+    MINU_LIABHA,
+    /** «ولك شنو هذا!» */
+    WALAK_SHNU,
+    /** «على كيفك» (its recording is still to come; not on the board yet) */
+    ALA_KEIFAK,
+    /** «يلا خلّصني» */
+    YALLA_KHALLISNI,
+    /** «دگّيت» (its recording is still to come; not on the board yet) */
+    DAGGEIT,
+    /** «كعك السيد» */
+    STK_KAAK,
+    /** «نومي بصرة» */
+    STK_NOOMI,
+    /** «فنجان قهوة» */
+    STK_GAHWA,
+    /** «محبس» */
+    STK_MIHBAS,
+    /** «دگّة»: a fist on the table. */
+    STK_KNOCK,
+    /** «زعلان» */
+    STK_ZAALAN,
     ;
 
     val isFace: Boolean get() = this in FACES
@@ -701,7 +731,13 @@ enum class Emote {
 
     companion object {
         /** What the soundboard offers, in order. */
-        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, MAQAMAT, FEEMA_BAAD, CHAT, DRUMROLL, SAD)
+        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, MAQAMAT, FEEMA_BAAD, CHAT, DRUMROLL, SAD) + NEW_VOICES
+
+        /** The store's new voices (bought, never free): only those already recorded. */
+        val NEW_VOICES: List<Emote> get() = listOf(YA_SALAM, SAKKIRHA, KHALLI_NSHOOF, WALAK_SHNU, YALLA_KHALLISNI)
+
+        /** The store's new café stickers (bought, never free). */
+        val NEW_STICKERS: List<Emote> get() = listOf(STK_KAAK, STK_NOOMI, STK_GAHWA, STK_MIHBAS, STK_KNOCK, STK_ZAALAN)
 
         /** The faces tray, in order. */
         val FACES = listOf(
@@ -713,7 +749,7 @@ enum class Emote {
         val STICKERS = listOf(STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT)
 
         /** The café stickers, for everybody all year (point 25). */
-        val CAFE_STICKERS = listOf(STK_SLAM, STK_CROWN, STK_ROCKET, STK_HEART, STK_SHH, STK_COINS)
+        val CAFE_STICKERS = listOf(STK_SLAM, STK_CROWN, STK_ROCKET, STK_HEART, STK_SHH, STK_COINS) + NEW_STICKERS
     }
 }
 
