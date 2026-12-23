@@ -5,10 +5,11 @@ $repo = "D:\Teera\repo"
 New-Item -ItemType Directory -Force -Path $root | Out-Null
 git -C $repo fetch -q origin item3-pics:refs/remotes/origin/item3-pics
 cmd /c "git -C $repo show origin/item3-pics:admin.html > $root\admin.html"
+cmd /c "git -C $repo show origin/item3-pics:frame.html > $root\frame.html"
 $chrome = @("C:\Program Files\Google\Chrome\Application\chrome.exe","C:\Program Files (x86)\Google\Chrome\Application\chrome.exe","$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $chrome) { $chrome = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }
 $out = "$root\shots-$tag"; New-Item -ItemType Directory -Force -Path $out | Out-Null
-$base = "file:///D:/Teera/i3/admin.html"
+$base = "file:///D:/Teera/i3/frame.html"
 $list = @(
  @("01-desktop-stores", 1440, 900, 1, "?page=stores"),
  @("02-desktop-stores-guide-play12", 1440, 900, 1, "?page=stores#guide=stores/2"),
@@ -30,7 +31,9 @@ foreach ($s in $list) {
   $name, $w, $h, $dpr, $q = $s
   $file = "$out\$name.png"
   $prof = "$root\prof-$name"
-  & $chrome --headless=new --disable-gpu --hide-scrollbars --no-first-run --user-data-dir="$prof" --allow-file-access-from-files --force-device-scale-factor=$dpr --window-size="$w,$h" --virtual-time-budget=6000 --screenshot="$file" "$base$q" 2>$null | Out-Null
+  $src = [uri]::EscapeDataString($q)
+  $ww = [Math]::Max($w + 20, 600); $wh = $h + 20
+  & $chrome --headless=new --disable-gpu --hide-scrollbars --no-first-run --user-data-dir="$prof" --allow-file-access-from-files --force-device-scale-factor=$dpr --window-size="$ww,$wh" --virtual-time-budget=8000 --screenshot="$file" "$base?w=$w&h=$h&src=$src" 2>$null | Out-Null
   Remove-Item -Recurse -Force $prof -ErrorAction SilentlyContinue
   if (Test-Path $file) { "ok $name" } else { "MISSING $name" }
 }
