@@ -33,7 +33,7 @@ foreach ($s in $list) {
   $prof = "$root\prof-$name"
   $src = [uri]::EscapeDataString($q)
   $ww = [Math]::Max($w + 20, 600); $wh = $h + 20
-  & $chrome --headless=new --disable-gpu --hide-scrollbars --no-first-run --user-data-dir="$prof" --allow-file-access-from-files --force-device-scale-factor=$dpr --window-size="$ww,$wh" --virtual-time-budget=8000 --screenshot="$file" "$base?w=$w&h=$h&src=$src" 2>$null | Out-Null
+  & $chrome --headless=new --disable-gpu --hide-scrollbars --no-first-run --user-data-dir="$prof" --allow-file-access-from-files --force-device-scale-factor=$dpr --window-size="$ww,$wh" --virtual-time-budget=8000 --screenshot="$file" "${base}?w=${w}&h=${h}&src=${src}" 2>$null | Out-Null
   Remove-Item -Recurse -Force $prof -ErrorAction SilentlyContinue
   if (Test-Path $file) { "ok $name" } else { "MISSING $name" }
 }
