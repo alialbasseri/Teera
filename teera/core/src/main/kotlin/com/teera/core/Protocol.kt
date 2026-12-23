@@ -701,15 +701,15 @@ enum class Emote {
     SAKKIRHA,
     /** «خلّي نشوف» */
     KHALLI_NSHOOF,
-    /** «هاي منو لعبها؟» (its recording is still to come; not on the board yet) */
+    /** «هاي منو لعبها؟» */
     MINU_LIABHA,
     /** «ولك شنو هذا!» */
     WALAK_SHNU,
-    /** «على كيفك» (its recording is still to come; not on the board yet) */
+    /** «على كيفك» */
     ALA_KEIFAK,
     /** «يلا خلّصني» */
     YALLA_KHALLISNI,
-    /** «دگّيت» (its recording is still to come; not on the board yet) */
+    /** «دگّيت» */
     DAGGEIT,
     /** «كعك السيد» */
     STK_KAAK,
@@ -733,8 +733,8 @@ enum class Emote {
         /** What the soundboard offers, in order. */
         val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, MAQAMAT, FEEMA_BAAD, CHAT, DRUMROLL, SAD) + NEW_VOICES
 
-        /** The store's new voices (bought, never free): only those already recorded. */
-        val NEW_VOICES: List<Emote> get() = listOf(YA_SALAM, SAKKIRHA, KHALLI_NSHOOF, WALAK_SHNU, YALLA_KHALLISNI)
+        /** The store's new voices (bought, never free). */
+        val NEW_VOICES: List<Emote> get() = listOf(YA_SALAM, SAKKIRHA, KHALLI_NSHOOF, MINU_LIABHA, WALAK_SHNU, ALA_KEIFAK, YALLA_KHALLISNI, DAGGEIT)
 
         /** The store's new café stickers (bought, never free). */
         val NEW_STICKERS: List<Emote> get() = listOf(STK_KAAK, STK_NOOMI, STK_GAHWA, STK_MIHBAS, STK_KNOCK, STK_ZAALAN)
