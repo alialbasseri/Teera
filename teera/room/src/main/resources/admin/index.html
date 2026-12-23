@@ -307,14 +307,14 @@ textarea{min-height:90px;resize:vertical}
         <h3 style="margin:0 0 6px">الأسماء: كل اسم للاعب واحد بس</h3>
         <div class="note" style="margin-bottom:8px">من يشتغل: ما يكدر اثنين ياخذون نفس الاسم بأندرويد وآيفون وويندوز والويب. «علي» و«عَلي» و«علی» و«علي ⭐» يحسبون نفس الاسم. اللاعب يشوف إذا الاسم متوفر وهو يكتبه، وإذا مأخوذ تطلعله 3 أسماء قريبة فاضية. الأسماء المكررة اللي موجودة هسه تترتب مرة وحدة: اللي دخل أول يبقى اسمه، والباقين ياخذون نفس الاسم ويا رقم («علي 2») وما يخسرون شي (سجلهم ودنانيرهم وكؤوسهم وجماعتهم يبقون)، وأول ما يفتحون اللعبة تطلعلهم نافذة يخلون الاسم الجديد أو يختارون غيره.</div>
         <div class="setting"><div style="flex:1"><div class="t">الحالة</div><div class="note" id="namesState">…</div></div><button class="btn" id="namesPlan">شوف الخطة</button></div>
-        <div id="namesPlanBox" hidden>
+        <div id="namesPlanBox" style="display:none">
           <div class="note" id="namesSummary" style="margin:8px 0"></div>
           <div style="overflow-x:auto"><table id="namesTable"><thead><tr>
             <th>اسمه هسه</th><th>يصير</th><th>رمزه</th><th>أول مرة</th><th>مباريات</th><th>الاسم يبقى عند</th>
           </tr></thead><tbody></tbody></table></div>
           <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="namesApply">رتّب الأسماء وشغّلها</button></div>
         </div>
-        <div class="toolbar" id="namesOffBar" style="margin-top:10px" hidden><span class="spacer"></span><button class="btn" id="namesOff">رجّع التكرار مسموح</button></div>
+        <div class="toolbar" id="namesOffBar" style="margin-top:10px;display:none"><span class="spacer"></span><button class="btn" id="namesOff">رجّع التكرار مسموح</button></div>
       </div>
     </section>
 
@@ -1617,18 +1617,19 @@ textarea{min-height:90px;resize:vertical}
   document.querySelectorAll('.nav[data-page="audit"]').forEach(function (b) { b.addEventListener("click", loadAudit); });
 
   // ---- one name, one player (NameBook.kt) ------------------------------------------
+  var day = function (ms) { return ms ? new Date(ms).toLocaleDateString("en-GB") : ""; };
   function drawNames(a) {
     var on = !!(a && a.names && a.names.unique);
     $("namesState").textContent = on ? "شغّال: كل اسم للاعب واحد." : "طافي: الأسماء بعدها تتكرر. افتح الخطة وشوف شنو يتغيّر قبل ما تشغّله.";
-    $("namesOffBar").hidden = !on;
+    $("namesOffBar").style.display = on ? "" : "none";
     $("namesApply").textContent = on ? "رتّب الأسماء مرة ثانية" : "رتّب الأسماء وشغّلها";
   }
   function drawNamePlan(p) {
-    $("namesPlanBox").hidden = false;
+    $("namesPlanBox").style.display = "";
     $("namesSummary").textContent = p.players + " لاعب: " + p.keep + " يبقى اسمه، " + p.changes.length + " يتغيّر اسمه، و" + p.unnamed + " بعد ما مختار اسم (تطلعله نافذة الاسم).";
     $("namesTable").tBodies[0].innerHTML = p.changes.length ? p.changes.map(function (c) {
-      return "<tr><td>" + esc(c.from) + "</td><td><b>" + esc(c.to) + "</b></td><td dir=\"ltr\">" + esc(c.code) + "</td><td>" + date(c.firstSeen) +
-        "</td><td>" + c.matches + "</td><td>" + (c.keeper ? esc(c.keeper) + " <span class=\"note\" dir=\"ltr\">" + esc(c.keeperCode) + " · " + date(c.keeperFirstSeen) + "</span>" : "اسم محجوز للعبة") + "</td></tr>";
+      return "<tr><td>" + esc(c.from) + "</td><td><b>" + esc(c.to) + "</b></td><td dir=\"ltr\">" + esc(c.code) + "</td><td>" + day(c.firstSeen) +
+        "</td><td>" + c.matches + "</td><td>" + (c.keeper ? esc(c.keeper) + " <span class=\"note\" dir=\"ltr\">" + esc(c.keeperCode) + " · " + day(c.keeperFirstSeen) + "</span>" : "اسم محجوز للعبة") + "</td></tr>";
     }).join("") : '<tr><td colspan="6" class="empty">ماكو أسماء مكررة</td></tr>';
   }
   $("namesPlan").addEventListener("click", function () { api("/names").then(drawNamePlan).catch(function () { toast("ما وصلت الخطة"); }); });

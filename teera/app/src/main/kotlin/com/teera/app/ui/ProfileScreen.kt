@@ -128,39 +128,40 @@ fun ProfileScreen(
                     Spacer(Modifier.height(12.dp))
                     },
                     {
-                    OutlinedTextField(
-                        value = typedName,
-                        onValueChange = { typedName = it.take(16) },
-                        label = { Text("اسمك") },
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Felt.Brass,
-                            unfocusedBorderColor = Felt.Brass.copy(alpha = 0.5f),
-                            focusedLabelColor = Felt.Brass,
-                            unfocusedLabelColor = Felt.Muted,
-                            focusedTextColor = Felt.Parchment,
-                            unfocusedTextColor = Felt.Parchment,
-                            cursorColor = Felt.Brass,
-                        ),
-                        modifier = Modifier.fillMaxWidth().testTag("profile-name"),
-                    )
-                    },
-                    {
-                    // A changed name is checked, then kept with «احفظ الاسم»: one name, one player (NameBox.kt).
-                    if (com.teera.core.Names.clean(typedName) != com.teera.core.Names.clean(name)) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(top = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            NameAnswer(typedName, onPick = { typedName = it })
-                            val ok = !needsName(typedName) && NameDesk.mayChoose(typedName)
-                            BrassButton(
-                                if (NameDesk.busy) "لحظة…" else "احفظ الاسم",
-                                { if (ok && !NameDesk.busy) NameDesk.choose(typedName) },
-                                Modifier.fillMaxWidth().testTag("profile-name-save"),
-                                enabled = ok && !NameDesk.busy,
-                            )
+                    // One block, so the name's answer never lands on the next page of the profile.
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        OutlinedTextField(
+                            value = typedName,
+                            onValueChange = { typedName = it.take(16) },
+                            label = { Text("اسمك") },
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Felt.Brass,
+                                unfocusedBorderColor = Felt.Brass.copy(alpha = 0.5f),
+                                focusedLabelColor = Felt.Brass,
+                                unfocusedLabelColor = Felt.Muted,
+                                focusedTextColor = Felt.Parchment,
+                                unfocusedTextColor = Felt.Parchment,
+                                cursorColor = Felt.Brass,
+                            ),
+                            modifier = Modifier.fillMaxWidth().testTag("profile-name"),
+                        )
+                        // A changed name is checked, then kept with «احفظ الاسم»: one name, one player (NameBox.kt).
+                        if (com.teera.core.Names.clean(typedName) != com.teera.core.Names.clean(name)) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(top = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                NameAnswer(typedName, onPick = { typedName = it })
+                                val ok = !needsName(typedName) && NameDesk.mayChoose(typedName)
+                                BrassButton(
+                                    if (NameDesk.busy) "لحظة…" else "احفظ الاسم",
+                                    { if (ok && !NameDesk.busy) NameDesk.choose(typedName) },
+                                    Modifier.fillMaxWidth().testTag("profile-name-save"),
+                                    enabled = ok && !NameDesk.busy,
+                                )
+                            }
                         }
                     }
                     },

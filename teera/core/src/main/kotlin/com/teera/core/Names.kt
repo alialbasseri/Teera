@@ -109,7 +109,9 @@ object Names {
 
     /** Names close to [wanted] that anybody may have, best first, before asking which are free. */
     fun candidates(wanted: String, seed: Int = 0, extra: List<String> = emptyList()): List<String> {
-        val base = clean(wanted).let { if (problem(it, extra) == null) it else "" }.ifEmpty { "لاعب" }
+        // Shown without vowel marks or tatweel: «عَلي» suggests «أبو علي», not «أبو عَلي».
+        val plain = clean(wanted).filterNot { it == 'ـ' || it in '\u064B'..'\u065F' || it == '\u0670' || it in '\u06D6'..'\u06ED' }.let(::clean)
+        val base = plain.let { if (problem(it, extra) == null) it else "" }.ifEmpty { "لاعب" }
         val n = (seed and 0x7fffffff)
         fun fit(stem: String, tail: String): String = stem.take(maxOf(0, MAX - tail.length)).trimEnd() + tail
         fun cap(whole: String): String = whole.take(MAX).trimEnd()

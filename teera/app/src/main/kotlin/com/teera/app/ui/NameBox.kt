@@ -92,7 +92,7 @@ internal fun NameAnswer(typed: String, onPick: (String) -> Unit, mine: Boolean =
             answer == null -> Text("نشوف إذا الاسم متوفر…", color = Felt.Muted, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
             answer.free -> Text("✓ الاسم متوفر", color = Felt.Playable, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = Modifier.testTag("name-free"))
             else -> Text(
-                if (answer.suggestions.isEmpty()) answer.problem else "${answer.problem}، تكدر تاخذ واحد من هذني:",
+                if (answer.suggestions.isEmpty()) answer.problem else "${answer.problem}، هذني فاضية:",
                 color = Felt.Danger, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = Modifier.testTag("name-problem"),
             )
         }
@@ -151,11 +151,17 @@ internal fun NameTakenDialog(taken: ServerMessage.NameTaken) {
         properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
     ) {
         Plaque {
-            Text("اسمك صار لغيرك", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text("اسمك تغيّر", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Text(
-                "لاعب ثاني دخل باسم «${taken.was}» قبلك. سجلك ودنانيرك وكؤوسك وجماعتك كلها باقية، بس اسمك هسه «${taken.now}». تكدر تخليه أو تختار غيره:",
+                "لاعب ثاني دخل باسم «${taken.was}» قبلك، فصار اسمك «${taken.now}».",
                 color = Felt.Parchment,
                 style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                "سجلك ودنانيرك وكؤوسك وجماعتك كلها باقية. خليه أو اختار غيره:",
+                color = Felt.Muted,
+                style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
             )
             OutlinedTextField(
