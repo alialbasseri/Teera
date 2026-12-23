@@ -72,7 +72,9 @@ data class Quests(
     val cup: CupCard? = null,
 ) {
     /** Missions finished and not yet taken, for the badge on the tab. */
-    val ready: Int get() = view?.let { v -> v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0) } ?: 0
+    val ready: Int get() = view?.takeIf { HouseAdsNow.features.missions }?.let { v ->
+        v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0)
+    } ?: 0
 }
 
 private val green = Color(0xFF5FD07A)
@@ -136,18 +138,26 @@ internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit) {
             m,
             gap = 10.dp,
             blocks = buildList<@Composable () -> Unit> {
-                add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
-                v.missions.forEach { mission -> add { MissionCard(mission, quests.onClaim) } }
-                add { ChestCard(v, quests.onChest) }
+                // Each part shows only while the admin page has it on (Features).
+                val on = HouseAdsNow.features
+                if (on.missions) {
+                    add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
+                    v.missions.forEach { mission -> add { MissionCard(mission, quests.onClaim) } }
+                    add { ChestCard(v, quests.onChest) }
+                }
                 add { EarnCard(v, dinars, quests.onEarn) }
                 add { FreezeCard(v, quests.onFreeze) }
-                add { Heading("طريق النجوم ⭐ ${v.stars}", "النجوم من الفوز ويا ناس وعلى البوتات") }
-                add { StepsRow(v.road, v.stars, "⭐", "road") { quests.onStep(it, false) } }
-                add {
-                    val days = ((v.seasonEnds - com.teera.app.nowMillis()) / 86_400_000L).coerceAtLeast(0)
-                    Heading("باس ${v.season} · ${v.seasonXp} نقطة", if (days > 0) "مجاني للكل · يخلص بعد $days يوم" else "خلص الموسم")
+                if (on.road) {
+                    add { Heading("طريق النجوم ⭐ ${v.stars}", "النجوم من الفوز ويا ناس وعلى البوتات") }
+                    add { StepsRow(v.road, v.stars, "⭐", "road") { quests.onStep(it, false) } }
                 }
-                add { StepsRow(v.pass, v.seasonXp, "✦", "pass") { quests.onStep(it, true) } }
+                if (on.pass) {
+                    add {
+                        val days = ((v.seasonEnds - com.teera.app.nowMillis()) / 86_400_000L).coerceAtLeast(0)
+                        Heading("باس ${v.season} · ${v.seasonXp} نقطة", if (days > 0) "مجاني للكل · يخلص بعد $days يوم" else "خلص الموسم")
+                    }
+                    add { StepsRow(v.pass, v.seasonXp, "✦", "pass") { quests.onStep(it, true) } }
+                }
             },
         )
     }

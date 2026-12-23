@@ -243,8 +243,16 @@ fun MenuScreen(
         }
         if (invitePage) InvitePage(money, onBack = { invitePage = false; money.onAnswerSeen() })
         if (shopPage || tabPage == HomeTab.SHOP) StorePage(money, quests, onLooks = { themeOpen = true }, onBack = { shopPage = false; tabPage = null })
-        if (tabPage == HomeTab.QUESTS) QuestsPage(quests, dinars ?: money.dinars, onBack = { tabPage = null })
-        if (tabPage == HomeTab.LEAGUE) LeaguePage(quests, myId, onRanking = onRanking, onBack = { tabPage = null })
+        // The admin page's switches (Features): the league's tab, and the missions' tab once
+        // nothing on it is left on. A page switched off while open closes.
+        val on = HouseAdsNow.features
+        val hiddenTabs = buildSet {
+            if (!on.league) add(HomeTab.LEAGUE)
+            if (!on.missions && !on.road && !on.pass) add(HomeTab.QUESTS)
+        }
+        LaunchedEffect(hiddenTabs) { if (tabPage in hiddenTabs) tabPage = null }
+        if (tabPage == HomeTab.QUESTS && HomeTab.QUESTS !in hiddenTabs) QuestsPage(quests, dinars ?: money.dinars, onBack = { tabPage = null })
+        if (tabPage == HomeTab.LEAGUE && HomeTab.LEAGUE !in hiddenTabs) LeaguePage(quests, myId, onRanking = onRanking, onBack = { tabPage = null })
         if (eventPage) WinterEventPage(season, onBack = { eventPage = false }, onPlay = { eventPage = false; (onPlayPeople ?: onLive)() })
 
         PillNav(
@@ -259,6 +267,7 @@ fun MenuScreen(
             },
             modifier = Modifier.align(Alignment.BottomCenter),
             badges = if (quests.ready > 0) mapOf(HomeTab.QUESTS to quests.ready) else emptyMap(),
+            hidden = hiddenTabs,
         )
 
         money.walletNote?.let { WalletNote(it, money.onNoteSeen, Modifier.align(Alignment.BottomCenter).padding(bottom = NAV_HEIGHT + 8.dp)) }

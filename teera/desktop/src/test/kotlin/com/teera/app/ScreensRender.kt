@@ -198,6 +198,75 @@ class ScreensRender {
         }
     }
 
+    /**
+     * Item 9: the admin page's switches for missions, league, stars road and season pass, on
+     * every size: the bottom bar with the league off, and with the missions' tab gone (all three
+     * of its parts off); the missions page with the day's missions off, and with the road and pass off.
+     * gradlew :desktop:test --tests '*ScreensRender.switches*' -Pteera.screens=<dir>
+     */
+    @Test
+    fun switches() {
+        if (out == null) return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568), "ali-realme" to (356 to 690),
+        )
+        val progress = com.teera.core.ProgressView(
+            missions = listOf(
+                com.teera.core.MissionView("m1", "العب 3 جيمات ويا البوتات", 3, 3, 30, false),
+                com.teera.core.MissionView("m2", "اربح مباراة ويا ناس", 0, 1, 60, false),
+                com.teera.core.MissionView("m3", "طيّرها مرة وحدة", 0, 1, 50, false),
+            ),
+            weekDone = 5, chestDinars = 400, freezes = 1, adsLeft = 4, adDinars = 100, stars = 18,
+            road = com.teera.core.DEFAULT_ROAD.map { com.teera.core.StepView(it.at, it.text, false) },
+            season = "شتاء 2026", seasonEnds = System.currentTimeMillis() + 40 * 86_400_000L, seasonXp = 120,
+            pass = com.teera.core.DEFAULT_PASS.map { com.teera.core.StepView(it.at, it.text, false) },
+        )
+        val cases = listOf(
+            Triple("1-bar-league-off", com.teera.core.Features(league = false), null),
+            Triple("2-bar-missions-tab-off", com.teera.core.Features(missions = false, road = false, pass = false), null),
+            Triple("3-page-missions-off", com.teera.core.Features(missions = false), "QUESTS"),
+            Triple("4-page-road-pass-off", com.teera.core.Features(road = false, pass = false), "QUESTS"),
+        )
+        try {
+            for ((name, size) in sizes) for ((case, features, tab) in cases) {
+                com.teera.app.ui.HouseAdsNow.features = features
+                val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-switch").toFile()))
+                javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+                val field = GameViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
+                @Suppress("UNCHECKED_CAST")
+                val flow = field.get(model) as kotlinx.coroutines.flow.MutableStateFlow<UiState>
+                javax.swing.SwingUtilities.invokeAndWait { flow.value = flow.value.copy(dinars = 1250, progress = progress) }
+                runDesktopComposeUiTest(size.first * 2, size.second * 2) {
+                    mainClock.autoAdvance = false
+                    setContent {
+                        CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
+                            TeeraTheme(dark = true) {
+                                androidx.compose.foundation.layout.Box(
+                                    androidx.compose.ui.Modifier.fillMaxSize().testTag("screen"),
+                                ) { TeeraApp(sound = null, viewModel = model) }
+                            }
+                        }
+                    }
+                    mainClock.advanceTimeBy(1500)
+                    if (tab != null) {
+                        onNodeWithTag("tab:$tab").performClick()
+                        onNodeWithTag("screen").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
+                        mainClock.advanceTimeBy(900)
+                        javax.swing.SwingUtilities.invokeAndWait { flow.value = flow.value.copy(dinars = 1250, progress = progress) }
+                        mainClock.advanceTimeBy(600)
+                    }
+                    shot("switch-$name-$case")
+                }
+                model.close()
+            }
+        } finally {
+            com.teera.app.ui.HouseAdsNow.features = com.teera.core.Features()
+        }
+    }
+
     @Test
     fun screens() {
         if (out == null) return

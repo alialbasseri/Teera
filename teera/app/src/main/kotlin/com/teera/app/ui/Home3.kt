@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -473,7 +474,14 @@ enum class HomeTab(val label: String) { QUESTS("المهام"), LEAGUE("الدو
 
 /** The floating pill along the bottom, the home raised in the middle as a gold coin. */
 @Composable
-internal fun PillNav(active: HomeTab?, onTab: (HomeTab) -> Unit, modifier: Modifier = Modifier, badges: Map<HomeTab, Int> = emptyMap()) {
+internal fun PillNav(
+    active: HomeTab?,
+    onTab: (HomeTab) -> Unit,
+    modifier: Modifier = Modifier,
+    badges: Map<HomeTab, Int> = emptyMap(),
+    /** Tabs the admin page has switched off: the rest of their side shares its half, the home stays in the middle. */
+    hidden: Set<HomeTab> = emptySet(),
+) {
     val shape = RoundedCornerShape(33.dp)
     val homeOpen = active == null || active == HomeTab.HOME
     Box(modifier.fillMaxWidth().height(NAV_HEIGHT).padding(horizontal = 14.dp).padding(bottom = 14.dp), contentAlignment = Alignment.BottomCenter) {
@@ -488,10 +496,14 @@ internal fun PillNav(active: HomeTab?, onTab: (HomeTab) -> Unit, modifier: Modif
                 .border(1.5.dp, Home3.Edge, shape),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            HomeTab.entries.forEach { tab ->
-                if (tab == HomeTab.HOME) {
-                    Spacer(Modifier.weight(1f))
-                } else {
+            // Two tabs each side of the home coin, each side its own half, so a tab switched off
+            // leaves its neighbour centred on that side and the coin where it always is.
+            val home = HomeTab.entries.indexOf(HomeTab.HOME)
+            val sides = listOf(HomeTab.entries.take(home), HomeTab.entries.drop(home + 1))
+            sides.forEachIndexed { side, tabs ->
+                if (side == 1) Spacer(Modifier.weight(1f))
+                Row(Modifier.weight(tabs.size.toFloat()).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
+                tabs.filter { it !in hidden }.forEach { tab ->
                     Column(
                         Modifier.weight(1f).height(60.dp).clip(RoundedCornerShape(20.dp)).clickable { onTab(tab) }.testTag("tab:${tab.name}"),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -517,6 +529,7 @@ internal fun PillNav(active: HomeTab?, onTab: (HomeTab) -> Unit, modifier: Modif
                                 .background(if (active == tab) Home3.GoldTop else Color.Transparent),
                         )
                     }
+                }
                 }
             }
         }
