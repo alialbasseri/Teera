@@ -11,8 +11,10 @@ import GoogleMobileAds
 /// question first (App Tracking Transparency), then Google's ads.
 ///
 /// Google's SDK comes in through Swift Package Manager
-/// (https://github.com/googleads/swift-package-manager-google-mobile-ads). Until it is added
-/// to the project, this still builds: the ads part is left out and the game shows its own.
+/// (https://github.com/googleads/swift-package-manager-google-mobile-ads, in the project since
+/// item 1). Without it this still builds: the ads part is left out and the game shows its own.
+/// The AdMob app id is the ADMOB_APP_ID build setting (Info.plist): Google's test app in Debug,
+/// Ali's real one in Release.
 final class Ads: NSObject, IosAdsBridge {
     static let shared = Ads()
 
@@ -112,6 +114,8 @@ extension Ads: FullScreenContentDelegate {
 
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
         MainKt.adClosed()
+        // Load the next one, as after an ad that closed, so the slot is not empty from now on.
+        if ad is RewardedAd { loadRewarded() } else { loadInterstitial() }
     }
 }
 #endif

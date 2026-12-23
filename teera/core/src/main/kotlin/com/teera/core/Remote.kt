@@ -118,6 +118,16 @@ data class AdRules(
     /** The home card and the result card, on or off. */
     val homeCard: Boolean = true,
     val afterCard: Boolean = true,
+    /** Google's ad between games, when Google's ads are on ([AppConfig.adsOn]). */
+    val googleBetween: Boolean = true,
+    /** Google's video that pays dinars, opens a look or a game with people, when Google's ads are on. */
+    val googleRewarded: Boolean = true,
+    /**
+     * The mix between games (item 1): of every 100 ads due, how many go to Google first; the
+     * rest go to the game's own first. Either way, when the first has none ready the other
+     * shows, so no slot is lost. 100: Google first always, as before.
+     */
+    val googleShare: Int = 100,
 )
 
 /** The switches for what this version adds; all on, so the admin page can take one back without an update. */

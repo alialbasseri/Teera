@@ -954,13 +954,12 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val now = com.teera.app.nowMillis()
         adMemory = com.teera.core.AdPlanner.today(adMemory, adDay())
         if (!testMode() && !_state.value.noAds && com.teera.core.AdPlanner.due(config.adRules, adMemory, now, lastEndWasMatch)) {
-            // Google's ad when it is switched on and one is ready; the game's own otherwise.
-            if (config.adsOn && ads.showInterstitial(config) { client?.send(ClientMessage.NextGame) }) {
-                adMemory = com.teera.core.AdPlanner.shown(adMemory, "admob", now)
-                saveAdMemory()
-                return
-            }
+            // The mix from the admin page's ads tab: Google first or the game's own first, and
+            // whichever has nothing ready leaves the slot to the other.
+            val googleFirst = com.teera.core.AdPlanner.googleFirst(config.adRules)
+            if (googleFirst && googleBetween(config, now)) return
             val house = if (config.houseAdsOn) com.teera.core.AdPlanner.pick(config.houseAds, AppInfo.PLATFORM, com.teera.core.AdSpot.BETWEEN, now, adMemory) else null
+            if (house == null && !googleFirst && googleBetween(config, now)) return
             if (house != null) {
                 adMemory = com.teera.core.AdPlanner.shown(adMemory, house.id, now)
                 saveAdMemory()
@@ -975,6 +974,19 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         }
         client?.send(ClientMessage.NextGame)
     }
+
+    /** Google's ad between games, when it is switched on and one is ready; then the next game follows it. */
+    private fun googleBetween(config: com.teera.core.AppConfig, now: Long): Boolean {
+        if (!config.adsOn || !config.adRules.googleBetween) return false
+        if (!ads.showInterstitial(config) { client?.send(ClientMessage.NextGame) }) return false
+        adMemory = com.teera.core.AdPlanner.shown(adMemory, "admob", now)
+        saveAdMemory()
+        return true
+    }
+
+    /** Google's rewarded video, when Google's ads and their videos are on and one is ready. */
+    private fun googleRewarded(config: com.teera.core.AppConfig, onReward: () -> Unit): Boolean =
+        config.adsOn && config.adRules.googleRewarded && ads.showRewarded(config, onReward = onReward, onDone = {})
 
     /** Asks the server for a house ad's picture once (an uploaded one; the built-in ones carry their own). */
     private fun askHousePicture(ad: com.teera.core.HouseAd) {
@@ -1147,7 +1159,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             presence?.send(ClientMessage.Unlock(skin.name)) ?: _state.update { it.copy(walletNote = "تحتاج إنترنت حتى تفتحه بالدنانير") }
             return
         }
-        if (config.adsOn && ads.showRewarded(config, onReward = { openSkin(skin) }, onDone = {})) return
+        if (googleRewarded(config) { openSkin(skin) }) return
         _state.update { it.copy(houseUnlock = skin) }
     }
 
@@ -1172,7 +1184,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             _state.update { it.copy(walletNote = "خلصت إعلانات اليوم، ارجع باچر") }
             return
         }
-        if (config.adsOn && ads.showRewarded(config, onReward = { ask(ClientMessage.AdWatched) }, onDone = {})) return
+        if (googleRewarded(config) { ask(ClientMessage.AdWatched) }) return
         _state.update { it.copy(houseEarn = true) }
     }
 
@@ -1191,7 +1203,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     /** «العب ويا ناس» paid for by an ad: Google's when ads are on and one is ready, else the game's own. */
     fun matchWithAd() {
         val config = _state.value.config
-        if (config.adsOn && ads.showRewarded(config, onReward = { client?.send(ClientMessage.MatchAfterAd) }, onDone = {})) return
+        if (googleRewarded(config) { client?.send(ClientMessage.MatchAfterAd) }) return
         earningForMatch = true
         _state.update { it.copy(houseEarn = true) }
     }

@@ -62,6 +62,16 @@ object AdPlanner {
         return m.gamesSince >= gap(rules, m, matchOver)
     }
 
+    /**
+     * Whether this between-games ad tries Google's first ([AdRules.googleShare] out of 100) or
+     * the game's own first; the other is the fallback.
+     */
+    fun googleFirst(rules: AdRules, random: Random = Random): Boolean = when {
+        rules.googleShare >= 100 -> true
+        rules.googleShare <= 0 -> false
+        else -> random.nextInt(100) < rules.googleShare
+    }
+
     fun shown(m: AdMemory, id: String, now: Long): AdMemory = m.copy(
         shownToday = m.shownToday + 1,
         seenToday = m.seenToday + (id to (m.seenToday[id] ?: 0) + 1),

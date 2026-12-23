@@ -84,6 +84,7 @@ object AppSettings {
             maxPerDay = c.adRules.maxPerDay.coerceIn(0, 100),
             freshGames = c.adRules.freshGames.coerceIn(0, 50),
             sittingGames = c.adRules.sittingGames.coerceIn(0, 20),
+            googleShare = c.adRules.googleShare.coerceIn(0, 100),
         ),
         minBuilds = com.teera.core.MinBuilds(
             c.minBuilds.android.coerceIn(0, 100_000), c.minBuilds.ios.coerceIn(0, 100_000), c.minBuilds.windows.coerceIn(0, 100_000),

@@ -140,6 +140,8 @@ textarea{min-height:90px;resize:vertical}
 .keywarn{background:#5c1a12;border:1px solid #ff8a75;color:#ffd9cf;border-radius:12px;padding:10px 14px;line-height:1.7;font-size:14px;margin-bottom:14px}
 .logout{margin:0}
 .mini{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);margin:6px 0}
+.mini small{color:var(--dim);font-size:11.5px;line-height:1.5}
+input[type=range]{accent-color:var(--gold)}
 .summary{margin-bottom:14px;background:linear-gradient(135deg,rgba(217,177,102,.14),var(--panel))}
 .sum-head{font-size:17px;font-weight:700;color:var(--gold-hi);margin-bottom:6px}
 .sum-lines{margin:0 0 8px;padding-inline-start:18px;color:var(--text)}
@@ -366,6 +368,36 @@ textarea{min-height:90px;resize:vertical}
     <!-- ================= ads ================= -->
     <section class="page" id="page-ads">
       <div class="head"><h1>الإعلانات</h1><button class="btn" id="adsRefresh">حدّث</button><button class="btn gold" id="adNew">+ إعلان جديد</button></div>
+      <div class="grid kpis" id="adsStatus" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:14px"></div>
+
+      <div class="card" style="margin-bottom:14px"><h3>إعلانات جوجل (AdMob) <span class="note">فيديو المكافأة والإعلان اللي بين الگيمات، على أندرويد والآيفون. الكمبيوتر والمتصفح ما بيهم إعلانات جوجل، بس إعلاناتنا.</span></h3>
+        <div class="setting"><div style="flex:1"><div class="t">إعلانات جوجل</div><div class="note">المفتاح الرئيسي. طافي: ماكو ولا إعلان من جوجل، واللعبة تعرض إعلاناتها هي بس. شغّله بالأرقام الحقيقية بس بعد ما تنزل اللعبة بالمتجر وتربطها بـ AdMob. بأرقام التجربة تكدر تشغّله تجربة: تطلع إعلانات جوجل التجريبية وما تجيب فلوس.</div></div><label class="switch"><input type="checkbox" id="adsOn"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">جوجل بين الگيمات</div><div class="note">إعلان كامل الشاشة يطلع بين گيم وگيم، حسب «متى يطلع الإعلان» تحت. طفيه إذا تريد بين الگيمات بس إعلاناتنا.</div></div><label class="switch"><input type="checkbox" id="aGBetween"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">فيديو المكافأة من جوجل</div><div class="note">الفيديو اللي اللاعب يختاره بنفسه حتى ياخذ دنانير، أو يفتح لعبة ويا ناس. طفيه: يطلعله إعلاننا بداله ويبقى ياخذ نفس المكافأة.</div></div><label class="switch"><input type="checkbox" id="aGReward"><span></span></label></div>
+        <div class="t" style="margin:12px 0 2px">أرقام الإعلانات (Ad unit) <span class="note">من AdMob: التطبيق ← الإعلانات. كل رقم يبدي بـ ca-app-pub- وبيه شَرطة مايلة /.</span></div>
+        <div class="setting"><div style="flex:1"><div class="t">أندرويد: فيديو المكافأة <span class="tag" id="tag-androidRewarded"></span></div><div class="note">Rewarded. الفيديو اللي ياخذ عليه اللاعب دنانير.</div></div><input class="field" id="androidRewarded" type="text" style="width:320px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">أندرويد: بين الگيمات <span class="tag" id="tag-androidInterstitial"></span></div><div class="note">Interstitial. الإعلان الكامل بين گيم وگيم.</div></div><input class="field" id="androidInterstitial" type="text" style="width:320px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">آيفون: فيديو المكافأة <span class="tag" id="tag-iosRewarded"></span></div><div class="note">Rewarded، من تطبيق الآيفون بـ AdMob (غير رقم أندرويد).</div></div><input class="field" id="iosRewarded" type="text" style="width:320px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">آيفون: بين الگيمات <span class="tag" id="tag-iosInterstitial"></span></div><div class="note">Interstitial، من تطبيق الآيفون بـ AdMob.</div></div><input class="field" id="iosInterstitial" type="text" style="width:320px" dir="ltr"></div>
+        <div class="toolbar" style="margin-top:8px"><button class="btn" id="adsReal">حط الأرقام الحقيقية</button><button class="btn" id="adsTest">رجّع أرقام التجربة</button><span class="spacer"></span></div>
+        <div class="note" style="margin-top:8px;line-height:1.8">
+          • <b>أرقام التجربة</b> (تبدي بـ ca-app-pub-3940256099942544) من جوجل نفسها: تطلع إعلانات تجربة، آمنة للضغط، وما تجيب فلوس. تبقى لحد نزول المتجر.<br>
+          • <b>رقم التطبيق (App ID)</b> يكون داخل التطبيق نفسه، مو من هنا: نسخة المتجر بأندرويد (ca-app-pub-8409808508228842~9043856588) والآيفون (~4711051879) بيها رقمك الحقيقي تلقائياً، ونسخ التجربة بيها رقم جوجل التجريبي.<br>
+          • <b>البانر</b> (الشريط الصغير): أرقامه محفوظة، بس اللعبة ما بيها مكان بانر هسه، لأن الإعلان أبد ما يطلع بنص الگيم.<br>
+          • لا تضغط على إعلاناتك الحقيقية بنفسك: جوجل توقف الحساب. للتجربة خليها على أرقام التجربة.
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px"><h3>الخلطة بين جوجل وإعلاناتنا <span class="note">بين الگيمات. الكارت بالرئيسية وتحت النتيجة يبقى دائماً إعلاناتنا.</span></h3>
+        <div class="setting"><div style="flex:1"><div class="t">إعلاناتنا بين الگيمات</div><div class="note">إعلانات تطبيقاتك ودعوة الأصدقاء (القائمة تحت). طافية: ماكو إعلاناتنا أبد، لا بين الگيمات ولا بالكارتات.</div></div><label class="switch"><input type="checkbox" id="houseAdsOn"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">نصيب جوجل من كل 100 إعلان</div><div class="note" id="aShareNote">الباقي لإعلاناتنا. إذا الأول ما عنده إعلان جاهز يطلع الثاني، فما يضيع مكان.</div></div><input id="aShareRange" type="range" min="0" max="100" step="5" style="width:150px"> <input class="field" id="aShare" type="number" min="0" max="100" style="width:70px" dir="ltr"> %</div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px"><h3>مكافأة فيديو الإعلان <span class="note">جوجل أو إعلاننا، نفس المكافأة. تنعطى بس لما يخلص الفيديو.</span></h3>
+        <div class="setting"><div style="flex:1"><div class="t">دنانير كل فيديو، وكم فيديو باليوم</div><div class="note">مثلاً 100 و8: كل فيديو 100 دينار، ولحد 8 فيديوات باليوم. بعدها زر الفيديو يقول «ارجع باچر».</div></div><input class="field" id="ecoAdDinars" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoAdsPerDay" type="number" style="width:70px" dir="ltr"></div>
+        <div class="toolbar" style="margin-top:10px"><span class="note" id="adsSetupNote"></span><span class="spacer"></span><button class="btn gold" id="adsSave">احفظ إعدادات الإعلانات</button></div>
+      </div>
+
       <div class="card" style="margin-bottom:14px"><h3>إعلانات اللعبة نفسها <span class="note">تطلع بين الگيمات، بكارت بالرئيسية، أو تحت نتيجة المباراة. التغيير يوصل بدون تحديث.</span>
           <span class="spacer"></span><button class="btn gold" id="hadNew">+ إعلان</button></h3>
         <div class="had-list" id="hadList"></div>
@@ -373,15 +405,15 @@ textarea{min-height:90px;resize:vertical}
       </div>
       <div class="card" style="margin-bottom:14px"><h3>متى يطلع الإعلان <span class="note">أبد ما يطلع بنص الگيم. «ذكي»: اللي يسكره فوراً يشوف أقل، ونهاية المباراة أحسن من نصها.</span></h3>
         <div class="grid kpis" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
-          <label class="mini">كل كم گيم<input class="field" id="rEvery" type="number" min="1" max="50"></label>
-          <label class="mini">أقل فرق بالدقايق<input class="field" id="rGap" type="number" min="0" max="240"></label>
-          <label class="mini">أكثر عدد باليوم<input class="field" id="rMax" type="number" min="0" max="100"></label>
-          <label class="mini">أول گيمات للجديد بلا إعلان<input class="field" id="rFresh" type="number" min="0" max="50"></label>
-          <label class="mini">أول گيمات كل قعدة بلا إعلان<input class="field" id="rSitting" type="number" min="0" max="20"></label>
+          <label class="mini">كل كم گيم<input class="field" id="rEvery" type="number" min="1" max="50"><small>إعلان واحد بعد هالعدد من الگيمات.</small></label>
+          <label class="mini">أقل فرق بالدقايق<input class="field" id="rGap" type="number" min="0" max="240"><small>حتى لو خلصت الگيمات بسرعة، ما يطلع قبلها.</small></label>
+          <label class="mini">أكثر عدد باليوم<input class="field" id="rMax" type="number" min="0" max="100"><small>لكل لاعب. 0 = ماكو إعلانات بين الگيمات.</small></label>
+          <label class="mini">أول گيمات للجديد بلا إعلان<input class="field" id="rFresh" type="number" min="0" max="50"><small>اللاعب الجديد يتعود على اللعبة أول.</small></label>
+          <label class="mini">أول گيمات كل قعدة بلا إعلان<input class="field" id="rSitting" type="number" min="0" max="20"><small>كل ما يفتح اللعبة.</small></label>
         </div>
-        <div class="setting"><div style="flex:1"><div class="t">الترتيب الذكي</div></div><label class="switch"><input type="checkbox" id="rSmart"><span></span></label></div>
-        <div class="setting"><div style="flex:1"><div class="t">كارت الإعلان بالرئيسية</div></div><label class="switch"><input type="checkbox" id="rHome"><span></span></label></div>
-        <div class="setting"><div style="flex:1"><div class="t">كارت الإعلان تحت نتيجة المباراة</div></div><label class="switch"><input type="checkbox" id="rAfter"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">الترتيب الذكي</div><div class="note">اللي يسد الإعلان فوراً يشوف أقل، ونهاية المباراة أحسن مكان من نصها.</div></div><label class="switch"><input type="checkbox" id="rSmart"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">كارت الإعلان بالرئيسية</div><div class="note">كارت صغير من إعلاناتنا بالصفحة الرئيسية، يتسكّر بضغطة.</div></div><label class="switch"><input type="checkbox" id="rHome"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">كارت الإعلان تحت نتيجة المباراة</div><div class="note">من إعلاناتنا، تحت النتيجة بعد ما تخلص المباراة.</div></div><label class="switch"><input type="checkbox" id="rAfter"><span></span></label></div>
         <div class="toolbar"><span class="spacer"></span><button class="btn gold" id="rSave">احفظ</button></div>
       </div>
       <div class="card" style="margin-bottom:14px"><h3>الإعلان اللي داخل اللعبة <span class="note">Messenger Silencer، يطلع كل 3 گيمات · ينحسب من النسخة الجاية</span></h3>
@@ -529,13 +561,7 @@ textarea{min-height:90px;resize:vertical}
         <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveSettings">احفظ</button></div>
       </div>
       <div class="card" style="margin-top:14px">
-        <h3 style="margin:0 0 6px">الإعلانات والمتجر والدعوات</h3>
-        <div class="setting"><div style="flex:1"><div class="t">إعلانات جوجل (AdMob)</div><div class="note">طافية: اللعبة تعرض إعلاناتها هي بس. شغّلها بس بعد ما تحط أرقامك الحقيقية وتوافق جوجل.</div></div><label class="switch"><input type="checkbox" id="adsOn"><span></span></label></div>
-        <div class="setting"><div style="flex:1"><div class="t">إعلاناتنا بين الگيمات</div><div class="note">إعلان تطبيقاتك ودعوة الأصدقاء، من ما يكون إعلان جوجل.</div></div><label class="switch"><input type="checkbox" id="houseAdsOn"><span></span></label></div>
-        <div class="setting"><div style="flex:1"><div class="t">أندرويد: إعلان المكافأة</div><div class="note">الأرقام اللي تبدي بـ ca-app-pub-3940256099942544 هي أرقام تجربة جوجل.</div></div><input class="field" id="androidRewarded" type="text" style="width:300px" dir="ltr"></div>
-        <div class="setting"><div style="flex:1"><div class="t">أندرويد: إعلان بين الگيمات</div><div class="note"></div></div><input class="field" id="androidInterstitial" type="text" style="width:300px" dir="ltr"></div>
-        <div class="setting"><div style="flex:1"><div class="t">آيفون: إعلان المكافأة</div><div class="note"></div></div><input class="field" id="iosRewarded" type="text" style="width:300px" dir="ltr"></div>
-        <div class="setting"><div style="flex:1"><div class="t">آيفون: إعلان بين الگيمات</div><div class="note"></div></div><input class="field" id="iosInterstitial" type="text" style="width:300px" dir="ltr"></div>
+        <h3 style="margin:0 0 6px">المتجر والدعوات والتقييم <span class="note">إعدادات الإعلانات كلها صارت بصفحة «الإعلانات».</span></h3>
         <div class="setting"><div style="flex:1"><div class="t">سعر ثيم الشتاء (دينار)</div><div class="note">الثيمات تنشرى بالدنانير بس. اللاعب يجمعها من الإعلانات (شوف «دنانير الإعلان» تحت) والمهام وهدية اليوم. حطه بحدود 2 إلى 3 إعلانات.</div></div><input type="hidden" id="unlockWinter" value="dinar"><input class="field" id="priceWinter" type="number" style="width:90px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">اطلب تقييم بعد كل</div><div class="note">كم مباراة كاملة. 0 ما يطلب أبد. بدون أي مكافأة (قانون جوجل وأبل).</div></div><input class="field" id="reviewEvery" type="number" style="width:90px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">المتجر (دنانير + بلا إعلانات)</div><div class="note">طافي لحد ما تتفعّل المنتجات بـ Play وApp Store وفحص الشراء بالسيرفر.</div></div><label class="switch"><input type="checkbox" id="purchasesOn"><span></span></label></div>
@@ -545,9 +571,8 @@ textarea{min-height:90px;resize:vertical}
       </div>
       <div class="card" style="margin-top:14px">
         <h3 style="margin:0 0 6px">الدنانير والمهام والدوري</h3>
-        <div class="note" style="margin-bottom:8px">كلشي هنا يوصل للاعبين بدون تحديث. الثيمات تنشترى بالدينار، والدينار من الإعلانات والمهام والدخول اليومي.</div>
+        <div class="note" style="margin-bottom:8px">كلشي هنا يوصل للاعبين بدون تحديث. الثيمات تنشترى بالدينار، والدينار من الإعلانات والمهام والدخول اليومي. مكافأة إعلان الفيديو صارت بصفحة «الإعلانات».</div>
         <div class="setting"><div style="flex:1"><div class="t">دنانير الدخول اليومي</div><div class="note">لكل يوم بالسلسلة، مفصولة بفاريزة. الأخير يتكرر بعد آخر يوم.</div></div><input class="field" id="ecoDaily" type="text" style="width:220px" dir="ltr"></div>
-        <div class="setting"><div style="flex:1"><div class="t">إعلان المكافأة يعطي</div><div class="note">دينار لكل إعلان، وكم إعلان باليوم كحد أقصى.</div></div><input class="field" id="ecoAdDinars" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoAdsPerDay" type="number" style="width:70px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">سعر ثيم الشتاء (دينار)</div><div class="note">250 يعني تقريباً 2 إلى 3 إعلانات.</div></div><input class="field" id="ecoPriceWinter" type="number" style="width:90px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">التجميد</div><div class="note">سعره بالدينار، وأكثر عدد يكدر يشيله اللاعب.</div></div><input class="field" id="ecoFreezePrice" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoFreezeMax" type="number" style="width:70px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">المهام اليومية</div><div class="note">كم مهمة باليوم، والصندوق الأسبوعي: ينفتح بعد كم مهمة، وكم دينار بيه.</div></div><input class="field" id="ecoPerDay" type="number" style="width:60px" dir="ltr"> <input class="field" id="ecoChestNeeds" type="number" style="width:70px" dir="ltr"> <input class="field" id="ecoChestDinars" type="number" style="width:90px" dir="ltr"></div>
@@ -1195,13 +1220,9 @@ textarea{min-height:90px;resize:vertical}
     api("/settings", body).then(function () { settingsDirty = false; toast("انحفظ"); });
   });
 
-  // ---- the apps' switches: ads, unlocks, ratings, the store ------------------------
+  // ---- the apps' switches: unlocks, ratings, the store (the ads are on the ads page) ----
   var appDirty = false;
-  var APP_FIELDS = ["androidRewarded", "androidInterstitial", "iosRewarded", "iosInterstitial"];
   function drawApp(a) {
-    $("adsOn").checked = !!a.adsOn;
-    $("houseAdsOn").checked = a.houseAdsOn !== false;
-    APP_FIELDS.forEach(function (f) { if (a[f]) $(f).value = a[f]; });
     $("unlockWinter").value = (a.unlock && a.unlock.WINTER) || "dinar";
     $("priceWinter").value = (a.price && a.price.WINTER) || 250;
     if (!ecoDirty) drawEconomy(a);
@@ -1210,21 +1231,18 @@ textarea{min-height:90px;resize:vertical}
     $("forcePlay").checked = !!a.forcePlay;
     $("inviteReward").value = a.inviteReward == null ? 200 : a.inviteReward;
   }
-  ["adsOn", "houseAdsOn", "unlockWinter", "purchasesOn", "forcePlay"].concat(APP_FIELDS, ["priceWinter", "reviewEvery", "inviteReward"]).forEach(function (id) {
+  ["unlockWinter", "purchasesOn", "forcePlay", "priceWinter", "reviewEvery", "inviteReward"].forEach(function (id) {
     $(id).addEventListener("input", function () { appDirty = true; });
     $(id).addEventListener("change", function () { appDirty = true; });
   });
   $("saveApp").addEventListener("click", function () {
-    if ($("adsOn").checked && !confirm("إعلانات جوجل تشتغل عند كل اللاعبين. متأكد؟")) return;
-    // Whatever this card does not show (the economy, matchmaking) stays as it was.
+    // Whatever this card does not show (the ads, the economy, matchmaking) stays as it was.
     var app = Object.assign({}, lastApp || {}, {
-      adsOn: $("adsOn").checked, houseAdsOn: $("houseAdsOn").checked,
       unlock: { WINTER: $("unlockWinter").value }, price: Object.assign({}, (lastApp && lastApp.price) || {}, { WINTER: Math.max(1, parseInt($("priceWinter").value, 10) || 250) }),
       reviewEvery: Math.max(0, parseInt($("reviewEvery").value, 10) || 0),
       purchasesOn: $("purchasesOn").checked, forcePlay: $("forcePlay").checked,
       inviteReward: Math.max(0, parseInt($("inviteReward").value, 10) || 0)
     });
-    APP_FIELDS.forEach(function (f) { app[f] = $(f).value.trim(); });
     var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, app: app };
     api("/settings", body).then(function () { appDirty = false; toast("انحفظ، ووصل للتطبيقات المفتوحة"); });
   });
@@ -1235,7 +1253,6 @@ textarea{min-height:90px;resize:vertical}
   function drawEconomy(a) {
     var e = a.economy || {};
     $("ecoDaily").value = (e.dailyDinars || []).join(", ");
-    $("ecoAdDinars").value = e.adDinars; $("ecoAdsPerDay").value = e.adsPerDay;
     $("ecoPriceWinter").value = (a.price && a.price.WINTER) || 250;
     $("ecoFreezePrice").value = e.freezePrice; $("ecoFreezeMax").value = e.freezeMax;
     $("ecoPerDay").value = e.missionsPerDay; $("ecoChestNeeds").value = e.chestNeeds; $("ecoChestDinars").value = e.chestDinars;
@@ -1249,7 +1266,7 @@ textarea{min-height:90px;resize:vertical}
     $("ecoRoad").value = JSON.stringify(e.road || [], null, 1);
     $("ecoPass").value = JSON.stringify(e.pass || [], null, 1);
   }
-  ["ecoDaily", "ecoAdDinars", "ecoAdsPerDay", "ecoPriceWinter", "ecoFreezePrice", "ecoFreezeMax", "ecoPerDay", "ecoChestNeeds", "ecoChestDinars",
+  ["ecoDaily", "ecoPriceWinter", "ecoFreezePrice", "ecoFreezeMax", "ecoPerDay", "ecoChestNeeds", "ecoChestDinars",
    "ecoWin", "ecoLeagueSize", "ecoLeagueUp", "ecoLeagueDown", "ecoPrizes", "ecoWait", "ecoMatchPrice", "ecoByLevel", "ecoSeason",
    "ecoMissions", "ecoRoad", "ecoPass"].forEach(function (id) {
     $(id).addEventListener("input", function () { ecoDirty = true; });
@@ -1262,7 +1279,7 @@ textarea{min-height:90px;resize:vertical}
     catch (err) { return toast("بالـ JSON غلط: " + err.message); }
     function n(id) { return Math.max(0, parseInt($(id).value, 10) || 0); }
     var e = Object.assign({}, lastApp.economy || {}, {
-      dailyDinars: nums($("ecoDaily").value), adDinars: n("ecoAdDinars"), adsPerDay: n("ecoAdsPerDay"),
+      dailyDinars: nums($("ecoDaily").value),
       freezePrice: n("ecoFreezePrice"), freezeMax: n("ecoFreezeMax"),
       missionsPerDay: n("ecoPerDay"), chestNeeds: n("ecoChestNeeds"), chestDinars: n("ecoChestDinars"), winDinars: n("ecoWin"),
       leagueSize: n("ecoLeagueSize"), leagueUp: n("ecoLeagueUp"), leagueDown: n("ecoLeagueDown"), leaguePrizes: nums($("ecoPrizes").value),
@@ -1490,9 +1507,101 @@ textarea{min-height:90px;resize:vertical}
   ["rEvery", "rGap", "rMax", "rFresh", "rSitting", "rSmart", "rHome", "rAfter"].forEach(function (id) { $(id).addEventListener("change", function () { rulesDirty = true; }); });
   $("rSave").addEventListener("click", function () {
     saveApp(function (app) {
-      app.adRules = { everyGames: int("rEvery", 1), minGapMinutes: int("rGap"), maxPerDay: int("rMax"), freshGames: int("rFresh"), sittingGames: int("rSitting"),
-        smart: $("rSmart").checked, homeCard: $("rHome").checked, afterCard: $("rAfter").checked };
+      // The mix and Google's switches (the card above) stay as they are.
+      app.adRules = Object.assign({}, app.adRules || {}, { everyGames: int("rEvery", 1), minGapMinutes: int("rGap"), maxPerDay: int("rMax"), freshGames: int("rFresh"), sittingGames: int("rSitting"),
+        smart: $("rSmart").checked, homeCard: $("rHome").checked, afterCard: $("rAfter").checked });
     }, function () { rulesDirty = false; });
+  });
+
+  // ---- Google's ads, the mix and the video's reward: the ads page's own card (item 1) -----
+  // The real ids are Ali's (core RealAds; AdsIdsTest keeps the three copies the same).
+  var REAL_UNITS = {
+    androidRewarded: "ca-app-pub-8409808508228842/3081083468", androidInterstitial: "ca-app-pub-8409808508228842/3272655158",
+    iosRewarded: "ca-app-pub-8409808508228842/8030671167", iosInterstitial: "ca-app-pub-8409808508228842/8458725190"
+  };
+  var TEST_UNITS = {
+    androidRewarded: "ca-app-pub-3940256099942544/5224354917", androidInterstitial: "ca-app-pub-3940256099942544/1033173712",
+    iosRewarded: "ca-app-pub-3940256099942544/1712485313", iosInterstitial: "ca-app-pub-3940256099942544/4411468910"
+  };
+  var UNITS = Object.keys(REAL_UNITS);
+  var UNIT_SHAPE = /^ca-app-pub-[0-9]{16}\/[0-9]{6,12}$/;
+  function unitKind(v) {
+    v = String(v || "").trim();
+    if (!UNIT_SHAPE.test(v)) return "bad";
+    if (v.indexOf("3940256099942544") >= 0) return "test";
+    return "real";
+  }
+  function drawUnitTags() {
+    UNITS.forEach(function (f) {
+      var k = unitKind($(f).value), t = $("tag-" + f);
+      t.className = "tag " + (k === "real" ? "green" : k === "test" ? "gold" : "red");
+      t.textContent = k === "real" ? "حقيقي" : k === "test" ? "تجربة" : "رقم غلط";
+    });
+  }
+  function shareNote() {
+    var g = Math.max(0, Math.min(100, int("aShare"))), h = 100 - g;
+    $("aShareNote").textContent = g >= 100 ? "كل إعلان بين الگيمات يجرّب جوجل أول، وإذا ما عنده جاهز يطلع إعلاننا (مثل قبل)."
+      : g <= 0 ? "كل إعلان بين الگيمات من إعلاناتنا، وجوجل بس إذا ماكو إعلان إلنا جاهز."
+      : "من كل 10 إعلانات بين الگيمات: " + Math.round(g / 10) + " جوجل و" + Math.round(h / 10) + " إعلاناتنا. إذا الأول ما عنده جاهز يطلع الثاني.";
+  }
+  function drawAdsSetup(a) {
+    var r = a.adRules || {}, e = a.economy || {};
+    $("adsOn").checked = !!a.adsOn;
+    $("aGBetween").checked = r.googleBetween !== false;
+    $("aGReward").checked = r.googleRewarded !== false;
+    UNITS.forEach(function (f) { $(f).value = a[f] || TEST_UNITS[f]; });
+    $("houseAdsOn").checked = a.houseAdsOn !== false;
+    var g = r.googleShare == null ? 100 : r.googleShare;
+    $("aShare").value = g; $("aShareRange").value = g;
+    $("ecoAdDinars").value = e.adDinars == null ? 100 : e.adDinars;
+    $("ecoAdsPerDay").value = e.adsPerDay == null ? 8 : e.adsPerDay;
+    drawUnitTags(); shareNote();
+  }
+  function drawAdsStatus(a) {
+    var r = a.adRules || {}, units = UNITS.map(function (f) { return unitKind(a[f] || TEST_UNITS[f]); });
+    var allReal = units.every(function (k) { return k === "real"; }), anyReal = units.some(function (k) { return k === "real"; });
+    var g = r.googleShare == null ? 100 : r.googleShare;
+    var cards = [
+      [a.adsOn ? "شغالة" : "طافية", "إعلانات جوجل", a.adsOn ? (allReal ? "تجيب فلوس" : "إعلانات تجربة بس") : "اللعبة تعرض إعلاناتها بس"],
+      [allReal ? "حقيقية" : anyReal ? "خليط" : "تجربة", "أرقام الإعلانات", allReal ? "الأربعة حقيقية" : "تبقى تجربة لحد نزول المتجر"],
+      ["حقيقي", "رقم التطبيق بنسخة المتجر", "أندرويد والآيفون، داخل التطبيق نفسه"],
+      [a.houseAdsOn !== false ? "شغالة" : "طافية", "إعلاناتنا", (a.houseAds || []).filter(function (x) { return x.on !== false; }).length + " إعلان شغال"],
+      [g + "% / " + (100 - g) + "%", "جوجل / إعلاناتنا", "بين الگيمات"]
+    ];
+    $("adsStatus").innerHTML = cards.map(function (c) { return '<div class="kpi"><b>' + esc(c[0]) + "</b><span>" + esc(c[1]) + "</span><small>" + esc(c[2]) + "</small></div>"; }).join("");
+  }
+  var setupDirty = false;
+  ["adsOn", "aGBetween", "aGReward", "houseAdsOn", "aShare", "aShareRange", "ecoAdDinars", "ecoAdsPerDay"].concat(UNITS).forEach(function (id) {
+    $(id).addEventListener("input", function () { setupDirty = true; $("adsSetupNote").textContent = "بيه تغيير ما انحفظ"; });
+    $(id).addEventListener("change", function () { setupDirty = true; $("adsSetupNote").textContent = "بيه تغيير ما انحفظ"; });
+  });
+  UNITS.forEach(function (f) { $(f).addEventListener("input", drawUnitTags); });
+  $("aShareRange").addEventListener("input", function () { $("aShare").value = $("aShareRange").value; shareNote(); });
+  $("aShare").addEventListener("input", function () { $("aShareRange").value = int("aShare"); shareNote(); });
+  $("adsReal").addEventListener("click", function () {
+    UNITS.forEach(function (f) { $(f).value = REAL_UNITS[f]; }); setupDirty = true; drawUnitTags();
+    $("adsSetupNote").textContent = "انحطت الأرقام الحقيقية. بعدها ما انحفظت";
+  });
+  $("adsTest").addEventListener("click", function () {
+    UNITS.forEach(function (f) { $(f).value = TEST_UNITS[f]; }); setupDirty = true; drawUnitTags();
+    $("adsSetupNote").textContent = "رجعت أرقام التجربة. بعدها ما انحفظت";
+  });
+  $("adsSave").addEventListener("click", function () {
+    var bad = UNITS.filter(function (f) { return unitKind($(f).value) === "bad"; });
+    if (bad.length) return toast("رقم إعلان غلط: لازم يبدي بـ ca-app-pub- وبيه /");
+    var real = UNITS.some(function (f) { return unitKind($(f).value) === "real"; });
+    var app = T.app() || {};
+    if ($("adsOn").checked && !app.adsOn && !confirm(real ? "إعلانات جوجل الحقيقية تشتغل عند كل اللاعبين. متأكد؟" : "إعلانات جوجل (تجربة) تشتغل عند كل اللاعبين. متأكد؟")) return;
+    if ($("adsOn").checked && real && !confirm("الأرقام الحقيقية تشتغل بس من تكون اللعبة بالمتجر ومربوطة بـ AdMob. لا تضغط على إعلاناتك بنفسك. نكمل؟")) return;
+    saveApp(function (next) {
+      next.adsOn = $("adsOn").checked; next.houseAdsOn = $("houseAdsOn").checked;
+      UNITS.forEach(function (f) { next[f] = $(f).value.trim(); });
+      next.adRules = Object.assign({}, next.adRules || {}, {
+        googleBetween: $("aGBetween").checked, googleRewarded: $("aGReward").checked,
+        googleShare: Math.max(0, Math.min(100, int("aShare")))
+      });
+      next.economy = Object.assign({}, next.economy || {}, { adDinars: int("ecoAdDinars"), adsPerDay: int("ecoAdsPerDay") });
+    }, function () { setupDirty = false; $("adsSetupNote").textContent = ""; drawAdsStatus(T.app()); });
   });
 
   // ---- the store tester call, the store move, the oldest builds ----------------------
@@ -1607,6 +1716,8 @@ textarea{min-height:90px;resize:vertical}
     var a = e.detail && e.detail.settings && e.detail.settings.app; if (!a) return;
     if (!houseDirty) { house = JSON.parse(JSON.stringify(a.houseAds || [])); drawHouse(); }
     if (!rulesDirty) drawRules(a.adRules);
+    if (!setupDirty) drawAdsSetup(a);
+    drawAdsStatus(a);
     if (!storeDirty) drawStore(a);
     if (!featureDirty) drawFeatures(a);
     if (!wordsDirty && wordRows.length) drawWords(a);

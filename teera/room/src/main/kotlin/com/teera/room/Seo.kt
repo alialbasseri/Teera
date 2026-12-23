@@ -61,6 +61,12 @@ fun Route.seo() {
         }
         call.respondText(text, ContentType.Text.Plain)
     }
+    // AdMob's list of who may sell the game's ad space (item 1). Google reads it from the root
+    // of the developer website the stores show (techvisi0n.com), which must hold the same
+    // line or send this address on; here it is for the game's own host.
+    get("/app-ads.txt") {
+        call.respondText(APP_ADS_TXT, ContentType.Text.Plain)
+    }
     get("/sitemap.xml") {
         val urls = SITEMAP_PAGES.joinToString("") { "<url><loc>$SITE_URL$it</loc></url>" }
         call.respondText(
@@ -69,3 +75,6 @@ fun Route.seo() {
         )
     }
 }
+
+/** The line Google gives every AdMob publisher (f08c47fec0942fa0 is Google's own seller id). */
+val APP_ADS_TXT: String = "google.com, ${com.teera.core.RealAds.PUBLISHER}, DIRECT, f08c47fec0942fa0\n"
