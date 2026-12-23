@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.teera.app.ui
 
 import androidx.compose.foundation.Canvas
@@ -29,6 +31,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -277,11 +284,11 @@ private fun DealCard(item: StoreItem) {
     ) {
         StoreThumb(item, 64.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("عرض اليوم", color = Felt.GoldLit, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("${item.name} · ${StoreSection.nameOf(item.section)}", color = Felt.Parchment, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text("بخصم ${Shelf.rules.dealPercent}٪ لحد نص الليل", color = Felt.Muted, fontSize = 12.sp)
+            Text("عرض اليوم · ${StoreSection.nameOf(item.section)}", color = Felt.GoldLit, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(item.name, color = Felt.Parchment, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("خصم ${Shelf.rules.dealPercent}٪ لحد نص الليل", color = Felt.Muted, fontSize = 12.sp)
+            TagLine(tag, compact = false)
         }
-        TagLine(tag, compact = false)
     }
 }
 
@@ -291,10 +298,15 @@ private fun StrangersCard(free: Int, price: Int) {
     val shape = RoundedCornerShape(16.dp)
     Column(Modifier.fillMaxWidth().goldCard(shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("store-strangers")) {
         Text("العب ويا ناس 🌍", color = Felt.Parchment, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        CoinText(
-            if (price <= 0) "ببلاش دايماً" else "$free ${if (free == 1) "لعبة" else "لعبات"} ببلاش باليوم، وبعدها كل لعبة بإعلان أو $price 🪙",
+        Text(
+            when {
+                price <= 0 -> "ببلاش دايماً"
+                free == 1 -> "لعبة وحدة ببلاش كل يوم"
+                else -> "$free لعبات ببلاش كل يوم"
+            },
             color = Home3.Cream, fontSize = 13.sp,
         )
+        if (price > 0) CoinText("وبعدها كل لعبة بإعلان أو بـ\u00A0$price\u00A0🪙", color = Home3.Cream, fontSize = 13.sp)
         Text("ويا الأصدقاء والبوتات ببلاش دايماً", color = Felt.Muted, fontSize = 12.sp)
     }
 }
@@ -304,14 +316,35 @@ private const val FEATURED = "featured"
 /** The section chips under the wallet line, sliding sideways where they do not fit. */
 @Composable
 private fun SectionChips(sections: List<String>, chosen: String, onPick: (String) -> Unit) {
+    val scroll = rememberScrollState()
+    val all = listOf(FEATURED) + sections
+    // The chosen chip is brought into view (also when the store opens on a section from elsewhere).
+    val seen = remember(all) { all.associateWith { androidx.compose.foundation.relocation.BringIntoViewRequester() } }
+    androidx.compose.runtime.LaunchedEffect(chosen) { seen[chosen]?.bringIntoView() }
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp),
+        Modifier.fillMaxWidth()
+            // The chips that do not fit fade at the edge, so the row reads as one that slides.
+            .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+            .drawWithContent {
+                drawContent()
+                val fade = 28.dp.toPx()
+                if (scroll.value < scroll.maxValue) drawRect(
+                    Brush.horizontalGradient(0f to Color.Transparent, fade / size.width to Color.Black),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+                if (scroll.value > 0) drawRect(
+                    Brush.horizontalGradient(1f - fade / size.width to Color.Black, 1f to Color.Transparent),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+            }
+            .horizontalScroll(scroll).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        (listOf(FEATURED) + sections).forEach { s ->
+        all.forEach { s ->
             val on = s == chosen
             Box(
-                Modifier.clip(RoundedCornerShape(50))
+                Modifier.then(seen[s]?.let { Modifier.bringIntoViewRequester(it) } ?: Modifier)
+                    .clip(RoundedCornerShape(50))
                     .background(if (on) Home3.gold else Brush.verticalGradient(listOf(Color(0xFF4A2E16), Color(0xFF2E1C0C))))
                     .border(1.dp, if (on) Color(0x80FFF8DD) else Home3.GoldDeep, RoundedCornerShape(50))
                     .clickable { onPick(s) }
@@ -341,15 +374,17 @@ internal fun ShopPage(money: Money, quests: Quests, onLooks: () -> Unit, modifie
     Column(modifier) {
         CoinText("دنانيرك: ${money.dinars ?: 0} 🪙", color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         SectionChips(sections, chosen) { chosen = it }
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
+            val wide = maxWidth >= 600.dp
+            val width = if (wide) minOf(maxWidth, 760.dp) else maxWidth
             val gap = 10.dp
-            val cols = ((maxWidth + gap) / (104.dp + gap)).toInt().coerceIn(3, 7)
-            val tileW = (maxWidth - gap * (cols - 1)) / cols
+            val cols = ((width + gap) / ((if (wide) 120.dp else 104.dp) + gap)).toInt().coerceIn(3, 7)
+            val tileW = (width - gap * (cols - 1)) / cols
             val tileH = 150.dp
             val blocks = buildList<@Composable () -> Unit> {
                 if (chosen == FEATURED) {
                     Store.dealOf(Shelf.today(), rules)?.let { deal -> add { DealCard(deal) } }
-                    add { EarnCard(v, money.dinars, quests.onEarn) }
+                    add { EarnCard(v = v, dinars = null, onEarn = quests.onEarn) }
                     add { StrangersCard(money.config.economy.freeMatchesPerDay, money.config.economy.matchPrice) }
                     if (v != null) add { FreezeCard(v, quests.onFreeze) }
                     if (money.config.purchasesOn) {
@@ -376,7 +411,7 @@ internal fun ShopPage(money: Money, quests: Quests, onLooks: () -> Unit, modifie
                 }
             }
             // A new page of blocks for each section, starting at its first.
-            androidx.compose.runtime.key(chosen) { PagedColumn(Modifier.fillMaxSize(), blocks, gap = gap) }
+            androidx.compose.runtime.key(chosen) { PagedColumn(Modifier.width(width).fillMaxHeight(), blocks, gap = gap) }
         }
     }
 }

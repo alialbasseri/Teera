@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -106,7 +107,7 @@ class StoreRender {
                 val settle = { mainClock.advanceTimeBy(700); javax.swing.SwingUtilities.invokeAndWait { flow.value = flow.value.copy(dinars = 1250); dress() }; mainClock.advanceTimeBy(500) }
                 pages("store-$name-0-featured", settle)
                 com.teera.core.StoreSection.ALL.forEachIndexed { i, section ->
-                    onNodeWithTag("store-section-$section").performClick()
+                    onNodeWithTag("store-section-$section").performScrollTo().performClick()
                     pages("store-$name-${i + 1}-$section", settle)
                 }
             }

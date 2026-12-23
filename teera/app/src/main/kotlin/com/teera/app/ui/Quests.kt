@@ -171,7 +171,7 @@ private fun ActionCard(mark: String, title: String, sub: String, tag: String, ac
         Text(mark, fontSize = 28.sp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             CoinText(title, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            CoinText(sub, color = Felt.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CoinText(sub, color = Felt.Muted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             extra()
         }
         action()
@@ -210,7 +210,7 @@ private fun ChestCard(v: ProgressView, onChest: () -> Unit) {
 internal fun EarnCard(v: ProgressView?, dinars: Int?, onEarn: () -> Unit) {
     val left = v?.adsLeft ?: 1
     ActionCard(
-        "📺", "إعلان = ${v?.adDinars ?: 100} 🪙", if (left > 0) "باقيلك $left اليوم · عندك ${dinars ?: 0} 🪙" else "خلصت إعلانات اليوم", "earn",
+        "📺", "إعلان = ${v?.adDinars ?: 100} 🪙", if (left > 0) (if (dinars == null) "باقيلك $left اليوم" else "باقيلك $left اليوم · عندك $dinars 🪙") else "خلصت إعلانات اليوم", "earn",
         action = { if (left > 0) ActionButton("اتفرج", "earn-ad", onEarn) else ActionState("باچر") },
     )
 }

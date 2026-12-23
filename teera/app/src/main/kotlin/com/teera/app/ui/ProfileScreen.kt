@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -254,20 +255,23 @@ fun ProfileScreen(
 private fun avatarRows(avatar: String, onPreset: (Int) -> Unit): Array<@Composable () -> Unit> =
     PRESET_AVATARS.indices.chunked(4).map { row ->
         @Composable {
+            // Four to a row on every phone: the circles shrink on a narrow one rather than squeeze the last.
+            BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val side = minOf(66.dp, (maxWidth - 36.dp) / 4)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 12.dp)) {
                 row.forEach { index ->
                     val chosen = avatar == "p:$index"
                     val mine = Shelf.hasAvatar(index)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(66.dp)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(side)) {
                         Box(
                             Modifier
-                                .size(66.dp)
+                                .size(side)
                                 .clip(CircleShape)
                                 .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else Felt.Brass.copy(alpha = 0.5f), CircleShape)
                                 .clickable { if (mine) onPreset(index) else Shelf.ask(com.teera.core.Store.avatarId(index)) }
                                 .testTag("avatar-$index"),
                         ) {
-                            PresetAvatar(index, Modifier.size(66.dp).alpha(if (mine) 1f else 0.5f))
+                            PresetAvatar(index, Modifier.size(side).alpha(if (mine) 1f else 0.5f))
                             if (!mine) LockMark(Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp), size = 18.dp)
                         }
                         Text(
@@ -279,6 +283,7 @@ private fun avatarRows(avatar: String, onPreset: (Int) -> Unit): Array<@Composab
                         )
                     }
                 }
+            }
             }
         }
     }.toTypedArray()
