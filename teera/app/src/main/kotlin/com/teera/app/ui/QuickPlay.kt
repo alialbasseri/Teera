@@ -63,10 +63,13 @@ fun QuickPlayChoice() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("العب ويا ناس", color = Felt.GoldLit, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            CoinText(
-                (if (asked.freePerDay == 1) "خلصت لعبتك المجانية لليوم." else "خلصت ألعابك المجانية لليوم (${asked.freePerDay}).") +
-                    " هاي اللعبة بإعلان أو بـ ${asked.price} 🪙، وعندك ${asked.dinars} 🪙.",
+            Text(
+                if (asked.freePerDay == 1) "خلصت لعبتك المجانية لليوم" else "خلصت ألعابك المجانية لليوم (${asked.freePerDay})",
                 color = Felt.Parchment, fontSize = 15.sp, textAlign = TextAlign.Center,
+            )
+            CoinText(
+                "هاي اللعبة بإعلان أو بـ ${asked.price} 🪙 · عندك ${asked.dinars} 🪙",
+                color = Felt.Muted, fontSize = 14.sp, textAlign = TextAlign.Center,
             )
             val canPay = asked.dinars >= asked.price
             if (asked.adsLeft > 0) {

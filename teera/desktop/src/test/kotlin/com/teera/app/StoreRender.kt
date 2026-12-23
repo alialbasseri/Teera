@@ -58,6 +58,9 @@ class StoreRender {
         Shelf.myName = "علي البصري"
         com.teera.app.ui.ProfileNow.myFrame = "copper"
         com.teera.app.ui.ProfileNow.dinars = 1250
+        // Nothing left over from another picture's card.
+        Shelf.offer = null
+        com.teera.app.ui.QuickPlayNow.asked = null
     }
 
     private fun model(): Pair<GameViewModel, kotlinx.coroutines.flow.MutableStateFlow<UiState>> {

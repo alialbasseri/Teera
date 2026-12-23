@@ -142,10 +142,17 @@ internal fun StoreThumb(item: StoreItem, size: Dp) {
             ) { DominoTile(Domino.of(6, 3), Modifier.size(size * 0.3f, size * 0.6f)) }
         }
         StoreSection.BONES -> {
+            // On a patch of the green felt, so a dark back still shows.
             val style = bonesOf(item) ?: BoneStyle.IVORY
-            Row(Modifier.size(size), horizontalArrangement = Arrangement.spacedBy(size * 0.06f, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                DominoTile(Domino.of(5, 2), Modifier.size(size * 0.34f, size * 0.68f), style = style)
-                DominoTile(null, Modifier.size(size * 0.34f, size * 0.68f), faceUp = false, style = style)
+            val felt = FeltStyle.GREEN
+            Row(
+                Modifier.size(size).clip(RoundedCornerShape(size * 0.2f))
+                    .background(Brush.radialGradient(listOf(felt.light, felt.table, felt.deep)))
+                    .border(1.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(size * 0.2f)),
+                horizontalArrangement = Arrangement.spacedBy(size * 0.06f, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DominoTile(Domino.of(5, 2), Modifier.size(size * 0.3f, size * 0.6f), style = style)
+                DominoTile(null, Modifier.size(size * 0.3f, size * 0.6f), faceUp = false, style = style)
             }
         }
         StoreSection.AVATARS -> Box(Modifier.size(size).clip(CircleShape)) {
