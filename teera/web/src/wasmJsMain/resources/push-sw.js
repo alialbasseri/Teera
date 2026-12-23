@@ -5,7 +5,7 @@ importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-com
 
 const appId = new URL(self.location.href).searchParams.get("app") || "";
 firebase.initializeApp({
-  apiKey: "AIzaSyDyhuwKIjZpEKfTvIA0BHvIjE2zRIGBnng",
+  apiKey: "AIzaSyAj5PdmihFYkn2IZi9Muk8RHe168STyzOI",
   projectId: "teera-eb215",
   messagingSenderId: "825571352727",
   appId,

@@ -46,7 +46,7 @@
     const fetchToken = () => {
       if (loading) return loading;
       loading = load(sdk + "firebase-app-compat.js").then(() => load(sdk + "firebase-messaging-compat.js")).then(async () => {
-        if (!firebase.apps.length) firebase.initializeApp({ apiKey: "AIzaSyDyhuwKIjZpEKfTvIA0BHvIjE2zRIGBnng", projectId: "teera-eb215", messagingSenderId: "825571352727", appId: cfg.appId });
+        if (!firebase.apps.length) firebase.initializeApp({ apiKey: "AIzaSyAj5PdmihFYkn2IZi9Muk8RHe168STyzOI", projectId: "teera-eb215", messagingSenderId: "825571352727", appId: cfg.appId });
         const reg = await navigator.serviceWorker.register("push-sw.js?app=" + encodeURIComponent(cfg.appId));
         token = await firebase.messaging().getToken({ vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
         if (token) waiting.splice(0).forEach((cb) => cb(token));
