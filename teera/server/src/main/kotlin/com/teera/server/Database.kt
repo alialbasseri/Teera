@@ -1727,6 +1727,8 @@ class SqlRecords(
                         PRIMARY KEY (match_id, game_number))""",
                 )
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS push_token VARCHAR(512)")
+                // Several devices per player (a phone, an iPhone, a browser, a computer), one a line.
+                runCatching { sql.execute("ALTER TABLE players ALTER COLUMN push_token SET DATA TYPE VARCHAR(4096)") }
                 sql.execute("ALTER TABLE accounts ADD COLUMN IF NOT EXISTS profile VARCHAR(200)")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS app_version INT")
                 sql.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS reminders_off BOOLEAN")

@@ -5,6 +5,7 @@ import com.teera.room.Records
 import com.teera.room.gameServer
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
+import io.ktor.server.routing.routing
 import org.slf4j.LoggerFactory
 
 fun main() {
@@ -29,12 +30,26 @@ fun main() {
     }
     // Who is barred and what the developer set on the page, from the books.
     val admin = com.teera.room.AdminState()
+    // iPhones: Apple's key (APNS_KEY, the .p8 file's text, or /etc/secrets/apns.p8), its id and Ali's team id.
+    val apns = run {
+        val p8 = System.getenv("APNS_KEY")?.takeIf { it.isNotBlank() }
+            ?: runCatching { java.io.File("/etc/secrets/apns.p8").readText() }.getOrNull()
+        val keyId = System.getenv("APNS_KEY_ID")
+        val teamId = System.getenv("APNS_TEAM_ID")
+        if (p8 == null || keyId.isNullOrBlank() || teamId.isNullOrBlank()) null
+        else runCatching { ApnsSender(p8, keyId.trim(), teamId.trim(), System.getenv("APNS_TOPIC")?.trim() ?: "com.teera.ios") }
+            .onFailure { LoggerFactory.getLogger("Main").warn("the Apple key could not be used: {}", it.message) }
+            .getOrNull()
+    }
+    LoggerFactory.getLogger("Main").info("iPhone notifications: {}", if (apns == null) "off" else "on")
+    // Computers: kept here until the Windows app in the tray asks.
+    val pollBox = PollBox()
     val pusher: com.teera.room.Pusher = account?.let { json ->
         try {
             FcmPusher(json, records as? SqlRecords ?: object : TokenStore {}, onResult = { id, kind, sent ->
                 // Counted with the ads' events: campaign p-KIND, sent or failed.
                 records.adEvent(if (sent) "sent" else "failed", "p-" + kind.take(10), id, "push", id)
-            })
+            }, apns = apns, box = pollBox)
         } catch (e: Exception) {
             LoggerFactory.getLogger("Main").warn("the Firebase key could not be used: {}", e.message)
             null
@@ -91,6 +106,7 @@ fun main() {
                 facebookPermissions = System.getenv("FACEBOOK_PERMISSIONS"),
             ),
         )
+        routing { pollPoint(pollBox) }
     }.start(wait = true)
 }
 

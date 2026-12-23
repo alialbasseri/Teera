@@ -57,7 +57,7 @@ private fun typeOf(path: String): ContentType = when (path.substringAfterLast('.
 private suspend fun serve(call: io.ktor.server.application.ApplicationCall, path: String) {
     val name = path.ifEmpty { "index.html" }
     // The page and its loader change with every build; the rest are named by content or never change.
-    val revalidate = name == "index.html" || name == "teera.js" || name == "teera.wasm"
+    val revalidate = name == "index.html" || name == "teera.js" || name == "teera.wasm" || name == "push-sw.js"
     call.response.header(HttpHeaders.CacheControl, if (revalidate) "no-cache" else "public, max-age=604800")
     val compressible = name.substringAfterLast('.') in setOf("html", "js", "wasm", "ttf", "json")
     val acceptsGzip = call.request.header(HttpHeaders.AcceptEncoding)?.contains("gzip") == true

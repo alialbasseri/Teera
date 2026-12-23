@@ -99,6 +99,27 @@ class FcmTest {
             pusher.flush()
             assertFalse(pusher.canReach("ali"))
             assertEquals(null, saved["ali"])
+
+            // Several devices: a phone and a computer in the tray both hear; the iPhone waits for the Apple key.
+            gone = false
+            val box = PollBox()
+            val everywhere = FcmPusher(account, object : TokenStore {
+                override fun save(playerId: String, token: String?) { saved[playerId] = token }
+            }, fcmBase = base, box = box)
+            val computer = "poll:" + "b".repeat(32)
+            everywhere.remember("sara", "apns:" + "c".repeat(64))
+            assertFalse(everywhere.canReach("sara"), "no Apple key yet")
+            everywhere.remember("sara", computer)
+            everywhere.remember("sara", "phone-token-2")
+            assertTrue(everywhere.canReach("sara"))
+            val before = sent.size
+            everywhere.notify("sara", "يلا نلعب", "جماعتك بالقهوة", mapOf("kind" to "reminder"))
+            everywhere.flush()
+            assertEquals(before + 1, sent.size, "one to Google, for the phone")
+            assertTrue("جماعتك بالقهوة" in box.take(computer))
+            assertEquals(listOf("phone-token-2", computer, "apns:" + "c".repeat(64)), splitTokens(saved["sara"]))
+            val web = Json.parseToJsonElement(sent.last()).jsonObject["message"]!!.jsonObject["webpush"]!!.jsonObject
+            assertEquals(WEB_PAGE, web["fcm_options"]!!.jsonObject["link"]!!.jsonPrimitive.content)
         } finally {
             google.stop(0)
         }

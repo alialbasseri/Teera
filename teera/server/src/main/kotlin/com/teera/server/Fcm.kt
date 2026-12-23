@@ -26,7 +26,11 @@ import org.slf4j.LoggerFactory
 
 private val log = LoggerFactory.getLogger("Fcm")
 
-/** Where the phones' notification addresses are kept between restarts. */
+/**
+ * Where the players' notification addresses are kept between restarts. A player may have
+ * several (a phone, an iPhone, a browser, a computer): they are kept together, one a line,
+ * newest first ([joinTokens]), so the books need only the one column.
+ */
 interface TokenStore {
     fun save(playerId: String, token: String?) {}
     fun load(playerId: String): String? = null
@@ -44,6 +48,10 @@ class FcmPusher(
     private val fcmBase: String = "https://fcm.googleapis.com",
     /** Told how each notification went (its kind, and whether Google took it), for the page's numbers. */
     private val onResult: (playerId: String, kind: String, sent: Boolean) -> Unit = { _, _, _ -> },
+    /** The iPhones' way ("apns:" addresses), straight to Apple; null until Ali's Apple key is in Render. */
+    private val apns: ApnsSender? = null,
+    /** The computers' way ("poll:" addresses): kept here until the Windows app asks for them. */
+    private val box: PollBox? = null,
 ) : Pusher {
     private val account = Json.parseToJsonElement(serviceAccount).jsonObject
     private val email = account.text("client_email")
@@ -66,19 +74,40 @@ class FcmPusher(
         { task -> Thread(task, "push").apply { isDaemon = true } },
         ThreadPoolExecutor.DiscardPolicy(),
     )
-    private val tokens = ConcurrentHashMap<String, String>()
+    private val tokens = ConcurrentHashMap<String, List<String>>()
 
     @Volatile private var access: String? = null
     @Volatile private var accessUntil = 0L
 
     override fun remember(playerId: String, token: String) {
-        if (tokens.put(playerId, token) != token) sender.execute { runCatching { store.save(playerId, token) } }
+        val before = tokensOf(playerId)
+        val after = (listOf(token) + before.filter { it != token }).take(MAX_TOKENS)
+        if (after != before) {
+            tokens[playerId] = after
+            sender.execute { runCatching { store.save(playerId, joinTokens(after)) } }
+        }
     }
 
-    override fun canReach(playerId: String): Boolean = tokenOf(playerId) != null
+    override fun canReach(playerId: String): Boolean = tokensOf(playerId).any { reachable(it) }
 
-    private fun tokenOf(playerId: String): String? =
-        tokens[playerId] ?: runCatching { store.load(playerId) }.getOrNull()?.also { tokens[playerId] = it }
+    /** An address this server can use now: an iPhone's needs the Apple key, a computer's the box. */
+    private fun reachable(token: String): Boolean = when {
+        token.startsWith(APNS) -> apns != null
+        token.startsWith(POLL) -> box != null
+        else -> true
+    }
+
+    private fun tokensOf(playerId: String): List<String> =
+        tokens[playerId] ?: splitTokens(runCatching { store.load(playerId) }.getOrNull()).also {
+            if (it.isNotEmpty()) tokens[playerId] = it
+        }
+
+    /** An address the service says is gone (the app removed, the browser cleared): never used again. */
+    private fun forget(playerId: String, token: String) {
+        val after = tokensOf(playerId) - token
+        if (after.isEmpty()) tokens.remove(playerId) else tokens[playerId] = after
+        runCatching { store.save(playerId, joinTokens(after)) }
+    }
 
     /** Waits for every notification so far to go out. For tests. */
     fun flush() {
@@ -87,47 +116,77 @@ class FcmPusher(
 
     override fun notify(playerId: String, title: String, body: String, data: Map<String, String>) {
         sender.execute {
-            try {
-                val token = tokenOf(playerId) ?: return@execute
-                val message = buildJsonObject {
-                    putJsonObject("message") {
-                        put("token", token)
-                        putJsonObject("notification") {
-                            put("title", title)
-                            put("body", body)
-                        }
-                        putJsonObject("data") { data.forEach { (k, v) -> put(k, v) } }
-                        putJsonObject("android") {
-                            put("priority", "HIGH")
-                            putJsonObject("notification") {
-                                put("channel_id", "teera")
-                                put("sound", "default")
-                            }
-                        }
+            val kind = data["kind"] ?: "other"
+            var sent = false
+            var tried = false
+            for (token in tokensOf(playerId)) {
+                if (!reachable(token)) continue
+                tried = true
+                val result = try {
+                    when {
+                        token.startsWith(APNS) -> apns!!.send(token.removePrefix(APNS), title, body, data)
+                        token.startsWith(POLL) -> box!!.put(token, title, body, data)
+                        else -> sendToGoogle(token, title, body, data)
+                    }
+                } catch (e: Exception) {
+                    log.warn("could not send a notification: {}", e.message)
+                    Sent.FAILED
+                }
+                when (result) {
+                    Sent.OK -> sent = true
+                    Sent.GONE -> forget(playerId, token)
+                    Sent.FAILED -> Unit
+                }
+            }
+            if (tried) onResult(playerId, kind, sent)
+        }
+    }
+
+    /** An Android phone or a browser, through Firebase. */
+    private fun sendToGoogle(token: String, title: String, body: String, data: Map<String, String>): Sent {
+        val message = buildJsonObject {
+            putJsonObject("message") {
+                put("token", token)
+                putJsonObject("notification") {
+                    put("title", title)
+                    put("body", body)
+                }
+                putJsonObject("data") { data.forEach { (k, v) -> put(k, v) } }
+                putJsonObject("android") {
+                    put("priority", "HIGH")
+                    putJsonObject("notification") {
+                        put("channel_id", "teera")
+                        put("sound", "default")
                     }
                 }
-                val response = http.send(
-                    HttpRequest.newBuilder(URI("$fcmBase/v1/projects/$project/messages:send"))
-                        .timeout(Duration.ofSeconds(15))
-                        .header("Authorization", "Bearer ${accessToken()}")
-                        .header("Content-Type", "application/json")
-                        .POST(HttpRequest.BodyPublishers.ofString(message.toString()))
-                        .build(),
-                    HttpResponse.BodyHandlers.ofString(),
-                )
-                val kind = data["kind"] ?: "other"
-                onResult(playerId, kind, response.statusCode() in 200..299)
-                when {
-                    response.statusCode() in 200..299 -> Unit
-                    // The app was removed, or the address went stale: stop using it.
-                    response.statusCode() == 404 || "UNREGISTERED" in response.body() -> {
-                        tokens.remove(playerId)
-                        runCatching { store.save(playerId, null) }
+                // A browser: the game's icon, and a tap opens the game's page.
+                putJsonObject("webpush") {
+                    putJsonObject("headers") { put("Urgency", "high") }
+                    putJsonObject("notification") {
+                        put("icon", "${WEB_PAGE}icon.png")
+                        put("dir", "rtl")
+                        put("lang", "ar")
                     }
-                    else -> log.warn("notification refused: {} {}", response.statusCode(), response.body().take(300))
+                    putJsonObject("fcm_options") { put("link", WEB_PAGE + (data["code"]?.let { "?room=$it" } ?: "")) }
                 }
-            } catch (e: Exception) {
-                log.warn("could not send a notification: {}", e.message)
+            }
+        }
+        val response = http.send(
+            HttpRequest.newBuilder(URI("$fcmBase/v1/projects/$project/messages:send"))
+                .timeout(Duration.ofSeconds(15))
+                .header("Authorization", "Bearer ${accessToken()}")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(message.toString()))
+                .build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        return when {
+            response.statusCode() in 200..299 -> Sent.OK
+            // The app was removed, or the address went stale: stop using it.
+            response.statusCode() == 404 || "UNREGISTERED" in response.body() -> Sent.GONE
+            else -> {
+                log.warn("notification refused: {} {}", response.statusCode(), response.body().take(300))
+                Sent.FAILED
             }
         }
     }
@@ -180,3 +239,22 @@ class FcmPusher(
     private fun JsonObject.text(name: String) =
         get(name)?.jsonPrimitive?.content ?: error("the service account has no $name")
 }
+
+/** How one notification to one address went. */
+enum class Sent { OK, GONE, FAILED }
+
+/** An iPhone's address, as its app sends it: "apns:" and Apple's device token in hex. */
+const val APNS = "apns:"
+
+/** A computer's address: "poll:" and a random name the Windows app made for itself. */
+const val POLL = "poll:"
+
+/** At most this many devices per player; the oldest goes first. */
+const val MAX_TOKENS = 5
+
+/** The game in a browser, where a tap on a browser's notification leads. */
+const val WEB_PAGE = "https://teera.techvisi0n.com/play/"
+
+fun joinTokens(tokens: List<String>): String? = tokens.takeIf { it.isNotEmpty() }?.joinToString("\n")
+
+fun splitTokens(saved: String?): List<String> = saved?.split('\n')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
