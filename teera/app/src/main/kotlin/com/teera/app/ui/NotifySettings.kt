@@ -45,7 +45,11 @@ object NotifyNow {
 /** One line for the profile: what comes and when. */
 internal fun NotifySummary(p: NotifyPrefs): String {
     val on = NotifyKind.CHOICES.count { p.allows(it.first) }
-    val hours = DayBlock.ALL.filter { it.first in p.blocks }.joinToString("، ") { it.second.substringBefore(" ") }
+    val hours = when (p.blocks) {
+        DayBlock.DEFAULT -> "طول اليوم"
+        DayBlock.EVENING -> "بس بالمسا"
+        else -> DayBlock.ALL.filter { it.first in p.blocks }.joinToString("، ") { it.second.substringBefore(" ") }
+    }
     return if (on == 0) "كلها طافية" else "$on من ${NotifyKind.CHOICES.size} · ${hours.ifEmpty { "ولا وقت" }} · ${p.cap} باليوم"
 }
 
