@@ -84,5 +84,5 @@ private fun Choice(text: String, primary: Boolean, tag: String, onClick: () -> U
             .background(if (primary) Brush.verticalGradient(listOf(Color(0xFFF0D79A), Color(0xFFD9B166), Color(0xFFA67C2E))) else Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x22FFFFFF))))
             .clickable(onClick = onClick).padding(vertical = 12.dp).testTag(tag),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = if (primary) Felt.Ink else Felt.Parchment, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+    ) { CoinText(text, color = if (primary) Felt.Ink else Felt.Parchment, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
 }

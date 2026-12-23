@@ -93,7 +93,8 @@ fun SeatAtTable(
     val name = when {
         standIn != null -> standIn
         info == null || info.name.isBlank() -> "لاعب"
-        info.isBot -> "بوت"
+        // Each bot by its chair's number, so three bots at a table are told apart.
+        info.isBot -> "بوت ${seat + 1}"
         else -> info.name.trim() + cupsMark(info.cups)
     }
     val acting = seat == view.actingSeat
@@ -119,7 +120,7 @@ fun SeatAtTable(
 
     val face = @Composable {
         // One fixed size whatever rings are showing, so a voice or a turn never nudges the seat.
-        Box(Modifier.size(faceSize + if (chip) 8.dp else 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(faceSize + FACE_RING_ROOM), contentAlignment = Alignment.Center) {
             if (speaking) SpeakingHalo(faceSize + 10.dp)
             // The frame the player wears (point 10), round the picture and under the turn's clock.
             val frame = info?.frame.orEmpty().takeIf { info?.isBot != true && HouseAdsNow.features.frames }
@@ -140,42 +141,53 @@ fun SeatAtTable(
                         } else Modifier,
                     ),
                 contentAlignment = Alignment.Center,
-            ) { avatar(faceSize) }
+            ) { if (info?.isBot == true) Initial("${seat + 1}", faceSize) else avatar(faceSize) }
         }
     }
-    val label = @Composable { align: TextAlign ->
-        // A fixed width: a long name is cut short with «…» rather than pushing the seat about.
+    val atSide = !chip && side != Side.TOP
+    // A person's microphone, on or off; bots have none.
+    val mic = @Composable {
+        if (info != null && !info.isBot) {
+            androidx.compose.material3.Icon(
+                if (info.micOn) androidx.compose.material.icons.Icons.Rounded.Mic else androidx.compose.material.icons.Icons.Rounded.MicOff,
+                contentDescription = if (info.micOn) "المايك مفتوح" else "المايك مسدود",
+                tint = if (info.micOn) Felt.Playable else Felt.Muted.copy(alpha = 0.7f),
+                modifier = Modifier.size(13.dp).testTag("mic-$seat"),
+            )
+            Spacer(Modifier.width(2.dp))
+        }
+    }
+    // The name over what they are doing. In a narrow card the name has the whole width to itself
+    // and the microphone sits by the second line; a long name is cut short with «…» rather than
+    // pushing the seat about.
+    val label = @Composable { align: TextAlign, narrow: Boolean ->
         Column(
-            // The card round it sets the width; a long name is cut short with «…».
-            Modifier,
-            horizontalAlignment = Alignment.CenterHorizontally,
+            if (align == TextAlign.Start) Modifier.fillMaxWidth() else Modifier,
+            horizontalAlignment = if (align == TextAlign.Start) Alignment.Start else Alignment.CenterHorizontally,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // A person's microphone, on or off, by their name; bots have none.
-                if (info != null && !info.isBot) {
-                    androidx.compose.material3.Icon(
-                        if (info.micOn) androidx.compose.material.icons.Icons.Rounded.Mic else androidx.compose.material.icons.Icons.Rounded.MicOff,
-                        contentDescription = if (info.micOn) "المايك مفتوح" else "المايك مسدود",
-                        tint = if (info.micOn) Felt.Playable else Felt.Muted.copy(alpha = 0.7f),
-                        modifier = Modifier.size(13.dp).testTag("mic-$seat"),
-                    )
-                    Spacer(Modifier.width(2.dp))
-                }
-                Text(
+                if (!narrow) mic()
+                FittedName(
                     name,
                     color = if (acting) Felt.Brass else Felt.Parchment,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = align,
+                    style = if (narrow) MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    else MaterialTheme.typography.labelLarge,
+                    // The slim side column has room for a name on two lines.
+                    maxLines = if (narrow && atSide) 2 else 1,
+                    align = align,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }
-            // The line is kept even when empty, so «دوره» coming and going moves nothing.
-            Text(
-                status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall, textAlign = align,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            // The line is kept even when empty, so «دوره» coming and going moves nothing. In the
+            // slim side column a word like «انقطع» needs the line to itself, so the microphone
+            // shows there only while nothing else does.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (narrow && (status.isEmpty() || !atSide)) mic()
+                Text(
+                    status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall, textAlign = align,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                )
+            }
         }
     }
 
@@ -188,32 +200,63 @@ fun SeatAtTable(
         else -> Felt.Brass.copy(alpha = 0.4f)
     }
     val cardFill = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xF02A1B0E), Color(0xF0150D06)))
-    val faceBox = faceSize + if (chip) 8.dp else 12.dp
-    val card = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
-    // Every seat, in every view of the table: a card with the picture set into its top edge, as
-    // a badge, and inside it the name, what they are doing and their bones, all on its middle line.
-    // Across the top (the row of three, the partner, a watcher's own chair) the bones stand in a
-    // row; at the sides of the felt they lie in a column, and the card is the side's width.
-    val atSide = !chip && side != Side.TOP
-    // The two side cards fill their seat's whole height, so they stand the same size whatever
-    // each one says, with the bones at the foot of both.
-    Box(modifier.then(if (atSide) Modifier.fillMaxHeight() else Modifier), contentAlignment = Alignment.TopCenter) {
-        Column(
-            Modifier
-                .padding(top = faceBox / 2)
-                .then(if (atSide) Modifier.width(sideWidth).fillMaxHeight() else Modifier.widthIn(max = CARD_WIDTH).fillMaxWidth())
-                .clip(card)
-                .background(cardFill)
-                .border(1.dp, cardEdge, card)
-                .padding(start = 4.dp, end = 4.dp, top = faceBox / 2 + 1.dp, bottom = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            label(TextAlign.Center)
-            Spacer(Modifier.height(if (atSide) 4.dp else 3.dp))
-            if (atSide) Spacer(Modifier.weight(1f))
-            SeatTiles(view, seat, tiles, lying = atSide, small = true)
+    val faceBox = faceSize + FACE_RING_ROOM
+    val card = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    val cardLook = Modifier.clip(card).background(cardFill).border(1.dp, cardEdge, card)
+    // Every seat is a small card of one fixed size for its place, whatever it says, so nothing
+    // at the table moves when a name, a turn or a word changes, and the felt stays the bones'.
+    when {
+        // At the sides of the felt: a slim column, the picture set into the card's top edge, the
+        // name and what they are doing under it, and their bones lying at its foot.
+        atSide -> Box(modifier.width(sideWidth).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier
+                    .padding(top = faceBox / 2)
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .then(cardLook)
+                    .padding(start = 3.dp, end = 3.dp, top = faceBox / 2 + 1.dp, bottom = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                label(TextAlign.Center, true)
+                Spacer(Modifier.weight(1f))
+                SeatTiles(view, seat, tiles, lying = true, small = true)
+            }
+            face()
         }
-        face()
+        // A third of a phone's felt, too narrow for the picture beside the name: as at the sides,
+        // the picture set into the card's top edge, the name and what they are doing across the
+        // card's whole width under it, and the bones in a row at its foot.
+        chip && chipStacked -> Box(modifier.fillMaxWidth().height(NARROW_CARD_HEIGHT + faceBox / 2), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier
+                    .padding(top = faceBox / 2)
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .then(cardLook)
+                    .padding(start = 4.dp, end = 4.dp, top = faceBox / 2 + 1.dp, bottom = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                label(TextAlign.Center, true)
+                Spacer(Modifier.weight(1f))
+                SeatTiles(view, seat, tiles, lying = false, small = true)
+            }
+            face()
+        }
+        // Across the table (the partner, a seat in the row on a wide screen, a watcher's own
+        // chair): one slim card, the picture at its start, the name and what they are doing,
+        // and the bones standing at its end.
+        else -> Row(
+            modifier.then(if (chip) Modifier.widthIn(max = TOP_CARD_WIDTH).fillMaxWidth() else Modifier.width(TOP_CARD_WIDTH)).height(TOP_CARD_HEIGHT)
+                .then(cardLook).padding(horizontal = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            face()
+            Spacer(Modifier.width(3.dp))
+            Box(Modifier.weight(1f)) { label(TextAlign.Start, false) }
+            Spacer(Modifier.width(4.dp))
+            SeatTiles(view, seat, tiles, lying = false, small = true)
+        }
     }
 }
 
@@ -224,14 +267,15 @@ fun SeatAtTable(
 @Composable
 private fun SeatTiles(view: PlayerView, seat: Int, count: Int, lying: Boolean, small: Boolean = false) {
     val shown = if (view.spectating) view.revealedAt(seat) else emptyList()
-    if (shown.isEmpty()) TileBacks(count, lying, small) else FaceUpTiles(shown, lying)
+    if (shown.isEmpty()) TileBacks(count, lying, small) else FaceUpTiles(shown, lying, small)
 }
 
 /** A shown hand, small: a column of bones lying on their side, or a row standing up. */
 @Composable
-fun FaceUpTiles(tiles: List<com.teera.core.Domino>, lying: Boolean) {
-    val long = 26.dp
-    val short = 13.dp
+fun FaceUpTiles(tiles: List<com.teera.core.Domino>, lying: Boolean, small: Boolean = false) {
+    // Small inside a seat's card: seven fit across a third of a phone's felt.
+    val long = if (small) 18.dp else 26.dp
+    val short = if (small) 9.dp else 13.dp
     if (lying) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("shown-hand")) {
             tiles.forEach { DominoTile(it, Modifier.size(long, short), vertical = false) }
@@ -246,8 +290,17 @@ fun FaceUpTiles(tiles: List<com.teera.core.Domino>, lying: Boolean) {
 /** The picture's place, rings and all. */
 private val FACE_BOX = 52.dp
 
-/** The widest a seat's card grows, on a wide screen; on a phone it is a third of the felt. */
-private val CARD_WIDTH = 150.dp
+/** The room round a seat's picture for its rings (a voice, a turn, a frame). */
+private val FACE_RING_ROOM = 6.dp
+
+/** The width of the card across the table; a small felt narrows it to what is left. */
+private val TOP_CARD_WIDTH = 200.dp
+
+/** The card across the table: room for the name over what they are doing, whole. */
+val TOP_CARD_HEIGHT = 48.dp
+
+/** A third of a phone's felt, under the picture set in its top edge: two lines, then a row of bones. */
+val NARROW_CARD_HEIGHT = 70.dp
 
 
 
@@ -384,4 +437,43 @@ internal fun cupsMark(cups: Int): String = when {
     cups <= 0 -> ""
     cups == 1 -> " 🏆"
     else -> " 🏆$cups"
+}
+
+/**
+ * A seat's name, always whole: the name as it is, a step or three smaller if need be, and in a
+ * card too narrow for it even then, the first name alone. Never cut with «…» (Ali, 23 Dec).
+ */
+@Composable
+private fun FittedName(name: String, color: Color, style: androidx.compose.ui.text.TextStyle, maxLines: Int, align: TextAlign, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val width = constraints.maxWidth
+        val base = if (style.fontSize != androidx.compose.ui.unit.TextUnit.Unspecified) style.fontSize else androidx.compose.ui.unit.TextUnit(14f, androidx.compose.ui.unit.TextUnitType.Sp)
+        val fit = androidx.compose.runtime.remember(name, width, style, maxLines) {
+            if (width == androidx.compose.ui.unit.Constraints.Infinity) return@remember name to base
+            val whole = name.trim()
+            val first = whole.split(Regex("\\s+")).first()
+            val steps = listOf(1f, 0.92f, 0.84f, 0.76f, 0.68f)
+            for (words in listOf(whole, first).distinct()) for (k in steps) {
+                val size = base * k
+                val laid = measurer.measure(
+                    androidx.compose.ui.text.AnnotatedString(words),
+                    style.copy(fontSize = size, lineHeight = size * 1.25f),
+                    maxLines = maxLines,
+                    constraints = androidx.compose.ui.unit.Constraints(maxWidth = width),
+                )
+                // A word broken across two lines counts as not fitting.
+                val broken = (0 until laid.lineCount - 1).any { line ->
+                    val end = laid.getLineEnd(line)
+                    end in 1 until words.length && !words[end - 1].isWhitespace() && !words[end].isWhitespace()
+                }
+                if (!laid.hasVisualOverflow && !broken) return@remember words to size
+            }
+            first to base * steps.last()
+        }
+        Text(
+            fit.first, color = color, style = style.copy(fontSize = fit.second, lineHeight = fit.second * 1.25f),
+            maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = align,
+        )
+    }
 }

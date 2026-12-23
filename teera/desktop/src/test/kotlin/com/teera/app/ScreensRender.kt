@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.teera.app.ui.theme.TeeraTheme
@@ -54,6 +55,101 @@ class ScreensRender {
             }
             pass(600)
             steps(model)
+        }
+        model.close()
+    }
+
+    /**
+     * The home and each page of the bottom bar on every size, to check the three play cards'
+     * lines and which tab is lit: gradlew :desktop:test --tests '*ScreensRender.pages*' -Pteera.screens=<dir>
+     */
+    @Test
+    fun pages() {
+        if (out == null) return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
+        )
+        // The home never rests (its cups steam), so the clock is driven by hand: waiting for it
+        // to go idle would cost minutes a picture.
+        for ((name, size) in sizes) {
+            val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-pages").toFile()))
+            javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+            runDesktopComposeUiTest(size.first * 2, size.second * 2) {
+                mainClock.autoAdvance = false
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(2f)) {
+                        TeeraTheme(dark = true) {
+                            androidx.compose.foundation.layout.Box(
+                                androidx.compose.ui.Modifier.fillMaxSize().testTag("screen"),
+                            ) { TeeraApp(sound = null, viewModel = model) }
+                        }
+                    }
+                }
+                mainClock.advanceTimeBy(1500)
+                shot("pages-$name-1-home")
+                for ((tab, n) in listOf("QUESTS" to 2, "LEAGUE" to 3, "SHOP" to 4)) {
+                    onNodeWithTag("tab:$tab").performClick(); mainClock.advanceTimeBy(900)
+                    shot("pages-$name-$n-${tab.lowercase()}")
+                }
+            }
+            model.close()
+        }
+    }
+
+    /**
+     * The home and its tabs as Ali's Realme shows them: 1183x2576 at its display size (356x776dp)
+     * less the phone's own bars (status 40, buttons 46), signed in with dinars and the day's missions in hand.
+     * gradlew :desktop:test --tests '*ScreensRender.asAli*' -Pteera.screens=<dir>
+     */
+    @Test
+    fun asAli() {
+        if (out == null) return
+        val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-ali").toFile()))
+        javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+        val field = GameViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val flow = field.get(model) as kotlinx.coroutines.flow.MutableStateFlow<UiState>
+        val league = com.teera.core.LeagueView(
+            tier = 1, xp = 340, rank = 3, endsAt = System.currentTimeMillis() + 3 * 86_400_000L,
+            rows = listOf(
+                com.teera.core.LeagueRow("a", "مصطفى", "", 520), com.teera.core.LeagueRow("b", "زهراء", "", 410),
+                com.teera.core.LeagueRow("me", "علي البصري", "", 340), com.teera.core.LeagueRow("c", "حيدر", "", 220),
+            ),
+        )
+        val progress = com.teera.core.ProgressView(
+            missions = listOf(
+                com.teera.core.MissionView("m1", "العب 3 جيمات", 3, 3, 50, false),
+                com.teera.core.MissionView("m2", "اربح جيم ويا ناس", 0, 1, 80, false),
+                com.teera.core.MissionView("m3", "سوّي طيرة", 1, 2, 100, false),
+            ),
+            weekDone = 5, chestDinars = 300, freezes = 1, adsLeft = 4, adDinars = 100, stars = 18, league = league,
+        )
+        javax.swing.SwingUtilities.invokeAndWait { flow.value = flow.value.copy(dinars = 1250, progress = progress) }
+        runDesktopComposeUiTest(356 * 2, 690 * 2) {
+            mainClock.autoAdvance = false
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
+                    TeeraTheme(dark = true) {
+                        androidx.compose.foundation.layout.Box(
+                            androidx.compose.ui.Modifier.fillMaxSize().testTag("screen"),
+                        ) { TeeraApp(sound = null, viewModel = model) }
+                    }
+                }
+            }
+            mainClock.advanceTimeBy(1500)
+            shot("ali-1-home")
+            for ((tab, n) in listOf("QUESTS" to 2, "LEAGUE" to 3, "SHOP" to 4)) {
+                onNodeWithTag("tab:$tab").performClick()
+                // A phone has no mouse resting on the tab: move it off, as a finger lifts.
+                onNodeWithTag("screen").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
+                mainClock.advanceTimeBy(900)
+                javax.swing.SwingUtilities.invokeAndWait { flow.value = flow.value.copy(dinars = 1250, progress = progress) }
+                mainClock.advanceTimeBy(600)
+                shot("ali-$n-${tab.lowercase()}")
+            }
         }
         model.close()
     }

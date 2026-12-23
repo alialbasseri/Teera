@@ -395,6 +395,7 @@ fun TableScreen(
         val rowStacked = rowSlot < ROW_WIDE_SLOT
         val topRoomAcross = maxWidth - (12.dp + FELT_LINE_CLEAR + EDGE_COLUMN + 4.dp) * 2
         val noticeAcross = maxWidth - (12.dp + FELT_LINE_CLEAR) * 2
+        val sideSeatHeight = if (view.spectating) SIDE_SEAT_HEIGHT_WATCHING else SIDE_SEAT_HEIGHT
         val roomForCups = maxHeight >= CUPS_MIN_FELT
         RailedPanel(look, radius = 30.dp, rail = 12.dp, modifier = Modifier.fillMaxSize()) {
             FeltBed(Modifier.fillMaxSize())
@@ -457,7 +458,7 @@ fun TableScreen(
                         .padding(start = FELT_LINE_CLEAR, top = FELT_LINE_CLEAR, bottom = FELT_LINE_CLEAR),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.heightIn(max = SIDE_SEAT_HEIGHT).height(SIDE_SEAT_HEIGHT)) {
+                    Box(Modifier.heightIn(max = sideSeatHeight).height(sideSeatHeight)) {
                         Seated(1, Side.RIGHT, Modifier.align(Alignment.TopCenter))
                     }
                 }
@@ -466,7 +467,7 @@ fun TableScreen(
                         .padding(end = FELT_LINE_CLEAR, top = FELT_LINE_CLEAR, bottom = FELT_LINE_CLEAR),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.heightIn(max = SIDE_SEAT_HEIGHT).height(SIDE_SEAT_HEIGHT)) {
+                    Box(Modifier.heightIn(max = sideSeatHeight).height(sideSeatHeight)) {
                         Seated(3, Side.LEFT, Modifier.align(Alignment.TopCenter))
                     }
                 }
@@ -745,10 +746,12 @@ private const val CELEBRATION_MS = 1_900L
 
 /** How wide a side chair on the felt is, and how much of the felt's head the chair across takes. */
 /** The players at the edges of the felt (two of the three table views): their pictures and columns. */
-private val EDGE_FACE = 34.dp
-private val EDGE_COLUMN = 58.dp
+private val EDGE_FACE = 28.dp
+private val EDGE_COLUMN = 48.dp
 /** The two side seats' room, the same for both, so they sit level. */
-private val SIDE_SEAT_HEIGHT = 150.dp
+private val SIDE_SEAT_HEIGHT = 136.dp
+/** A watcher sees the shown hands at the sides, face up, so those seats are a little taller. */
+private val SIDE_SEAT_HEIGHT_WATCHING = 166.dp
 /** How far in from the felt's edge anything sits: past the dotted gold line drawn 10dp in. */
 private val FELT_LINE_CLEAR = 14.dp
 
@@ -758,7 +761,7 @@ private val CUP_INSET = 36.dp
 /** The shortest felt that has room for the tea and the coffee below the chairs at its sides. */
 private val CUPS_MIN_FELT = 300.dp
 /** Above the bones: the partner's row at the head of the felt. */
-private val EDGE_TOP_ROOM = 114.dp
+private val EDGE_TOP_ROOM = 68.dp
 /**
  * The tray's buttons, centred, ten apart where there is room; where there is not (a very
  * small phone), closer, down to two, so every button shows whole.
@@ -786,12 +789,12 @@ private object TrayArrangement : Arrangement.Horizontal {
 }
 
 /** The other three in one row (the third view): their pictures, and the room above the bones. */
-private val ROW_FACE = 34.dp
+private val ROW_FACE = 28.dp
 /** On a phone, where each card has only a third of the felt, the picture a little smaller. */
-private val ROW_FACE_NARROW = 30.dp
+private val ROW_FACE_NARROW = 26.dp
 /** The room above the bones: the three cards, picture set into the top edge of each. */
-private val ROW_ROOM = 116.dp
-private val ROW_ROOM_STACKED = 112.dp
+private val ROW_ROOM = 72.dp
+private val ROW_ROOM_STACKED = 106.dp
 /** Between the three cards in the row. */
 private val ROW_GAP = 5.dp
 /** A third of the felt narrower than this is a phone's: the pictures a little smaller. */
@@ -2409,7 +2412,7 @@ internal fun PlayerView.teamName(team: Int): String =
         .sortedBy { it.seat }
         .joinToString("/") { seat ->
             when {
-                seat.isBot -> "بوت"
+                seat.isBot -> "بوت ${seat.seat + 1}"
                 seat.name.isBlank() -> "لاعب"
                 else -> seat.name.trim().split(" ").first()
             }

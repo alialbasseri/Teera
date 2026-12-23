@@ -90,9 +90,9 @@ fun DailyPage(daily: ServerMessage.Daily, myId: String, onClose: () -> Unit) {
                         Modifier.clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFFFFF0C2), Color(0xFFC99A45))))
                             .padding(horizontal = 22.dp, vertical = 8.dp).testTag("daily-dinars"),
                     ) {
-                        Text("+${daily.dinars} 🪙 هدية اليوم", color = Color(0xFF2E1C0C), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        CoinText("+${daily.dinars} 🪙 هدية اليوم", color = Color(0xFF2E1C0C), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
-                    if (daily.tomorrow > 0) Text("باچر ${daily.tomorrow} 🪙 إذا رجعت", color = Felt.Muted, style = MaterialTheme.typography.labelMedium)
+                    if (daily.tomorrow > 0) CoinText("باچر ${daily.tomorrow} 🪙 إذا رجعت", color = Felt.Muted, style = MaterialTheme.typography.labelMedium)
                 }
                 if (daily.froze > 0) {
                     Text("❄️ فاتك ${if (daily.froze == 1) "يوم" else "${daily.froze} أيام"} والتجميد حفظ سلسلتك", color = Color(0xFF9FD8FF), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)

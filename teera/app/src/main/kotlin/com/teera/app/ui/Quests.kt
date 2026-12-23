@@ -84,9 +84,9 @@ private fun TabPage(title: String, tag: String, onBack: () -> Unit, body: @Compo
 }
 
 @Composable
-private fun Waiting(modifier: Modifier) {
+private fun Waiting(modifier: Modifier, what: String = "مهامك") {
     Box(modifier, contentAlignment = Alignment.Center) {
-        Text("نجيب مهامك من السيرفر…", color = Felt.Muted, fontSize = 15.sp)
+        Text("نجيب $what من السيرفر…", color = Felt.Muted, fontSize = 15.sp)
     }
 }
 
@@ -120,8 +120,8 @@ internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit) {
 @Composable
 private fun Heading(title: String, sub: String) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        Text(title, color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(sub, color = Felt.Muted, fontSize = 12.sp)
+        CoinText(title, color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        CoinText(sub, color = Felt.Muted, fontSize = 12.sp)
     }
 }
 
@@ -152,9 +152,9 @@ private fun MissionCard(m: MissionView, onClaim: (String) -> Unit) {
         when {
             m.claimed -> Text("✓", color = green, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
             m.done -> GoldSlab(Modifier.width(84.dp).height(40.dp).testTag("claim-${m.id}"), corner = 12.dp, onClick = { onClaim(m.id) }) {
-                Text("خذ ${m.reward} 🪙", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                CoinText("خذ ${m.reward} 🪙", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
-            else -> Text("${m.reward} 🪙", color = Home3.Cream, fontSize = 14.sp, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
+            else -> CoinText("${m.reward} 🪙", color = Home3.Cream, fontSize = 14.sp, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
         }
     }
 }
@@ -170,8 +170,8 @@ private fun ActionCard(mark: String, title: String, sub: String, tag: String, ac
     ) {
         Text(mark, fontSize = 28.sp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(sub, color = Felt.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CoinText(title, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CoinText(sub, color = Felt.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             extra()
         }
         action()
@@ -181,13 +181,13 @@ private fun ActionCard(mark: String, title: String, sub: String, tag: String, ac
 @Composable
 private fun ActionButton(text: String, tag: String, onClick: () -> Unit) {
     GoldSlab(Modifier.width(88.dp).height(42.dp).testTag(tag), corner = 12.dp, onClick = onClick) {
-        Text(text, color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        CoinText(text, color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
 @Composable
 private fun ActionState(text: String, color: Color = Home3.Cream) {
-    Text(text, color = color, fontSize = 13.sp, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center)
+    CoinText(text, color = color, fontSize = 13.sp, modifier = Modifier.width(88.dp), textAlign = TextAlign.Center)
 }
 
 @Composable
@@ -259,7 +259,7 @@ private fun StepsRow(steps: List<StepView>, have: Int, mark: String, tag: String
 internal fun LeaguePage(quests: Quests, myId: String, onRanking: () -> Unit, onBack: () -> Unit) {
     LaunchedEffect(Unit) { quests.onOpen() }
     TabPage("الدوري", "leaguePage", onBack) { m ->
-        val v = quests.view ?: return@TabPage Waiting(m)
+        val v = quests.view ?: return@TabPage Waiting(m, "الدوري")
         val league = v.league
         Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val left = (league.endsAt - com.teera.app.nowMillis()).coerceAtLeast(0)

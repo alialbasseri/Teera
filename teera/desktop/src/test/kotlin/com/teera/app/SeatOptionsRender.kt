@@ -34,6 +34,22 @@ class SeatOptionsRender {
     private val out = System.getProperty("teera.options")?.takeIf { it.isNotBlank() }?.let { File(it).apply { mkdirs() } }
 
     /** A table [minBoard] bones in, seen from seat 0, with people round it. */
+    /** A table of the three bots as the game seats them, with no names put in. */
+    private fun botsTable(minBoard: Int = 5): PlayerView {
+        val room = Room("BOTS", "me", Rules.DEFAULT, clock = { 0L })
+        room.join("me", "علي")
+        (1..3).forEach { room.setBot("me", it, true, Difficulty.NORMAL) }
+        room.start("me", seed = 11)
+        for (step in 0 until 400) {
+            val v = room.viewFor("me")!!
+            if (v.board.size >= minBoard && v.actingSeat == 0) break
+            val game = room.game ?: break
+            if (game.phase != Phase.IN_PLAY) break
+            if (room.awaitingBot()) room.stepBot() else v.legalMoves.firstOrNull()?.let { room.move("me", it) }
+        }
+        return room.viewFor("me")!!
+    }
+
     private fun table(minBoard: Int = 5): PlayerView {
         val room = Room("LOOK", "me", Rules.DEFAULT, clock = { 0L })
         room.join("me", "علي")
@@ -87,7 +103,7 @@ class SeatOptionsRender {
             }
         }
         // The scene only moves on when drawn: draw it for six seconds (the deal and the last bone landing), then keep the last.
-        val end = System.nanoTime() + 6_000_000_000L
+        val end = System.nanoTime() + if (w >= 800) 10_000_000_000L else 6_000_000_000L
         while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
         val image = onUi { scene.render(System.nanoTime()) }
         file.writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
@@ -128,6 +144,50 @@ class SeatOptionsRender {
                 // Early in the game the table is quiet (tea and coffee in the corners); late, a
                 // player has left and the word about it shows.
                 shot(view, size.first, size.second, File(folder, "$name.png"), if (size.first > 1000) 1f else 2f, notice = when_ == "late")
+            }
+        }
+        com.teera.app.ui.TableViewNow.chosen = null
+    }
+
+    /**
+     * Ali's Realme as he has it: 360x800 less the phone's bars, the maroon felt; the bots' table in
+     * each view and the late table with the notice. -Pteera.options=<dir>
+     */
+    @Test
+    fun asAli() {
+        val dir = out ?: return
+        val felt = com.teera.app.ui.theme.Looks.felt
+        com.teera.app.ui.theme.Looks.felt = com.teera.app.ui.theme.FeltStyle.RED
+        val bots = botsTable(5)
+        val late = table(16)
+        for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA)) {
+            com.teera.app.ui.TableViewNow.chosen = look
+            shot(bots, 356, 690, File(dir, "ali-$tag-bots.png"), 2f, notice = false)
+            shot(late, 356, 690, File(dir, "ali-$tag-late.png"), 2f, notice = true)
+        }
+        com.teera.app.ui.TableViewNow.chosen = null
+        com.teera.app.ui.theme.Looks.felt = felt
+    }
+
+    /**
+     * A game against the bots, as Ali plays it, in every view on every size: each bot its own
+     * name and picture. gradlew :desktop:test --tests '*SeatOptionsRender.botsView*' -Pteera.options=<dir>
+     */
+    @Test
+    fun botsView() {
+        val dir = out ?: return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
+        )
+        val bots = botsTable(5)
+        for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA)) {
+            com.teera.app.ui.TableViewNow.chosen = look
+            for ((name, size) in sizes) {
+                val folder = File(dir, "$tag-bots").apply { mkdirs() }
+                shot(bots, size.first, size.second, File(folder, "$name.png"), if (size.first > 1000) 1f else 2f, notice = false)
             }
         }
         com.teera.app.ui.TableViewNow.chosen = null

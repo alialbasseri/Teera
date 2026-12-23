@@ -399,7 +399,7 @@ fun ThemePicker(
                     ) { Icon(Icons.Rounded.Close, contentDescription = "سكّر", tint = Felt.GoldLit, modifier = Modifier.size(18.dp)) }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("الثيمات تنشترى بالدنانير · عندك ${dinars ?: 0} 🪙", color = Color(0xFFBFA67A), fontSize = 12.5.sp, modifier = Modifier.weight(1f))
+                    CoinText("الثيمات تنشترى بالدنانير · عندك ${dinars ?: 0} 🪙", color = Color(0xFFBFA67A), fontSize = 12.5.sp, modifier = Modifier.weight(1f))
                     if (onEarn != null) GoldSlab(Modifier.height(32.dp).testTag("themeEarn"), corner = 10.dp, onClick = onEarn) {
                         Text("📺 اربح دنانير", color = Home3.GoldInk, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp))
                     }
@@ -462,7 +462,7 @@ private fun ThemeCard(skin: Skin, onPick: (Skin) -> Unit, config: com.teera.core
             else -> GoldSlab(Modifier.fillMaxWidth().height(34.dp).testTag("use-${skin.name}"), corner = 12.dp, onClick = { onPick(skin) }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     if (!opened && !byDinars) Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Home3.GoldInk, modifier = Modifier.size(15.dp))
-                    Text(when {
+                    CoinText(when {
                         opened -> "استخدمه"
                         byDinars -> "🪙 ${config.priceOf(skin.name)}"
                         else -> "افتحه بإعلان"

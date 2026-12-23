@@ -161,17 +161,17 @@ internal fun ChunkTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // What fits inside: the disc shrinks before the words go, the line under last.
-            val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val inner = height - 18.dp
-            val words = (16.dp * scale)
-            val subLine = (13.dp * scale) + 3.dp
-            val showSub = sub.isNotEmpty() && inner - words - subLine - 6.dp >= 30.dp
-            val disc = (inner - words - 6.dp - if (showSub) subLine else 0.dp).coerceIn(24.dp, 42.dp)
-            GoldDisc(icon, disc)
-            Spacer(Modifier.height(6.dp))
-            Text(title, color = Felt.Parchment, fontSize = 14.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (showSub) Text(sub, color = Home3.Soft, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+            // The two lines take what they really need, whatever the phone's font and text size,
+            // and the disc gets what is left: the words are never cut.
+            androidx.compose.foundation.layout.BoxWithConstraints(
+                Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                val disc = minOf(maxHeight - 4.dp, 42.dp)
+                if (disc >= 20.dp) GoldDisc(icon, disc)
+            }
+            Text(title, color = Felt.Parchment, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotEmpty()) Text(sub, color = Home3.Soft, fontSize = 11.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (badge != null) {
             Text(
@@ -362,7 +362,7 @@ private fun Chip(mark: String, value: String, onClick: (() -> Unit)? = null) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text(mark, fontSize = 14.sp)
+        CoinText(mark, fontSize = 14.sp)
         Text(value, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
@@ -475,6 +475,7 @@ enum class HomeTab(val label: String) { QUESTS("المهام"), LEAGUE("الدو
 @Composable
 internal fun PillNav(active: HomeTab?, onTab: (HomeTab) -> Unit, modifier: Modifier = Modifier, badges: Map<HomeTab, Int> = emptyMap()) {
     val shape = RoundedCornerShape(33.dp)
+    val homeOpen = active == null || active == HomeTab.HOME
     Box(modifier.fillMaxWidth().height(NAV_HEIGHT).padding(horizontal = 14.dp).padding(bottom = 14.dp), contentAlignment = Alignment.BottomCenter) {
         Row(
             Modifier
@@ -492,7 +493,7 @@ internal fun PillNav(active: HomeTab?, onTab: (HomeTab) -> Unit, modifier: Modif
                     Spacer(Modifier.weight(1f))
                 } else {
                     Column(
-                        Modifier.weight(1f).height(56.dp).clickable { onTab(tab) }.testTag("tab:${tab.name}"),
+                        Modifier.weight(1f).height(60.dp).clip(RoundedCornerShape(20.dp)).clickable { onTab(tab) }.testTag("tab:${tab.name}"),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -501,12 +502,20 @@ internal fun PillNav(active: HomeTab?, onTab: (HomeTab) -> Unit, modifier: Modif
                             badges[tab]?.takeIf { it > 0 }?.let {
                                 Text(
                                     "$it", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-6).dp).size(18.dp)
+                                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-4).dp).size(18.dp)
                                         .clip(CircleShape).background(Color(0xFFC4501C)).border(2.dp, Color(0xFF1E1309), CircleShape),
                                 )
                             }
                         }
-                        Text(tab.label, color = if (active == tab) Home3.GoldTop else Color(0xFFE2D2B2), fontSize = 11.5.sp, maxLines = 1)
+                        Text(
+                            tab.label, color = if (active == tab) Home3.GoldTop else Color(0xFFE2D2B2), fontSize = 11.5.sp, maxLines = 1,
+                            fontWeight = if (active == tab) FontWeight.Bold else FontWeight.Normal,
+                        )
+                        // The open page's mark: a short gold bar under its name.
+                        Box(
+                            Modifier.padding(top = 2.dp).size(18.dp, 3.dp).clip(RoundedCornerShape(2.dp))
+                                .background(if (active == tab) Home3.GoldTop else Color.Transparent),
+                        )
                     }
                 }
             }
@@ -527,11 +536,15 @@ internal fun PillNav(active: HomeTab?, onTab: (HomeTab) -> Unit, modifier: Modif
                     .background(Color(0xFF2E1E10))
                     .padding(3.dp)
                     .clip(CircleShape)
-                    .background(Home3.gold),
+                    // Gold when the home is the page open; walnut with a gold house on any other.
+                    .background(if (homeOpen) Home3.gold else Brush.verticalGradient(listOf(Color(0xFF3A2614), Color(0xFF1E1309)))),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Home, contentDescription = null, tint = Home3.GoldInk, modifier = Modifier.size(30.dp)) }
+            ) { Icon(Icons.Rounded.Home, contentDescription = null, tint = if (homeOpen) Home3.GoldInk else Color(0xFFE8CF98), modifier = Modifier.size(30.dp)) }
             Spacer(Modifier.height(2.dp))
-            Text(HomeTab.HOME.label, color = Color(0xFFF6DE9C), fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
+            Text(
+                HomeTab.HOME.label, color = if (homeOpen) Color(0xFFF6DE9C) else Color(0xFFE2D2B2), fontSize = 12.sp, lineHeight = 14.sp,
+                fontWeight = if (homeOpen) FontWeight.Bold else FontWeight.Normal,
+            )
         }
     }
 }

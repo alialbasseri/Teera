@@ -57,7 +57,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The phone's own bars in the café's walnut, never a light strip over the game.
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(0xFF1B120A.toInt()),
+        )
         sound = SoundEngine(applicationContext)
         Push.start(applicationContext)
         setContent {

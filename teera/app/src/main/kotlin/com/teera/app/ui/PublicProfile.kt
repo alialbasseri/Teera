@@ -461,7 +461,7 @@ private fun FrameTile(def: FrameDef?, selected: Boolean, owned: Boolean, onClick
     ) {
         Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF55371F)))
         if (def != null) FrameRing(def.id, 52.dp) else Text("—", color = Felt.Muted)
-        if (!owned) Text(if (def?.how == "dinar") "🪙" else "🔒", fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp))
+        if (!owned) CoinText(if (def?.how == "dinar") "🪙" else "🔒", fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp))
     }
 }
 
