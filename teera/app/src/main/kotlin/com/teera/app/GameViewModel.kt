@@ -497,6 +497,74 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun setName(name: String) {
         prefs.edit().putString(KEY_NAME, name).apply()
         _state.update { it.copy(playerName = name) }
+        // The next hello on either line says the new name (NameBook on the server).
+        (presence as? WebSocketGameClient)?.playerName = name
+        (client as? WebSocketGameClient)?.playerName = name
+    }
+
+    // -- one name, one player (review item 16; NameBook on the server) -----------------
+
+    /** The name last asked to be this player's, for the answer that refuses it. */
+    private var askedName = ""
+    private var nameWait: Job? = null
+
+    /** Is [name] free? Asked of the server as it is typed; the answer lands in ui.NameDesk. */
+    fun checkName(name: String) {
+        if (!_state.value.hasInternetServer || testMode()) return
+        if (presence == null) startPresence()
+        presence?.send(ClientMessage.CheckName(name))
+    }
+
+    /**
+     * Makes [name] this player's: the server takes it when it is free; with no server, or none
+     * answering in a few seconds, the phone keeps it and the next hello settles it.
+     */
+    fun chooseName(name: String) {
+        val clean = com.teera.core.Names.clean(name)
+        if (!_state.value.hasInternetServer || testMode()) {
+            setName(clean)
+            com.teera.app.ui.NameDesk.taken = null
+            return
+        }
+        if (presence == null) startPresence()
+        askedName = clean
+        com.teera.app.ui.NameDesk.busy = true
+        presence?.send(ClientMessage.ClaimName(clean))
+        nameWait?.cancel()
+        nameWait = scope.launch {
+            delay(NAME_WAIT_MS)
+            if (com.teera.app.ui.NameDesk.busy) {
+                com.teera.app.ui.NameDesk.busy = false
+                setName(clean)
+                com.teera.app.ui.NameDesk.taken = null
+            }
+        }
+    }
+
+    /** What the server said about names; true when [message] was one. */
+    private fun onNames(message: ServerMessage): Boolean {
+        val desk = com.teera.app.ui.NameDesk
+        when (message) {
+            is ServerMessage.NameCheck -> desk.check = message
+            is ServerMessage.NameSet -> {
+                nameWait?.cancel()
+                desk.busy = false
+                if (message.ok) {
+                    setName(message.name)
+                    desk.taken = null
+                    desk.check = null
+                } else {
+                    desk.check = ServerMessage.NameCheck(askedName.ifEmpty { message.name }, false, message.words, message.suggestions)
+                }
+            }
+            is ServerMessage.NameTaken -> {
+                // Both lines hear it on hello: shown once.
+                setName(message.now)
+                if (desk.taken?.now != message.now) desk.taken = message
+            }
+            else -> return false
+        }
+        return true
     }
 
     /**
@@ -508,6 +576,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val address = normaliseServer(url)
         prefs.edit().putString(KEY_SERVER, address).apply()
         _state.update { it.copy(serverUrl = address) }
+        com.teera.app.ui.NameDesk.online = _state.value.hasInternetServer && !testMode()
     }
 
     fun setDraftRules(rules: Rules) {
@@ -781,7 +850,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     private fun onMessage(message: ServerMessage) {
-        if (onMoney(message)) return
+        if (onMoney(message) || onNames(message)) return
         when (message) {
             is ServerMessage.Welcome -> _state.update { it.copy(connecting = false) }
 
@@ -902,7 +971,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
             // The answer to the games against the bots comes on the presence line (onPresence).
             is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer, is ServerMessage.Progress, is ServerMessage.HouseAdPicture,
-            is ServerMessage.Profile, is ServerMessage.ProfileAnswer, is ServerMessage.MatchPrice, is ServerMessage.Cup -> Unit
+            is ServerMessage.Profile, is ServerMessage.ProfileAnswer, is ServerMessage.NameCheck, is ServerMessage.NameSet, is ServerMessage.NameTaken, is ServerMessage.MatchPrice, is ServerMessage.Cup -> Unit
 
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
@@ -1616,6 +1685,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         // The game's own ads and calls, for every screen (ui/HouseAdView.kt).
         com.teera.app.ui.HouseAdsNow.tap = ::tap
         com.teera.app.ui.ProfileNow.ask = ::askProfile
+        com.teera.app.ui.NameDesk.ask = ::checkName
+        com.teera.app.ui.NameDesk.choose = ::chooseName
+        com.teera.app.ui.NameDesk.keep = { com.teera.app.ui.NameDesk.taken?.let { chooseName(it.now) } }
+        com.teera.app.ui.NameDesk.online = _state.value.hasInternetServer && !testMode()
         com.teera.app.ui.QuickPlayNow.onAd = ::matchWithAd
         com.teera.app.ui.QuickPlayNow.onEarn = ::earnWithAd
         com.teera.app.ui.ProfileNow.like = { id -> toPresence(ClientMessage.Like(id)) }
@@ -1692,7 +1765,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     private fun onPresence(message: ServerMessage) {
-        if (onMoney(message)) return
+        if (onMoney(message) || onNames(message)) return
         when (message) {
             is ServerMessage.Daily -> {
                 _state.update { it.copy(daily = message, streak = message.streak) }
@@ -2160,6 +2233,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         private val SOLO_LIST = kotlinx.serialization.builtins.ListSerializer(com.teera.core.SoloGame.serializer())
         const val MAX_FRIENDS = 60
         const val ONLINE_POLL_MS = 15_000L
+        /** How long a chosen name waits on the server before the phone keeps it anyway. */
+        const val NAME_WAIT_MS = 8_000L
         const val RECORD_WAIT_MS = 75_000L
         const val LIVE_POLL_MS = 8_000L
         const val KEY_TUTORIAL_SEEN = "tutorialSeen"
