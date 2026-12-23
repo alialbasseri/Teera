@@ -154,6 +154,50 @@ class ScreensRender {
         model.close()
     }
 
+    /**
+     * Item 9: the missions and league pages while the server has not answered, then 40 s on
+     * («السيرفر ما رد بعد» and «حاول مرة ثانية»), on every size.
+     * gradlew :desktop:test --tests '*ScreensRender.waiting*' -Pteera.screens=<dir>
+     */
+    @Test
+    fun waiting() {
+        if (out == null) return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568), "ali-realme" to (356 to 690),
+        )
+        for ((name, size) in sizes) {
+            val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-wait").toFile()))
+            javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+            runDesktopComposeUiTest(size.first * 2, size.second * 2) {
+                mainClock.autoAdvance = false
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
+                        TeeraTheme(dark = true) {
+                            androidx.compose.foundation.layout.Box(
+                                androidx.compose.ui.Modifier.fillMaxSize().testTag("screen"),
+                            ) { TeeraApp(sound = null, viewModel = model) }
+                        }
+                    }
+                }
+                mainClock.advanceTimeBy(1500)
+                onNodeWithTag("tab:QUESTS").performClick()
+                onNodeWithTag("screen").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
+                mainClock.advanceTimeBy(900)
+                shot("wait-$name-1-quests")
+                mainClock.advanceTimeBy(41_000)
+                shot("wait-$name-2-quests-late")
+                onNodeWithTag("tab:LEAGUE").performClick()
+                onNodeWithTag("screen").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
+                mainClock.advanceTimeBy(41_900)
+                shot("wait-$name-3-league-late")
+            }
+            model.close()
+        }
+    }
+
     @Test
     fun screens() {
         if (out == null) return

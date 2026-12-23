@@ -67,6 +67,53 @@ class ProgressTest {
     }
 
     @Test
+    fun `a mission done also counts league and season points`() = runBlocking {
+        val books = books()
+        val book = ProgressBook(books) { now }
+        val e = economy.copy(xpMission = 20)
+        book.did("ali", "Ali", "", e, listOf(Deed(MissionKind.BOTS, 3)))
+        assertEquals(0, book.view("ali", e).league.xp, "bots alone give no league points")
+        assertEquals(30, book.claimMission("ali", "b3", e, "Ali", ""))
+        val after = book.view("ali", e)
+        assertEquals(20, after.league.xp)
+        assertEquals(1, after.league.rank)
+        assertEquals("Ali", after.league.rows.single().name)
+        assertEquals(20, after.seasonXp)
+        books.flush()
+        assertEquals(30, books.wallet("ali")?.first, "and the dinars")
+    }
+
+    @Test
+    fun `the day's three missions change every day at midnight in Baghdad`() = runBlocking {
+        val e = Economy()
+        val book = ProgressBook(books()) { now }
+        // Wednesday 23 Dec 2026, 23:59 in Baghdad (20:59 UTC).
+        now = 1_798_059_540_000L
+        assertEquals("2026-12-23", GameClock.day(now))
+        val before = book.view("ali", e).missions.map { it.id }
+        now += 2 * 60_000L
+        assertEquals("2026-12-24", GameClock.day(now))
+        val after = book.view("ali", e).missions.map { it.id }
+        assertEquals(3, before.toSet().size)
+        assertEquals(3, after.toSet().size)
+        assertNotEquals(before.toSet(), after.toSet())
+        // Over a month, for many players: three different missions a day, and the set changes
+        // from one day to the next nearly always (two days may by chance draw the same three).
+        var same = 0
+        var pairs = 0
+        for (player in (1..50).map { "player-$it" } + "2cd8e2ee-1f6f-4b61-962b-287dc7933eb6") {
+            var last: Set<String>? = null
+            for (d in 1..30) {
+                val today = ProgressRules.pick(player, "2027-01-%02d".format(d), e)
+                assertEquals(3, today.toSet().size)
+                last?.let { pairs++; if (it == today.toSet()) same++ }
+                last = today.toSet()
+            }
+        }
+        assertTrue(same * 10 < pairs, "the same three two days running $same times of $pairs")
+    }
+
+    @Test
     fun `progress is kept in the books across a restart`() = runBlocking {
         val books = books()
         ProgressBook(books) { now }.did("ali", "Ali", "", economy, listOf(Deed(MissionKind.BOTS, 2)), stars = 7)
