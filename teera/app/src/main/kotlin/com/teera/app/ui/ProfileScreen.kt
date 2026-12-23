@@ -32,7 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
@@ -157,31 +159,7 @@ fun ProfileScreen(
                     {
                     Spacer(Modifier.height(10.dp))
                     },
-                    {
-                    PRESET_AVATARS.indices.chunked(4).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-                            row.forEach { index ->
-                                val chosen = avatar == "p:$index"
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Box(
-                                        Modifier
-                                            .size(66.dp)
-                                            .clip(CircleShape)
-                                            .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else Felt.Brass.copy(alpha = 0.5f), CircleShape)
-                                            .clickable { onPreset(index) }
-                                            .testTag("avatar-$index"),
-                                    ) { PresetAvatar(index, Modifier.size(66.dp)) }
-                                    Text(
-                                        PRESET_AVATARS[index],
-                                        color = if (chosen) Felt.GoldLit else Felt.Muted,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        textAlign = TextAlign.Center,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    },
+                    *avatarRows(avatar, onPreset),
                     {
                     BrassButton(
                         if (avatar == "photo") "غيّر صورتك من الاستوديو" else "حط صورتك من الاستوديو",
@@ -200,9 +178,7 @@ fun ProfileScreen(
                     {
                     Spacer(Modifier.height(18.dp))
                     },
-                    {
-                    LooksPicker(onFelt, onBones)
-                    },
+                    *looksBlocks(onFelt, onBones),
                     {
                     Spacer(Modifier.height(14.dp))
                     },
@@ -271,68 +247,126 @@ fun ProfileScreen(
     }
 }
 
-/** The felt and the bones, as this phone likes them; a small table shows the pick. */
-@Composable
-private fun LooksPicker(
+/**
+ * The drawn pictures, four to a row, each row a block of the paged profile. One not opened
+ * yet (item 10, the store) shows its lock; a tap opens its buy card instead of choosing it.
+ */
+private fun avatarRows(avatar: String, onPreset: (Int) -> Unit): Array<@Composable () -> Unit> =
+    PRESET_AVATARS.indices.chunked(4).map { row ->
+        @Composable {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+                row.forEach { index ->
+                    val chosen = avatar == "p:$index"
+                    val mine = Shelf.hasAvatar(index)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(66.dp)) {
+                        Box(
+                            Modifier
+                                .size(66.dp)
+                                .clip(CircleShape)
+                                .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else Felt.Brass.copy(alpha = 0.5f), CircleShape)
+                                .clickable { if (mine) onPreset(index) else Shelf.ask(com.teera.core.Store.avatarId(index)) }
+                                .testTag("avatar-$index"),
+                        ) {
+                            PresetAvatar(index, Modifier.size(66.dp).alpha(if (mine) 1f else 0.5f))
+                            if (!mine) LockMark(Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp), size = 18.dp)
+                        }
+                        Text(
+                            PRESET_AVATARS[index],
+                            color = if (chosen) Felt.GoldLit else Felt.Muted,
+                            style = MaterialTheme.typography.labelSmall,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                        )
+                    }
+                }
+            }
+        }
+    }.toTypedArray()
+
+/**
+ * The felt and the bones, as this phone likes them: a small table shows the pick, then the
+ * felts and the bones in rows, each row its own block. Locked ones open their buy card.
+ */
+private fun looksBlocks(
     onFelt: (com.teera.app.ui.theme.FeltStyle) -> Unit,
     onBones: (com.teera.app.ui.theme.BoneStyle) -> Unit,
-) {
+): Array<@Composable () -> Unit> {
     val looks = com.teera.app.ui.theme.Looks
-    Text("شكل الطاولة", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
-    Spacer(Modifier.height(8.dp))
-    // The pick, as it will look: a patch of felt with three bones on it.
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(96.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Felt.TableLight, Felt.Table, Felt.Deep)))
-            .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(14.dp)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            DominoTile(com.teera.core.Domino.of(6, 3), Modifier.size(64.dp, 32.dp), vertical = false)
-            DominoTile(com.teera.core.Domino.of(5, 5), Modifier.size(32.dp, 64.dp))
-            DominoTile(null, Modifier.size(32.dp, 64.dp), faceUp = false)
-        }
-    }
-    Spacer(Modifier.height(10.dp))
-    Text("القماش", color = Felt.Muted, style = MaterialTheme.typography.labelMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-        com.teera.app.ui.theme.FeltStyle.entries.forEach { style ->
-            val chosen = looks.felt == style
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(style.table)
-                        .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else Felt.Brass.copy(alpha = 0.5f), CircleShape)
-                        .clickable { onFelt(style) }
-                        .testTag("felt-${style.name}"),
-                )
-                Text(style.label, color = if (chosen) Felt.GoldLit else Felt.Muted, style = MaterialTheme.typography.labelSmall)
+    val head: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth()) {
+            Text("شكل الطاولة", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            // The pick, as it will look: a patch of felt with three bones on it.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(96.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Felt.TableLight, Felt.Table, Felt.Deep)))
+                    .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    DominoTile(com.teera.core.Domino.of(6, 3), Modifier.size(64.dp, 32.dp), vertical = false)
+                    DominoTile(com.teera.core.Domino.of(5, 5), Modifier.size(32.dp, 64.dp))
+                    DominoTile(null, Modifier.size(32.dp, 64.dp), faceUp = false)
+                }
             }
         }
     }
-    Text("البولات", color = Felt.Muted, style = MaterialTheme.typography.labelMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-        com.teera.app.ui.theme.BoneStyle.entries.forEach { style ->
-            val chosen = looks.bones == style
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .size(width = 30.dp, height = 52.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(style.face)
-                        .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else style.edge, RoundedCornerShape(6.dp))
-                        .clickable { onBones(style) }
-                        .testTag("bones-${style.name}"),
-                )
-                Text(style.label, color = if (chosen) Felt.GoldLit else Felt.Muted, style = MaterialTheme.typography.labelSmall)
+    val felts = com.teera.app.ui.theme.FeltStyle.entries.chunked(5).mapIndexed { i, row ->
+        @Composable {
+            Column(Modifier.fillMaxWidth()) {
+                if (i == 0) Text("القماش", color = Felt.Muted, style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+                    row.forEach { style ->
+                        val chosen = looks.felt == style
+                        val mine = Shelf.hasFelt(style)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(46.dp)) {
+                            Box(
+                                Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(style.table)
+                                    .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else Felt.Brass.copy(alpha = 0.5f), CircleShape)
+                                    .clickable { if (mine) onFelt(style) else Shelf.ask(com.teera.core.Store.feltId(style.name)) }
+                                    .testTag("felt-${style.name}"),
+                                contentAlignment = Alignment.Center,
+                            ) { if (!mine) LockMark(size = 18.dp) }
+                            Text(style.label, color = if (chosen) Felt.GoldLit else Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                }
             }
         }
     }
+    val bones = com.teera.app.ui.theme.BoneStyle.entries.chunked(4).mapIndexed { i, row ->
+        @Composable {
+            Column(Modifier.fillMaxWidth()) {
+                if (i == 0) Text("البولات", color = Felt.Muted, style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+                    row.forEach { style ->
+                        val chosen = looks.bones == style
+                        val mine = Shelf.hasBones(style)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(44.dp)) {
+                            Box(
+                                Modifier
+                                    .size(width = 30.dp, height = 52.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(style.face)
+                                    .border(if (chosen) 3.dp else 1.dp, if (chosen) Felt.GoldLit else style.edge, RoundedCornerShape(6.dp))
+                                    .clickable { if (mine) onBones(style) else Shelf.ask(com.teera.core.Store.boneId(style.name)) }
+                                    .testTag("bones-${style.name}"),
+                                contentAlignment = Alignment.Center,
+                            ) { if (!mine) LockMark(size = 18.dp) }
+                            Text(style.label, color = if (chosen) Felt.GoldLit else Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return (listOf(head) + felts + bones).toTypedArray()
 }
 
 /**

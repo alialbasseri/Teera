@@ -5,6 +5,8 @@ import com.teera.core.ClientMessage
 import com.teera.core.Products
 import com.teera.core.Protocol
 import com.teera.core.ServerMessage
+import com.teera.core.Store
+import com.teera.core.StoreSection
 import com.teera.core.UnlockMode
 import io.ktor.server.application.call
 import io.ktor.server.request.header
@@ -93,6 +95,7 @@ object AppSettings {
             perDay = c.gifts.perDay.coerceIn(0, 1_000_000),
         ),
         weeklyCup = c.weeklyCup.clean(),
+        store = Store.clean(c.store),
         words = c.words.filterKeys { it in com.teera.core.Words.KEYS }.mapValues { (_, v) -> v.trim().take(200) }.filterValues { it.isNotEmpty() },
     )
 
@@ -122,6 +125,7 @@ object AppSettings {
         pass = e.pass.filter { it.at > 0 }.distinctBy { it.at }.sortedBy { it.at }.take(60).map { it.copy(dinars = money(it.dinars), item = it.item.take(30), text = it.text.take(40)) },
         season = e.season.take(30),
         matchPrice = money(e.matchPrice),
+        freeMatchesPerDay = e.freeMatchesPerDay.coerceIn(0, 50),
     )
 }
 
@@ -144,18 +148,34 @@ internal object WalletWords {
     const val NO_BOOKS = "ما نكدر نفتحه هسه، جرّب بعدين"
     const val NOT_CHECKED = "ما كدرنا نتأكد من الشراء، ما انسحب منك شي إذا ما وصل"
     fun friendPlayed(dinars: Int) = "صديقك لعب أول لعبة! أخذت $dinars دينار 🎉"
+    fun opened(name: String) = "صار عندك «$name» 🎉"
 }
 
-/** Opens [message].item with dinars, at the developer's price, and answers with the wallet. */
-internal suspend fun WebSocketSession.unlockWithDinars(message: ClientMessage.Unlock, me: String, records: Records, config: AppConfig) {
-    val item = message.item.take(20)
-    if (item !in UNLOCKABLE || config.unlockOf(item) != UnlockMode.DINAR) return
-    val after = records.buyWithDinars(me, item, config.priceOf(item))
+/**
+ * Opens [message].item with dinars, at the developer's price (the day's deal taken off), and
+ * answers with the wallet: a look ("WINTER") or anything of the store (Store.kt) but the frames,
+ * which go through their own desk ([ClientMessage.BuyFrame]).
+ */
+internal suspend fun WebSocketSession.unlockWithDinars(message: ClientMessage.Unlock, me: String, records: Records, config: AppConfig, registry: RoomRegistry? = null, now: Long = System.currentTimeMillis()) {
+    val item = message.item.take(30)
+    val rules = config.store
+    val stock = Store.item(item)
+    val price = when {
+        item in UNLOCKABLE -> {
+            if (config.unlockOf(item) != UnlockMode.DINAR) return
+            val full = rules.prices[item] ?: config.priceOf(item)
+            if (Store.dealOf(Store.dayOf(now), rules)?.id == item) full - full * rules.dealPercent / 100 else full
+        }
+        stock != null && stock.section != StoreSection.FRAMES && Store.forSale(stock, rules) -> Store.priceToday(stock, rules, Store.dayOf(now))
+        else -> return
+    }
+    val after = records.buyWithDinars(me, item, price)
     if (after != null) {
-        trySend(ServerMessage.Wallet(after.first, after.second))
+        registry?.opened?.put(me, after.second.toSet())
+        trySend(ServerMessage.Wallet(after.first, after.second, stock?.let { WalletWords.opened(it.name) }.orEmpty()))
     } else {
-        val now = records.wallet(me)
-        trySend(ServerMessage.Wallet(now?.first ?: 0, now?.second.orEmpty(), if (now == null) WalletWords.NO_BOOKS else WalletWords.TOO_FEW))
+        val now2 = records.wallet(me)
+        trySend(ServerMessage.Wallet(now2?.first ?: 0, now2?.second.orEmpty(), if (now2 == null) WalletWords.NO_BOOKS else WalletWords.TOO_FEW))
     }
 }
 

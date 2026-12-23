@@ -1681,16 +1681,21 @@ internal fun SoundTray(onEmote: (Emote) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Emote.BOARD.forEach { emote ->
+            // A voice not opened yet shows locked; a tap opens its buy card (ShopPage.kt).
+            val mine = Shelf.hasVoice(emote)
             Box(
                 Modifier
                     .clip(RoundedCornerShape(14.dp))
                     .background(Color(0xFF120B05).copy(alpha = 0.55f))
-                    .border(1.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
-                    .clickable { onEmote(emote) }
-                    .padding(horizontal = 12.dp, vertical = 5.dp)
+                    .border(1.dp, Felt.Brass.copy(alpha = if (mine) 0.7f else 0.35f), RoundedCornerShape(14.dp))
+                    .clickable { if (mine) onEmote(emote) else Shelf.ask(com.teera.core.Store.voiceId(emote)) }
+                    .padding(start = 12.dp, end = if (mine) 12.dp else 6.dp, top = 5.dp, bottom = 5.dp)
                     .testTag("emote-${emote.name}"),
             ) {
-                Text(emote.label(), color = Felt.Parchment, style = MaterialTheme.typography.labelLarge)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(emote.label(), color = if (mine) Felt.Parchment else Felt.Muted, style = MaterialTheme.typography.labelLarge)
+                    if (!mine) LockMark(size = 16.dp)
+                }
             }
         }
     }

@@ -111,6 +111,7 @@ fun Application.gameServer(
     // Missions, chest, freezes, league, road and pass (Progress.kt).
     val progress = ProgressBook(records)
     val profiles = ProfileDesk(records)
+    registry.storeRules = { admin.settings.app.store }
     registry.onHappening = { seats, happening ->
         launch { countHappening(progress, registry, records, admin.settings.app.economy, seats, happening) }
     }
@@ -541,7 +542,7 @@ fun Application.gameServer(
                             launch {
                                 // A new player who opened a friend's invite link: theirs.
                                 records.inviteByVisit(Ads.visitorOf(call), visitor)
-                                records.wallet(visitor)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
+                                records.wallet(visitor)?.let { (dinars, opened) -> registry.opened[visitor] = opened.toSet(); trySend(ServerMessage.Wallet(dinars, opened)) }
                             }
                             when {
                                 // Apps before 1.4.1 cannot show an update window, but they do
@@ -677,38 +678,11 @@ fun Application.gameServer(
                         is ClientMessage.PushToken -> if (message.token.length in 20..4096) pusher.remember(me!!, message.token)
                         is ClientMessage.Reminders -> records.setReminders(me!!, message.on)
                         // The in-game ad: one row per step, counted per player on the ads page.
-                        is ClientMessage.Unlock -> launch { unlockWithDinars(message, me!!, records, admin.settings.app) }
+                        is ClientMessage.Unlock -> launch { unlockWithDinars(message, me!!, records, admin.settings.app, registry) }
                         is ClientMessage.UseInvite -> launch { useInvite(message, me!!, records, registry) }
-                        ClientMessage.FindMatch, ClientMessage.MatchAfterAd -> {
-                            val config = admin.settings.app
-                            if (!config.features.quickPlay) {
-                                trySend(ServerMessage.Wallet(records.wallet(me!!)?.first ?: 0, records.wallet(me!!)?.second.orEmpty(), "اللعب ويا ناس متوقف هسه، جرب بعدين"))
-                                return@consumeEach
-                            }
-                            // The day's first is free; after it, an ad or the developer's price in dinars (0: free).
-                            val before = records.wallet(me!!)?.first ?: 0
-                            val may = if (message == ClientMessage.MatchAfterAd) progress.adMatch(me!!, config.economy) else progress.payForMatch(me!!, config.economy)
-                            if (!may) {
-                                val wallet = records.wallet(me!!)
-                                trySend(ServerMessage.Wallet(wallet?.first ?: 0, wallet?.second.orEmpty(), "اللعب ويا ناس بـ ${config.economy.matchPrice} دينار، ودنانيرك ما تكفي. اتفرج إعلان واربح دنانير"))
-                                trySend(ServerMessage.MatchPrice(config.economy.matchPrice, wallet?.first ?: 0, progress.adsLeft(me!!, config.economy)))
-                                return@consumeEach
-                            }
-                            if (config.economy.matchPrice > 0) records.wallet(me!!)?.let { (dinars, opened) ->
-                                trySend(ServerMessage.Wallet(dinars, opened, if (dinars < before) "دفعت ${before - dinars} دينار للعبة ويا ناس" else ""))
-                            }
-                            val level = Matchmaker.levelOf(registry.cups[me!!] ?: 0, config)
-                            holder?.let { detach(it, me!!) }
-                            val target = Matchmaker.openTable(registry, level)
-                                ?: Matchmaker.newTable(registry, me!!, level, serverScope, records, pusher) { admin.settings.app }
-                            holder = target
-                            target.sessions[me!!] = this
-                            target.lock.withLock {
-                                publish(target, target.room.join(me!!, name, avatar), records)
-                                Matchmaker.seat(target, me!!, records)
-                            }
-                            swapPhotos(target, me!!, photo)
-                        }
+                        // «العب ويا ناس», out of line: this function is at the JVM's size limit.
+                        ClientMessage.FindMatch, ClientMessage.MatchAfterAd, ClientMessage.PayMatch ->
+                            findMatch(message, me!!, name, avatar, photo, holder, { admin.settings.app }, progress, records, registry, pusher, serverScope)?.let { holder = it }
                         is ClientMessage.AppEvent -> {
                             appEventCampaign(message.name)?.let { (kind, campaign) ->
                                 records.adEvent(kind, campaign, me!!, platform.ifBlank { "android" }, me!!)
@@ -1241,6 +1215,62 @@ private suspend fun relayVoice(
     }
 }
 
+/**
+ * «العب ويا ناس» (point 12; Ali, 20 Dec): the day's free games, then each one a full rewarded ad
+ * ([ClientMessage.MatchAfterAd]) or the developer's price in dinars, paid only when the player
+ * says so ([ClientMessage.PayMatch]); until then the app is told the price and offers both.
+ * Returns the table the player now sits at, or null when they were not seated.
+ */
+private suspend fun WebSocketSession.findMatch(
+    message: ClientMessage,
+    me: String,
+    name: String,
+    avatar: String,
+    photo: String?,
+    holder: RoomRegistry.Holder?,
+    configOf: () -> com.teera.core.AppConfig,
+    progress: ProgressBook,
+    records: Records,
+    registry: RoomRegistry,
+    pusher: Pusher,
+    serverScope: kotlinx.coroutines.CoroutineScope,
+): RoomRegistry.Holder? {
+    val config = configOf()
+    if (!config.features.quickPlay) {
+        val wallet = records.wallet(me)
+        trySend(ServerMessage.Wallet(wallet?.first ?: 0, wallet?.second.orEmpty(), "اللعب ويا ناس متوقف هسه، جرب بعدين"))
+        return null
+    }
+    val economy = config.economy
+    val before = records.wallet(me)?.first ?: 0
+    val may = when (message) {
+        ClientMessage.MatchAfterAd -> progress.adMatch(me, economy)
+        else -> progress.payForMatch(me, economy, pay = message == ClientMessage.PayMatch)
+    }
+    if (!may) {
+        val wallet = records.wallet(me)
+        val dinars = wallet?.first ?: 0
+        // Asked to pay without the dinars: said once in words; otherwise the card says it all.
+        if (message == ClientMessage.PayMatch) trySend(ServerMessage.Wallet(dinars, wallet?.second.orEmpty(), "دنانيرك ما تكفي. اتفرج إعلان والعب، أو اربح دنانير"))
+        trySend(ServerMessage.MatchPrice(economy.matchPrice, dinars, progress.adsLeft(me, economy), economy.freeMatchesPerDay))
+        return null
+    }
+    if (economy.matchPrice > 0) records.wallet(me)?.let { (dinars, opened) ->
+        trySend(ServerMessage.Wallet(dinars, opened, if (dinars < before) "دفعت ${before - dinars} دينار للعبة ويا ناس" else ""))
+    }
+    val level = Matchmaker.levelOf(registry.cups[me] ?: 0, config)
+    holder?.let { detach(it, me) }
+    val target = Matchmaker.openTable(registry, level)
+        ?: Matchmaker.newTable(registry, me, level, serverScope, records, pusher, configOf)
+    target.sessions[me] = this
+    target.lock.withLock {
+        publish(target, target.room.join(me, name, avatar), records)
+        Matchmaker.seat(target, me, records)
+    }
+    swapPhotos(target, me, photo)
+    return target
+}
+
 /** Handles the messages that only make sense once a player is seated. */
 private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message: ClientMessage): Room.Output? {
     val room = holder.room
@@ -1260,7 +1290,8 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
             Room.Output(direct = room.humanIds().map { it to chat })
         }
         ClientMessage.Ping -> Room.Output(direct = listOf(playerId to ServerMessage.Pong))
-        is ClientMessage.SendEmote -> room.emote(playerId, message.emote)
+        // A voice or sticker the player has not opened is heard by nobody (Store.kt).
+        is ClientMessage.SendEmote -> if (holder.registry?.mayUse(playerId, message.emote) == false) null else room.emote(playerId, message.emote)
         ClientMessage.RaiseAlert -> room.raiseAlert(playerId)
         is ClientMessage.ShowHand -> room.showHand(playerId, message.shown)
         is ClientMessage.Watch -> room.watch(playerId, message.seat)
@@ -1280,7 +1311,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.SetLocked -> room.setLocked(playerId, message.locked)
         is ClientMessage.Hello, is ClientMessage.CreateRoom, is ClientMessage.JoinRoom,
         is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
-        ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard, ClientMessage.MatchAfterAd,
+        ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard, ClientMessage.MatchAfterAd, ClientMessage.PayMatch,
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
         is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent,
         is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.Like,

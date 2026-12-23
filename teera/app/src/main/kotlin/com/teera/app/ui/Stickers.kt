@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -134,10 +135,15 @@ internal fun CafeStickerRow(onPick: (Emote) -> Unit) {
                         .clip(RoundedCornerShape(12.dp))
                         .background(Brush.radialGradient(listOf(Color(0xFF5A3A1E), Color(0xFF2A1A0E))))
                         .border(1.dp, Felt.Brass.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
-                        .clickable { onPick(sticker) }
+                        .clickable { if (Shelf.hasSticker(sticker)) onPick(sticker) else Shelf.ask(com.teera.core.Store.stickerId(sticker)) }
                         .testTag("sticker-${sticker.name}"),
                     contentAlignment = Alignment.Center,
-                ) { StickerArt(sticker, Modifier.size(40.dp)) }
+                ) {
+                    // A sticker not opened yet shows dimmed with a lock; a tap opens its buy card.
+                    val mine = Shelf.hasSticker(sticker)
+                    StickerArt(sticker, Modifier.size(40.dp).alpha(if (mine) 1f else 0.45f))
+                    if (!mine) LockMark(Modifier.align(Alignment.BottomEnd).padding(2.dp), size = 15.dp)
+                }
             }
         }
     }

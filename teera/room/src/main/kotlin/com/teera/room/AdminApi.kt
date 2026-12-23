@@ -422,6 +422,32 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.ok()
     }
 
+    // The store (Store.kt): everything it can sell, for the store page's table.
+    get("/store/catalog") {
+        if (!call.allowed()) return@get
+        call.json(ListSerializer(com.teera.core.StoreItem.serializer()), com.teera.core.Store.CATALOG)
+    }
+    // «شغّل القفل»: from now on a newcomer starts with the starter things only; everybody the
+    // books know now keeps the old things for good. «طفّي القفل»: everything old free for all again.
+    post("/store/lock") {
+        if (!call.allowed()) return@post
+        val on = call.body()?.get("on")?.jsonPrimitive?.content == "true"
+        val before = admin.settings.app
+        val rules = before.store.copy(lockSince = if (on) (before.store.lockSince.takeIf { it > 0 } ?: System.currentTimeMillis()) else 0L)
+        val given = if (on) records.grantEveryone(com.teera.core.Store.VETERAN) else 0
+        val app = AppSettings.clean(before.copy(store = rules))
+        audit(if (on) "المتجر: شغّلت القفل، اللاعبين الحاليين ($given) خذوا القديم" else "المتجر: طفّيت القفل")
+        admin.settings = admin.settings.copy(app = app)
+        records.saveSetting(AppSettings.KEY, AppSettings.encode(app))
+        val words = ServerMessage.Config(app)
+        registry.online.values.forEach { present -> present.sessions.forEach { it.trySend(words) } }
+        // Those here now hear their wallet again, the old things now theirs.
+        if (on) registry.online.keys.toList().forEach { id ->
+            records.wallet(id)?.let { (dinars, opened) -> registry.online[id]?.sessions?.forEach { it.trySend(ServerMessage.Wallet(dinars, opened)) } }
+        }
+        call.ok(""","given":$given,"lockSince":${rules.lockSince}""")
+    }
+
     post("/announce") {
         if (!call.allowed()) return@post
         val text = call.body()?.text("text", 400).orEmpty()

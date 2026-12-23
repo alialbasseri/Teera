@@ -32,13 +32,14 @@ import com.teera.app.ui.theme.Felt
 import com.teera.core.ServerMessage
 
 /**
- * «العب ويا ناس» when the day's free game is used and the dinars do not cover the price
- * (point 12): an ad pays for this one, or the player earns dinars first.
+ * «العب ويا ناس» when the day's free games are used (point 12; Ali, 20 Dec): a full ad pays for
+ * this one, or the dinars if the player has them and says so, or an ad earns them first.
  */
 object QuickPlayNow {
     var asked by mutableStateOf<ServerMessage.MatchPrice?>(null)
     var onAd: () -> Unit = {}
     var onEarn: () -> Unit = {}
+    var onPay: () -> Unit = {}
 }
 
 @Composable
@@ -62,17 +63,24 @@ fun QuickPlayChoice() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("العب ويا ناس", color = Felt.GoldLit, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "لعبة اليوم المجانية خلصت. اللعبة بـ ${asked.price} دينار وعندك ${asked.dinars}.",
+            CoinText(
+                (if (asked.freePerDay == 1) "خلصت لعبتك المجانية لليوم." else "خلصت ألعابك المجانية لليوم (${asked.freePerDay}).") +
+                    " هاي اللعبة بإعلان أو بـ ${asked.price} 🪙، وعندك ${asked.dinars} 🪙.",
                 color = Felt.Parchment, fontSize = 15.sp, textAlign = TextAlign.Center,
             )
+            val canPay = asked.dinars >= asked.price
             if (asked.adsLeft > 0) {
-                Choice("🎬 اتفرج إعلان والعب ببلاش", primary = true, tag = "quick-ad") { QuickPlayNow.asked = null; QuickPlayNow.onAd() }
+                Choice("🎬 اتفرج إعلان والعب", primary = true, tag = "quick-ad") { QuickPlayNow.asked = null; QuickPlayNow.onAd() }
             } else {
                 Text("خلصت إعلانات اليوم", color = Felt.Muted, fontSize = 13.sp)
             }
-            Choice("🪙 اربح دنانير", primary = asked.adsLeft == 0, tag = "quick-earn") { QuickPlayNow.asked = null; QuickPlayNow.onEarn() }
-            Text("ارجع باچر وأول لعبة ببلاش", color = Felt.Muted, fontSize = 12.sp)
+            if (canPay) {
+                Choice("🪙 العب بـ ${asked.price} دينار", primary = asked.adsLeft == 0, tag = "quick-pay") { QuickPlayNow.asked = null; QuickPlayNow.onPay() }
+            } else {
+                Choice("🪙 اربح دنانير", primary = asked.adsLeft == 0, tag = "quick-earn") { QuickPlayNow.asked = null; QuickPlayNow.onEarn() }
+            }
+            Text("ويا الأصدقاء والبوتات ببلاش دايماً", color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+            Text("باچر ترجع ${if (asked.freePerDay == 1) "لعبتك المجانية" else "ألعابك المجانية"}", color = Felt.Muted, fontSize = 12.sp)
         }
     }
 }

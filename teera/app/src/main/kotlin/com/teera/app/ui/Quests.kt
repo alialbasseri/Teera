@@ -216,7 +216,7 @@ internal fun EarnCard(v: ProgressView?, dinars: Int?, onEarn: () -> Unit) {
 }
 
 @Composable
-private fun FreezeCard(v: ProgressView, onFreeze: () -> Unit) {
+internal fun FreezeCard(v: ProgressView, onFreeze: () -> Unit) {
     ActionCard(
         "❄️", "تجميد ${v.freezes}/${v.freezeMax}", "يحفظ سلسلتك إذا فاتك يوم", "freeze",
         action = { if (v.freezes < v.freezeMax) ActionButton("${v.freezePrice} 🪙", "freeze-buy", onFreeze) else ActionState("مليان") },
@@ -336,39 +336,11 @@ internal fun TierMedal(tier: Int, size: Dp) {
 }
 
 /**
- * المتجر: what dinars buy (the looks, freezes) and how to earn them, always open; the dinar
- * packs and «بلا إعلانات» for real money only once the developer switches the store on.
+ * المتجر: every section of things dinars open, the day's deal, how to earn dinars, and the
+ * dinar packs for real money once the developer switches the store on (ShopPage.kt).
  */
 @Composable
 internal fun StorePage(money: Money, quests: Quests, onLooks: () -> Unit, onBack: () -> Unit) {
     LaunchedEffect(Unit) { quests.onOpen() }
-    TabPage("المتجر", "shopPage", onBack) { m ->
-        val v = quests.view
-        PagedColumn(
-            m,
-            gap = 10.dp,
-            blocks = buildList<@Composable () -> Unit> {
-                add { Heading("دنانيرك: ${money.dinars ?: 0} 🪙", "تجمعها من الدخول اليومي والمهام والإعلانات والفوز") }
-                add { EarnCard(v, money.dinars, quests.onEarn) }
-                add {
-                    val winter = "WINTER"
-                    val owned = com.teera.app.ui.theme.Skin.entries.firstOrNull { it.name == winter }?.let { it in com.teera.app.ui.theme.Looks.opened } == true
-                    ActionCard(
-                        "⛄", "ثيم الشتاء", if (owned) "عندك، اختاره من «غيّر الثيم»" else "ثلج وأضوية وموسيقى", "shop-winter",
-                        action = { if (owned) ActionState("✓ عندك", green) else ActionButton("${money.config.priceOf(winter)} 🪙", "shop-winter-buy", onLooks) },
-                    )
-                }
-                if (v != null) add { FreezeCard(v, quests.onFreeze) }
-                if (money.config.purchasesOn) {
-                    add { Heading("بفلوس حقيقية", "من خلال Google Play أو App Store") }
-                    add { ShopRow("1,000 دينار", "تفتح بيها الثيمات والإطارات", money.prices[com.teera.core.Products.DINARS_SMALL], "buy-small") { money.onBuy(com.teera.core.Products.DINARS_SMALL) } }
-                    add { ShopRow("5,000 دينار", "الأوفر", money.prices[com.teera.core.Products.DINARS_BIG], "buy-big") { money.onBuy(com.teera.core.Products.DINARS_BIG) } }
-                    add {
-                        if (money.noAds) Text("✓ اشتريت «بلا إعلانات»", color = green, fontSize = 15.sp)
-                        else ShopRow("بلا إعلانات", "ماكو إعلانات بين الگيمات، للأبد", money.prices[com.teera.core.Products.NO_ADS], "buy-noads") { money.onBuy(com.teera.core.Products.NO_ADS) }
-                    }
-                }
-            },
-        )
-    }
+    TabPage("المتجر", "shopPage", onBack) { m -> ShopPage(money, quests, onLooks, m) }
 }

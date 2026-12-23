@@ -172,6 +172,7 @@ textarea{min-height:90px;resize:vertical}
     <button class="nav" data-page="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/></svg>الإعلانات</button>
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
     <button class="nav" data-page="stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6"/></svg>المتاجر والمختبرين</button>
+    <button class="nav" data-page="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></svg>المتجر</button>
     <button class="nav" data-page="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="6"/><circle cx="15" cy="12" r="3"/></svg>المزايا</button>
     <button class="nav" data-page="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>السجل</button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
@@ -467,6 +468,29 @@ textarea{min-height:90px;resize:vertical}
       <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="storeSave">احفظ</button></div>
     </section>
 
+    <!-- ================= the store (item 10) ================= -->
+    <section class="page" id="page-shop">
+      <div class="head"><h1>المتجر</h1><span class="note">الأسعار بالدينار، وكلشي يوصل للاعبين بدون تحديث. الدينار من الإعلانات والمهام والدخول اليومي بس.</span></div>
+      <div class="card"><h3>القفل <span class="note" id="shopLockNote"></span></h3>
+        <p class="note">طافي: كل الأصوات والستيكرات والصور والقماش والبولات القديمة مفتوحة للكل مثل قبل. من تشغّله: كل لاعب موجود هسه ياخذ القديم كله للأبد، واللاعب الجديد يبدي بالبداية بس (المعلّمة تحت) والباقي من المتجر.</p>
+        <div class="toolbar"><label class="mini" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="shopVetNew"> اللاعبين القدامى ياخذون الأشياء الجديدة هم ببلاش</label><span class="spacer"></span><button class="btn gold" id="shopLock">شغّل القفل من هسه</button></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>العب ويا ناس وعرض اليوم</h3>
+        <div class="toolbar">
+          <label class="mini" style="flex:1">كم لعبة ببلاش باليوم<input class="field" id="shopFree" type="number" min="0" max="50"></label>
+          <label class="mini" style="flex:1">بعدها: إعلان كامل أو دينار (0 = دايماً ببلاش)<input class="field" id="shopMatchPrice" type="number" min="0"></label>
+          <label class="mini" style="flex:1">خصم عرض اليوم ٪ (0 = بدون)<input class="field" id="shopDeal" type="number" min="0" max="90"></label>
+        </div>
+        <p class="note">ويا الأصدقاء والبوتات ببلاش دايماً. الإعلان يحسب من إعلانات اليوم.</p>
+        <div class="t" style="margin-top:8px">الأقسام اللي تطلع</div>
+        <div class="toolbar" id="shopSections"></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>الأشياء <span class="note">«بداية» = عند كل لاعب جديد من أول يوم. «يتباع» طافي = ينشال من المتجر (اللي عنده يبقى عنده). السعر الفاضي = سعر اللعبة.</span></h3>
+        <div class="toolbar"><label class="mini" style="width:200px">القسم<select class="field" id="shopFilter"></select></label><span class="spacer"></span><button class="btn gold" id="shopSave">احفظ</button></div>
+        <table id="shopTable"><thead><tr><th>الشي</th><th>القسم</th><th>سعر اللعبة</th><th>السعر</th><th>بداية</th><th>يتباع</th><th>شلون ينفتح</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
     <!-- ================= feature switches ================= -->
     <section class="page" id="page-features">
       <div class="head"><h1>المزايا</h1><span class="note">كل ميزة بهالتحديث تكدر تطفيها أو تشغلها من هنا بدون تحديث.</span></div>
@@ -553,7 +577,7 @@ textarea{min-height:90px;resize:vertical}
         <div class="setting"><div style="flex:1"><div class="t">المهام اليومية</div><div class="note">كم مهمة باليوم، والصندوق الأسبوعي: ينفتح بعد كم مهمة، وكم دينار بيه.</div></div><input class="field" id="ecoPerDay" type="number" style="width:60px" dir="ltr"> <input class="field" id="ecoChestNeeds" type="number" style="width:70px" dir="ltr"> <input class="field" id="ecoChestDinars" type="number" style="width:90px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">الفوز ويا ناس</div><div class="note">دينار لكل مباراة يربحها.</div></div><input class="field" id="ecoWin" type="number" style="width:90px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">الدوري الأسبوعي</div><div class="note">حجم المجموعة، كم يصعد، كم ينزل، وجوائز المراكز (فاريزة).</div></div><input class="field" id="ecoLeagueSize" type="number" style="width:60px" dir="ltr"> <input class="field" id="ecoLeagueUp" type="number" style="width:55px" dir="ltr"> <input class="field" id="ecoLeagueDown" type="number" style="width:55px" dir="ltr"> <input class="field" id="ecoPrizes" type="text" style="width:120px" dir="ltr"></div>
-        <div class="setting"><div style="flex:1"><div class="t">«العب ويا ناس»</div><div class="note">ثواني الانتظار قبل البوتات، وسعر اللعبة بعد أول وحدة مجانية باليوم (0 = مجاني دائماً).</div></div><input class="field" id="ecoWait" type="number" style="width:70px" dir="ltr"> <input class="field" id="ecoMatchPrice" type="number" style="width:80px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">«العب ويا ناس»</div><div class="note">ثواني الانتظار قبل البوتات، وسعر اللعبة بالدينار بعد الألعاب المجانية لليوم (0 = مجاني دائماً). عدد المجانية من صفحة «المتجر».</div></div><input class="field" id="ecoWait" type="number" style="width:70px" dir="ltr"> <input class="field" id="ecoMatchPrice" type="number" style="width:80px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">التوزيع حسب المستوى</div><div class="note">طافي: الكل ويا الكل.</div></div><label class="switch"><input type="checkbox" id="ecoByLevel"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">اسم الموسم (الباس)</div><div class="note">تغيير الاسم يبدي موسم جديد من الصفر.</div></div><input class="field" id="ecoSeason" type="text" style="width:180px"></div>
         <div class="t" style="margin-top:10px">المهام (JSON)</div>
@@ -1242,7 +1266,7 @@ textarea{min-height:90px;resize:vertical}
     $("ecoWin").value = e.winDinars;
     $("ecoLeagueSize").value = e.leagueSize; $("ecoLeagueUp").value = e.leagueUp; $("ecoLeagueDown").value = e.leagueDown;
     $("ecoPrizes").value = (e.leaguePrizes || []).join(", ");
-    $("ecoWait").value = a.matchWaitSeconds; $("ecoMatchPrice").value = e.matchPrice || 0;
+    $("ecoWait").value = a.matchWaitSeconds; $("ecoMatchPrice").value = (e.matchPrice == null ? 100 : e.matchPrice);
     $("ecoByLevel").checked = !!a.matchByLevel;
     $("ecoSeason").value = e.season || "";
     $("ecoMissions").value = JSON.stringify(e.missions || [], null, 1);
@@ -1615,6 +1639,90 @@ textarea{min-height:90px;resize:vertical}
   if (first) window.dispatchEvent(new CustomEvent("teera-overview", { detail: { settings: { app: first } } }));
   loadSummary(); loadTallies();
   setInterval(function () { loadSummary(); loadTallies(); }, 60000);
+})();
+</script>
+<script>
+/* المتجر (item 10): the locks, «العب ويا ناس», the day's deal, the sections and every thing's
+   price, starter mark and sale switch. Saved with the rest of the app's settings. */
+(function () {
+  "use strict";
+  var A = window.teeraAdmin; if (!A) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var NAMES = { frames: "الإطارات", felts: "قماش الطاولة", bones: "البولات", avatars: "الصور", voices: "الأصوات", stickers: "الستيكرات", themes: "الثيمات" };
+  var catalog = [], draft = null;
+  function rules() { var a = A.app() || {}; return a.store || {}; }
+  function draw() {
+    var a = A.app(); if (!a || !catalog.length) return;
+    var r = rules(), e = a.economy || {};
+    draft = draft || { prices: Object.assign({}, r.prices || {}), off: (r.off || []).slice(), starter: r.starter ? r.starter.slice() : null, sectionsOff: (r.sectionsOff || []).slice() };
+    var on = (r.lockSince || 0) > 0;
+    $("shopLockNote").textContent = on ? "شغّال من " + new Date(r.lockSince).toLocaleDateString("en-GB") : "طافي";
+    $("shopLock").textContent = on ? "طفّي القفل" : "شغّل القفل من هسه";
+    $("shopVetNew").checked = !!r.veteransGetNew;
+    $("shopFree").value = e.freeMatchesPerDay == null ? 1 : e.freeMatchesPerDay;
+    $("shopMatchPrice").value = e.matchPrice == null ? 100 : e.matchPrice;
+    $("shopDeal").value = r.dealPercent == null ? 30 : r.dealPercent;
+    $("shopSections").innerHTML = Object.keys(NAMES).map(function (k) {
+      return '<label class="mini" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-sec="' + k + '"' + (draft.sectionsOff.indexOf(k) < 0 ? " checked" : "") + "> " + NAMES[k] + "</label>";
+    }).join("");
+    var f = $("shopFilter");
+    if (!f.options.length) f.innerHTML = '<option value="">الكل</option>' + Object.keys(NAMES).map(function (k) { return '<option value="' + k + '">' + NAMES[k] + "</option>"; }).join("");
+    var starter = draft.starter || catalog.filter(function (i) { return i.starter; }).map(function (i) { return i.id; });
+    $("shopTable").querySelector("tbody").innerHTML = catalog.filter(function (i) { return !f.value || i.section === f.value; }).map(function (i) {
+      var price = draft.prices[i.id];
+      var earned = i.earned || (i.section === "frames" && !i.price ? "مجاني أو باللعب" : "");
+      return "<tr><td>" + A.esc(i.name) + (i.fresh ? ' <span class="note">جديد</span>' : "") + "</td><td>" + NAMES[i.section] + "</td><td>" + (i.price || 0) +
+        '</td><td><input class="field" type="number" min="0" style="width:80px" dir="ltr" data-price="' + A.esc(i.id) + '" value="' + (price == null ? "" : price) + '"' + (earned ? " disabled" : "") + "></td>" +
+        '<td><input type="checkbox" data-starter="' + A.esc(i.id) + '"' + (starter.indexOf(i.id) >= 0 ? " checked" : "") + (i.section === "frames" || i.section === "themes" ? " disabled" : "") + "></td>" +
+        '<td><input type="checkbox" data-sell="' + A.esc(i.id) + '"' + (draft.off.indexOf(i.id) < 0 ? " checked" : "") + "></td><td class=\"note\">" + A.esc(earned) + "</td></tr>";
+    }).join("");
+  }
+  function collect() {
+    document.querySelectorAll("#shopTable [data-price]").forEach(function (el) {
+      var id = el.dataset.price, v = el.value.trim();
+      if (v === "") delete draft.prices[id]; else draft.prices[id] = Math.max(0, parseInt(v, 10) || 0);
+    });
+    var shown = [];
+    document.querySelectorAll("#shopTable [data-starter]").forEach(function (el) { shown.push(el.dataset.starter); });
+    var starter = draft.starter || catalog.filter(function (i) { return i.starter; }).map(function (i) { return i.id; });
+    starter = starter.filter(function (id) { return shown.indexOf(id) < 0; });
+    document.querySelectorAll("#shopTable [data-starter]").forEach(function (el) { if (el.checked) starter.push(el.dataset.starter); });
+    draft.starter = starter;
+    var off = draft.off.filter(function (id) { return shown.indexOf(id) < 0; });
+    document.querySelectorAll("#shopTable [data-sell]").forEach(function (el) { if (!el.checked) off.push(el.dataset.sell); });
+    draft.off = off;
+    draft.sectionsOff = [];
+    document.querySelectorAll("#shopSections [data-sec]").forEach(function (el) { if (!el.checked) draft.sectionsOff.push(el.dataset.sec); });
+  }
+  $("shopFilter").addEventListener("change", function () { collect(); draw(); });
+  $("shopSave").addEventListener("click", function () {
+    var a = A.app(); if (!a) return A.toast("انتظر لحد ما تنزل الإعدادات");
+    collect();
+    var r = Object.assign({}, rules(), {
+      veteransGetNew: $("shopVetNew").checked, prices: draft.prices, off: draft.off, starter: draft.starter, sectionsOff: draft.sectionsOff,
+      dealPercent: Math.max(0, Math.min(90, parseInt($("shopDeal").value, 10) || 0))
+    });
+    var e = Object.assign({}, a.economy || {}, {
+      freeMatchesPerDay: Math.max(0, parseInt($("shopFree").value, 10) || 0),
+      matchPrice: Math.max(0, parseInt($("shopMatchPrice").value, 10) || 0)
+    });
+    var app = Object.assign({}, a, { store: r, economy: e });
+    A.api("/settings", A.body(app)).then(function () { A.saved(app); draft = null; draw(); A.toast("انحفظ، ووصل للتطبيقات المفتوحة"); });
+  });
+  $("shopLock").addEventListener("click", function () {
+    var on = (rules().lockSince || 0) > 0;
+    if (!on && !confirm("أكيد؟ من هسه اللاعب الجديد يبدي بالبداية بس، وكل اللاعبين الموجودين ياخذون القديم كله للأبد.")) return;
+    A.api("/store/lock", { on: !on }).then(function (res) {
+      var a = Object.assign({}, A.app() || {}); a.store = Object.assign({}, a.store || {}, { lockSince: on ? 0 : (res && res.lockSince) || Date.now() });
+      A.saved(a); draw(); A.toast(on ? "طفّيت القفل" : "شغّلت القفل" + (res && res.given != null ? "، " + res.given + " لاعب خذوا القديم" : ""));
+    });
+  });
+  document.querySelectorAll('.nav[data-page="shop"]').forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (catalog.length) return draw();
+      A.api("/store/catalog").then(function (list) { catalog = list || []; draw(); });
+    });
+  });
 })();
 </script>
 </body>

@@ -47,8 +47,9 @@ data class PlayerProgress(
     val tier: Int = 0,
     val leagueWeek: String = "",
     val leagueNote: String = "",
-    /** «العب ويا ناس»: the day the free game was used. */
+    /** «العب ويا ناس»: the day the free games were last counted, and how many were used that day. */
     val freeMatchDay: String = "",
+    val freeMatches: Int = 0,
     /** The last day the app was opened, for the smart nudges. */
     val seen: String = "",
 )
@@ -329,12 +330,24 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
     /** The day's rewarded ads still to watch. */
     suspend fun adsLeft(id: String, e: Economy): Int = lock.withLock { (e.adsPerDay - current(id, e).ads).coerceAtLeast(0) }
 
-    /** «العب ويا ناس»: free once a day, then [Economy.matchPrice] dinars. True when it may go. */
-    suspend fun payForMatch(id: String, e: Economy): Boolean = lock.withLock {
+    /**
+     * «العب ويا ناس»: [Economy.freeMatchesPerDay] free a day; after them it goes only when the
+     * player chose to pay ([pay]) and has [Economy.matchPrice] dinars. True when it may go.
+     */
+    suspend fun payForMatch(id: String, e: Economy, pay: Boolean = false): Boolean = lock.withLock {
         if (e.matchPrice <= 0) return@withLock true
         val p = current(id, e)
-        if (p.freeMatchDay != p.day) { keep(id, p.copy(freeMatchDay = p.day)); return@withLock true }
-        records.spendDinars(id, e.matchPrice) != null
+        val used = if (p.freeMatchDay == p.day) p.freeMatches.coerceAtLeast(1) else 0
+        if (used < e.freeMatchesPerDay) { keep(id, p.copy(freeMatchDay = p.day, freeMatches = used + 1)); return@withLock true }
+        pay && records.spendDinars(id, e.matchPrice) != null
+    }
+
+    /** The day's free games of «العب ويا ناس» still to play. */
+    suspend fun freeMatchesLeft(id: String, e: Economy): Int = lock.withLock {
+        if (e.matchPrice <= 0) return@withLock Int.MAX_VALUE
+        val p = current(id, e)
+        val used = if (p.freeMatchDay == p.day) p.freeMatches.coerceAtLeast(1) else 0
+        (e.freeMatchesPerDay - used).coerceAtLeast(0)
     }
 }
 
@@ -382,7 +395,7 @@ internal suspend fun tellProgress(book: ProgressBook, registry: RoomRegistry, re
     val sessions = registry.online[id]?.sessions?.toList().orEmpty()
     if (sessions.isEmpty()) return
     val message = com.teera.core.ServerMessage.Progress(book.view(id, e), note)
-    val money = if (wallet) records.wallet(id)?.let { com.teera.core.ServerMessage.Wallet(it.first, it.second) } else null
+    val money = if (wallet) records.wallet(id)?.let { registry.opened[id] = it.second.toSet(); com.teera.core.ServerMessage.Wallet(it.first, it.second) } else null
     for (s in sessions) {
         s.trySend(message)
         money?.let { s.trySend(it) }

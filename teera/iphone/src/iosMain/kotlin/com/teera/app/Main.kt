@@ -260,6 +260,9 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
             }
             viewModel.linkFor("")?.substringBefore("/j/")?.let { com.teera.app.ui.ProfileNow.link = "$it/download" }
             com.teera.app.ui.ProfileLayer(Modifier.zIndex(5f))
+            // The store's buy card, over everything, from wherever a locked thing was tapped.
+            Box(Modifier.zIndex(6f)) { com.teera.app.ui.StoreOffer() }
+            androidx.compose.runtime.SideEffect { com.teera.app.ui.Shelf.myAvatar = state.avatar; com.teera.app.ui.Shelf.myName = state.playerName }
             when (state.screen) {
                 Screen.Menu -> MenuScreen(
                     playerName = state.playerName,

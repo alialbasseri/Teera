@@ -508,6 +508,10 @@ sealed interface ClientMessage {
     @Serializable @SerialName("matchAfterAd")
     data object MatchAfterAd : ClientMessage
 
+    /** «العب ويا ناس» once the day's free games are used: this one paid with dinars, as the player chose. */
+    @Serializable @SerialName("payMatch")
+    data object PayMatch : ClientMessage
+
     /**
      * Something the developer's page counts that only the app sees: a notification opened
      * (push_opened:KIND), the rating window asked for (review_asked), the invite card in
@@ -835,7 +839,7 @@ sealed interface ServerMessage {
      * ([ClientMessage.MatchAfterAd]) while [adsLeft] lasts, or a way to earn dinars.
      */
     @Serializable @SerialName("matchPrice")
-    data class MatchPrice(val price: Int, val dinars: Int, val adsLeft: Int) : ServerMessage
+    data class MatchPrice(val price: Int, val dinars: Int, val adsLeft: Int, val freePerDay: Int = 1) : ServerMessage
 
     @Serializable @SerialName("profile")
     data class Profile(val profile: PublicProfile?) : ServerMessage
@@ -1133,6 +1137,8 @@ data class AppConfig(
     val tableView: String = TableViews.ROW,
     /** The words of the notifications and calls, by key (Words.kt); missing keys keep the game's own. */
     val words: Map<String, String> = emptyMap(),
+    /** The store: prices, what a newcomer starts with, the locks (Store.kt). */
+    val store: StoreRules = StoreRules(),
 ) {
     // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
     // set to open with a single ad from the admin page instead.
