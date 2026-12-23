@@ -4,7 +4,7 @@ $root = "D:\Teera\i3"
 $repo = "D:\Teera\repo"
 New-Item -ItemType Directory -Force -Path $root | Out-Null
 git -C $repo fetch -q origin item3-pics:refs/remotes/origin/item3-pics
-git -C $repo show origin/item3-pics:admin.html | Out-File -Encoding utf8NoBOM "$root\admin.html"
+cmd /c "git -C $repo show origin/item3-pics:admin.html > $root\admin.html"
 $chrome = @("C:\Program Files\Google\Chrome\Application\chrome.exe","C:\Program Files (x86)\Google\Chrome\Application\chrome.exe","$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $chrome) { $chrome = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }
 $out = "$root\shots-$tag"; New-Item -ItemType Directory -Force -Path $out | Out-Null
@@ -17,7 +17,7 @@ $list = @(
  @("05-tablet-settings-guide-admob", 820, 1180, 2, "?page=settings#guide=settings/3"),
  @("06-phone-stores", 390, 844, 3, "?page=stores"),
  @("07-phone-guide-storemove", 390, 844, 3, "?page=stores#guide=stores/5"),
- @("08-phone-search-ban", 390, 844, 3, "?page=players&q=حظر"),
+ @("08-phone-search-ban", 390, 844, 3, "?page=players&q=%D8%AD%D8%B8%D8%B1"),
  @("09-desktop-light-players-names", 1440, 900, 1, "?page=players&theme=light#guide=players/2"),
  @("10-desktop-shop-guide-lock", 1440, 900, 1, "?page=shop#guide=shop/0"),
  @("11-laptop-features-guide-cup", 1280, 720, 1, "?page=features#guide=features/3"),
