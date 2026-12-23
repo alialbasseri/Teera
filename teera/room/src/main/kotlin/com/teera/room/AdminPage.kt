@@ -7,7 +7,12 @@ data class LiveNow(val online: Int, val rooms: Int, val playing: Int, val watche
 private fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
 private val adminTemplate: String by lazy {
-    LiveNow::class.java.getResourceAsStream("/admin/index.html")!!.use { it.readBytes().decodeToString() }
+    val page = LiveNow::class.java.getResourceAsStream("/admin/index.html")!!.use { it.readBytes().decodeToString() }
+    // The on-demand guide (review item 3) is its own file, put in before the page's last </body>,
+    // so index.html, which many changes touch, is left as it is.
+    val guide = LiveNow::class.java.getResourceAsStream("/admin/guide.html")?.use { it.readBytes().decodeToString() }.orEmpty()
+    val end = page.lastIndexOf("</body>")
+    if (guide.isEmpty() || end < 0) page else page.substring(0, end) + guide + "\n" + page.substring(end)
 }
 
 /**

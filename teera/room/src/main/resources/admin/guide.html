@@ -1,0 +1,404 @@
+<!-- ================= the guide (review item 3) =================
+  Optional help for the admin page, opened only on demand: the «؟ الدليل» button on each page,
+  the small ؟ beside a card's title, the ? key, or the address #guide. Nothing opens by itself,
+  nothing stays on screen, and nothing is sent anywhere. AdminPage.kt adds this file before
+  the page's end, so index.html (and every branch that edits it) stays as it is. -->
+<style>
+.g-open{display:inline-flex;align-items:center;gap:6px;border-color:rgba(217,177,102,.45);color:var(--gold-hi)}
+.g-open b{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font-size:11.5px;line-height:1}
+.g-dot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:18px;height:18px;padding:0;margin-inline-start:2px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--dim);font-size:11px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle}
+.g-dot:hover,.g-dot:focus-visible{color:var(--gold-hi);border-color:var(--gold);outline:none}
+html.g-nodots .g-dot{display:none}
+.setting .t .g-dot{margin-inline-start:6px;position:relative;top:-1px}
+.g-veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35;opacity:0;pointer-events:none;transition:opacity .2s}
+.g-veil.on{opacity:1;pointer-events:auto}
+.g-panel{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(460px,100vw);background:var(--side);border-inline-start:1px solid var(--line);z-index:36;display:flex;flex-direction:column;transform:translateX(-104%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.35)}
+.g-panel.on{transform:none}
+.g-top{padding:14px 16px 10px;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:10px}
+.g-row{display:flex;align-items:center;gap:8px;min-width:0}
+.g-row h2{margin:0;flex:1;min-width:0;font-size:17px;color:var(--gold-hi)}
+.g-x{width:34px;height:34px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:18px;line-height:1;cursor:pointer}
+.g-x:hover{border-color:var(--gold)}
+.g-top select,.g-top input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.g-body{flex:1;overflow-y:auto;padding:12px 16px 18px;overscroll-behavior:contain}
+.g-intro{color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.75}
+.g-t{border:1px solid var(--line2);border-radius:14px;background:var(--panel);margin-bottom:8px;overflow:hidden}
+.g-t>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text);line-height:1.5}
+.g-t>summary::-webkit-details-marker{display:none}
+.g-t>summary:after{content:"";margin-inline-start:auto;flex:0 0 auto;width:8px;height:8px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;position:relative;top:-2px}
+.g-t[open]>summary:after{transform:rotate(-135deg);top:2px}
+.g-t[open]>summary{color:var(--gold-hi);border-bottom:1px solid var(--line2)}
+.g-t .star{color:var(--amber);font-size:12px;font-weight:400}
+.g-in{padding:10px 14px 12px;font-size:13.8px;line-height:1.8}
+.g-in p{margin:0 0 8px}
+.g-in ol,.g-in ul{margin:0 0 8px;padding-inline-start:20px}
+.g-in li{margin:2px 0}
+.g-lab{display:block;font-size:12px;font-weight:700;color:var(--gold);margin:8px 0 2px}
+.g-why{background:rgba(217,177,102,.08);border-radius:10px;padding:7px 10px;margin:8px 0}
+.g-warn{background:rgba(255,138,117,.1);border:1px solid rgba(255,138,117,.3);border-radius:10px;padding:7px 10px;margin:8px 0}
+.g-tip{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:8px 0}
+.g-in table{margin:4px 0 8px;font-size:12.5px}
+.g-in td{padding:5px 6px;border-bottom:1px solid var(--line2)}
+.g-in td:first-child{white-space:nowrap;direction:ltr;text-align:end;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.g-in code{direction:ltr;unicode-bidi:isolate;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:0 5px;font-size:12px}
+.g-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g-soon{display:inline-block;font-size:11px;font-weight:400;color:var(--blue);border:1px solid rgba(140,196,255,.4);border-radius:999px;padding:0 7px}
+.g-hit{color:var(--muted);font-size:12px;font-weight:400}
+.g-keys{color:var(--dim);font-size:12px;padding:10px 16px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.g-keys label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.g-flash{outline:2px solid var(--gold);outline-offset:4px;border-radius:var(--r);animation:gflash 2.4s ease forwards}
+@keyframes gflash{0%,60%{outline-color:var(--gold)}100%{outline-color:transparent}}
+@media (max-width:760px){
+  .g-panel{top:auto;height:88vh;width:100%;inset-inline:0;border-inline-start:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(104%)}
+  .g-panel.on{transform:none}
+  .g-open span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.g-panel,.g-veil{transition:none}.g-flash{animation:none}}
+</style>
+<div class="g-veil" id="gVeil"></div>
+<aside class="g-panel" id="gPanel" role="dialog" aria-modal="true" aria-labelledby="gTitle" aria-hidden="true">
+  <div class="g-top">
+    <div class="g-row"><h2 id="gTitle">الدليل</h2><button class="g-x" id="gClose" aria-label="سكّر الدليل">×</button></div>
+    <div class="g-row"><select id="gPage" aria-label="الصفحة"></select></div>
+    <div class="g-row"><input type="search" id="gSearch" placeholder="دوّر بكل الدليل… مثلاً: مختبرين، حظر، سجل" aria-label="دوّر بالدليل"></div>
+  </div>
+  <div class="g-body" id="gBody"></div>
+  <div class="g-keys"><span>Esc يسكّره · ? يفتحه</span><span class="spacer"></span><label><input type="checkbox" id="gDots"> علامات ؟ جنب العناوين</label></div>
+</aside>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  /*
+   * The guide's words. Each page: its title, a line on what it is for, and its topics.
+   * A topic: t title, at the element it explains (its card gets the ؟, and «وريني وين» goes to it),
+   * row true when the ؟ goes on a settings row and not the card's title, star for the hard ones,
+   * what / how (steps) / why / warn / tip. A topic whose element is not on this server's page yet
+   * (a section of an update not out) shows «يجي ويا التحديث الجاي».
+   */
+  var P = [];
+  function page(id, title, intro, topics) { P.push({ id: id, title: title, intro: intro, topics: topics }); }
+
+  page("start", "ابدي من هنا", "شلون تشتغل اللوحة كلها، بدقيقة.", [
+    { t: "شلون يوصل التغيير للاعبين", what: "كل كارت إله زر «احفظ» خاص بيه. من تحفظ، التغيير يوصل للعبة عند كل اللي فاتحيها خلال ثواني، بدون تحديث من المتجر.",
+      how: ["غيّر الخانات اللي تريدها بالكارت.", "اضغط «احفظ» بنفس الكارت. تطلع «انحفظ» تحت.", "إذا طلعت «ما انحفظ»، التغيير ما وصل لأي لاعب. جرب مرة ثانية."],
+      warn: "إذا سويت تحديث للصفحة أو سديتها قبل «احفظ»، التغيير يروح. الكارت اللي ما حفظته ما يتبدل بالأرقام الجديدة اللي تجي كل 10 ثواني، حتى ما يضيع شغلك.",
+      tip: "كل حفظ ينكتب بصفحة «السجل»، فتكدر تشوف شنو تغيّر ومتى." },
+    { t: "الخانة الفارغة والصفر", what: "أغلب الخانات إلها قيمة أصلية من اللعبة. الفارغ يعني «خليها مثل ما اللعبة تريد»، والصفر بأغلب الأماكن يعني «طافي» أو «بلا حد». مكتوب جنب كل خانة شنو يعني الصفر بيها.",
+      why: "حتى ما تحتاج تحفظ رقم بكل مكان. اللعبة القديمة اللي ما تفهم الإعداد الجديد تبقى تشتغل عادي." },
+    { t: "الأشياء اللي تطلب تأكيد", what: "اللوحة تسألك «متأكد؟» قبل الأشياء الكبيرة: إعلانات جوجل، الانتقال الإجباري للمتجر، قفل المتجر، ترتيب الأسماء، حذف إعلان أو بلاغ، وسد غرفة.",
+      warn: "ماكو زر «تراجع». إذا غلطت، ارجع للسجل، شوف شنو تغيّر، ورجّعه بيدك." },
+    { t: "علامة ؟ والاختصارات", what: "«؟ الدليل» فوق كل صفحة يفتح شرحها. علامة ؟ الصغيرة جنب عنوان أي كارت تفتح شرح هذا الكارت بالضبط. زر ? بالكيبورد يفتح الدليل، وEsc يسكّره.",
+      tip: "إذا العلامات الصغيرة تزحمك، طفّيها من تحت الدليل. الاختيار ينحفظ بهالمتصفح بس." },
+    { t: "الوضع الفاتح والغامق", at: "#themeBtn", what: "الزر اللي تحت القائمة يبدّل لون اللوحة. ينحفظ بهالمتصفح بس، وما يأثر على اللعبة." }
+  ]);
+
+  page("stores", "المتاجر والمختبرين", "ثلاث أدوات للنزول للمتاجر: دعوة المختبرين قبل النزول، الانتقال لنسخة المتجر بعد النزول، وأقل نسخة تلعب. كلها توصل بدون تحديث، وزر «احفظ» تحت الصفحة يحفظها سوة.", [
+    { t: "الفكرة كلها بالترتيب", star: true, what: "هسه اللاعبين عندهم نسخة صفحة التنزيل. المتجر يريد مختبرين أول، وبعدين اللعبة تنزل، وبعدين تنقل اللاعبين لنسخة المتجر.",
+      how: ["قبل النزول: شغّل «دعوة المختبرين» لحد ما يصير عندك 12 مختبر بـ Google Play يبقون 14 يوم.", "بعد ما ينزل Play أو App Store: طفّي الدعوة، وشغّل «الانتقال لنسخة المتجر» كارت يتسكر.", "بعد أسابيع، لما أغلب اللاعبين صاروا بنسخة المتجر: تكدر تخلي الانتقال إجباري للنسخ القديمة، أو ترفع «أقل نسخة تلعب»."],
+      why: "نسخة المتجر تحدّث نفسها، وتطلع بالبحث، وتنفع الإعلانات. نسخة صفحة التنزيل لازم اللاعب يحدّثها بيده." },
+    { t: "دعوة المختبرين: شلون تطلع", star: true, at: "#tMode",
+      what: "كارت أو نافذة بالرئيسية تطلب من اللاعب يصير مختبر لنسخة المتجر. تطلع بس بأندرويد وآيفون، وبس إذا حاطط رابط هالجهاز.",
+      how: ["«طافية»: ما تطلع لأحد.", "«كارت يتسكر»: اللاعب يكدر يسكّره، ويرجعله بعد الساعات اللي بـ «ترجع بعد». أحسن اختيار بالبداية.", "«تبقى لحد ما يضغط انضم»: تغطي اللعبة لحد ما يضغط الزر. من يضغط مرة، ما ترجعله أبد بهالجهاز."],
+      warn: "«تبقى لحد ما يضغط» توقف اللعب على كل أندرويد وآيفون لحد ما يضغطون. استعملها بس لأيام قليلة إذا ناقصك مختبرين." },
+    { t: "رابط اختبار Google Play والـ 12 مختبر", star: true, at: "#tAndroid",
+      what: "Google يطلب من حسابات المطورين الشخصية الجديدة اختبار مغلق بيه 12 مختبر على الأقل، يبقون منضمين 14 يوم ورا بعض، قبل ما يسمح بالنشر للكل. بعدها تقدم من «Apply for production» وتجاوب على أسئلة الاختبار.",
+      how: ["بـ Play Console: Testing ← Closed testing، سوي مسار اختبار وارفع نسخة المتجر عليه.", "بـ Testers اختار Google Group (مو قائمة إيميلات)، وخلي المجموعة مفتوحة لأي أحد ينضم.", "انسخ «Join on the web» (رابط الانضمام اللي يبدي بـ https://play.google.com/apps/testing/) وحطه هنا.", "اكتب بكلام الدعوة إن اللاعب ينضم للمجموعة أول، وبعدين يضغط «Become a tester» وينصّب من المتجر."],
+      why: "بس أعضاء المجموعة أو القائمة يكدرون يصيرون مختبرين. اللاعب اللي مو بالمجموعة يفتح الرابط ويطلعله إنه ما يكدر ينضم.",
+      warn: "اللي يطلع منهم قبل 14 يوم ما ينحسب، وإذا طلع ورجع العدّ يبدي من جديد. «ضغطوا انضم» فوق هو اللي ضغط بس، مو اللي انضم فعلاً: العدد الحقيقي بـ Play Console ← Closed testing ← Testers.",
+      tip: "اللعبة ما تكدر تنصّب نسخة المتجر بنفسها. هي تفتح الرابط وتحسب الضغطة، والباقي على اللاعب." },
+    { t: "رابط TestFlight", at: "#tIos", what: "رابط TestFlight العام (يبدي بـ https://testflight.apple.com/join/). Apple ما تطلب عدد مختبرين.",
+      how: ["بـ App Store Connect: TestFlight ← External Testing، سوي مجموعة وشغّل Public Link.", "أول نسخة للمختبرين من برّا تحتاج مراجعة Apple قبل ما يشتغل الرابط.", "انسخ الرابط وحطه هنا."],
+      warn: "هذا ينتظر حساب Apple ونسخة آيفون من المتجر." },
+    { t: "العنوان والكلام والزر والساعات", at: "#tTitle", what: "الكلام اللي يشوفه اللاعب بالدعوة. العنوان لحد 60 حرف، الكلام لحد 300، الزر لحد 24. «ترجع بعد (ساعات)» للكارت اللي يتسكر بس.",
+      warn: "لا تخلي العنوان والكلام فارغين: يطلع الكارت فارغ. الزر الفارغ يرجع «انضم للاختبار»." },
+    { t: "الانتقال لنسخة المتجر", star: true, at: "#mMode",
+      what: "من تنزل اللعبة بالمتاجر، هالكارت يطلب من لاعبين نسخة صفحة التنزيل ينزّلون نسخة المتجر.",
+      how: ["«كارت يتسكر (اختياري)»: يتسكر ويرجع بعد يوم.", "«إجباري: ما يكمل بدون»: يغطي اللعبة لحد ما ينزّل. اللوحة تسألك قبل الحفظ.", "اكتب برابط Google Play ورابط App Store.", "بـ «بس للنسخ الأقدم من» اكتب رقم نسخة المتجر."],
+      warn: "مهم جداً: إذا «بس للنسخ الأقدم من» صفر، الكارت يطلع حتى للي عندهم نسخة المتجر، والإجباري يوقف لعبهم. دايماً اكتب رقم نسخة المتجر الأولى (مثلاً 36) حتى يطلع بس للنسخ اللي قبلها.",
+      tip: "نسخة المتجر تطبيق ثاني بالجهاز (com.teera.app). اللاعب لازم يسجل دخول بنفس حسابه حتى ترجعله دنانيره وتقدمه. اكتب هذا بكلام الكارت." },
+    { t: "أقل نسخة تلعب", at: "#minA", what: "أي نسخة أقدم من الرقم تطلعلها نافذة التحديث الإجبارية وما تلعب. لكل منصة رقمها: أندرويد، آيفون، ويندوز. 0 = حسب اللعبة نفسها.",
+      how: ["قبل ما ترفعه، روح لـ «نظرة عامة» ← كارت «النسخ» وشوف كم واحد بعده على النسخة القديمة.", "اكتب رقم النسخة (مو اسمها). مثلاً أندرويد 35.", "اضغط «احفظ» تحت الصفحة."],
+      why: "تستعمله لما نسخة قديمة بيها مشكلة تخرب اللعب ويا الكل، أو السيرفر الجديد ما يفهمها.",
+      warn: "رقم أندرويد هنا ورقم «أقل نسخة أندرويد مسموحة» بالإعدادات يشتغلون سوة: الأعلى منهم هو اللي يمشي." },
+    { t: "الأرقام فوق الصفحة", at: "#storeCards", what: "كم واحد شاف الدعوة، ضغط انضم (من 12)، سكّرها، شاف الانتقال للمتجر، وراح للمتجر. تنحسب من آخر 30 يوم برقم اللاعب.",
+      why: "إذا هواية يسكّرون وقليل يضغطون، غيّر الكلام أو الزر، أو زيد الساعات قبل ما ترجع." }
+  ]);
+
+  page("audit", "السجل", "كل تغيير انسوى من اللوحة، الأحدث فوق.", [
+    { t: "شنو ينكتب بالسجل", star: true, at: "#auditTable",
+      what: "السيرفر يكتب سطر لكل شغلة من هذني: حفظ أي إعدادات، إشعار للكل، حظر وفك حظر، شيل صورة لاعب، سد غرفة، صورة إعلان، قفل المتجر، وترتيب الأسماء. يبقى آخر 300 سطر، محفوظة بالداتابيس، ما تروح إذا السيرفر انطفى.",
+      how: ["اضغط «السجل» بالقائمة. يتحدث وحده من تفتحه، و«حدّث» يجيب الجديد.", "الوقت بتوقيت جهازك."],
+      why: "تعرف شنو تغيّر ومتى، خصوصاً إذا شي تغيّر باللعبة ومتذكر ليش. وإذا غلطت، تعرف شنو ترجّع." },
+    { t: "شلون تقرا سطر «الإعدادات»", star: true, at: "#auditTable",
+      what: "سطر الحفظ يكتب أسماء الأجزاء اللي تغيّرت بالإنكليزي، مثلاً «الإعدادات: economy، testers». هذا معناها:",
+      table: [["minAppVersion", "أقل نسخة أندرويد (الإعدادات)"], ["remindersOn", "مفتاح التذكيرات"], ["adsOn", "إعلانات جوجل AdMob"], ["houseAdsOn", "إعلاناتنا بين الگيمات"],
+        ["androidRewarded …", "أرقام وحدات AdMob"], ["unlock · price", "سعر ثيم الشتاء وطريقة فتحه"], ["reviewEvery", "طلب التقييم"], ["purchasesOn", "الشراء بالفلوس"],
+        ["forcePlay", "التحديث من Google Play"], ["inviteReward", "هدية الدعوة"], ["matchWaitSeconds", "انتظار «العب ويا ناس»"], ["matchByLevel", "التوزيع حسب المستوى"],
+        ["economy", "الدنانير والمهام والدوري والطريق والباس"], ["testers", "دعوة المختبرين"], ["storeMove", "الانتقال لنسخة المتجر"], ["minBuilds", "أقل نسخة تلعب"],
+        ["houseAds", "إعلانات اللعبة نفسها"], ["adRules", "متى يطلع الإعلان"], ["features", "مفاتيح المزايا"], ["gifts", "الهدايا بين اللاعبين"],
+        ["weeklyCup", "بطولة الأسبوع"], ["tableView", "عرض الطاولة الافتراضي"], ["words", "كلام الإشعارات"], ["store", "المتجر (الأسعار والأقسام والمجموعات)"],
+        ["names", "الأسماء"], ["notifyDefault", "أوقات الإشعارات الافتراضية"]],
+      tip: "«بدون تغيير» يعني ضغطت احفظ وما غيّرت شي. السطر يقول شنو تغيّر، مو القيمة القديمة: القيمة الحالية تشوفها بالصفحة نفسها." },
+    { t: "شنو ما ينكتب", at: "#auditTable",
+      what: "هذني ما ينكتبن بالسجل هسه: الرسالة داخل اللعبة، «اكتبلهم» لغرفة، إشعار لاعب واحد (🔔 ذكّره)، إعلانات روابط التتبع، علامة «تيست»، والبلاغات (خلصت أو حذف).",
+      tip: "السجل ما يكتب منو سوى التغيير. منو دخل اللوحة ومتى تشوفه بصفحة «الدخول» ← «دخول لوحة التحكم»." }
+  ]);
+
+  page("dash", "نظرة عامة", "صحة اللعبة: منو يلعب، يرجعون لو لا، وإيمتى.", [
+    { t: "الفترة والمقارنة", at: "#range", what: "اختار الفترة من الأزرار، أو تاريخين بنفسك. كل رقم بالكروت ينقارن بالفترة اللي قبلها بنفس الطول: الأخضر زاد، الأحمر نقص.",
+      tip: "السطر تحت الأزرار يقول كم يوم محفوظة أرقامه." },
+    { t: "ملخص اليوم", at: "#summaryCard", what: "سطرين عن اليوم ونصايح 💡، يحسبها السيرفر بنفسه من الأرقام. ما يطلع أي شي من بيانات اللاعبين برّا حتى ينكتب.",
+      why: "أسرع طريقة تعرف إذا اليوم عادي لو بيه شي غريب." },
+    { t: "هسه", at: "#nowCards", what: "اللي فاتحين اللعبة هسه، اللي يلعبون ويا البوتات، اللعبات الماشية، الغرف، اللي يتفرجون، وأعلى عدد اليوم. تتحدث كل 10 ثواني." },
+    { t: "الفترة اللي اخترتها", at: "#periodCards", what: "معدل اللي يفتحون ويلعبون باليوم، الجدد، المباريات والگيمات، وقت اللعب، وأرقام البوتات.",
+      tip: "المباراة = لحد ما فريق يوصل للنتيجة. الگيم = جولة وحدة بيها. «مباريات بالسيرفر بيها بوت» = البوت كمّل مكان لاعب أو ما لگينا ناس." },
+    { t: "يرجعون؟ والتعلّق", star: true, at: "#ringD1", what: "من الجدد بآخر 30 يوم: كم واحد رجع ثاني يوم، خلال أسبوع، وبعد شهر. «التعلّق» = اللي لعبوا اليوم من اللي لعبوا بالشهر. تحتها: كم جديد فتح ← لعب ← لعب ويا ناس.",
+      why: "هذا أهم رقم للعبة. إذا نزل «رجعوا ثاني يوم» بعد تحديث، معناها شي بأول قعدة يزعج الجدد. إذا كثير يلعبون بس قليل يلعبون ويا ناس، «العب ويا ناس» يحتاج شغل." },
+    { t: "إيمتى يلعبون", at: "#heat", what: "كل مربع = يوم وساعة بتوقيت بغداد. كل ما كان أغمق، مباريات أكثر بدت بيه.",
+      why: "منه تختار وكت بطولة الأسبوع، والإشعار للكل، والإعلانات المدفوعة." },
+    { t: "شلون تخلص، النسخ، الأجهزة", at: "#versions", what: "«شلون تخلص الگيمات»: اكس، طيرة، لو قفلت. «النسخ»: كم واحد على كل نسخة. «الأجهزة»: أكثر الأجهزة.",
+      tip: "شوف «النسخ» قبل ما ترفع «أقل نسخة تلعب»، حتى تعرف كم واحد راح ينجبر يحدّث." },
+    { t: "أكثر اللي لعبوا والسلاسل", at: "#topPlayers", what: "أكثر اللاعبين مباريات بآخر 30 يوم، أطول سلاسل الأيام 🔥، والمباريات ساعة بساعة اليوم." },
+    { t: "عدادات اللعبة", at: "#tallyCards", what: "اللعبة تحسب بنفسها: الفتحات وطول القعدة، إعلانات اللعبة شكد انشافت وانضغطت، ضغطات المختبرين والمتجر، البلدان (من إعداد الجهاز)، النسخ اللي انفتحت، والضغطات داخل اللعبة.",
+      why: "تنحسب برقم اللاعب بس، بدون معرّف إعلانات أو بصمة جهاز، فما تحتاج موافقة تتبّع." }
+  ]);
+
+  page("live", "مباشر", "الغرف المفتوحة هسه.", [
+    { t: "كارت الغرفة", at: "#roomList", what: "رمز الغرفة، تبين للكل لو مخفية، مقفولة لو لا، منو بيها والبوتات واللي يتفرجون، النتيجة ووين وصلوا، وشكد صارلها هادئة.",
+      how: ["«اكتبلهم»: تطلع رسالتك داخل هالغرفة بس.", "«سدّها»: تنسد الغرفة واللي بيها يطلعون. تسأل قبل."],
+      why: "تسد غرفة علكانة أو بيها مشكلة، أو تكتب لناس يلعبون.", warn: "«سدّها» تنكتب بالسجل، «اكتبلهم» لا." }
+  ]);
+
+  page("bots", "ويا البوتات", "منو يلعب ويا البوتات على جهازه.", [
+    { t: "القعدات ويا البوتات", at: "#botsTable", what: "كل سطر = لاعب گعد يلعب ويا البوتات لحد ما طلع: إيمتى بدا، المدة، النتيجة، الگيمات، الصعوبة، النسخة والجهاز.",
+      tip: "النسخ الجديدة تحفظ القعدة حتى بدون إنترنت وتدزها من يتصل. الأقصر من 20 ثانية ما تنحسب.",
+      why: "يبين اللي يتدرب ويا البوتات ولا يلعب ويا ناس: هذولة ناس تكدر تدعوهم لـ «العب ويا ناس»." }
+  ]);
+
+  page("players", "اللاعبين", "كل لاعب، وأوامر الحظر والصورة والأسماء.", [
+    { t: "الجدول والبحث", at: "#playersTable", what: "ابحث بالاسم أو الرمز، وصفّي بالمحظورين، اللي عندهم حساب، اللي توصلهم الإشعارات، أو المنصة. اضغط على عنوان أي عمود حتى ترتب بيه.",
+      tip: "«نزّل CSV» ينزّل اللي ظاهرين بالجدول بس، تفتحه بـ Excel." },
+    { t: "احظر، شيل الحظر، شيل الصورة", star: true, at: "#playersTable", what: "«احظر» يسألك ليش (يبين هنا بس). المحظور ما يكدر يتصل بالسيرفر أبد: ما يلعب ويا ناس ولا يدخل غرف، بس يكدر يلعب ويا البوتات. «شيل الحظر» يرجّعه. «شيل الصورة» لصورة مسيئة: ترجع صورة مرسومة.",
+      warn: "كل وحدة منهن تنكتب بالسجل." },
+    { t: "الأسماء: كل اسم للاعب واحد", star: true, at: "#namesCard", what: "من تشغّلها، ما يكدر اثنين ياخذون نفس الاسم بكل المنصات. «علي» و«عَلي» و«علی» يحسبون نفس الاسم. اللاعب يشوف إذا الاسم متوفر، وإذا مأخوذ تطلعله 3 أسماء قريبة.",
+      how: ["اضغط «شوف الخطة»: جدول بكل اسم مكرر، شنو يصير، والاسم يبقى عند منو (الأقدم).", "إذا الجدول زين، «رتّب الأسماء وشغّلها». تسأل قبل.", "«تغيير الاسم»: كل كم يوم يكدر اللاعب يغيّر اسمه (0 = وقت ما يريد). الأصل 14 يوم."],
+      warn: "الترتيب يغيّر أسماء ناس. «رجّع التكرار مسموح» يسمح بالتكرار للجدد بس، والأسماء اللي تغيّرت ما ترجع." }
+  ]);
+
+  page("real", "الفعليين", "الناس الحقيقيين، مو الأجهزة.", [
+    { t: "لاعب واحد بكل أجهزته", at: "#realTable", what: "كل الأجهزة اللي دخلت بنفس الحساب (Google أو Facebook أو إيميل) تنحسب لاعب واحد، ويا أجهزته وآخر مرة.",
+      why: "اللاعبين بصفحة «اللاعبين» هم الأجهزة. هنا تعرف كم إنسان فعلاً يلعب." },
+    { t: "علامة «تيست»", at: "#realTable", what: "«تيست» تشيل اللاعب من أرقام الفعليين: أجهزتك، أجهزة التجربة، والمختبرين. «مو تيست» يرجّعه.",
+      tip: "علّم أجهزتك تيست حتى ما تكبّر الأرقام." },
+    { t: "🔔 ذكّره", at: "#realTable", what: "إشعار لهاللاعب بس. فيه كلام جاهز، أو اكتب بنفسك.",
+      warn: "يوصل بس للأجهزة اللي اللاعب سامح بيها بالإشعارات. ما ينكتب بالسجل." }
+  ]);
+
+  page("signins", "الدخول", "تسجيل دخول اللاعبين، ودخول اللوحة نفسها.", [
+    { t: "دخول اللاعبين", at: "#signinsTable", what: "كل محاولة دخول بـ Google أو Facebook أو إيميل ورمز: إيمتى، منو، الحساب، زبطت لو لا، ومن وين.",
+      why: "إذا «ما زبطت» كثرت لطريقة وحدة (مثلاً Google بويندوز)، معناها مشكلة بالإعداد مو باللاعب." },
+    { t: "دخول لوحة التحكم", star: true, at: "#adminLoginsTable", what: "كل مرة أحد دخل هاللوحة أو حاول: الوقت، الطريقة، منو، النتيجة، والعنوان (IP).",
+      warn: "إذا شفت محاولات غلط مو منك، غيّر الباسورد بـ Render ← Environment، وسوي Save and deploy." }
+  ]);
+
+  page("ads", "الإعلانات", "إعلانات اللعبة نفسها، متى تطلع، وروابط تتبع إعلاناتك برّا.", [
+    { t: "إعلانات اللعبة نفسها", star: true, at: "#hadList", what: "إعلاناتك إنت (مو جوجل): صورة ترفعها، وين يودي الزر، ووين يطلع.",
+      how: ["«+ إعلان» يضيف واحد. اضغط مربع الصورة حتى ترفع صورة.", "الرابط لازم يبدي بـ https://. الزر = الكلام اللي عليه.", "«الوزن»: شكد يطلع مقارنة بالباقين (2 = ضعف اللي 1).", "«باليوم للاعب»: أكثر مرات يشوفه نفس اللاعب باليوم (0 = بلا حد).", "اختار وين: بين الگيمات، كارت بالرئيسية، تحت نتيجة المباراة. والمنصات (ولا وحدة = كلهن). والتواريخ إذا إعلان لفترة.", "«احفظ الإعلانات» يحفظهن كلهن سوة."],
+      tip: "الرقم جنب التواريخ = شافوه وضغطوا عليه." },
+    { t: "متى يطلع الإعلان", at: "#rEvery", what: "القواعد لكل الإعلانات. أبد ما يطلع بنص الگيم.",
+      how: ["كل كم گيم، وأقل فرق بالدقايق، وأكثر عدد باليوم.", "أول گيمات للجديد بلا إعلان، وأول گيمات كل قعدة بلا إعلان.", "«الترتيب الذكي»: اللي يسكّر الإعلان فوراً يشوف أقل، ونهاية المباراة أحسن من نصها.", "كارت الرئيسية وكارت تحت النتيجة: مفتاح لكل واحد."],
+      why: "إعلانات كثيرة تطفّر الجدد. شوف «يرجعون؟» بعد أي تغيير هنا." },
+    { t: "روابط التتبع لإعلاناتك برّا", star: true, at: "#adsTable", what: "لكل إعلان تدفع عليه (فيسبوك، تيك توك…) سوي هنا إعلان، ياخذ رابط خاص. حط هالرابط بالإعلان.",
+      how: ["«+ إعلان جديد»: اسمه والمنصة.", "انسخ الرابط من الجدول وحطه بزر الإعلان.", "«شافوه» و«شافوه كامل» تنسخهن من لوحة المنصة بيدك بـ «عدّل»، ويا الكلفة.", "«ضغطوا» و«نزّلوا» و«نصّبوا» و«لعبوا» يحسبهن السيرفر بنفسه."],
+      why: "تعرف أي إعلان يجيب لاعبين يلعبون فعلاً، وشكد كلفك كل لاعب.",
+      warn: "«نصّبوا» رقم تقريبي: يحسب اللي فتح أول مرة خلال 24 ساعة من نفس الإنترنت ونفس نوع الجهاز." },
+    { t: "إعلانات جوجل (AdMob)", what: "مفتاح AdMob وأرقام الوحدات بصفحة «الإعدادات» ← «الإعلانات والمتجر والدعوات». شوف شرحهن هناك." }
+  ]);
+
+  page("reports", "الإبلاغات", "اللي يدزه اللاعبين من داخل اللعبة.", [
+    { t: "المشاكل والاقتراحات والإبلاغات", at: "#feedList", what: "ثلاث أنواع: مشكلة (أحمر)، اقتراح (أزرق)، وإبلاغ عن لاعب 🚩. وياها الصورة إذا دز وحدة، النسخة، الجهاز والغرفة.",
+      how: ["«خلصت ✓» تنقلها للخلصانة، و«رجّعها» ترجّعها.", "بإبلاغ عن لاعب: «احظر اللاعب» مباشرة.", "«احذف» تمسحها للأبد."],
+      tip: "العدد الأحمر جنب «الإبلاغات» بالقائمة = المفتوحة. الإبلاغ عن لاعب خليه أول شي." }
+  ]);
+
+  page("features", "المزايا", "مفاتيح كل ميزة، وعرض الطاولة، والهدايا، وبطولة الأسبوع.", [
+    { t: "مفاتيح المزايا", at: "#featureList", what: "كل ميزة إلها مفتاح. من تطفيها تختفي من اللعبة عند الكل خلال ثواني، وبيانات اللاعبين بيها تبقى. من تشغّلها ترجع مثل ما كانت.",
+      why: "إذا ميزة خربت بعد تحديث، تطفيها لحد ما تتصلح، بدون ما تنتظر المتجر.", tip: "اضغط «احفظ» تحت الصفحة. يحفظ المفاتيح والكروت اللي تحتها سوة." },
+    { t: "طريقة عرض الطاولة", at: "#tableView", what: "العرض اللي يبدي بيه كل لاعب: B اللاعبين بصف فوق (الأصل)، A على الحافات، C الكاميرا. اللاعب يغيّره من ⋮ بالطاولة، واختياره يبقاله." },
+    { t: "الهدايا بين اللاعبين", at: "#giftChoices", what: "المبالغ اللي يكدر يختارها اللاعب، مفصولة بفاريزة، وأكثر مبلغ يهديه باليوم.",
+      why: "الحد اليومي يمنع واحد ينقل دنانير هواية لحساب ثاني." },
+    { t: "بطولة الأسبوع", star: true, at: "#cupDay", what: "السيرفر يفتح التسجيل وحده قبل البطولة بالساعات اللي تختارها، يسحب القرعة بالوكت، ويدز الدنانير للفايزين. الوكت بتوقيت بغداد.",
+      how: ["اختار اليوم والساعة (0 لـ 23).", "عدد الفرق: 4 أو 8 أو 16.", "جايزة الفايز والثاني لكل لاعب بالفريق.", "تشغيلها وإطفائها من مفتاح «بطولة الأسبوع» بالقائمة فوق."],
+      tip: "شوف «إيمتى يلعبون» بنظرة عامة حتى تختار أزحم وكت." }
+  ]);
+
+  page("messages", "الرسائل", "رسالة لكل اللي فاتحين، إشعار للكل، وكلام الإشعارات.", [
+    { t: "رسالة داخل اللعبة", at: "#announceText", what: "تطلع لكل اللي فاتحين اللعبة هسه. اللي مو فاتح ما يشوفها، وما تنحفظ.", tip: "تنفع لشي هسه: «البطولة بعد ساعة»." },
+    { t: "إشعار للتليفونات", star: true, at: "#pushTitle", what: "يوصل للكل حتى لو اللعبة مسدودة، للي سامحين بالإشعارات. يقولك كم واحد وصله، وينكتب بالسجل.",
+      warn: "لا تكثر منه: اللي ينزعج يطفي الإشعارات للأبد، وتخسر التذكيرات هم. مرة بالأسبوع بالكثير." },
+    { t: "كلام الإشعارات", at: "#wordsTable", what: "كلام كل إشعار تدزه اللعبة وحدها. اتركه فارغ حتى يبقى كلام اللعبة.",
+      how: ["اكتب العنوان والكلام اللي تريده.", "تكدر تحط: {name} الاسم، {n} الرقم، {tier} المستوى، {rank} المركز، {season} الموسم، {waiting} اللي ينتظرون.", "«احفظ الكلام»."] }
+  ]);
+
+  page("settings", "الإعدادات", "الإعلانات، والدنانير، والمهام، والدوري.", [
+    { t: "التذكيرات", at: "#remindersOn", row: true, what: "مفتاح كل تذكيرات «يلا نلعب» والمهام والسلسلة والدوري. الطافي يوقفهن للكل، بس إشعار الدور والعزايم يبقى." },
+    { t: "أوقات الإشعارات الافتراضية", at: "#ndBlocks", what: "للاعبين اللي ما اختاروا أوقاتهم. الأصل طول اليوم، 3 باليوم. اللاعب يغيّرها من بروفايله واختياره يبقاله." },
+    { t: "أقل نسخة أندرويد مسموحة", at: "#minApp", row: true, what: "مثل «أقل نسخة تلعب» بصفحة المتاجر. الاثنين يشتغلون سوة، والأعلى هو اللي يمشي. 0 = حسب version.json." },
+    { t: "إعلانات جوجل (AdMob)", star: true, at: "#adsOn", row: true, what: "طافي: اللعبة تعرض إعلاناتها هي بس. شغّله بس بعد ما تنزل نسخة المتجر وتحط أرقامك الحقيقية وجوجل توافق. يسأل قبل.",
+      warn: "الأرقام اللي تبدي بـ ca-app-pub-3940256099942544 هي أرقام تجربة جوجل: ما تجيب فلوس. لا تحط أرقامك الحقيقية وإنت تجرب، جوجل يسد الحساب إذا ضغطت على إعلاناتك." },
+    { t: "أرقام وحدات الإعلان", at: "#androidRewarded", row: true, what: "لكل جهاز: إعلان المكافأة (اللاعب يختاره ويحصل دنانير)، وإعلان بين الگيمات. تجيبها من AdMob ← Apps ← Ad units.",
+      tip: "رقم التطبيق نفسه (ca-app-pub-…~…) ينحط بالنسخة، مو هنا." },
+    { t: "إعلاناتنا بين الگيمات", at: "#houseAdsOn", row: true, what: "مفتاح إعلانات اللعبة نفسها كلها (صفحة الإعلانات)." },
+    { t: "سعر ثيم الشتاء", at: "#priceWinter", row: true, what: "بالدينار. نفس الرقم موجود مرتين بهالصفحة: آخر واحد تحفظه هو اللي يمشي. 250 تقريباً 2 لـ 3 إعلانات." },
+    { t: "طلب التقييم، الشراء، Play، الدعوة", at: "#reviewEvery", row: true, what: "«اطلب تقييم بعد كل»: كم مباراة (0 = أبد)، بدون مكافأة لأن جوجل وأبل يمنعونها. «المتجر (دنانير + بلا إعلانات)» طافي، لأن الشراء بالفلوس ما يمشي بحساب عراقي. «تحديثات أندرويد من Google Play»: شغّله بعد النزول حتى زر التحديث يودّي لـ Play. «هدية الدعوة»: للي دعا، من يلعب صديقه أول لعبة." },
+    { t: "الدخول اليومي", at: "#ecoDaily", row: true, what: "دنانير كل يوم بالسلسلة، مفصولة بفاريزة. الأخير يتكرر بعد آخر يوم. مثلاً 20, 25, 30, 35, 40, 50, 100." },
+    { t: "إعلان المكافأة", star: true, at: "#ecoAdDinars", row: true, what: "كم دينار لكل إعلان، وكم إعلان باليوم بهالمكافأة. بعدها (إذا موجود) «مكافأة أقل»: خطوات مثل 50×4، 25×4 يعني 4 إعلانات بـ 50 وبعدها 4 بـ 25. فارغ = ماكو إعلانات بعد الحد.",
+      why: "هذا مصدر الدنانير الأول ومصدر فلوس الإعلانات. إذا عالي هواية، المتجر يصير رخيص." },
+    { t: "التجميد والمهام والفوز", at: "#ecoFreezePrice", row: true, what: "التجميد: سعره وأكثر عدد يشيله اللاعب (يحفظ السلسلة إذا فاته يوم). المهام: كم وحدة باليوم، والصندوق الأسبوعي ينفتح بعد كم مهمة وشكد بيه. الفوز ويا ناس: دينار لكل مباراة." },
+    { t: "الدوري الأسبوعي", at: "#ecoLeagueSize", row: true, what: "حجم المجموعة، كم يصعد، كم ينزل، وجوائز المراكز الأولى مفصولة بفاريزة (مثلاً 500, 300, 200)." },
+    { t: "«العب ويا ناس» والمستوى", at: "#ecoWait", row: true, what: "ثواني الانتظار قبل ما تكمل البوتات، وسعر اللعبة بعد المجانية لليوم (0 = مجاني دايماً). «التوزيع حسب المستوى» يخلي كل واحد ويا مستواه، بس الانتظار يطول إذا اللاعبين قليلين." },
+    { t: "اسم الموسم", star: true, at: "#ecoSeason", row: true, what: "اسم الموسم اللي يطلع بالباس.", warn: "تغيير الاسم يبدي موسم جديد من الصفر لكل اللاعبين. غيّره بس من تريد موسم جديد." },
+    { t: "خانات JSON", at: "#ecoMissions", what: "المهام، طريق النجوم، وباس الموسم مكتوبة كـ JSON. المهمة: id، kind (game / win / match / bots / botwin / taira / invite / watch / ad)، target، reward، text. الطريق والباس: at النجوم، dinars، item (مثلاً frame:gold)، text.",
+      warn: "فاريزة وحدة ناقصة تخرب الخانة كلها. انسخ القديم لملف قبل ما تغيّر." }
+  ]);
+
+  page("shop", "المتجر", "الأشياء اللي تنشرى بالدينار، وأسعارها، والقفل.", [
+    { t: "القفل", star: true, at: "#shopLock", what: "طافي: كل الأشياء القديمة مفتوحة للكل مثل قبل. من تشغّله: كل لاعب موجود هسه ياخذ القديم كله للأبد، والجديد يبدي بأشياء البداية بس والباقي من المتجر.",
+      how: ["رتّب الأسعار وأشياء البداية بالجدول أول، واحفظ.", "اضغط «شغّل القفل من هسه». يسأل قبل.", "«اللاعبين القدامى ياخذون الأشياء الجديدة هم ببلاش»: طافي، يعني القدامى يشترون الجديد مثل الكل."],
+      warn: "اللي خذاه القدامى يبقى إلهم حتى لو طفّيت القفل بعدين. القفل ينكتب بالسجل." },
+    { t: "العب ويا ناس، عرض اليوم، التذكرة", at: "#shopFree", what: "كم لعبة ويا ناس ببلاش باليوم، وبعدها إعلان كامل أو دنانير. خصم عرض اليوم (شي واحد كل يوم). تذكرة اليوم: لعب بلا حدود لنص الليل. والهدايا: يشتري شي للاعب ثاني.",
+      tip: "ويا الأصدقاء والبوتات ببلاش دايماً." },
+    { t: "الأقسام والمجموعات والمواسم", at: "#shopSets", what: "شيل علامة أي قسم حتى يختفي من المتجر. المجموعة: اللي يكمّل كل أشيائها ياخذ جايزتها مرة وحدة. الموسم: أشياؤه تنباع بس بين تاريخين كل سنة (شهر-يوم)." },
+    { t: "جدول الأشياء", at: "#shopTable", what: "كل شي: السعر (فارغ = سعر اللعبة)، الندرة، المجموعة، الموسم، «بداية» = عند كل لاعب جديد، «يتباع» طافي = ينشال من المتجر واللي عنده يبقى عنده.",
+      tip: "«احفظ» فوق الجدول يحفظ الصفحة كلها." }
+  ]);
+
+  // ---- drawing ----------------------------------------------------------------------
+  var order = ["start", "stores", "audit", "dash", "live", "bots", "players", "real", "signins", "ads", "reports", "features", "messages", "settings", "shop"];
+  P.sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); });
+  var byId = {}; P.forEach(function (p) { byId[p.id] = p; });
+  function here(t) { return t.at ? document.querySelector(t.at) : null; }
+  function pageOf(el) { var s = el && el.closest("section.page"); return s ? s.id.replace("page-", "") : null; }
+  function current() { var s = document.querySelector("section.page.on"); return s ? s.id.replace("page-", "") : "start"; }
+
+  function topicHtml(p, t, i, hit) {
+    var el = here(t), soon = t.at && !el;
+    var s = '<details class="g-t" data-p="' + p.id + '" data-i="' + i + '"><summary>' + esc(t.t) +
+      (t.star ? ' <span class="star">★ مهم</span>' : "") + (soon ? ' <span class="g-soon">يجي ويا التحديث الجاي</span>' : "") +
+      (hit ? ' <span class="g-hit">· ' + esc(p.title) + "</span>" : "") + '</summary><div class="g-in">';
+    if (t.what) s += "<p>" + esc(t.what) + "</p>";
+    if (t.table) s += "<table>" + t.table.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>";
+    if (t.how) s += '<span class="g-lab">شلون</span><ol>' + t.how.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>";
+    if (t.why) s += '<div class="g-why"><span class="g-lab" style="margin:0">ليش يهم</span>' + esc(t.why) + "</div>";
+    if (t.warn) s += '<div class="g-warn">⚠️ ' + esc(t.warn) + "</div>";
+    if (t.tip) s += '<div class="g-tip">💡 ' + esc(t.tip) + "</div>";
+    if (el) s += '<div class="g-foot"><button class="btn" data-show="' + p.id + ":" + i + '">وريني وين</button></div>';
+    return s + "</div></details>";
+  }
+  function draw(pid, openIndex) {
+    var p = byId[pid] || byId.start;
+    $("gPage").value = p.id;
+    $("gTitle").textContent = "الدليل · " + p.title;
+    $("gBody").innerHTML = '<p class="g-intro">' + esc(p.intro) + "</p>" + p.topics.map(function (t, i) { return topicHtml(p, t, i, false); }).join("");
+    if (openIndex != null) {
+      var d = $("gBody").querySelector('details[data-i="' + openIndex + '"]');
+      if (d) { d.open = true; setTimeout(function () { d.scrollIntoView({ block: "start" }); }, 30); }
+    }
+  }
+  function words(t) { return [t.t, t.what, t.why, t.warn, t.tip].concat(t.how || [], (t.table || []).map(function (r) { return r.join(" "); })).join(" "); }
+  // Arabic searches match with or without the little marks and the forms of alif, ya and ha.
+  function plain(s) { return String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/گ/g, "ك"); }
+  function search(q) {
+    var w = plain(q).split(/\s+/).filter(Boolean);
+    if (!w.length) return draw($("gPage").value);
+    var out = [];
+    P.forEach(function (p) { p.topics.forEach(function (t, i) { var all = plain(words(t) + " " + p.title); if (w.every(function (x) { return all.indexOf(x) >= 0; })) out.push(topicHtml(p, t, i, true)); }); });
+    $("gTitle").textContent = "الدليل · بحث";
+    $("gBody").innerHTML = out.length ? '<p class="g-intro">' + out.length + " نتيجة</p>" + out.join("") : '<p class="g-intro">ما لگيت شي. جرب كلمة ثانية.</p>';
+    if (out.length === 1) $("gBody").querySelector("details").open = true;
+  }
+
+  // ---- open and close -----------------------------------------------------------------
+  var lastFocus = null;
+  function open(pid, i) {
+    lastFocus = document.activeElement;
+    $("gSearch").value = "";
+    draw(pid || current(), i);
+    $("gPanel").classList.add("on"); $("gVeil").classList.add("on"); $("gPanel").setAttribute("aria-hidden", "false");
+    setTimeout(function () { $("gClose").focus(); }, 50);
+  }
+  function close() {
+    if (!$("gPanel").classList.contains("on")) return;
+    $("gPanel").classList.remove("on"); $("gVeil").classList.remove("on"); $("gPanel").setAttribute("aria-hidden", "true");
+    if (location.hash.indexOf("#guide") === 0) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function showMe(pid, i) {
+    var t = byId[pid].topics[i], el = here(t); if (!el) return;
+    var target = pageOf(el);
+    if (target && target !== current()) { var nav = document.querySelector('.nav[data-page="' + target + '"]'); if (nav) nav.click(); }
+    close();
+    var box = el.closest(".card") || el.closest(".setting") || el;
+    setTimeout(function () {
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      box.classList.remove("g-flash"); void box.offsetWidth; box.classList.add("g-flash");
+      setTimeout(function () { box.classList.remove("g-flash"); }, 2600);
+    }, 120);
+  }
+
+  $("gClose").addEventListener("click", close);
+  $("gVeil").addEventListener("click", close);
+  $("gPage").innerHTML = P.map(function (p) { return '<option value="' + p.id + '">' + esc(p.title) + "</option>"; }).join("");
+  $("gPage").addEventListener("change", function () { $("gSearch").value = ""; draw($("gPage").value); });
+  var st; $("gSearch").addEventListener("input", function () { clearTimeout(st); st = setTimeout(function () { search($("gSearch").value); }, 150); });
+  $("gBody").addEventListener("click", function (e) { var b = e.target.closest("[data-show]"); if (b) { var k = b.dataset.show.split(":"); showMe(k[0], +k[1]); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") return close();
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName) || (e.target && e.target.isContentEditable);
+    if ((e.key === "?" || e.key === "؟") && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); open(); }
+  });
+
+  // ---- the buttons on the page: «؟ الدليل» on each page, ؟ beside the cards ------------------
+  function dots() {
+    P.forEach(function (p) {
+      p.topics.forEach(function (t, i) {
+        var el = here(t); if (!el) return;
+        var spot;
+        if (t.row) { var r = el.closest(".setting"); spot = r && r.querySelector(".t"); }
+        else { var c = el.closest(".card"); spot = c && c.querySelector("h3"); }
+        if (!spot || spot.querySelector(".g-dot")) return;
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "g-dot"; b.textContent = "؟"; b.title = "شرح: " + t.t; b.setAttribute("aria-label", "شرح: " + t.t);
+        b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(p.id, i); });
+        var note = spot.querySelector(".note");
+        if (note && !t.row) spot.insertBefore(b, note); else spot.appendChild(b);
+      });
+    });
+    document.querySelectorAll("section.page").forEach(function (s) {
+      var head = s.querySelector(".head"); if (!head || head.querySelector(".g-open")) return;
+      var pid = s.id.replace("page-", "");
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn g-open"; b.innerHTML = "<b>؟</b><span>الدليل</span>"; b.title = "شرح هالصفحة";
+      b.addEventListener("click", function () { open(byId[pid] ? pid : "start"); });
+      var h1 = head.querySelector("h1");
+      if (h1 && h1.nextSibling) head.insertBefore(b, h1.nextSibling); else head.appendChild(b);
+    });
+  }
+  var DOTS = "teera-admin-guide-dots";
+  function setDots(on) { document.documentElement.classList.toggle("g-nodots", !on); $("gDots").checked = on; try { localStorage.setItem(DOTS, on ? "1" : "0"); } catch (e) {} }
+  $("gDots").addEventListener("change", function () { setDots($("gDots").checked); });
+  var savedDots = null; try { savedDots = localStorage.getItem(DOTS); } catch (e) {}
+  setDots(savedDots !== "0");
+  dots();
+  // Cards drawn later (another script's page, a branch's section) get theirs once they are there.
+  setTimeout(dots, 1500);
+  document.querySelectorAll(".nav").forEach(function (n) { n.addEventListener("click", function () { setTimeout(dots, 400); }); });
+
+  // #guide opens the guide, #guide=stores a page, #guide=stores/2 a topic (for links and checks).
+  var m = /^#guide(?:=([a-z]+)(?:\/(\d+))?)?$/.exec(location.hash);
+  if (m) setTimeout(function () { open(m[1] || current(), m[2] != null ? +m[2] : null); }, 300);
+})();
+</script>
