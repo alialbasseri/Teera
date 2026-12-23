@@ -1,0 +1,38 @@
+﻿start 2026-12-24T00:51:24.8884844+03:00
+patch sha256 d1072c4ca26dd40a862e5bc56c331c0f970d8d1906f9d8f2ea7dff85ef661a4b
+Updating files: 100% (2087/2087), done.
+HEAD is now at 1aba82c6 Item 15 round 30: Realme fixes (home card lines, lit tab, bot numbers, slim fixed seats, whole names, drawn dinar coin)
+Applying: Item 1: one ads tab (Google switches, units, mix, video reward), real AdMob app ids in store builds, iPhone Google ads package, app-ads.txt
+head c87015fe on 1aba82c6
+lock taken 2026-12-24T01:40:20.6667227+03:00
+build exit 0
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+BUILD SUCCESSFUL in 3m 58s
+manifest merged_manifest\debug\processDebugMainManifest\AndroidManifest.xml -> ca-app-pub-3940256099942544~3347511713
+manifest merged_manifest\release\processReleaseMainManifest\AndroidManifest.xml -> ca-app-pub-8409808508228842~9043856588
+manifest merged_manifests\debug\processDebugManifest\AndroidManifest.xml -> ca-app-pub-3940256099942544~3347511713
+lock released 2026-12-24T01:44:19.9207309+03:00
+remote: 
+remote: Create a pull request for 'item1-ads-tab' on GitHub by visiting:        
+remote:      https://github.com/alialbasseri/Teera/pull/new/item1-ads-tab        
+remote: 
+pushed branch item1-ads-tab c87015fe
+browser C:\Program Files\Google\Chrome\Application\chrome.exe
+shot D:\Teera\i1out\r1-shots\ads-now-dark-1920.png True
+shot D:\Teera\i1out\r1-shots\ads-now-dark-1366.png True
+shot D:\Teera\i1out\r1-shots\ads-now-dark-1280.png True
+shot D:\Teera\i1out\r1-shots\ads-now-dark-820.png True
+shot D:\Teera\i1out\r1-shots\ads-now-dark-412.png True
+shot D:\Teera\i1out\r1-shots\ads-now-dark-360.png True
+shot D:\Teera\i1out\r1-shots\ads-now-light-1366.png True
+shot D:\Teera\i1out\r1-shots\ads-now-light-412.png True
+shot D:\Teera\i1out\r1-shots\ads-release-dark-1366.png True
+shot D:\Teera\i1out\r1-shots\ads-release-dark-412.png True
+shot D:\Teera\i1out\r1-shots\settings-dark-1366.png True
+shot D:\Teera\i1out\r1-shots\settings-dark-412.png True
+drive copied
+Preparing worktree (new branch 'item1-pics')
