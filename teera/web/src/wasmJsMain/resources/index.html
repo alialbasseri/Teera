@@ -35,7 +35,7 @@
   // once the page is added to the home screen), through Firebase like the Android phones.
   // The two values come from Firebase (the web app's App ID, and the Web Push key pair);
   // empty, the page goes without. The browser asks the player once, at their first tap.
-  window.TEERA_WEB_PUSH = { appId: "", vapidKey: "" };
+  window.TEERA_WEB_PUSH = { appId: "1:825571352727:web:bbfd6b34711e5a8b9e49d2", vapidKey: "BGgFIbJ-ZRr3egrkbdlIYWAPWK1HLydzbAMfYOKAeE7mTQfktR3exV7__P5jVex84mc9V4xSrO7F4diboidKQHY" };
   window.teeraPush = (() => {
     const cfg = window.TEERA_WEB_PUSH;
     const can = cfg.appId && cfg.vapidKey && "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;

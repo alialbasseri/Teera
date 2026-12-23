@@ -84,7 +84,7 @@ object Push {
 }
 
 /** The store build's App ID in Firebase, once Ali has added com.teera.app there. */
-private const val STORE_APP_ID = ""
+private const val STORE_APP_ID = "1:825571352727:android:d86a8c90710b96e29e49d2"
 
 /**
  * Firebase's side of it. With the app closed the phone shows the notification itself;
