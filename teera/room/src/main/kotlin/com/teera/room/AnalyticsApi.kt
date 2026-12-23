@@ -18,7 +18,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -183,7 +183,7 @@ fun Route.analyticsApi(context: AdminContext) {
         if (!call.allowed()) return@get
         val ids = listOfNotNull(call.request.queryParameters["a"], call.request.queryParameters["b"]).map { it.take(64) }.filter { it.isNotBlank() }.take(2)
         val reports = ids.map { id -> runCatching { Insights.reportOf(records, id).first }.getOrNull() }
-        call.respondText(Protocol.json.encodeToString(ListSerializer(com.teera.core.InsightReport.serializer().nullable2()), reports), ContentType.Application.Json)
+        call.respondText(Protocol.json.encodeToString(ListSerializer(com.teera.core.InsightReport.serializer().nullable), reports), ContentType.Application.Json)
     }
 
     get("/analytics/settings") {
@@ -230,7 +230,6 @@ fun Route.analyticsApi(context: AdminContext) {
     }
 }
 
-private fun <T : Any> kotlinx.serialization.KSerializer<T>.nullable2() = kotlinx.serialization.builtins.NullableSerializer(this)
 
 /** The week's report: on Sunday morning (Baghdad), the week's numbers against the week before. */
 object WeeklyReport {
