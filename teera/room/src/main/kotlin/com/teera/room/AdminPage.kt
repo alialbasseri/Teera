@@ -7,7 +7,10 @@ data class LiveNow(val online: Int, val rooms: Int, val playing: Int, val watche
 private fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
 private val adminTemplate: String by lazy {
-    LiveNow::class.java.getResourceAsStream("/admin/index.html")!!.use { it.readBytes().decodeToString() }
+    val page = LiveNow::class.java.getResourceAsStream("/admin/index.html")!!.use { it.readBytes().decodeToString() }
+    // «التحليلات» lives in its own file, put in where the page leaves room for it.
+    val analytics = LiveNow::class.java.getResourceAsStream("/admin/analytics.html")?.use { it.readBytes().decodeToString() }.orEmpty()
+    page.replace("<!--ANALYTICS-->", analytics)
 }
 
 /**

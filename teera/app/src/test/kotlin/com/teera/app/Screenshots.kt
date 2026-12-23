@@ -652,4 +652,110 @@ class Screenshots {
         shoot("quick-play-choice") { com.teera.app.ui.QuickPlayChoice() }
         com.teera.app.ui.QuickPlayNow.asked = null
     }
+
+
+    // -- «تحليل لعبك» and «شهرك بطيرة» (ui/Insight.kt), at the sizes Ali checks --
+
+    private fun insightReport() = com.teera.core.InsightReport(
+        games = 186, winRate = 57, matches = 21, matchWinRate = 62,
+        skills = listOf(
+            com.teera.core.SkillScore("BLOCK", "السد", 78, 9.1, 50), com.teera.core.SkillScore("SHED", "التخفيف", 64, 0.5, 50),
+            com.teera.core.SkillScore("FINISH", "الإنهاء", 41, 0.2, 50), com.teera.core.SkillScore("HAND", "إدارة الأحجار", 55, -12.0, 50),
+            com.teera.core.SkillScore("CLEAN", "الانضباط", 88, -0.02, 50), com.teera.core.SkillScore("STEADY", "الثبات", 35, -30.0, 50),
+        ),
+        style = "السدّاد", tips = com.teera.core.Skill.entries.take(3).map { it.tip },
+        bestOpening = com.teera.core.OpeningRow("5|5", 14, 71), worstOpening = com.teera.core.OpeningRow("2|2", 9, 33),
+        dayParts = listOf(listOf(12, 50), listOf(40, 55), listOf(98, 61), listOf(36, 47)),
+        vsPeople = listOf(120, 54), vsBots = listOf(66, 63),
+        partners = listOf(com.teera.core.PartnerRow("p2", "عبود نفط", 44, 64), com.teera.core.PartnerRow("p3", "حسن", 30, 50)),
+        givesShare = 38, xs = 39, teeras = 12, favouriteEmote = "FEEMA_BAAD",
+    )
+    private fun insightMonth() = com.teera.core.MonthCard("2026-12", games = 64, winRate = 58, matches = 7, xs = 13, teeras = 5, favouriteEmote = "GHASHANA", topPartner = "عبود نفط")
+    private fun shootInsight(name: String, opened: Boolean, dinars: Int = 4200) {
+        com.teera.app.ui.InsightNow.open = true
+        com.teera.app.ui.InsightNow.answer = com.teera.core.InsightAnswer(
+            opened = opened, price = 3500, dinars = dinars, month = insightMonth(), report = if (opened) insightReport() else null,
+        )
+        shoot(name) { com.teera.app.ui.InsightLayer() }
+        com.teera.app.ui.InsightNow.close()
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w360dp-h800dp-xxhdpi")
+    fun insightRealme() {
+        shootInsight("insight-open-realme", opened = true)
+        shootInsight("insight-locked-realme", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+    fun insightSamsungS24() {
+        shootInsight("insight-open-samsung-s24", opened = true)
+        shootInsight("insight-locked-samsung-s24", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w393dp-h873dp-xxhdpi")
+    fun insightXiaomi() {
+        shootInsight("insight-open-xiaomi", opened = true)
+        shootInsight("insight-locked-xiaomi", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h640dp-xhdpi")
+    fun insightSmall320() {
+        shootInsight("insight-open-small-320", opened = true)
+        shootInsight("insight-locked-small-320", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w375dp-h667dp-xhdpi")
+    fun insightIphoneSe() {
+        shootInsight("insight-open-iphone-se", opened = true)
+        shootInsight("insight-locked-iphone-se", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w393dp-h852dp-xxhdpi")
+    fun insightIphone15() {
+        shootInsight("insight-open-iphone-15", opened = true)
+        shootInsight("insight-locked-iphone-15", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w430dp-h932dp-xxhdpi")
+    fun insightIphoneProMax() {
+        shootInsight("insight-open-iphone-pro-max", opened = true)
+        shootInsight("insight-locked-iphone-pro-max", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w344dp-h882dp-xxhdpi")
+    fun insightFoldFolded() {
+        shootInsight("insight-open-fold-folded", opened = true)
+        shootInsight("insight-locked-fold-folded", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w673dp-h841dp-xhdpi")
+    fun insightFoldOpen() {
+        shootInsight("insight-open-fold-open", opened = true)
+        shootInsight("insight-locked-fold-open", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w820dp-h1180dp-xhdpi")
+    fun insightIpad() {
+        shootInsight("insight-open-ipad", opened = true)
+        shootInsight("insight-locked-ipad", opened = false)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w1200dp-h800dp-mdpi")
+    fun insightWindows() {
+        shootInsight("insight-open-windows", opened = true)
+        shootInsight("insight-locked-windows", opened = false)
+    }
+
+    /** The whole sheet at once, on a tall screen, to read every line. */
+    @Test @Config(sdk = [34], qualifiers = "w360dp-h2400dp-xxhdpi")
+    fun insightWhole() {
+        shootInsight("insight-open-whole", opened = true)
+        shootInsight("insight-locked-whole", opened = false)
+        shootInsight("insight-locked-short-whole", opened = false, dinars = 900)
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 1.3f)
+    fun insightBigFont() {
+        shootInsight("insight-open-bigfont", opened = true)
+    }
 }

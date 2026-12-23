@@ -124,6 +124,7 @@ fun Application.gameServer(
             if (admin.settings.remindersOn) runCatching { nudges.round() }.onFailure { log.warn("smart nudges: {}", it.message) }
         }
     }
+    if (records !== Records.NONE && pusher !== Pusher.NONE) startWeeklyReport(records, pusher)
     val auth = adminAuth ?: AdminAuth(legacyKey = adminKey, records = records)
     // Sessions and the door's log, back from the books after a restart (a sleeping database wakes within minutes).
     if (records !== Records.NONE) launch {
@@ -895,6 +896,7 @@ fun Application.gameServer(
                                         sentAt = now,
                                     ),
                                 )
+                                Insights.keepSolo(records, me!!, game.startedAt, game.insight)
                             }
                             taken.sumOf { it.games.coerceIn(0, 999) }.takeIf { it > 0 }?.let { records.track(Tallies.PLAYED, "bots", me!!, it.toLong()) }
                             // The bots count for the day's missions and a few stars on the road (not the league).
@@ -960,6 +962,7 @@ fun Application.gameServer(
                         // The week's cup, handled out of line: this function is at the JVM's size limit.
                         ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> cupMessage(cups, registry, records, me!!, name, message)
                         ClientMessage.MyRecord -> trySend(ServerMessage.Record(records.recordOf(me!!)))
+                        ClientMessage.AskInsight -> launch { trySend(ServerMessage.Insight(Insights.answer(records, me!!, admin.settings.app))) }
                         ClientMessage.AskLeaderboard -> trySend(ServerMessage.LeaderboardIs(records.leaderboard()))
                         is ClientMessage.AskMatch -> trySend(
                             ServerMessage.MatchIs(message.matchId, records.matchDetail(message.matchId.take(36))),
@@ -1291,7 +1294,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
         is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount,
-        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> null
+        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, ClientMessage.AskInsight -> null
     }
 }
 
@@ -1319,6 +1322,7 @@ internal suspend fun publish(holder: RoomRegistry.Holder, output: Room.Output, r
         if (happening is Room.Happening.MatchFinished) holder.onMatchFinished?.invoke(happening.losingTeam)
     }
     if (output == Room.Output.NOTHING) return
+    countEmote(room, output, records)
 
     for ((target, message) in output.direct) {
         holder.sessions[target]?.trySend(message)
@@ -1345,5 +1349,20 @@ internal suspend fun WebSocketSession.trySend(message: ServerMessage) {
         throw e
     } catch (e: Exception) {
         log.debug("dropping frame for a closed socket: {}", e.message)
+    }
+}
+
+/** «التحليلات»: every sound and sticker a person sends at a table, by name (bots' are not counted). */
+private fun countEmote(room: Room, output: Room.Output, records: Records) {
+    val shown = output.direct.firstOrNull { it.second is ServerMessage.EmoteShown }?.second as? ServerMessage.EmoteShown ?: return
+    val seat = room.game?.seats?.getOrNull(shown.seat) ?: return
+    if (!seat.isBot) records.track(Tallies.EMOTE, shown.emote.name, seat.playerId)
+}
+
+/** The week's report to the developer's phone, on Sunday morning (AnalyticsApi.kt). */
+private fun kotlinx.coroutines.CoroutineScope.startWeeklyReport(records: Records, pusher: Pusher) = launch {
+    while (isActive) {
+        delay(30 * 60_000L)
+        if (WeeklyReport.due(System.currentTimeMillis())) runCatching { WeeklyReport.send(records, pusher) }.onFailure { log.warn("weekly report: {}", it.message) }
     }
 }

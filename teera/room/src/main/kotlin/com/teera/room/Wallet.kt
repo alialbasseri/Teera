@@ -22,7 +22,7 @@ import io.ktor.websocket.WebSocketSession
 const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.teera.app"
 
 /** The things that can be opened, by name: the looks. */
-val UNLOCKABLE = setOf("WINTER", "RAMADAN")
+val UNLOCKABLE = setOf("WINTER", "RAMADAN", com.teera.core.INSIGHT_ITEM)
 
 /**
  * Checks a purchase with the store it came from before anything is given. Until the store's
@@ -150,7 +150,10 @@ internal object WalletWords {
 internal suspend fun WebSocketSession.unlockWithDinars(message: ClientMessage.Unlock, me: String, records: Records, config: AppConfig) {
     val item = message.item.take(20)
     if (item !in UNLOCKABLE || config.unlockOf(item) != UnlockMode.DINAR) return
-    val after = records.buyWithDinars(me, item, config.priceOf(item))
+    // «تحليل لعبك» has its own price (about four and a half days of dinars), set from «التحليلات».
+    val price = if (item == com.teera.core.INSIGHT_ITEM) Insights.priceOf(config) else config.priceOf(item)
+    if (item == com.teera.core.INSIGHT_ITEM && !config.features.insight) return
+    val after = records.buyWithDinars(me, item, price)
     if (after != null) {
         trySend(ServerMessage.Wallet(after.first, after.second))
     } else {

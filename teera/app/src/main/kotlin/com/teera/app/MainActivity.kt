@@ -282,6 +282,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
             }
             viewModel.linkFor("")?.substringBefore("/j/")?.let { com.teera.app.ui.ProfileNow.link = "$it/download" }
             com.teera.app.ui.ProfileLayer(Modifier.zIndex(5f))
+            com.teera.app.ui.InsightLayer(Modifier.zIndex(5f))
             when (state.screen) {
                 Screen.Menu -> MenuScreen(
                     playerName = state.playerName,

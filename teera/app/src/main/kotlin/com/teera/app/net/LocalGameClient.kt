@@ -33,6 +33,12 @@ class LocalGameClient(
 
     private val room = Room(code = "SOLO", hostId = playerId, rules = rules)
 
+    /** «تحليل لعبك»: what the player does at this table, counted here and sent with the match. */
+    private val insight = com.teera.core.InsightTracker(playerId) { com.teera.app.nowMillis() }
+
+    /** The counts since the last call; the view model adds them to the match it keeps. */
+    fun drainInsight(): com.teera.core.InsightCounts { insight.take(room.takeHappenings()); return insight.drain() }
+
     // Replays, because the first messages are emitted while the screen is still
     // subscribing and a dropped deal would leave the table blank.
     private val events = MutableSharedFlow<ServerMessage>(
@@ -75,7 +81,7 @@ class LocalGameClient(
                 ?.let { Room.Output(direct = listOf(playerId to it)) } ?: Room.Output.NOTHING
             ClientMessage.LeaveRoom -> room.leave(playerId)
             ClientMessage.Ping -> Room.Output(direct = listOf(playerId to ServerMessage.Pong))
-            is ClientMessage.SendEmote -> room.emote(playerId, message.emote)
+            is ClientMessage.SendEmote -> room.emote(playerId, message.emote).also { if (it != Room.Output.NOTHING) insight.emote(message.emote.name) }
             ClientMessage.RaiseAlert -> room.raiseAlert(playerId)
             is ClientMessage.ShowHand -> room.showHand(playerId, message.shown)
             is ClientMessage.Watch -> room.watch(playerId, message.seat)
@@ -102,7 +108,7 @@ class LocalGameClient(
             is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
             is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount, ClientMessage.AskProgress, is ClientMessage.ClaimMission,
             ClientMessage.ClaimChest, ClientMessage.BuyFreeze, is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify,
-            ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> Room.Output.NOTHING
+            ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, ClientMessage.AskInsight -> Room.Output.NOTHING
         }
         publish(output)
     }

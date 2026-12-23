@@ -143,6 +143,10 @@ data class Features(
     /** «لقطة الضربة»: the last tile of a game as a picture to send to a story (point 22). */
     val finishShot: Boolean = true,
     val weeklyCup: Boolean = true,
+    /** «تحليل لعبك»: the player's analysis, opened with dinars (its price is the store's INSIGHT). */
+    val insight: Boolean = true,
+    /** «شهرك بطيرة»: the free card of the month in the profile, to share. */
+    val monthCard: Boolean = true,
 )
 
 /** The oldest build of each platform that may still sit at a table (0: no limit from the page). */
