@@ -1626,9 +1626,9 @@ textarea{min-height:90px;resize:vertical}
   }
   function drawNamePlan(p) {
     $("namesPlanBox").style.display = "";
-    $("namesSummary").textContent = p.players + " لاعب: " + p.keep + " يبقى اسمه، " + p.changes.length + " يتغيّر اسمه، و" + p.unnamed + " بعد ما مختار اسم (تطلعله نافذة الاسم).";
+    $("namesSummary").textContent = p.players + (p.players == 1 ? " لاعب: " : " لاعبين: ") + p.keep + " يبقى اسمه، " + p.changes.length + " يتغيّر اسمه، و" + p.unnamed + " بعد ما مختار اسم (تطلعله نافذة الاسم).";
     $("namesTable").tBodies[0].innerHTML = p.changes.length ? p.changes.map(function (c) {
-      return "<tr><td>" + esc(c.from) + "</td><td><b>" + esc(c.to) + "</b></td><td dir=\"ltr\">" + esc(c.code) + "</td><td>" + day(c.firstSeen) +
+      return "<tr><td>" + esc(c.from) + "</td><td><b>" + esc(c.to) + "</b></td><td><span dir=\"ltr\">" + esc(c.code) + "</span></td><td>" + day(c.firstSeen) +
         "</td><td>" + c.matches + "</td><td>" + (c.keeper ? esc(c.keeper) + " <span class=\"note\" dir=\"ltr\">" + esc(c.keeperCode) + " · " + day(c.keeperFirstSeen) + "</span>" : "اسم محجوز للعبة") + "</td></tr>";
     }).join("") : '<tr><td colspan="6" class="empty">ماكو أسماء مكررة</td></tr>';
   }
