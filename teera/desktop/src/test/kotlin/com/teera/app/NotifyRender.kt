@@ -9,6 +9,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -61,7 +62,7 @@ class NotifyRender {
             pass(600)
             // The profile comes in pages (PagedColumn): turn them until the notifications line shows.
             repeat(5) {
-                if (onAllNodesWithTag("reminders", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) return@repeat
+                if (onNodeWithTag("reminders", useUnmergedTree = true).isDisplayed()) return@repeat
                 onAllNodesWithTag("page-next").onFirst().performClick(); pass(500)
             }
             shot("screen", "notify-$name-1-profile")
