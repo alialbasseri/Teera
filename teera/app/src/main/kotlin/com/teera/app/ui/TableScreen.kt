@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -1683,8 +1685,12 @@ private fun SoundboardButton(open: Boolean, onToggle: () -> Unit) {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun SoundTray(onEmote: (Emote) -> Unit) {
+    // With the new voices the tray is taller than a small phone has room for above the hand,
+    // so it stops at a height that always fits and scrolls inside.
     androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().heightIn(max = 340.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -2528,3 +2534,4 @@ internal fun tableStatus(view: PlayerView, selected: Domino?, standingIn: Boolea
                         else -> "دور ${view.actingSeat?.let { view.seatInfo(it)?.name?.substringBefore(' ') }.orEmpty()}"
                     }
 }
+
