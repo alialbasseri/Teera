@@ -82,7 +82,7 @@ fun QuickPlayChoice() {
                 Choice("🪙 اربح دنانير", primary = asked.adsLeft == 0, tag = "quick-earn") { QuickPlayNow.asked = null; QuickPlayNow.onEarn() }
             }
             if (asked.ticketPrice > 0 && asked.dinars >= asked.ticketPrice) {
-                Choice("🎟️ تذكرة اليوم بـ ${asked.ticketPrice}: بلا حدود لنص الليل", primary = false, tag = "quick-ticket") { QuickPlayNow.asked = null; QuickPlayNow.onTicket() }
+                Choice("🎟️ تذكرة اليوم بـ ${asked.ticketPrice}", primary = false, tag = "quick-ticket", sub = "بلا حدود لحد نص الليل") { QuickPlayNow.asked = null; QuickPlayNow.onTicket() }
             }
             Text("ويا الأصدقاء والبوتات ببلاش دايماً", color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
             Text("باچر ترجع ${if (asked.freePerDay == 1) "لعبتك المجانية" else "ألعابك المجانية"}", color = Felt.Muted, fontSize = 12.sp)
@@ -91,11 +91,17 @@ fun QuickPlayChoice() {
 }
 
 @Composable
-private fun Choice(text: String, primary: Boolean, tag: String, onClick: () -> Unit) {
+private fun Choice(text: String, primary: Boolean, tag: String, sub: String? = null, onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(50))
             .background(if (primary) Brush.verticalGradient(listOf(Color(0xFFF0D79A), Color(0xFFD9B166), Color(0xFFA67C2E))) else Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x22FFFFFF))))
             .clickable(onClick = onClick).padding(vertical = 12.dp).testTag(tag),
         contentAlignment = Alignment.Center,
-    ) { CoinText(text, color = if (primary) Felt.Ink else Felt.Parchment, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+    ) {
+        // The small second line keeps a long choice whole on a narrow phone.
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            CoinText(text, color = if (primary) Felt.Ink else Felt.Parchment, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+            if (sub != null) Text(sub, color = if (primary) Felt.Ink else Felt.Muted, fontSize = 12.sp, maxLines = 1)
+        }
+    }
 }
