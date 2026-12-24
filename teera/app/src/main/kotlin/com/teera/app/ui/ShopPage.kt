@@ -319,7 +319,11 @@ private fun TicketCard(price: Int) {
         Text("🎟️", fontSize = 28.sp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text("تذكرة اليوم", color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text(if (held) "تذكرتك فعّالة لنص الليل" else "العب ويا ناس بلا حدود لنص الليل", color = Felt.Muted, fontSize = 12.sp)
+            if (held) Text("تذكرتك فعّالة لنص الليل", color = Felt.Muted, fontSize = 12.sp)
+            else {
+                Text("العب ويا ناس بلا حدود", color = Felt.Muted, fontSize = 12.sp)
+                Text("لحد نص الليل", color = Felt.Muted, fontSize = 12.sp)
+            }
         }
         if (held) Text("✓", color = green, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         else GoldSlab(Modifier.width(88.dp).height(42.dp).testTag("store-ticket-buy"), corner = 12.dp, onClick = { Shelf.ticket() }) {
@@ -352,8 +356,9 @@ private fun SetCard(set: com.teera.core.StoreSet) {
                     if (mine) Text("✓", color = green, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomEnd))
                 }
             }
-            Text("عندك $have من ${items.size}", color = Felt.Muted, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
         }
+        // On its own line, so the count never breaks on a narrow phone.
+        Text("عندك $have من ${items.size}", color = Felt.Muted, fontSize = 12.sp, maxLines = 1)
     }
 }
 

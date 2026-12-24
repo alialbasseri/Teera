@@ -111,7 +111,8 @@ class StoreRender {
                 pages("store-$name-0-featured", settle)
                 onNodeWithTag("store-section-sets").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
                 pages("store-$name-0s-sets", settle)
-                com.teera.core.StoreSection.ALL.forEachIndexed { i, section ->
+                // "-Pteera.options=front" takes the featured and sets pages only.
+                if (System.getProperty("teera.options").orEmpty() != "front") com.teera.core.StoreSection.ALL.forEachIndexed { i, section ->
                     onNodeWithTag("store-section-$section").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
                     pages("store-$name-${i + 1}-$section", settle)
                 }
@@ -179,7 +180,7 @@ class StoreRender {
                 mainClock.autoAdvance = false
                 javax.swing.SwingUtilities.invokeAndWait {
                     dress()
-                    com.teera.app.ui.QuickPlayNow.asked = com.teera.core.ServerMessage.MatchPrice(price = 100, dinars = 1250, adsLeft = 3, freePerDay = 1)
+                    com.teera.app.ui.QuickPlayNow.asked = com.teera.core.ServerMessage.MatchPrice(price = 100, dinars = 1250, adsLeft = 3, freePerDay = 1, ticketPrice = 300)
                 }
                 setContent {
                     CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
