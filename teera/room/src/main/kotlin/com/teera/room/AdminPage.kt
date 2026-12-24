@@ -8,11 +8,13 @@ private fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").
 
 private val adminTemplate: String by lazy {
     val page = LiveNow::class.java.getResourceAsStream("/admin/index.html")!!.use { it.readBytes().decodeToString() }
-    // The on-demand guide (review item 3) is its own file, put in before the page's last </body>,
-    // so index.html, which many changes touch, is left as it is.
-    val guide = LiveNow::class.java.getResourceAsStream("/admin/guide.html")?.use { it.readBytes().decodeToString() }.orEmpty()
+    // The on-demand guide (review item 3) and the players' cards before saving are their own files,
+    // put in before the page's last </body>, so index.html, which many changes touch, is left as it is.
+    val extra = listOf("/admin/guide.html", "/admin/cards.html").joinToString("\n") { path ->
+        LiveNow::class.java.getResourceAsStream(path)?.use { it.readBytes().decodeToString() }.orEmpty()
+    }
     val end = page.lastIndexOf("</body>")
-    if (guide.isEmpty() || end < 0) page else page.substring(0, end) + guide + "\n" + page.substring(end)
+    if (extra.isBlank() || end < 0) page else page.substring(0, end) + extra + "\n" + page.substring(end)
 }
 
 /**
