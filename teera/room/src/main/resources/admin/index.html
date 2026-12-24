@@ -122,13 +122,21 @@ textarea{min-height:90px;resize:vertical}
 .toast.on{opacity:1;transform:translateX(50%) translateY(0)}
 .login{max-width:380px;margin:12vh auto;text-align:center}
 .kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
-@media (max-width:980px){.kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpis.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:980px){.kpis.six,.kpis.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+code.id{direction:ltr;unicode-bidi:isolate;font-family:inherit;font-size:12px;color:var(--text);white-space:nowrap}
 @media (max-width:980px){.two,.halves,.thirds{grid-template-columns:1fr}}
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
   .range input{width:130px}
   .heat{grid-template-columns:40px repeat(24,minmax(0,1fr));gap:2px}
-  .kpis,.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis,.kpis.six,.kpis.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* The ads and settings pages on a phone: a field that does not fit goes under its words. */
+  #page-ads .setting,#page-settings .setting{flex-wrap:wrap}
+  #page-ads .setting .field,#page-settings .setting .field{max-width:100%}
+  #page-ads .had{grid-template-columns:1fr}
+  #page-ads .had .pic{width:100%;height:88px}
+  code.id{white-space:normal;word-break:break-all}
   aside{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;padding:6px;z-index:10;border-inline-end:0;border-top:1px solid var(--line2);overflow-x:auto}
   .brand,.side-foot{display:none}
   .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 10px;width:auto;flex:1 0 auto;align-items:center}
@@ -368,21 +376,21 @@ input[type=range]{accent-color:var(--gold)}
     <!-- ================= ads ================= -->
     <section class="page" id="page-ads">
       <div class="head"><h1>الإعلانات</h1><button class="btn" id="adsRefresh">حدّث</button><button class="btn gold" id="adNew">+ إعلان جديد</button></div>
-      <div class="grid kpis" id="adsStatus" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:14px"></div>
+      <div class="grid kpis five" id="adsStatus" style="margin-bottom:14px"></div>
 
       <div class="card" style="margin-bottom:14px"><h3>إعلانات جوجل (AdMob) <span class="note">فيديو المكافأة والإعلان اللي بين الگيمات، على أندرويد والآيفون. الكمبيوتر والمتصفح ما بيهم إعلانات جوجل، بس إعلاناتنا.</span></h3>
         <div class="setting"><div style="flex:1"><div class="t">إعلانات جوجل</div><div class="note">المفتاح الرئيسي. طافي: ماكو ولا إعلان من جوجل، واللعبة تعرض إعلاناتها هي بس. شغّله بالأرقام الحقيقية بس بعد ما تنزل اللعبة بالمتجر وتربطها بـ AdMob. بأرقام التجربة تكدر تشغّله تجربة: تطلع إعلانات جوجل التجريبية وما تجيب فلوس.</div></div><label class="switch"><input type="checkbox" id="adsOn"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">جوجل بين الگيمات</div><div class="note">إعلان كامل الشاشة يطلع بين گيم وگيم، حسب «متى يطلع الإعلان» تحت. طفيه إذا تريد بين الگيمات بس إعلاناتنا.</div></div><label class="switch"><input type="checkbox" id="aGBetween"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">فيديو المكافأة من جوجل</div><div class="note">الفيديو اللي اللاعب يختاره بنفسه حتى ياخذ دنانير، أو يفتح لعبة ويا ناس. طفيه: يطلعله إعلاننا بداله ويبقى ياخذ نفس المكافأة.</div></div><label class="switch"><input type="checkbox" id="aGReward"><span></span></label></div>
-        <div class="t" style="margin:12px 0 2px">أرقام الإعلانات (Ad unit) <span class="note">من AdMob: التطبيق ← الإعلانات. كل رقم يبدي بـ ca-app-pub- وبيه شَرطة مايلة /.</span></div>
+        <div class="t" style="margin:12px 0 2px">أرقام الإعلانات (Ad unit) <span class="note">من AdMob: التطبيق ← الإعلانات. كل رقم يبدي بـ <code class="id">ca-app-pub-</code> وبيه شَرطة مايلة <code class="id">/</code>.</span></div>
         <div class="setting"><div style="flex:1"><div class="t">أندرويد: فيديو المكافأة <span class="tag" id="tag-androidRewarded"></span></div><div class="note">Rewarded. الفيديو اللي ياخذ عليه اللاعب دنانير.</div></div><input class="field" id="androidRewarded" type="text" style="width:320px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">أندرويد: بين الگيمات <span class="tag" id="tag-androidInterstitial"></span></div><div class="note">Interstitial. الإعلان الكامل بين گيم وگيم.</div></div><input class="field" id="androidInterstitial" type="text" style="width:320px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">آيفون: فيديو المكافأة <span class="tag" id="tag-iosRewarded"></span></div><div class="note">Rewarded، من تطبيق الآيفون بـ AdMob (غير رقم أندرويد).</div></div><input class="field" id="iosRewarded" type="text" style="width:320px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">آيفون: بين الگيمات <span class="tag" id="tag-iosInterstitial"></span></div><div class="note">Interstitial، من تطبيق الآيفون بـ AdMob.</div></div><input class="field" id="iosInterstitial" type="text" style="width:320px" dir="ltr"></div>
         <div class="toolbar" style="margin-top:8px"><button class="btn" id="adsReal">حط الأرقام الحقيقية</button><button class="btn" id="adsTest">رجّع أرقام التجربة</button><span class="spacer"></span></div>
         <div class="note" style="margin-top:8px;line-height:1.8">
-          • <b>أرقام التجربة</b> (تبدي بـ ca-app-pub-3940256099942544) من جوجل نفسها: تطلع إعلانات تجربة، آمنة للضغط، وما تجيب فلوس. تبقى لحد نزول المتجر.<br>
-          • <b>رقم التطبيق (App ID)</b> يكون داخل التطبيق نفسه، مو من هنا: نسخة المتجر بأندرويد (ca-app-pub-8409808508228842~9043856588) والآيفون (~4711051879) بيها رقمك الحقيقي تلقائياً، ونسخ التجربة بيها رقم جوجل التجريبي.<br>
+          • <b>أرقام التجربة</b> (تبدي بـ <code class="id">ca-app-pub-3940256099942544</code>) من جوجل نفسها: تطلع إعلانات تجربة، آمنة للضغط، وما تجيب فلوس. تبقى لحد نزول المتجر.<br>
+          • <b>رقم التطبيق (App ID)</b> يكون داخل التطبيق نفسه، مو من هنا: نسخة المتجر بأندرويد (<code class="id">ca-app-pub-8409808508228842~9043856588</code>) والآيفون (<code class="id">ca-app-pub-8409808508228842~4711051879</code>) بيها رقمك الحقيقي تلقائياً، ونسخ التجربة بيها رقم جوجل التجريبي.<br>
           • <b>البانر</b> (الشريط الصغير): أرقامه محفوظة، بس اللعبة ما بيها مكان بانر هسه، لأن الإعلان أبد ما يطلع بنص الگيم.<br>
           • لا تضغط على إعلاناتك الحقيقية بنفسك: جوجل توقف الحساب. للتجربة خليها على أرقام التجربة.
         </div>
@@ -1566,7 +1574,7 @@ input[type=range]{accent-color:var(--gold)}
       [allReal ? "حقيقية" : anyReal ? "خليط" : "تجربة", "أرقام الإعلانات", allReal ? "الأربعة حقيقية" : "تبقى تجربة لحد نزول المتجر"],
       ["حقيقي", "رقم التطبيق بنسخة المتجر", "أندرويد والآيفون، داخل التطبيق نفسه"],
       [a.houseAdsOn !== false ? "شغالة" : "طافية", "إعلاناتنا", (a.houseAds || []).filter(function (x) { return x.on !== false; }).length + " إعلان شغال"],
-      [g + "% / " + (100 - g) + "%", "جوجل / إعلاناتنا", "بين الگيمات"]
+      [g + "%", "نصيب جوجل بين الگيمات", "والباقي " + (100 - g) + "% لإعلاناتنا"]
     ];
     $("adsStatus").innerHTML = cards.map(function (c) { return '<div class="kpi"><b>' + esc(c[0]) + "</b><span>" + esc(c[1]) + "</span><small>" + esc(c[2]) + "</small></div>"; }).join("");
   }
