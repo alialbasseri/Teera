@@ -25,6 +25,7 @@
 .cc .x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(18,11,5,.67);color:#fbf7ef;display:flex;align-items:center;justify-content:center;font-size:13px}
 .pv-warn{color:var(--red);font-size:12.5px;margin-top:8px;line-height:1.7}
 .pv-off{color:#a79274;font-size:13px;text-align:center;padding:40px 10px;font-family:system-ui,sans-serif}
+.pv-phone.idle{min-height:150px}
 </style>
 <script>
 (function () {
@@ -37,7 +38,7 @@
   box.innerHTML = '<h3>شلون يشوفها اللاعب <span class="note">من الكلام اللي مكتوب هسه، قبل «احفظ». نفس ألوان وحجم الكارت باللعبة.</span></h3>' +
     '<div class="pv-bar" id="pvWhat"><button class="chip on" data-w="tester">دعوة المختبرين</button><button class="chip" data-w="store">الانتقال للمتجر</button>' +
     '<span class="note">·</span><span id="pvDev"><button class="chip on" data-d="android">أندرويد</button><button class="chip" data-d="ios">آيفون</button></span>' +
-    '<span class="note">·</span><span id="pvStep"><button class="chip on" data-s="1">قبل الخطوة الأولى</button><button class="chip" data-s="2">بعدها</button></span></div>' +
+    '<span id="pvStep"><span class="note">· </span><button class="chip on" data-s="1">قبل الخطوة الأولى</button><button class="chip" data-s="2">بعدها</button></span></div>' +
     '<div class="pv-wrap"><div class="pv-phone" id="pvBanner"></div><div class="pv-phone" id="pvBlock"></div></div><div class="pv-warn" id="pvWarn"></div>';
   var grid = page.querySelector(".grid.halves");
   if (grid && grid.nextSibling) page.insertBefore(box, grid.nextSibling); else page.appendChild(box);
@@ -60,6 +61,8 @@
                   url: dev === "ios" ? val("mIos") : val("mAndroid"), group: "" };
     $("pvStep").style.display = c.group ? "" : "none";
     var off = '<div class="pv-off">', home = '<div class="pv-home"><div class="pv-ghost"></div>';
+    $("pvBanner").classList.toggle("idle", c.mode !== "banner");
+    $("pvBlock").classList.toggle("idle", c.mode !== "block");
     $("pvBanner").innerHTML = (c.mode === "banner" ? home + card(c, true) + '<div class="pv-ghost"></div><div class="pv-ghost"></div></div>'
       : off + (c.mode === "off" ? "طافية: ما تطلع لأحد." : "«كارت يتسكر» يطلع هنا بالرئيسية.") + "</div>") + '<span class="cap">الكارت بالرئيسية (يتسكر)</span>';
     $("pvBlock").innerHTML = (c.mode === "block" ? '<div class="pv-veil">' + card(c, false) + "</div>"
@@ -68,7 +71,6 @@
     if (c.mode !== "off") {
       if (!c.url) warn.push("ما تطلع على " + (dev === "ios" ? "الآيفون" : "الأندرويد") + ": ماكو رابط إله.");
       if (!c.title || !c.text) warn.push("العنوان أو الكلام فارغ، فالكارت يطلع ناقص.");
-      if (!t && !(parseInt(val("mBelow"), 10) > 0)) warn.push("«بس للنسخ الأقدم من» صفر: حطه رقم أول نسخة بالمتجر، حتى يطلع بس للنسخ الأقدم.");
       if (t && dev === "android" && !c.group) warn.push("ماكو رابط مجموعة Google: Play يقبل بس أعضاء المجموعة، فاللي مو بيها ما يكدر ينضم.");
     }
     $("pvWarn").innerHTML = warn.map(function (w) { return "⚠️ " + esc(w); }).join("<br>");

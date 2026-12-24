@@ -156,6 +156,17 @@ textarea{min-height:90px;resize:vertical}
 .had .stat{font-size:12px;color:var(--muted)}
 .feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .audit-lines{margin:4px 0 0;padding-inline-start:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.audit-lines bdi{word-break:break-all}
+@media (max-width:760px){
+  #auditTable thead{display:none}
+  #auditTable tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line2)}
+  #auditTable td{border:0;padding:0}
+  #auditTable td:nth-child(1){grid-column:1;color:var(--muted);font-size:12px}
+  #auditTable td:nth-child(2){grid-column:2;font-size:12px}
+  #auditTable td:nth-child(4){grid-column:3;grid-row:1}
+  #auditTable td:nth-child(3){grid-column:1 / -1}
+  #auditTable td.empty{grid-column:1 / -1}
+}
 .feature:last-child{border:0}
 
 </style>
@@ -1599,6 +1610,12 @@ textarea{min-height:90px;resize:vertical}
 
   // ---- the audit log ---------------------------------------------------------------
   // Each row: when, who, what, each changed part's old and new value, and an undo (AdminAudit.kt).
+  // Links and English names inside an Arabic line are kept whole, left to right.
+  function rtl(text) {
+    var raw = String(text == null ? "" : text), out = "", at = 0, m, re = /[A-Za-z][A-Za-z0-9._:\/\-~@?=+%#]*(?: [A-Za-z0-9._:\/\-~@?=+%#]+)*/g;
+    while ((m = re.exec(raw))) { out += esc(raw.slice(at, m.index)) + '<bdi dir="ltr">' + esc(m[0]) + "</bdi>"; at = m.index + m[0].length; }
+    return out + esc(raw.slice(at));
+  }
   function loadAudit() {
     api("/audit").then(function (rows) {
       $("auditTable").tBodies[0].innerHTML = rows.length ? rows.map(function (r) {
@@ -1606,8 +1623,8 @@ textarea{min-height:90px;resize:vertical}
         (r.changes || []).forEach(function (c) { (c.lines || []).forEach(function (l) { lines.push(l); }); });
         var canUndo = !r.undoneAt && (r.changes || []).some(function (c) { return c.before != null; });
         var tags = (r.undoOf ? ' <span class="tag blue">تراجع</span>' : "") + (r.undoneAt ? ' <span class="tag" title="' + new Date(r.undoneAt).toLocaleString("en-GB") + '">انتراجع عنه</span>' : "");
-        return "<tr" + (r.undoneAt ? ' style="opacity:.6"' : "") + "><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + '</td><td class="note" dir="auto">' + esc(r.who || "-") + "</td><td>" + esc(r.what) + tags +
-          (lines.length ? '<ul class="audit-lines">' + lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "") + "</td><td>" +
+        return "<tr" + (r.undoneAt ? ' style="opacity:.6"' : "") + "><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + '</td><td class="note" dir="auto">' + esc(r.who || "-") + "</td><td>" + rtl(r.what) + tags +
+          (lines.length ? '<ul class="audit-lines">' + lines.map(function (l) { return "<li>" + rtl(l) + "</li>"; }).join("") + "</ul>" : "") + "</td><td>" +
           (canUndo ? '<button class="btn" data-undo="' + r.at + '">↶ رجّعه</button>' : "") + "</td></tr>";
       }).join("") : '<tr><td colspan="4" class="empty">بعد ماكو شي</td></tr>';
     }).catch(function () {});
