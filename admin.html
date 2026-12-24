@@ -1682,7 +1682,7 @@ textarea{min-height:90px;resize:vertical}
   // Each row: when, who, what, each changed part's old and new value, and an undo (AdminAudit.kt).
   // Links and English names inside an Arabic line are kept whole, left to right.
   function rtl(text) {
-    var raw = String(text == null ? "" : text), out = "", at = 0, m, re = /[A-Za-z][A-Za-z0-9._:\/\-~@?=+%#]*(?: [A-Za-z0-9._:\/\-~@?=+%#]+)*/g;
+    var raw = String(text == null ? "" : text), out = "", at = 0, m, re = /[0-9]*[A-Za-z][A-Za-z0-9._:\/\-~@?=+%#]*(?: [A-Za-z0-9._:\/\-~@?=+%#]+)*/g;
     while ((m = re.exec(raw))) { out += esc(raw.slice(at, m.index)) + '<bdi dir="ltr">' + esc(m[0]) + "</bdi>"; at = m.index + m[0].length; }
     return out + esc(raw.slice(at));
   }
@@ -2336,7 +2336,8 @@ html.g-nodots .g-dot{display:none}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&display=swap">
 <style>
 .pv-card{margin-top:14px}
-.pv-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pv-bar{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pv-bar>span{display:inline-flex;gap:6px}
 .pv-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
 .pv-phone{position:relative;border-radius:26px;border:1px solid var(--line);background:#1e1309;overflow:hidden;min-height:420px;padding:16px 12px;direction:rtl}
 .pv-phone .cap{position:absolute;bottom:8px;inset-inline:0;text-align:center;font-size:11.5px;color:#a79274;font-family:system-ui,sans-serif}
@@ -2368,8 +2369,8 @@ html.g-nodots .g-dot{display:none}
   box.className = "card pv-card"; box.id = "pvCard";
   box.innerHTML = '<h3>شلون يشوفها اللاعب <span class="note">من الكلام اللي مكتوب هسه، قبل «احفظ». نفس ألوان وحجم الكارت باللعبة.</span></h3>' +
     '<div class="pv-bar" id="pvWhat"><button class="chip on" data-w="tester">دعوة المختبرين</button><button class="chip" data-w="store">الانتقال للمتجر</button>' +
-    '<span class="note">·</span><span id="pvDev"><button class="chip on" data-d="android">أندرويد</button><button class="chip" data-d="ios">آيفون</button></span>' +
-    '<span id="pvStep"><span class="note">· </span><button class="chip on" data-s="1">قبل الخطوة الأولى</button><button class="chip" data-s="2">بعدها</button></span></div>' +
+    '<span id="pvDev"><button class="chip on" data-d="android">أندرويد</button><button class="chip" data-d="ios">آيفون</button></span>' +
+    '<span id="pvStep"><button class="chip on" data-s="1">قبل الخطوة الأولى</button><button class="chip" data-s="2">بعدها</button></span></div>' +
     '<div class="pv-wrap"><div class="pv-phone" id="pvBanner"></div><div class="pv-phone" id="pvBlock"></div></div><div class="pv-warn" id="pvWarn"></div>';
   var grid = page.querySelector(".grid.halves");
   if (grid && grid.nextSibling) page.insertBefore(box, grid.nextSibling); else page.appendChild(box);

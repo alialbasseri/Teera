@@ -12,10 +12,8 @@ $out = "$root\shots-$tag"; New-Item -ItemType Directory -Force -Path $out | Out-
 $base = "file:///D:/Teera/i3/frame.html"
 $list = @(
  @("01-desktop-preview-banner", 1440, 900, 1, "?page=stores&fill=banner"),
- @("03-desktop-preview-store-ios", 1440, 900, 1, "?page=stores&fill=banner&store=1&ios=1"),
  @("04-desktop-audit", 1440, 900, 1, "?page=audit"),
- @("06-phone-audit", 390, 844, 3, "?page=audit"),
- @("12-small-phone-preview", 360, 640, 3, "?page=stores&fill=block")
+ @("06-phone-audit", 390, 844, 3, "?page=audit")
 )
 foreach ($s in $list) {
   $name, $w, $h, $dpr, $q = $s
