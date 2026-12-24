@@ -61,12 +61,16 @@ class NotifyRender {
             }
             pass(600)
             // The profile comes in pages (PagedColumn): turn them until the notifications line shows.
+            fun shown(): Int {
+                val all = onAllNodesWithTag("reminders", useUnmergedTree = true)
+                return (0 until all.fetchSemanticsNodes().size).firstOrNull { all[it].isDisplayed() } ?: -1
+            }
             repeat(5) {
-                if (onNodeWithTag("reminders", useUnmergedTree = true).isDisplayed()) return@repeat
-                onAllNodesWithTag("page-next").onFirst().performClick(); pass(500)
+                if (shown() >= 0) return@repeat
+                onAllNodesWithTag("page-next").onFirst().performClick(); pass(800)
             }
             shot("screen", "notify-$name-1-profile")
-            onNodeWithTag("reminders", useUnmergedTree = true).performClick(); pass(600)
+            onAllNodesWithTag("reminders", useUnmergedTree = true)[shown()].performClick(); pass(600)
             shot("notifyDialog", "notify-$name-2-all-day")
             onNodeWithTag("hours-evening", useUnmergedTree = true).performClick(); pass(400)
             shot("notifyDialog", "notify-$name-3-evening")
