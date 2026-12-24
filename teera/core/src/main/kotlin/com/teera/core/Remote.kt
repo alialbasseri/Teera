@@ -36,6 +36,12 @@ data class TesterCall(
     val button: String = "انضم للاختبار",
     /** A closed card comes back after this many hours. */
     val againHours: Int = 24,
+    /**
+     * Google Play takes only testers in a Google Group or an email list (Ali, 24 Dec): when this
+     * holds the group's join page, the card shows two steps, the group first, then [androidUrl].
+     */
+    val groupUrl: String = "",
+    val groupButton: String = "انضم للمجموعة",
 )
 
 /**

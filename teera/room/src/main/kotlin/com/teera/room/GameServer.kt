@@ -292,10 +292,10 @@ fun Application.gameServer(
         }
 
         // The door's forms post here, so nothing secret is in an address or a browser's history.
-        suspend fun io.ktor.server.application.ApplicationCall.adminDoor(opened: Boolean, ip: String, refused: AdminGate) {
+        suspend fun io.ktor.server.application.ApplicationCall.adminDoor(opened: Boolean, ip: String, refused: AdminGate, who: String = "") {
             response.headers.append("Cache-Control", "no-store")
             if (opened) {
-                response.headers.append("Set-Cookie", AdminAuth.cookie(auth.open()))
+                response.headers.append("Set-Cookie", AdminAuth.cookie(auth.open(who)))
                 respondRedirect("/admin", permanent = false)
             } else {
                 kotlinx.coroutines.delay(1_500)
@@ -311,7 +311,7 @@ fun Application.gameServer(
             val key = form?.get("key")?.trim().orEmpty()
             val opened = if (key.isNotEmpty()) auth.checkKey(ip, key)
             else auth.checkPassword(ip, form?.get("user").orEmpty(), form?.get("password").orEmpty())
-            call.adminDoor(opened, ip, AdminGate.WRONG)
+            call.adminDoor(opened, ip, AdminGate.WRONG, who = if (key.isNotEmpty()) "ADMIN_KEY" else form?.get("user").orEmpty().trim())
         }
         post("/admin/login/google") {
             val ip = call.clientIp()
@@ -319,7 +319,7 @@ fun Application.gameServer(
             if (auth.lockedFor(ip) > 0) return@post call.adminDoor(false, ip, AdminGate.LOCKED)
             val email = if (auth.emails.isEmpty() || token.length !in 20..8192) null
             else identities.check("google", token)?.key
-            call.adminDoor(auth.checkGoogle(ip, email), ip, AdminGate.NOT_ALLOWED)
+            call.adminDoor(auth.checkGoogle(ip, email), ip, AdminGate.NOT_ALLOWED, who = email.orEmpty().trim().lowercase())
         }
         post("/admin/logout") {
             val token = call.request.cookies[AdminAuth.COOKIE]

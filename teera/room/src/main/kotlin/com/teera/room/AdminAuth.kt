@@ -57,6 +57,8 @@ class AdminAuth(
 
     /** Token hash → when it ends. */
     private val sessions = ConcurrentHashMap<String, Long>()
+    /** Token hash → who opened it (the Google email or the username), for the audit log. */
+    private val whoOf = ConcurrentHashMap<String, String>()
     private val logins = java.util.concurrent.ConcurrentLinkedDeque<AdminLogin>()
 
     private class Tries(var count: Int, var since: Long, var lockedUntil: Long = 0)
@@ -67,11 +69,12 @@ class AdminAuth(
     // -- sessions ---------------------------------------------------------------------
 
     /** A new session; the browser keeps the token, the server only its hash. */
-    fun open(): String {
+    fun open(who: String = ""): String {
         val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
         val token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
         sweep()
         sessions[sha256(token)] = now() + SESSION_MS
+        if (who.isNotBlank()) whoOf[sha256(token)] = who.trim().take(120)
         saveSessions()
         return token
     }
@@ -84,7 +87,15 @@ class AdminAuth(
 
     fun close(token: String?) {
         if (token.isNullOrBlank()) return
+        whoOf.remove(sha256(token))
         if (sessions.remove(sha256(token)) != null) saveSessions()
+    }
+
+    /** Who is behind [call]'s session, for the audit log: their email or username; the old key; or "". */
+    fun whoIs(call: ApplicationCall): String {
+        val token = call.request.cookies[COOKIE]
+        if (!token.isNullOrBlank() && token.length <= 100) whoOf[sha256(token)]?.let { return it }
+        return if (keyMode && call.hasAdminKey(key)) "ADMIN_KEY" else ""
     }
 
     /** Whether [call] may use the developer's page: a live session, or the old key while nothing else is set. */
@@ -163,11 +174,17 @@ class AdminAuth(
     private fun sweep() {
         val t = now()
         sessions.entries.removeIf { it.value <= t }
+        whoOf.keys.removeIf { !sessions.containsKey(it) }
     }
 
     private fun saveSessions() {
         sweep()
-        runCatching { records.saveSetting(SESSIONS_KEY, sessions.entries.joinToString(",") { "${it.key}:${it.value}" }) }
+        // hash:until, then :who in base64 when known (older saves have no third part).
+        runCatching {
+            records.saveSetting(SESSIONS_KEY, sessions.entries.joinToString(",") { (hash, until) ->
+                "$hash:$until" + (whoOf[hash]?.let { ":" + Base64.getUrlEncoder().withoutPadding().encodeToString(it.toByteArray()) } ?: "")
+            })
+        }
     }
 
     /** Reads the sessions and the log back after a restart; false when the books said nothing. */
@@ -175,9 +192,14 @@ class AdminAuth(
         val saved = runCatching { records.loadSettings() }.getOrNull().orEmpty()
         if (saved.isEmpty()) return false
         saved[SESSIONS_KEY].orEmpty().split(',').forEach { pair ->
-            val hash = pair.substringBefore(':')
-            val until = pair.substringAfter(':', "").toLongOrNull() ?: return@forEach
-            if (hash.length == 64 && until > now()) sessions.putIfAbsent(hash, until)
+            val parts = pair.split(':')
+            val hash = parts[0]
+            val until = parts.getOrNull(1)?.toLongOrNull() ?: return@forEach
+            if (hash.length == 64 && until > now()) {
+                sessions.putIfAbsent(hash, until)
+                parts.getOrNull(2)?.let { runCatching { String(Base64.getUrlDecoder().decode(it)) }.getOrNull() }
+                    ?.takeIf { it.isNotBlank() }?.let { whoOf.putIfAbsent(hash, it) }
+            }
         }
         saved[LOG_KEY]?.let { text ->
             runCatching { com.teera.core.Protocol.json.decodeFromString(ListSerializer(AdminLogin.serializer()), text) }

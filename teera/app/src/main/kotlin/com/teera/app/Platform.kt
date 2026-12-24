@@ -34,6 +34,14 @@ object AppInfo {
     val SERVER_URL: String get() = BuildConfig.SERVER_URL
     const val PLATFORM = "android"
 
+    /**
+     * Installed from the store itself, so the call to move to the store's version never shows
+     * here (Ali, 24 Dec), whatever the admin page's «بس للنسخ الأقدم من» says.
+     */
+    val FROM_STORE: Boolean get() = !BuildConfig.DEBUG && BuildConfig.APPLICATION_ID == "com.teera.app"
+    /** Google Play's test and its release are one app, so a tester already is on the store's version. */
+    val FROM_STORE_TEST: Boolean get() = FROM_STORE
+
     /** Whether this app can play a table on the Wi-Fi (the menu's «وايفاي»). */
     const val HAS_WIFI = true
 }

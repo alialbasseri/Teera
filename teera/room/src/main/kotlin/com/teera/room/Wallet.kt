@@ -68,6 +68,8 @@ object AppSettings {
             title = c.testers.title.trim().take(60), text = c.testers.text.trim().take(300),
             button = c.testers.button.trim().take(24).ifEmpty { com.teera.core.TesterCall().button },
             againHours = c.testers.againHours.coerceIn(1, 24 * 30),
+            groupUrl = link(c.testers.groupUrl),
+            groupButton = c.testers.groupButton.trim().take(24).ifEmpty { com.teera.core.TesterCall().groupButton },
         ),
         storeMove = c.storeMove.copy(
             mode = com.teera.core.CallMode.clean(c.storeMove.mode),
