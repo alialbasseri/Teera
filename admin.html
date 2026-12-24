@@ -156,6 +156,17 @@ textarea{min-height:90px;resize:vertical}
 .had .stat{font-size:12px;color:var(--muted)}
 .feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .audit-lines{margin:4px 0 0;padding-inline-start:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.audit-lines bdi{word-break:break-all}
+@media (max-width:760px){
+  #auditTable thead{display:none}
+  #auditTable tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line2)}
+  #auditTable td{border:0;padding:0}
+  #auditTable td:nth-child(1){grid-column:1;color:var(--muted);font-size:12px}
+  #auditTable td:nth-child(2){grid-column:2;font-size:12px}
+  #auditTable td:nth-child(4){grid-column:3;grid-row:1}
+  #auditTable td:nth-child(3){grid-column:1 / -1}
+  #auditTable td.empty{grid-column:1 / -1}
+}
 .feature:last-child{border:0}
 
 </style>
@@ -1669,6 +1680,12 @@ textarea{min-height:90px;resize:vertical}
 
   // ---- the audit log ---------------------------------------------------------------
   // Each row: when, who, what, each changed part's old and new value, and an undo (AdminAudit.kt).
+  // Links and English names inside an Arabic line are kept whole, left to right.
+  function rtl(text) {
+    var raw = String(text == null ? "" : text), out = "", at = 0, m, re = /[A-Za-z][A-Za-z0-9._:\/\-~@?=+%#]*(?: [A-Za-z0-9._:\/\-~@?=+%#]+)*/g;
+    while ((m = re.exec(raw))) { out += esc(raw.slice(at, m.index)) + '<bdi dir="ltr">' + esc(m[0]) + "</bdi>"; at = m.index + m[0].length; }
+    return out + esc(raw.slice(at));
+  }
   function loadAudit() {
     api("/audit").then(function (rows) {
       $("auditTable").tBodies[0].innerHTML = rows.length ? rows.map(function (r) {
@@ -1676,8 +1693,8 @@ textarea{min-height:90px;resize:vertical}
         (r.changes || []).forEach(function (c) { (c.lines || []).forEach(function (l) { lines.push(l); }); });
         var canUndo = !r.undoneAt && (r.changes || []).some(function (c) { return c.before != null; });
         var tags = (r.undoOf ? ' <span class="tag blue">تراجع</span>' : "") + (r.undoneAt ? ' <span class="tag" title="' + new Date(r.undoneAt).toLocaleString("en-GB") + '">انتراجع عنه</span>' : "");
-        return "<tr" + (r.undoneAt ? ' style="opacity:.6"' : "") + "><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + '</td><td class="note" dir="auto">' + esc(r.who || "-") + "</td><td>" + esc(r.what) + tags +
-          (lines.length ? '<ul class="audit-lines">' + lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "") + "</td><td>" +
+        return "<tr" + (r.undoneAt ? ' style="opacity:.6"' : "") + "><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + '</td><td class="note" dir="auto">' + esc(r.who || "-") + "</td><td>" + rtl(r.what) + tags +
+          (lines.length ? '<ul class="audit-lines">' + lines.map(function (l) { return "<li>" + rtl(l) + "</li>"; }).join("") + "</ul>" : "") + "</td><td>" +
           (canUndo ? '<button class="btn" data-undo="' + r.at + '">↶ رجّعه</button>' : "") + "</td></tr>";
       }).join("") : '<tr><td colspan="4" class="empty">بعد ماكو شي</td></tr>';
     }).catch(function () {});
@@ -2339,6 +2356,7 @@ html.g-nodots .g-dot{display:none}
 .cc .x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(18,11,5,.67);color:#fbf7ef;display:flex;align-items:center;justify-content:center;font-size:13px}
 .pv-warn{color:var(--red);font-size:12.5px;margin-top:8px;line-height:1.7}
 .pv-off{color:#a79274;font-size:13px;text-align:center;padding:40px 10px;font-family:system-ui,sans-serif}
+.pv-phone.idle{min-height:150px}
 </style>
 <script>
 (function () {
@@ -2351,7 +2369,7 @@ html.g-nodots .g-dot{display:none}
   box.innerHTML = '<h3>شلون يشوفها اللاعب <span class="note">من الكلام اللي مكتوب هسه، قبل «احفظ». نفس ألوان وحجم الكارت باللعبة.</span></h3>' +
     '<div class="pv-bar" id="pvWhat"><button class="chip on" data-w="tester">دعوة المختبرين</button><button class="chip" data-w="store">الانتقال للمتجر</button>' +
     '<span class="note">·</span><span id="pvDev"><button class="chip on" data-d="android">أندرويد</button><button class="chip" data-d="ios">آيفون</button></span>' +
-    '<span class="note">·</span><span id="pvStep"><button class="chip on" data-s="1">قبل الخطوة الأولى</button><button class="chip" data-s="2">بعدها</button></span></div>' +
+    '<span id="pvStep"><span class="note">· </span><button class="chip on" data-s="1">قبل الخطوة الأولى</button><button class="chip" data-s="2">بعدها</button></span></div>' +
     '<div class="pv-wrap"><div class="pv-phone" id="pvBanner"></div><div class="pv-phone" id="pvBlock"></div></div><div class="pv-warn" id="pvWarn"></div>';
   var grid = page.querySelector(".grid.halves");
   if (grid && grid.nextSibling) page.insertBefore(box, grid.nextSibling); else page.appendChild(box);
@@ -2374,6 +2392,8 @@ html.g-nodots .g-dot{display:none}
                   url: dev === "ios" ? val("mIos") : val("mAndroid"), group: "" };
     $("pvStep").style.display = c.group ? "" : "none";
     var off = '<div class="pv-off">', home = '<div class="pv-home"><div class="pv-ghost"></div>';
+    $("pvBanner").classList.toggle("idle", c.mode !== "banner");
+    $("pvBlock").classList.toggle("idle", c.mode !== "block");
     $("pvBanner").innerHTML = (c.mode === "banner" ? home + card(c, true) + '<div class="pv-ghost"></div><div class="pv-ghost"></div></div>'
       : off + (c.mode === "off" ? "طافية: ما تطلع لأحد." : "«كارت يتسكر» يطلع هنا بالرئيسية.") + "</div>") + '<span class="cap">الكارت بالرئيسية (يتسكر)</span>';
     $("pvBlock").innerHTML = (c.mode === "block" ? '<div class="pv-veil">' + card(c, false) + "</div>"
@@ -2382,7 +2402,6 @@ html.g-nodots .g-dot{display:none}
     if (c.mode !== "off") {
       if (!c.url) warn.push("ما تطلع على " + (dev === "ios" ? "الآيفون" : "الأندرويد") + ": ماكو رابط إله.");
       if (!c.title || !c.text) warn.push("العنوان أو الكلام فارغ، فالكارت يطلع ناقص.");
-      if (!t && !(parseInt(val("mBelow"), 10) > 0)) warn.push("«بس للنسخ الأقدم من» صفر: حطه رقم أول نسخة بالمتجر، حتى يطلع بس للنسخ الأقدم.");
       if (t && dev === "android" && !c.group) warn.push("ماكو رابط مجموعة Google: Play يقبل بس أعضاء المجموعة، فاللي مو بيها ما يكدر ينضم.");
     }
     $("pvWarn").innerHTML = warn.map(function (w) { return "⚠️ " + esc(w); }).join("<br>");
@@ -2409,7 +2428,7 @@ html.g-nodots .g-dot{display:none}
 <script>
 /* preview harness for screenshots only: ?page= ?theme= ?q= ?fill= (not part of the product) */
 (function(){var st=document.createElement("style");st.textContent="*,*:before,*:after{transition:none!important;animation:none!important}";document.head.appendChild(st);
-var AUDIT=[{"at": 1798077653525, "what": "تراجع عن تغيير 24/12 03:10: إعلان المكافأة", "who": "ali", "undoOf": 1798074893525, "changes": [{"key": "economy", "name": "الدنانير والمهام والدوري", "lines": ["دنانير إعلان المكافأة: من 150 لـ 100"], "before": {}, "after": {}}]}, {"at": 1798076693525, "what": "الإعدادات: دعوة المختبرين", "who": "ali", "changes": [{"key": "testers", "name": "دعوة المختبرين", "lines": ["شلون تطلع: من طافية لـ كارت يتسكر", "رابط مجموعة Google: من فارغ لـ «https://groups.google.com/g/teera-testers»", "زر المجموعة: من «انضم للمجموعة» لـ «انضم للمجموعة»"], "before": {}, "after": {}}]}, {"at": 1798075793525, "what": "رسالة داخل اللعبة (14 فاتحين): بطولة الجمعة الساعة 9، سجّلوا فرقكم", "who": "ali"}, {"at": 1798074893525, "what": "الإعدادات: الدنانير والمهام والدوري", "who": "ali", "undoneAt": 1798077653525, "changes": [{"key": "economy", "name": "الدنانير والمهام والدوري", "lines": ["دنانير إعلان المكافأة: من 100 لـ 150"], "before": {}, "after": {}}]}, {"at": 1798067093525, "what": "حظر 4f2a19: كلام مسيء بالدردشة", "who": "ali"}, {"at": 1797984293525, "what": "الإعدادات: features، tableView", "who": ""}];
+var AUDIT=[{"at": 1798077653525, "what": "تراجع عن تغيير 24/12 03:10: إعلان المكافأة", "who": "ali", "undoOf": 1798074893525, "changes": [{"key": "economy", "name": "الدنانير والمهام والدوري", "lines": ["دنانير إعلان المكافأة: من 150 لـ 100"], "before": {}, "after": {}}]}, {"at": 1798076693525, "what": "الإعدادات: دعوة المختبرين", "who": "ali", "changes": [{"key": "testers", "name": "دعوة المختبرين", "lines": ["شلون تطلع: من طافية لـ كارت يتسكر", "رابط مجموعة Google: من فارغ لـ «https://groups.google.com/g/teera-testers»", "زر المجموعة: من «انضم للمجموعة» لـ «انضم لمجموعة طيرة»"], "before": {}, "after": {}}]}, {"at": 1798075793525, "what": "رسالة داخل اللعبة (14 فاتحين): بطولة الجمعة الساعة 9، سجّلوا فرقكم", "who": "ali"}, {"at": 1798074893525, "what": "الإعدادات: الدنانير والمهام والدوري", "who": "ali", "undoneAt": 1798077653525, "changes": [{"key": "economy", "name": "الدنانير والمهام والدوري", "lines": ["دنانير إعلان المكافأة: من 100 لـ 150"], "before": {}, "after": {}}]}, {"at": 1798067093525, "what": "حظر 4f2a19: كلام مسيء بالدردشة", "who": "ali"}, {"at": 1797984293525, "what": "الإعدادات: features، tableView", "who": ""}];
 var of=window.fetch;window.fetch=function(u,o){u=String(u);if(u.indexOf("/admin/api/audit")===0&&!(o&&o.method==="POST"))return Promise.resolve(new Response(JSON.stringify(AUDIT),{status:200,headers:{"Content-Type":"application/json"}}));return of?of.apply(this,arguments):Promise.reject(new Error("x"));};
 var q=new URLSearchParams(location.search),p=q.get("page"),t=q.get("theme"),s=q.get("q"),f=q.get("fill");
 if(t)document.documentElement.setAttribute("data-theme",t);
