@@ -1612,7 +1612,7 @@ textarea{min-height:90px;resize:vertical}
   // Each row: when, who, what, each changed part's old and new value, and an undo (AdminAudit.kt).
   // Links and English names inside an Arabic line are kept whole, left to right.
   function rtl(text) {
-    var raw = String(text == null ? "" : text), out = "", at = 0, m, re = /[A-Za-z][A-Za-z0-9._:\/\-~@?=+%#]*(?: [A-Za-z0-9._:\/\-~@?=+%#]+)*/g;
+    var raw = String(text == null ? "" : text), out = "", at = 0, m, re = /[0-9]*[A-Za-z][A-Za-z0-9._:\/\-~@?=+%#]*(?: [A-Za-z0-9._:\/\-~@?=+%#]+)*/g;
     while ((m = re.exec(raw))) { out += esc(raw.slice(at, m.index)) + '<bdi dir="ltr">' + esc(m[0]) + "</bdi>"; at = m.index + m[0].length; }
     return out + esc(raw.slice(at));
   }
