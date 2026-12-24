@@ -320,9 +320,13 @@ private fun TicketCard(price: Int) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text("تذكرة اليوم", color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             if (held) Text("تذكرتك فعّالة لنص الليل", color = Felt.Muted, fontSize = 12.sp)
-            else {
-                Text("العب ويا ناس بلا حدود", color = Felt.Muted, fontSize = 12.sp)
-                Text("لحد نص الليل", color = Felt.Muted, fontSize = 12.sp)
+            else BoxWithConstraints {
+                // A small phone leaves no room for the first line, so it splits in two whole parts.
+                val lines = if (maxWidth < 150.dp) listOf("العب ويا ناس", "بلا حدود", "لحد نص الليل")
+                else listOf("العب ويا ناس بلا حدود", "لحد نص الليل")
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    lines.forEach { Text(it, color = Felt.Muted, fontSize = 12.sp, maxLines = 1) }
+                }
             }
         }
         if (held) Text("✓", color = green, fontSize = 18.sp, fontWeight = FontWeight.Bold)
