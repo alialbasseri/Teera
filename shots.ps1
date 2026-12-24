@@ -11,21 +11,18 @@ if (-not $chrome) { $chrome = "C:\Program Files (x86)\Microsoft\Edge\Application
 $out = "$root\shots-$tag"; New-Item -ItemType Directory -Force -Path $out | Out-Null
 $base = "file:///D:/Teera/i3/frame.html"
 $list = @(
- @("01-desktop-stores", 1440, 900, 1, "?page=stores"),
- @("02-desktop-stores-guide-play12", 1440, 900, 1, "?page=stores#guide=stores/2"),
- @("03-desktop-audit-guide-names", 1440, 900, 1, "?page=audit#guide=audit/1"),
- @("04-tablet-settings", 820, 1180, 2, "?page=settings"),
- @("05-tablet-settings-guide-admob", 820, 1180, 2, "?page=settings#guide=settings/3"),
- @("06-phone-stores", 390, 844, 3, "?page=stores"),
- @("07-phone-guide-storemove", 390, 844, 3, "?page=stores#guide=stores/5"),
- @("08-phone-search-ban", 390, 844, 3, "?page=players&q=%D8%AD%D8%B8%D8%B1"),
- @("09-desktop-light-players-names", 1440, 900, 1, "?page=players&theme=light#guide=players/2"),
- @("10-desktop-shop-guide-lock", 1440, 900, 1, "?page=shop#guide=shop/0"),
- @("11-laptop-features-guide-cup", 1280, 720, 1, "?page=features#guide=features/3"),
- @("12-big-dash-guide-retention", 1920, 1080, 1, "?page=dash#guide=dash/4"),
- @("13-phone-start", 360, 640, 3, "?page=dash#guide=start/0"),
- @("14-desktop-ads", 1440, 900, 1, "?page=ads"),
- @("15-laptop125-messages-guide", 1152, 648, 1, "?page=messages#guide=messages/1")
+ @("01-desktop-preview-banner", 1440, 900, 1, "?page=stores&fill=banner"),
+ @("02-desktop-preview-block-step2", 1440, 900, 1, "?page=stores&fill=block&step=1"),
+ @("03-desktop-preview-store-ios", 1440, 900, 1, "?page=stores&fill=banner&store=1&ios=1"),
+ @("04-desktop-audit", 1440, 900, 1, "?page=audit"),
+ @("05-desktop-audit-guide-undo", 1440, 900, 1, "?page=audit#guide=audit/2"),
+ @("06-phone-audit", 390, 844, 3, "?page=audit"),
+ @("07-phone-preview", 390, 844, 3, "?page=stores&fill=banner"),
+ @("08-tablet-stores-fields", 820, 1180, 2, "?page=stores"),
+ @("09-light-audit", 1440, 900, 1, "?page=audit&theme=light"),
+ @("10-phone-guide-preview-topic", 390, 844, 3, "?page=stores#guide=stores/6"),
+ @("11-laptop-preview-block", 1280, 720, 1, "?page=stores&fill=block"),
+ @("12-small-phone-preview", 360, 640, 3, "?page=stores&fill=block")
 )
 foreach ($s in $list) {
   $name, $w, $h, $dpr, $q = $s

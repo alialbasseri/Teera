@@ -155,6 +155,7 @@ textarea{min-height:90px;resize:vertical}
 .had input.field,.had select.field{padding:5px 8px}
 .had .stat{font-size:12px;color:var(--muted)}
 .feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.audit-lines{margin:4px 0 0;padding-inline-start:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
 .feature:last-child{border:0}
 
 </style>
@@ -456,12 +457,14 @@ textarea{min-height:90px;resize:vertical}
       <div class="grid halves" style="margin-top:14px">
         <div class="card"><h3>دعوة المختبرين 🧪 <span class="note">Google Play يطلب 12 مختبر على الأقل يبقون 14 يوم. TestFlight ما يطلب عدد.</span></h3>
           <label class="mini">شلون تطلع<select class="field" id="tMode"><option value="off">طافية</option><option value="banner">كارت يتسكر</option><option value="block">تبقى لحد ما يضغط انضم</option></select></label>
+          <label class="mini">رابط مجموعة Google (الخطوة الأولى، أندرويد)<input class="field" id="tGroup" dir="ltr" placeholder="https://groups.google.com/g/..."></label>
+          <label class="mini">زر المجموعة<input class="field" id="tGroupButton" maxlength="24"></label>
           <label class="mini">رابط اختبار Google Play<input class="field" id="tAndroid" dir="ltr" placeholder="https://play.google.com/apps/testing/com.teera.app"></label>
           <label class="mini">رابط TestFlight العام<input class="field" id="tIos" dir="ltr" placeholder="https://testflight.apple.com/join/..."></label>
           <label class="mini">العنوان<input class="field" id="tTitle" maxlength="60"></label>
           <label class="mini">الكلام<textarea id="tText" maxlength="300"></textarea></label>
           <div class="toolbar"><label class="mini" style="flex:1">الزر<input class="field" id="tButton" maxlength="24"></label><label class="mini" style="width:140px">ترجع بعد (ساعات)<input class="field" id="tAgain" type="number" min="1"></label></div>
-          <p class="note">اللعبة ما تكدر تنصّب نسخة المتجر بنفسها: تفتح الرابط، واللاعب يضغط «صير مختبر» ويثبّت. اللي ضغط ما ترجعله الدعوة.</p>
+          <p class="note">اللعبة ما تكدر تنصّب نسخة المتجر بنفسها: تفتح الرابط، واللاعب يضغط «صير مختبر» ويثبّت. اللي ضغط ما ترجعله الدعوة. Google Play يقبل بس أعضاء المجموعة: إذا حطيت رابطها، الكارت يطلع بخطوتين، المجموعة أول وبعدين الاختبار. نسخة المتجر نفسها ما تطلعلها الدعوة.</p>
         </div>
         <div class="card"><h3>الانتقال لنسخة المتجر 🏪 <span class="note">من تنزل اللعبة بالمتاجر</span></h3>
           <label class="mini">شلون تطلع<select class="field" id="mMode"><option value="off">طافية</option><option value="banner">كارت يتسكر (اختياري)</option><option value="block">إجباري: ما يكمل بدون</option></select></label>
@@ -470,7 +473,7 @@ textarea{min-height:90px;resize:vertical}
           <label class="mini">العنوان<input class="field" id="mTitle" maxlength="60"></label>
           <label class="mini">الكلام<textarea id="mText" maxlength="300"></textarea></label>
           <div class="toolbar"><label class="mini" style="flex:1">الزر<input class="field" id="mButton" maxlength="24"></label><label class="mini" style="width:140px">بس للنسخ الأقدم من<input class="field" id="mBelow" type="number" min="0"></label></div>
-          <p class="note">نسخة المتجر إلها اسم ثاني بالجهاز (com.teera.app)، فاللاعب يسجل دخول بنفس حسابه حتى ترجعله دنانيره وتقدمه.</p>
+          <p class="note">نسخة المتجر إلها اسم ثاني بالجهاز (com.teera.app)، فاللاعب يسجل دخول بنفس حسابه حتى ترجعله دنانيره وتقدمه. نسخة المتجر نفسها ما يطلعلها هالكارت.</p>
         </div>
       </div>
       <div class="card" style="margin-top:14px"><h3>أقل نسخة تلعب <span class="note">الأقدم منها تطلعلها نافذة التحديث الإجبارية. 0 = حسب اللعبة نفسها.</span></h3>
@@ -546,7 +549,7 @@ textarea{min-height:90px;resize:vertical}
     <!-- ================= audit ================= -->
     <section class="page" id="page-audit">
       <div class="head"><h1>سجل اللوحة</h1><span class="note">كل تغيير انسوى من هنا، الأحدث أول.</span><button class="btn" id="auditRefresh">حدّث</button></div>
-      <div class="card" style="padding:4px 8px;overflow-x:auto"><table id="auditTable"><thead><tr><th>الوقت</th><th>شنو انسوى</th></tr></thead><tbody></tbody></table></div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto"><table id="auditTable"><thead><tr><th>الوقت</th><th>منو</th><th>شنو انسوى</th><th></th></tr></thead><tbody></tbody></table></div>
     </section>
     <!-- ================= messages ================= -->
     <section class="page" id="page-messages">
@@ -636,7 +639,7 @@ textarea{min-height:90px;resize:vertical}
 <script>
 (function () {
   "use strict";
-  var INIT = {"live":{"online":6,"rooms":2,"playing":1,"watchers":2,"peakToday":9,"solo":0},"stats":{"totalPlayers":27,"newToday":3,"openedToday":12,"playedToday":8,"matchesToday":4,"finishedToday":3,"gamesToday":41,"minutesToday":186,"totalMatches":63,"totalGames":702,"averageMatchMinutes":44,"days":[{"day":"2026-11-01","opened":3,"played":2,"matches":0,"games":0,"minutes":0,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-02","opened":10,"played":7,"matches":1,"games":9,"minutes":38,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-03","opened":6,"played":4,"matches":2,"games":18,"minutes":76,"newPlayers":2,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-04","opened":13,"played":9,"matches":3,"games":27,"minutes":114,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-05","opened":9,"played":6,"matches":4,"games":36,"minutes":152,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-06","opened":5,"played":3,"matches":0,"games":0,"minutes":0,"newPlayers":2,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-07","opened":12,"played":8,"matches":1,"games":9,"minutes":38,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-08","opened":8,"played":5,"matches":2,"games":18,"minutes":76,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-09","opened":4,"played":2,"matches":3,"games":27,"minutes":114,"newPlayers":2,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-10","opened":11,"played":7,"matches":4,"games":36,"minutes":152,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-11","opened":7,"played":4,"matches":0,"games":0,"minutes":0,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-12","opened":3,"played":9,"matches":1,"games":9,"minutes":38,"newPlayers":2,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-13","opened":10,"played":6,"matches":2,"games":18,"minutes":76,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-14","opened":6,"played":3,"matches":3,"games":27,"minutes":114,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0}],"versions":{"25":14,"24":6,"0":2},"topPlayers":[{"first":"عبود نفط","second":19},{"first":"علي","second":17},{"first":"حسن","second":11},{"first":"سيف","second":8}],"reachable":18,"remindersToday":23,"tournaments":2,"hours":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,5,2,4,1,3,5,2],"heat":[],"platforms":{},"devices":[],"ends":{},"dau":0,"wau":0,"mau":0,"retentionDay1":0,"retentionWeek":0,"retentionMonth":0,"funnel":[],"accounts":0,"cups":0,"streaks":[],"totalSoloRuns":0,"totalSoloMinutes":0,"topSolo":[],"engagement":{"onlineMinutes":0,"soloMinutes":0,"players":0,"minutesPerPlayer":0,"pushes":[],"ratingAsked":0,"ratingPeople":0,"invitesShared":0,"inviteClicks":0,"invitesJoined":0,"invitesRewarded":0,"adClicks":0,"adDownloads":0,"adInstalls":0,"adLeads":0,"inGameSeen":0,"inGameFull":0,"inGameClicks":0}},"settings":{"minAppVersion":0,"remindersOn":true,"app":{"adsOn":false,"houseAdsOn":true,"androidRewarded":"ca-app-pub-3940256099942544/5224354917","androidInterstitial":"ca-app-pub-3940256099942544/1033173712","iosRewarded":"ca-app-pub-3940256099942544/1712485313","iosInterstitial":"ca-app-pub-3940256099942544/4411468910","unlock":{},"price":{},"reviewEvery":3,"purchasesOn":false,"forcePlay":false,"inviteReward":200,"matchWaitSeconds":20,"matchByLevel":false,"economy":{"dailyDinars":[20,25,30,35,40,50,100],"missions":[{"id":"g3","kind":"game","target":3,"reward":40,"text":"العب 3 جيمات ويا ناس"},{"id":"g6","kind":"game","target":6,"reward":70,"text":"العب 6 جيمات ويا ناس"},{"id":"w1","kind":"win","target":1,"reward":60,"text":"اربح مباراة ويا ناس"},{"id":"m1","kind":"match","target":1,"reward":50,"text":"كمّل مباراة لآخرها"},{"id":"b3","kind":"bots","target":3,"reward":30,"text":"العب 3 جيمات ويا البوتات"},{"id":"bw1","kind":"botwin","target":1,"reward":40,"text":"اربح مباراة على البوتات"},{"id":"t1","kind":"taira","target":1,"reward":50,"text":"طيّرها مرة وحدة"},{"id":"i1","kind":"invite","target":1,"reward":30,"text":"ابعث رابطك لصديق"},{"id":"v1","kind":"watch","target":1,"reward":20,"text":"تفرّج على طاولة"}],"missionsPerDay":3,"chestNeeds":12,"chestDinars":400,"freezePrice":200,"freezeMax":2,"adDinars":100,"adsPerDay":8,"winDinars":30,"xpGame":10,"xpWin":30,"xpMission":20,"leagueSize":30,"leagueUp":5,"leagueDown":5,"leaguePrizes":[500,300,200],"starsWin":10,"starsLoss":2,"starsBotWin":{"EASY":1,"NORMAL":2,"HARD":3},"road":[{"at":20,"dinars":100,"item":"","text":"100 دينار"},{"at":50,"dinars":0,"item":"frame:copper","text":"إطار نحاسي"},{"at":100,"dinars":200,"item":"","text":"200 دينار"},{"at":160,"dinars":0,"item":"sticker:tea","text":"ستيكر الچاي"},{"at":250,"dinars":0,"item":"frame:silver","text":"إطار فضي"},{"at":350,"dinars":400,"item":"","text":"400 دينار"},{"at":500,"dinars":0,"item":"frame:gold","text":"إطار ذهبي"},{"at":700,"dinars":0,"item":"sticker:crown","text":"ستيكر التاج"},{"at":1000,"dinars":0,"item":"frame:diamond","text":"إطار ألماس متحرك"}],"season":"شتاء 2026","seasonEnds":1800478800000,"pass":[{"at":50,"dinars":50,"item":"","text":"50 دينار"},{"at":150,"dinars":0,"item":"sticker:snowman","text":"ستيكر رجل الثلج"},{"at":300,"dinars":100,"item":"","text":"100 دينار"},{"at":500,"dinars":0,"item":"frame:snow","text":"إطار الثلج"},{"at":800,"dinars":200,"item":"","text":"200 دينار"},{"at":1200,"dinars":0,"item":"frame:fireworks","text":"إطار الألعاب النارية"}],"matchPrice":0},"testers":{"mode":"off","androidUrl":"","iosUrl":"","title":"صير من مختبرين طيرة 🧪","text":"طيرة نازلة على المتجر. انضم للاختبار، ثبّتها من المتجر وخليها عندك أسبوعين حتى تنزل للكل.","button":"انضم للاختبار","againHours":24},"storeMove":{"mode":"off","androidUrl":"https://play.google.com/store/apps/details?id=com.teera.app","iosUrl":"","title":"طيرة صارت بالمتجر 🎉","text":"نزّل نسخة المتجر حتى توصلك التحديثات بنفسها. حسابك ودنانيرك تنتقل وياك من تسجل دخول.","button":"روح للمتجر","belowBuild":0,"againHours":24},"houseAds":[{"id":"silencer","name":"Messenger Silencer","kind":"builtin:silencer","link":"https://silencer.techvisi0n.com","button":"نزّله هسه","weight":1,"spots":["between"],"platforms":[],"perDay":0,"startsAt":0,"endsAt":0,"on":true,"ratio":0.5625},{"id":"invite","name":"اعزم صديق","kind":"builtin:invite","link":"","button":"افتح","weight":1,"spots":["between"],"platforms":[],"perDay":0,"startsAt":0,"endsAt":0,"on":true,"ratio":0.5625}],"adRules":{"everyGames":3,"minGapMinutes":4,"maxPerDay":10,"freshGames":3,"sittingGames":1,"smart":true,"homeCard":true,"afterCard":true},"features":{"quickPlay":true,"missions":true,"league":true,"road":true,"pass":true,"likes":true,"gifts":true,"frames":true,"trainingCups":true,"shareCard":true,"stickers":true,"liveActivity":true,"seasonIcon":true,"widget":true,"letBack":true,"friendsOnline":true,"finishShot":true,"weeklyCup":true},"minBuilds":{"android":0,"ios":0,"windows":0},"gifts":{"choices":[50,100,250,500],"perDay":1000},"weeklyCup":{"day":5,"hour":21,"opensHours":48,"teams":8,"winnerDinars":500,"runnerUpDinars":200},"tableView":"row","words":{}}}};
+  var INIT = {"live":{"online":6,"rooms":2,"playing":1,"watchers":2,"peakToday":9,"solo":0},"stats":{"totalPlayers":27,"newToday":3,"openedToday":12,"playedToday":8,"matchesToday":4,"finishedToday":3,"gamesToday":41,"minutesToday":186,"totalMatches":63,"totalGames":702,"averageMatchMinutes":44,"days":[{"day":"2026-11-01","opened":3,"played":2,"matches":0,"games":0,"minutes":0,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-02","opened":10,"played":7,"matches":1,"games":9,"minutes":38,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-03","opened":6,"played":4,"matches":2,"games":18,"minutes":76,"newPlayers":2,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-04","opened":13,"played":9,"matches":3,"games":27,"minutes":114,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-05","opened":9,"played":6,"matches":4,"games":36,"minutes":152,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-06","opened":5,"played":3,"matches":0,"games":0,"minutes":0,"newPlayers":2,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-07","opened":12,"played":8,"matches":1,"games":9,"minutes":38,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-08","opened":8,"played":5,"matches":2,"games":18,"minutes":76,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-09","opened":4,"played":2,"matches":3,"games":27,"minutes":114,"newPlayers":2,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-10","opened":11,"played":7,"matches":4,"games":36,"minutes":152,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-11","opened":7,"played":4,"matches":0,"games":0,"minutes":0,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-12","opened":3,"played":9,"matches":1,"games":9,"minutes":38,"newPlayers":2,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-13","opened":10,"played":6,"matches":2,"games":18,"minutes":76,"newPlayers":0,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0},{"day":"2026-11-14","opened":6,"played":3,"matches":3,"games":27,"minutes":114,"newPlayers":1,"soloRuns":0,"soloPlayers":0,"soloMinutes":0,"soloWon":0,"soloLost":0,"botMatches":0}],"versions":{"25":14,"24":6,"0":2},"topPlayers":[{"first":"عبود نفط","second":19},{"first":"علي","second":17},{"first":"حسن","second":11},{"first":"سيف","second":8}],"reachable":18,"remindersToday":23,"tournaments":2,"hours":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,5,2,4,1,3,5,2],"heat":[],"platforms":{},"devices":[],"ends":{},"dau":0,"wau":0,"mau":0,"retentionDay1":0,"retentionWeek":0,"retentionMonth":0,"funnel":[],"accounts":0,"cups":0,"streaks":[],"totalSoloRuns":0,"totalSoloMinutes":0,"topSolo":[],"engagement":{"onlineMinutes":0,"soloMinutes":0,"players":0,"minutesPerPlayer":0,"pushes":[],"ratingAsked":0,"ratingPeople":0,"invitesShared":0,"inviteClicks":0,"invitesJoined":0,"invitesRewarded":0,"adClicks":0,"adDownloads":0,"adInstalls":0,"adLeads":0,"inGameSeen":0,"inGameFull":0,"inGameClicks":0}},"settings":{"minAppVersion":0,"remindersOn":true,"app":{"adsOn":false,"houseAdsOn":true,"androidRewarded":"ca-app-pub-3940256099942544/5224354917","androidInterstitial":"ca-app-pub-3940256099942544/1033173712","iosRewarded":"ca-app-pub-3940256099942544/1712485313","iosInterstitial":"ca-app-pub-3940256099942544/4411468910","unlock":{},"price":{},"reviewEvery":3,"purchasesOn":false,"forcePlay":false,"inviteReward":200,"matchWaitSeconds":20,"matchByLevel":false,"economy":{"dailyDinars":[20,25,30,35,40,50,100],"missions":[{"id":"g3","kind":"game","target":3,"reward":40,"text":"العب 3 جيمات ويا ناس"},{"id":"g6","kind":"game","target":6,"reward":70,"text":"العب 6 جيمات ويا ناس"},{"id":"w1","kind":"win","target":1,"reward":60,"text":"اربح مباراة ويا ناس"},{"id":"m1","kind":"match","target":1,"reward":50,"text":"كمّل مباراة لآخرها"},{"id":"b3","kind":"bots","target":3,"reward":30,"text":"العب 3 جيمات ويا البوتات"},{"id":"bw1","kind":"botwin","target":1,"reward":40,"text":"اربح مباراة على البوتات"},{"id":"t1","kind":"taira","target":1,"reward":50,"text":"طيّرها مرة وحدة"},{"id":"i1","kind":"invite","target":1,"reward":30,"text":"ابعث رابطك لصديق"},{"id":"v1","kind":"watch","target":1,"reward":20,"text":"تفرّج على طاولة"}],"missionsPerDay":3,"chestNeeds":12,"chestDinars":400,"freezePrice":200,"freezeMax":2,"adDinars":100,"adsPerDay":8,"winDinars":30,"xpGame":10,"xpWin":30,"xpMission":20,"leagueSize":30,"leagueUp":5,"leagueDown":5,"leaguePrizes":[500,300,200],"starsWin":10,"starsLoss":2,"starsBotWin":{"EASY":1,"NORMAL":2,"HARD":3},"road":[{"at":20,"dinars":100,"item":"","text":"100 دينار"},{"at":50,"dinars":0,"item":"frame:copper","text":"إطار نحاسي"},{"at":100,"dinars":200,"item":"","text":"200 دينار"},{"at":160,"dinars":0,"item":"sticker:tea","text":"ستيكر الچاي"},{"at":250,"dinars":0,"item":"frame:silver","text":"إطار فضي"},{"at":350,"dinars":400,"item":"","text":"400 دينار"},{"at":500,"dinars":0,"item":"frame:gold","text":"إطار ذهبي"},{"at":700,"dinars":0,"item":"sticker:crown","text":"ستيكر التاج"},{"at":1000,"dinars":0,"item":"frame:diamond","text":"إطار ألماس متحرك"}],"season":"شتاء 2026","seasonEnds":1800478800000,"pass":[{"at":50,"dinars":50,"item":"","text":"50 دينار"},{"at":150,"dinars":0,"item":"sticker:snowman","text":"ستيكر رجل الثلج"},{"at":300,"dinars":100,"item":"","text":"100 دينار"},{"at":500,"dinars":0,"item":"frame:snow","text":"إطار الثلج"},{"at":800,"dinars":200,"item":"","text":"200 دينار"},{"at":1200,"dinars":0,"item":"frame:fireworks","text":"إطار الألعاب النارية"}],"matchPrice":0},"testers":{"mode":"off","androidUrl":"","iosUrl":"","title":"صير من مختبرين طيرة 🧪","text":"طيرة نازلة على المتجر. انضم للاختبار، ثبّتها من المتجر وخليها عندك أسبوعين حتى تنزل للكل.","button":"انضم للاختبار","againHours":24,"groupUrl":"","groupButton":"انضم للمجموعة"},"storeMove":{"mode":"off","androidUrl":"https://play.google.com/store/apps/details?id=com.teera.app","iosUrl":"","title":"طيرة صارت بالمتجر 🎉","text":"نزّل نسخة المتجر حتى توصلك التحديثات بنفسها. حسابك ودنانيرك تنتقل وياك من تسجل دخول.","button":"روح للمتجر","belowBuild":0,"againHours":24},"houseAds":[{"id":"silencer","name":"Messenger Silencer","kind":"builtin:silencer","link":"https://silencer.techvisi0n.com","button":"نزّله هسه","weight":1,"spots":["between"],"platforms":[],"perDay":0,"startsAt":0,"endsAt":0,"on":true,"ratio":0.5625},{"id":"invite","name":"اعزم صديق","kind":"builtin:invite","link":"","button":"افتح","weight":1,"spots":["between"],"platforms":[],"perDay":0,"startsAt":0,"endsAt":0,"on":true,"ratio":0.5625}],"adRules":{"everyGames":3,"minGapMinutes":4,"maxPerDay":10,"freshGames":3,"sittingGames":1,"smart":true,"homeCard":true,"afterCard":true},"features":{"quickPlay":true,"missions":true,"league":true,"road":true,"pass":true,"likes":true,"gifts":true,"frames":true,"trainingCups":true,"shareCard":true,"stickers":true,"liveActivity":true,"seasonIcon":true,"widget":true,"letBack":true,"friendsOnline":true,"finishShot":true,"weeklyCup":true},"minBuilds":{"android":0,"ios":0,"windows":0},"gifts":{"choices":[50,100,250,500],"perDay":1000},"weeklyCup":{"day":5,"hour":21,"opensHours":48,"teams":8,"winnerDinars":500,"runnerUpDinars":200},"tableView":"row","words":{}}}};
   // The old ADMIN_KEY, only while Render has nothing else set: taken once, then off the address bar.
   var KEY = new URLSearchParams(location.search).get("key") || "";
   if (KEY) { try { history.replaceState(null, "", "/admin"); } catch (e) {} }
@@ -1571,6 +1574,7 @@ textarea{min-height:90px;resize:vertical}
     var t = a.testers || {}, m = a.storeMove || {}, b = a.minBuilds || {};
     $("tMode").value = t.mode || "off"; $("tAndroid").value = t.androidUrl || ""; $("tIos").value = t.iosUrl || "";
     $("tTitle").value = t.title || ""; $("tText").value = t.text || ""; $("tButton").value = t.button || ""; $("tAgain").value = t.againHours || 24;
+    $("tGroup").value = t.groupUrl || ""; $("tGroupButton").value = t.groupButton || "انضم للمجموعة";
     $("mMode").value = m.mode || "off"; $("mAndroid").value = m.androidUrl || ""; $("mIos").value = m.iosUrl || "";
     $("mTitle").value = m.title || ""; $("mText").value = m.text || ""; $("mButton").value = m.button || ""; $("mBelow").value = m.belowBuild || 0;
     $("minA").value = Math.max(b.android || 0, 0); $("minI").value = b.ios || 0; $("minW").value = b.windows || 0;
@@ -1580,6 +1584,7 @@ textarea{min-height:90px;resize:vertical}
     var joined = people("tester|click");
     $("storeCards").innerHTML = [
       [n(people("tester|seen")), "شافوا دعوة الاختبار"],
+      [n(people("tester|group")), "فتحوا مجموعة Google"],
       [n(joined) + " / 12", "ضغطوا انضم (Play يحتاج 12)"],
       [n(people("tester|close")), "سكّروا الدعوة"],
       [n(people("store|seen")), "شافوا الانتقال للمتجر"],
@@ -1590,12 +1595,13 @@ textarea{min-height:90px;resize:vertical}
     el.addEventListener("input", function () { storeDirty = true; });
   });
   $("storeSave").addEventListener("click", function () {
-    var links = ["tAndroid", "tIos", "mAndroid", "mIos"].filter(function (id) { var v = $(id).value.trim(); return v && v.indexOf("https://") !== 0; });
+    var links = ["tAndroid", "tIos", "tGroup", "mAndroid", "mIos"].filter(function (id) { var v = $(id).value.trim(); return v && v.indexOf("https://") !== 0; });
     if (links.length) return toast("الروابط لازم تبدي بـ https://");
     if ($("mMode").value === "block" && !confirm("الانتقال الإجباري يوقف اللعب للي ما عنده نسخة المتجر. متأكد؟")) return;
     saveApp(function (app) {
       app.testers = { mode: $("tMode").value, androidUrl: $("tAndroid").value.trim(), iosUrl: $("tIos").value.trim(), title: $("tTitle").value.trim(),
-        text: $("tText").value.trim(), button: $("tButton").value.trim(), againHours: int("tAgain", 1) || 24 };
+        text: $("tText").value.trim(), button: $("tButton").value.trim(), againHours: int("tAgain", 1) || 24,
+        groupUrl: $("tGroup").value.trim(), groupButton: $("tGroupButton").value.trim() };
       app.storeMove = { mode: $("mMode").value, androidUrl: $("mAndroid").value.trim(), iosUrl: $("mIos").value.trim(), title: $("mTitle").value.trim(),
         text: $("mText").value.trim(), button: $("mButton").value.trim(), belowBuild: int("mBelow"), againHours: (app.storeMove || {}).againHours || 24 };
       app.minBuilds = { android: int("minA"), ios: int("minI"), windows: int("minW") };
@@ -1662,13 +1668,34 @@ textarea{min-height:90px;resize:vertical}
   });
 
   // ---- the audit log ---------------------------------------------------------------
+  // Each row: when, who, what, each changed part's old and new value, and an undo (AdminAudit.kt).
   function loadAudit() {
     api("/audit").then(function (rows) {
       $("auditTable").tBodies[0].innerHTML = rows.length ? rows.map(function (r) {
-        return "<tr><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + "</td><td>" + esc(r.what) + "</td></tr>";
-      }).join("") : '<tr><td colspan="2" class="empty">بعد ماكو شي</td></tr>';
+        var lines = [];
+        (r.changes || []).forEach(function (c) { (c.lines || []).forEach(function (l) { lines.push(l); }); });
+        var canUndo = !r.undoneAt && (r.changes || []).some(function (c) { return c.before != null; });
+        var tags = (r.undoOf ? ' <span class="tag blue">تراجع</span>' : "") + (r.undoneAt ? ' <span class="tag" title="' + new Date(r.undoneAt).toLocaleString("en-GB") + '">انتراجع عنه</span>' : "");
+        return "<tr" + (r.undoneAt ? ' style="opacity:.6"' : "") + "><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + '</td><td class="note" dir="auto">' + esc(r.who || "-") + "</td><td>" + esc(r.what) + tags +
+          (lines.length ? '<ul class="audit-lines">' + lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "") + "</td><td>" +
+          (canUndo ? '<button class="btn" data-undo="' + r.at + '">↶ رجّعه</button>' : "") + "</td></tr>";
+      }).join("") : '<tr><td colspan="4" class="empty">بعد ماكو شي</td></tr>';
     }).catch(function () {});
   }
+  function undo(at, force) {
+    api("/audit/undo", { at: String(at), force: !!force }).then(function (r) {
+      if (r.ok) { toast("رجع مثل ما كان، ووصل للتطبيقات المفتوحة"); loadAudit(); return; }
+      if (r.why === "moved") {
+        if (confirm("تغيّر بعدها مرة ثانية: " + (r.moved || []).join("، ") + ". ترجّعه لقبل هالتغيير، وتروح التغييرات اللي بعده؟")) undo(at, true);
+        return;
+      }
+      toast(r.why === "done" ? "انتراجع عنه قبل" : "هذا ما ينرجع");
+    }).catch(function () { toast("ما رجع"); });
+  }
+  $("auditTable").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-undo]"); if (!b) return;
+    if (confirm("ترجّع الإعدادات اللي بهالسطر مثل ما كانت قبله؟ يوصل للاعبين خلال ثواني، وينكتب بالسجل.")) undo(b.dataset.undo, false);
+  });
   $("auditRefresh").addEventListener("click", loadAudit);
   document.querySelectorAll('.nav[data-page="audit"]').forEach(function (b) { b.addEventListener("click", loadAudit); });
 
@@ -1968,11 +1995,11 @@ html.g-nodots .g-dot{display:none}
     { t: "شلون يوصل التغيير للاعبين", what: "كل كارت إله زر «احفظ» خاص بيه. من تحفظ، التغيير يوصل للعبة عند كل اللي فاتحيها خلال ثواني، بدون تحديث من المتجر.",
       how: ["غيّر الخانات اللي تريدها بالكارت.", "اضغط «احفظ» بنفس الكارت. تطلع «انحفظ» تحت.", "إذا طلعت «ما انحفظ»، التغيير ما وصل لأي لاعب. جرب مرة ثانية."],
       warn: "إذا سويت تحديث للصفحة أو سديتها قبل «احفظ»، التغيير يروح. الكارت اللي ما حفظته ما يتبدل بالأرقام الجديدة اللي تجي كل 10 ثواني، حتى ما يضيع شغلك.",
-      tip: "كل حفظ ينكتب بصفحة «السجل»، فتكدر تشوف شنو تغيّر ومتى." },
+      tip: "كل حفظ ينكتب بصفحة «السجل» ويا القيمة القديمة والجديدة، وتكدر ترجّعه من هناك." },
     { t: "الخانة الفارغة والصفر", what: "أغلب الخانات إلها قيمة أصلية من اللعبة. الفارغ يعني «خليها مثل ما اللعبة تريد»، والصفر بأغلب الأماكن يعني «طافي» أو «بلا حد». مكتوب جنب كل خانة شنو يعني الصفر بيها.",
       why: "حتى ما تحتاج تحفظ رقم بكل مكان. اللعبة القديمة اللي ما تفهم الإعداد الجديد تبقى تشتغل عادي." },
     { t: "الأشياء اللي تطلب تأكيد", what: "اللوحة تسألك «متأكد؟» قبل الأشياء الكبيرة: إعلانات جوجل، الانتقال الإجباري للمتجر، قفل المتجر، ترتيب الأسماء، حذف إعلان أو بلاغ، وسد غرفة.",
-      warn: "ماكو زر «تراجع». إذا غلطت، ارجع للسجل، شوف شنو تغيّر، ورجّعه بيدك." },
+      warn: "إذا غلطت بإعداد، روح للسجل واضغط «↶ رجّعه» جنب سطر الحفظ. الرسائل والإشعارات ما ترجع لأنها وصلت خلص." },
     { t: "علامة ؟ والاختصارات", what: "«؟ الدليل» فوق كل صفحة يفتح شرحها. علامة ؟ الصغيرة جنب عنوان أي كارت تفتح شرح هذا الكارت بالضبط. زر ? بالكيبورد يفتح الدليل، وEsc يسكّره.",
       tip: "إذا العلامات الصغيرة تزحمك، طفّيها من تحت الدليل. الاختيار ينحفظ بهالمتصفح بس." },
     { t: "الوضع الفاتح والغامق", at: "#themeBtn", what: "الزر اللي تحت القائمة يبدّل لون اللوحة. ينحفظ بهالمتصفح بس، وما يأثر على اللعبة." }
@@ -1988,20 +2015,24 @@ html.g-nodots .g-dot{display:none}
       warn: "«تبقى لحد ما يضغط» توقف اللعب على كل أندرويد وآيفون لحد ما يضغطون. استعملها بس لأيام قليلة إذا ناقصك مختبرين." },
     { t: "رابط اختبار Google Play والـ 12 مختبر", star: true, at: "#tAndroid",
       what: "Google يطلب من حسابات المطورين الشخصية الجديدة اختبار مغلق بيه 12 مختبر على الأقل، يبقون منضمين 14 يوم ورا بعض، قبل ما يسمح بالنشر للكل. بعدها تقدم من «Apply for production» وتجاوب على أسئلة الاختبار.",
-      how: ["بـ Play Console: Testing ← Closed testing، سوي مسار اختبار وارفع نسخة المتجر عليه.", "بـ Testers اختار Google Group (مو قائمة إيميلات)، وخلي المجموعة مفتوحة لأي أحد ينضم.", "انسخ «Join on the web» (رابط الانضمام اللي يبدي بـ https://play.google.com/apps/testing/) وحطه هنا.", "اكتب بكلام الدعوة إن اللاعب ينضم للمجموعة أول، وبعدين يضغط «Become a tester» وينصّب من المتجر."],
-      why: "بس أعضاء المجموعة أو القائمة يكدرون يصيرون مختبرين. اللاعب اللي مو بالمجموعة يفتح الرابط ويطلعله إنه ما يكدر ينضم.",
+      how: ["بـ Play Console: Testing ← Closed testing، سوي مسار اختبار وارفع نسخة المتجر عليه.", "بـ Testers اختار Google Group (مو قائمة إيميلات)، وخلي المجموعة مفتوحة لأي أحد ينضم.", "حط رابط المجموعة بـ «رابط مجموعة Google»، ورابط «Join on the web» (يبدي بـ https://play.google.com/apps/testing/) بـ «رابط اختبار Google Play».", "الكارت يطلع للاعب بخطوتين: «1 · انضم للمجموعة» وبعدين «2 · انضم للاختبار»، وبعدها ينصّب من المتجر."],
+      why: "بس أعضاء المجموعة أو القائمة يكدرون يصيرون مختبرين. اللي مو بالمجموعة يفتح رابط الاختبار ويطلعله إنه ما يكدر ينضم.",
       warn: "اللي يطلع منهم قبل 14 يوم ما ينحسب، وإذا طلع ورجع العدّ يبدي من جديد. «ضغطوا انضم» فوق هو اللي ضغط بس، مو اللي انضم فعلاً: العدد الحقيقي بـ Play Console ← Closed testing ← Testers.",
-      tip: "اللعبة ما تكدر تنصّب نسخة المتجر بنفسها. هي تفتح الرابط وتحسب الضغطة، والباقي على اللاعب." },
+      tip: "نسخة المتجر نفسها (واللي جاي من TestFlight) ما تطلعلها الدعوة، لأنه هو مختبر أصلاً. اللعبة ما تكدر تنصّب نسخة المتجر بنفسها: تفتح الرابط وتحسب الضغطة." },
     { t: "رابط TestFlight", at: "#tIos", what: "رابط TestFlight العام (يبدي بـ https://testflight.apple.com/join/). Apple ما تطلب عدد مختبرين.",
       how: ["بـ App Store Connect: TestFlight ← External Testing، سوي مجموعة وشغّل Public Link.", "أول نسخة للمختبرين من برّا تحتاج مراجعة Apple قبل ما يشتغل الرابط.", "انسخ الرابط وحطه هنا."],
       warn: "هذا ينتظر حساب Apple ونسخة آيفون من المتجر." },
     { t: "العنوان والكلام والزر والساعات", at: "#tTitle", what: "الكلام اللي يشوفه اللاعب بالدعوة. العنوان لحد 60 حرف، الكلام لحد 300، الزر لحد 24. «ترجع بعد (ساعات)» للكارت اللي يتسكر بس.",
       warn: "لا تخلي العنوان والكلام فارغين: يطلع الكارت فارغ. الزر الفارغ يرجع «انضم للاختبار»." },
     { t: "الانتقال لنسخة المتجر", star: true, at: "#mMode",
-      what: "من تنزل اللعبة بالمتاجر، هالكارت يطلب من لاعبين نسخة صفحة التنزيل ينزّلون نسخة المتجر.",
-      how: ["«كارت يتسكر (اختياري)»: يتسكر ويرجع بعد يوم.", "«إجباري: ما يكمل بدون»: يغطي اللعبة لحد ما ينزّل. اللوحة تسألك قبل الحفظ.", "اكتب برابط Google Play ورابط App Store.", "بـ «بس للنسخ الأقدم من» اكتب رقم نسخة المتجر."],
-      warn: "مهم جداً: إذا «بس للنسخ الأقدم من» صفر، الكارت يطلع حتى للي عندهم نسخة المتجر، والإجباري يوقف لعبهم. دايماً اكتب رقم نسخة المتجر الأولى (مثلاً 36) حتى يطلع بس للنسخ اللي قبلها.",
+      what: "من تنزل اللعبة بالمتاجر، هالكارت يطلب من لاعبين نسخة صفحة التنزيل ينزّلون نسخة المتجر. نسخة المتجر نفسها ما يطلعلها أبد، فالإجباري ما يوقف لعب اللي نزّلوها.",
+      how: ["«كارت يتسكر (اختياري)»: يتسكر ويرجع بعد يوم.", "«إجباري: ما يكمل بدون»: يغطي اللعبة لحد ما ينزّل. اللوحة تسألك قبل الحفظ.", "اكتب برابط Google Play ورابط App Store.", "«بس للنسخ الأقدم من»: إذا تريده يطلع بس لنسخ قديمة معيّنة من صفحة التنزيل، اكتب الرقم. 0 = كل نسخ صفحة التنزيل."],
+      warn: "الإجباري يوقف اللعب للي ما ينزّل نسخة المتجر. ابدي بـ «كارت يتسكر» أسابيع، وشوف بـ «راحوا للمتجر» كم واحد انتقل.",
       tip: "نسخة المتجر تطبيق ثاني بالجهاز (com.teera.app). اللاعب لازم يسجل دخول بنفس حسابه حتى ترجعله دنانيره وتقدمه. اكتب هذا بكلام الكارت." },
+    { t: "شلون يشوفها اللاعب (قبل الحفظ)", star: true, at: "#pvCard",
+      what: "تحت الكارتين تشوف الدعوة والانتقال مثل ما يطلعن باللعبة بالضبط: نفس الألوان والخط والحجم، من الكلام اللي مكتوب هسه قبل «احفظ».",
+      how: ["اختار: دعوة المختبرين لو الانتقال للمتجر، أندرويد لو آيفون.", "إذا بيها خطوتين، شوف قبل الخطوة الأولى وبعدها.", "اليمين: الكارت بالرئيسية (اللي يتسكر). اليسار: النافذة فوق اللعبة (اللي ما تتسكر).", "إذا شي ناقص (رابط، عنوان، رقم النسخة، مجموعة Google) يطلع تنبيه أحمر تحت."],
+      why: "تشوف الغلط قبل ما يوصل لكل اللاعبين." },
     { t: "أقل نسخة تلعب", at: "#minA", what: "أي نسخة أقدم من الرقم تطلعلها نافذة التحديث الإجبارية وما تلعب. لكل منصة رقمها: أندرويد، آيفون، ويندوز. 0 = حسب اللعبة نفسها.",
       how: ["قبل ما ترفعه، روح لـ «نظرة عامة» ← كارت «النسخ» وشوف كم واحد بعده على النسخة القديمة.", "اكتب رقم النسخة (مو اسمها). مثلاً أندرويد 35.", "اضغط «احفظ» تحت الصفحة."],
       why: "تستعمله لما نسخة قديمة بيها مشكلة تخرب اللعب ويا الكل، أو السيرفر الجديد ما يفهمها.",
@@ -2010,24 +2041,19 @@ html.g-nodots .g-dot{display:none}
       why: "إذا هواية يسكّرون وقليل يضغطون، غيّر الكلام أو الزر، أو زيد الساعات قبل ما ترجع." }
   ]);
 
-  page("audit", "السجل", "كل تغيير انسوى من اللوحة، الأحدث فوق.", [
+  page("audit", "السجل", "كل تغيير انسوى من اللوحة، منو سواه، شنو تغيّر من شنو لشنو، وزر يرجّعه.", [
     { t: "شنو ينكتب بالسجل", star: true, at: "#auditTable",
-      what: "السيرفر يكتب سطر لكل شغلة من هذني: حفظ أي إعدادات، إشعار للكل، حظر وفك حظر، شيل صورة لاعب، سد غرفة، صورة إعلان، قفل المتجر، وترتيب الأسماء. يبقى آخر 300 سطر، محفوظة بالداتابيس، ما تروح إذا السيرفر انطفى.",
-      how: ["اضغط «السجل» بالقائمة. يتحدث وحده من تفتحه، و«حدّث» يجيب الجديد.", "الوقت بتوقيت جهازك."],
-      why: "تعرف شنو تغيّر ومتى، خصوصاً إذا شي تغيّر باللعبة ومتذكر ليش. وإذا غلطت، تعرف شنو ترجّع." },
-    { t: "شلون تقرا سطر «الإعدادات»", star: true, at: "#auditTable",
-      what: "سطر الحفظ يكتب أسماء الأجزاء اللي تغيّرت بالإنكليزي، مثلاً «الإعدادات: economy، testers». هذا معناها:",
-      table: [["minAppVersion", "أقل نسخة أندرويد (الإعدادات)"], ["remindersOn", "مفتاح التذكيرات"], ["adsOn", "إعلانات جوجل AdMob"], ["houseAdsOn", "إعلاناتنا بين الگيمات"],
-        ["androidRewarded …", "أرقام وحدات AdMob"], ["unlock · price", "سعر ثيم الشتاء وطريقة فتحه"], ["reviewEvery", "طلب التقييم"], ["purchasesOn", "الشراء بالفلوس"],
-        ["forcePlay", "التحديث من Google Play"], ["inviteReward", "هدية الدعوة"], ["matchWaitSeconds", "انتظار «العب ويا ناس»"], ["matchByLevel", "التوزيع حسب المستوى"],
-        ["economy", "الدنانير والمهام والدوري والطريق والباس"], ["testers", "دعوة المختبرين"], ["storeMove", "الانتقال لنسخة المتجر"], ["minBuilds", "أقل نسخة تلعب"],
-        ["houseAds", "إعلانات اللعبة نفسها"], ["adRules", "متى يطلع الإعلان"], ["features", "مفاتيح المزايا"], ["gifts", "الهدايا بين اللاعبين"],
-        ["weeklyCup", "بطولة الأسبوع"], ["tableView", "عرض الطاولة الافتراضي"], ["words", "كلام الإشعارات"], ["store", "المتجر (الأسعار والأقسام والمجموعات)"],
-        ["names", "الأسماء"], ["notifyDefault", "أوقات الإشعارات الافتراضية"]],
-      tip: "«بدون تغيير» يعني ضغطت احفظ وما غيّرت شي. السطر يقول شنو تغيّر، مو القيمة القديمة: القيمة الحالية تشوفها بالصفحة نفسها." },
-    { t: "شنو ما ينكتب", at: "#auditTable",
-      what: "هذني ما ينكتبن بالسجل هسه: الرسالة داخل اللعبة، «اكتبلهم» لغرفة، إشعار لاعب واحد (🔔 ذكّره)، إعلانات روابط التتبع، علامة «تيست»، والبلاغات (خلصت أو حذف).",
-      tip: "السجل ما يكتب منو سوى التغيير. منو دخل اللوحة ومتى تشوفه بصفحة «الدخول» ← «دخول لوحة التحكم»." }
+      what: "كل شي تسويه من اللوحة ينكتب: حفظ أي إعدادات، الرسالة داخل اللعبة، «اكتبلهم» لغرفة، سد غرفة، إشعار للكل أو للاعب واحد، حظر وفك حظر، شيل صورة، علامة «تيست»، روابط التتبع، البلاغات (خلصت أو حذف)، صورة إعلان، قفل المتجر، وترتيب الأسماء. يبقى آخر 300 سطر، محفوظة بالداتابيس.",
+      how: ["اضغط «السجل» بالقائمة. يتحدث من تفتحه، و«حدّث» يجيب الجديد.", "الوقت بتوقيت جهازك. «منو» = إيميل Google أو اسم المستخدم اللي دخلت بيه."],
+      why: "تعرف شنو تغيّر ومتى ومنو سواه، خصوصاً إذا شي تغيّر باللعبة ومتذكر ليش." },
+    { t: "شلون تقرا سطر الحفظ", star: true, at: "#auditTable",
+      what: "سطر الحفظ يكتب الأجزاء اللي تغيّرت بالعربي، وتحته كل قيمة: «دنانير إعلان المكافأة: من 100 لـ 150»، «شلون تطلع: من طافية لـ كارت يتسكر». بالقوائم (المهام، الإعلانات) يكتب كم كانت وكم صارت، وشنو تغيّر بكل وحدة.",
+      tip: "«بدون تغيير» يعني ضغطت احفظ وما غيّرت شي. السطور القديمة من قبل هالتحديث تبقى مثل ما كانت، بأسماء إنكليزية وبدون «منو»." },
+    { t: "زر «↶ رجّعه»", star: true, at: "#auditTable",
+      what: "جنب سطر الحفظ زر يرجّع الأجزاء اللي بهالسطر مثل ما كانت قبله. يوصل للاعبين خلال ثواني، وينكتب سطر جديد «تراجع عن تغيير»، والسطر القديم يصير عليه «انتراجع عنه».",
+      how: ["اضغط «↶ رجّعه» وأكّد.", "إذا الجزء تغيّر مرة ثانية بعدها، يسألك أول ويقولك شنو تغيّر، لأن الرجوع يمسح التغيير اللي بعده.", "تكدر ترجّع التراجع نفسه من سطره، إذا غلطت."],
+      warn: "الزر يطلع بس لآخر 40 حفظ. اللي أقدم منها ينقرا بس، والرجوع بيده من الصفحة نفسها.",
+      tip: "الحظر والرسائل والإشعارات ما ترجع بالزر: الإشعار وصل خلص، والحظر يتشال من صفحة اللاعبين." }
   ]);
 
   page("dash", "نظرة عامة", "صحة اللعبة: منو يلعب، يرجعون لو لا، وإيمتى.", [
@@ -2052,7 +2078,7 @@ html.g-nodots .g-dot{display:none}
   page("live", "مباشر", "الغرف المفتوحة هسه.", [
     { t: "كارت الغرفة", at: "#roomList", what: "رمز الغرفة، تبين للكل لو مخفية، مقفولة لو لا، منو بيها والبوتات واللي يتفرجون، النتيجة ووين وصلوا، وشكد صارلها هادئة.",
       how: ["«اكتبلهم»: تطلع رسالتك داخل هالغرفة بس.", "«سدّها»: تنسد الغرفة واللي بيها يطلعون. تسأل قبل."],
-      why: "تسد غرفة علكانة أو بيها مشكلة، أو تكتب لناس يلعبون.", warn: "«سدّها» تنكتب بالسجل، «اكتبلهم» لا." }
+      why: "تسد غرفة علكانة أو بيها مشكلة، أو تكتب لناس يلعبون.", tip: "الاثنين ينكتبون بالسجل." }
   ]);
 
   page("bots", "ويا البوتات", "منو يلعب ويا البوتات على جهازه.", [
@@ -2077,7 +2103,7 @@ html.g-nodots .g-dot{display:none}
     { t: "علامة «تيست»", at: "#realTable", what: "«تيست» تشيل اللاعب من أرقام الفعليين: أجهزتك، أجهزة التجربة، والمختبرين. «مو تيست» يرجّعه.",
       tip: "علّم أجهزتك تيست حتى ما تكبّر الأرقام." },
     { t: "🔔 ذكّره", at: "#realTable", what: "إشعار لهاللاعب بس. فيه كلام جاهز، أو اكتب بنفسك.",
-      warn: "يوصل بس للأجهزة اللي اللاعب سامح بيها بالإشعارات. ما ينكتب بالسجل." }
+      warn: "يوصل بس للأجهزة اللي اللاعب سامح بيها بالإشعارات. ينكتب بالسجل." }
   ]);
 
   page("signins", "الدخول", "تسجيل دخول اللاعبين، ودخول اللوحة نفسها.", [
@@ -2286,12 +2312,115 @@ html.g-nodots .g-dot{display:none}
 })();
 </script>
 
+<!-- ================= the players' cards, before saving (Ali, 24 Dec) =================
+  On «المتاجر والمختبرين»: the tester call and the store move drawn as the game draws them
+  (HouseAdView.kt CallCard: colours, sizes, the two steps), from what is typed now, before «احفظ».
+  AdminPage.kt adds this file to the page like guide.html. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&display=swap">
+<style>
+.pv-card{margin-top:14px}
+.pv-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pv-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.pv-phone{position:relative;border-radius:26px;border:1px solid var(--line);background:#1e1309;overflow:hidden;min-height:420px;padding:16px 12px;direction:rtl}
+.pv-phone .cap{position:absolute;bottom:8px;inset-inline:0;text-align:center;font-size:11.5px;color:#a79274;font-family:system-ui,sans-serif}
+.pv-home{display:flex;flex-direction:column;gap:10px;align-items:center}
+.pv-ghost{width:100%;height:46px;border-radius:14px;background:rgba(217,177,102,.07);border:1px dashed rgba(217,177,102,.18)}
+.pv-veil{position:absolute;inset:0;background:rgba(16,10,5,.94);display:flex;align-items:center;justify-content:center;padding:24px}
+/* CallCard, as HouseAdView.kt draws it */
+.cc{position:relative;width:100%;max-width:460px;border-radius:20px;background:linear-gradient(#4a3019,#2a1a0e);border:1.5px solid #d9b166;font-family:"El Messiri",system-ui,sans-serif;direction:rtl}
+.cc .in{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px;text-align:center}
+.cc.compact .in{gap:6px;padding:14px}
+.cc .emo{font-size:36px;line-height:1.2}
+.cc .ti{color:#d9b166;font-weight:700;font-size:22px;line-height:1.35}
+.cc.compact .ti{font-size:18px}
+.cc .tx{color:#fbf7ef;font-size:15px;line-height:24px;font-weight:500;white-space:pre-wrap;word-break:break-word}
+.cc .pill{border-radius:20px;border:1px solid rgba(217,177,102,.7);padding:8px 18px;font-weight:700;font-size:15px;line-height:1.3;background:rgba(18,11,5,.6);color:#fbf7ef}
+.cc .pill.lit{background:#d9b166;color:#14110c}
+.cc .x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(18,11,5,.67);color:#fbf7ef;display:flex;align-items:center;justify-content:center;font-size:13px}
+.pv-warn{color:var(--red);font-size:12.5px;margin-top:8px;line-height:1.7}
+.pv-off{color:#a79274;font-size:13px;text-align:center;padding:40px 10px;font-family:system-ui,sans-serif}
+</style>
 <script>
-/* preview harness for screenshots only: ?page= ?theme= ?q= (not part of the product) */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var page = $("page-stores"); if (!page || !$("tMode")) return;
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var box = document.createElement("div");
+  box.className = "card pv-card"; box.id = "pvCard";
+  box.innerHTML = '<h3>شلون يشوفها اللاعب <span class="note">من الكلام اللي مكتوب هسه، قبل «احفظ». نفس ألوان وحجم الكارت باللعبة.</span></h3>' +
+    '<div class="pv-bar" id="pvWhat"><button class="chip on" data-w="tester">دعوة المختبرين</button><button class="chip" data-w="store">الانتقال للمتجر</button>' +
+    '<span class="note">·</span><span id="pvDev"><button class="chip on" data-d="android">أندرويد</button><button class="chip" data-d="ios">آيفون</button></span>' +
+    '<span class="note">·</span><span id="pvStep"><button class="chip on" data-s="1">قبل الخطوة الأولى</button><button class="chip" data-s="2">بعدها</button></span></div>' +
+    '<div class="pv-wrap"><div class="pv-phone" id="pvBanner"></div><div class="pv-phone" id="pvBlock"></div></div><div class="pv-warn" id="pvWarn"></div>';
+  var grid = page.querySelector(".grid.halves");
+  if (grid && grid.nextSibling) page.insertBefore(box, grid.nextSibling); else page.appendChild(box);
+
+  var what = "tester", dev = "android", step = 1;
+  function val(id) { var el = $(id); return el ? el.value.trim() : ""; }
+  function card(c, compact) {
+    var pills = c.group
+      ? '<span class="pill' + (step === 1 ? " lit" : "") + '">' + esc((step === 2 ? "✓ " : "1 · ") + c.groupButton) + '</span><span class="pill' + (step === 2 ? " lit" : "") + '">' + esc("2 · " + c.button) + "</span>"
+      : '<span class="pill lit">' + esc(c.button) + "</span>";
+    return '<div class="cc' + (compact ? " compact" : "") + '">' + (compact ? '<span class="x">✕</span>' : "") + '<div class="in">' +
+      (compact ? "" : '<div class="emo">' + (c.what === "tester" ? "🧪" : "🏪") + "</div>") +
+      '<div class="ti">' + esc(c.title) + '</div><div class="tx">' + esc(c.text) + "</div>" + pills + "</div></div>";
+  }
+  function draw() {
+    var t = what === "tester";
+    var c = t ? { what: "tester", mode: $("tMode").value, title: val("tTitle"), text: val("tText"), button: val("tButton") || "انضم للاختبار",
+                  url: dev === "ios" ? val("tIos") : val("tAndroid"), group: dev === "android" ? val("tGroup") : "", groupButton: val("tGroupButton") || "انضم للمجموعة" }
+              : { what: "store", mode: $("mMode").value, title: val("mTitle"), text: val("mText"), button: val("mButton") || "روح للمتجر",
+                  url: dev === "ios" ? val("mIos") : val("mAndroid"), group: "" };
+    $("pvStep").style.display = c.group ? "" : "none";
+    var off = '<div class="pv-off">', home = '<div class="pv-home"><div class="pv-ghost"></div>';
+    $("pvBanner").innerHTML = (c.mode === "banner" ? home + card(c, true) + '<div class="pv-ghost"></div><div class="pv-ghost"></div></div>'
+      : off + (c.mode === "off" ? "طافية: ما تطلع لأحد." : "«كارت يتسكر» يطلع هنا بالرئيسية.") + "</div>") + '<span class="cap">الكارت بالرئيسية (يتسكر)</span>';
+    $("pvBlock").innerHTML = (c.mode === "block" ? '<div class="pv-veil">' + card(c, false) + "</div>"
+      : off + "«" + (t ? "تبقى لحد ما يضغط" : "إجباري") + "» تغطي اللعبة هيچ.</div>") + '<span class="cap">فوق اللعبة (ما يتسكر)</span>';
+    var warn = [];
+    if (c.mode !== "off") {
+      if (!c.url) warn.push("ما تطلع على " + (dev === "ios" ? "الآيفون" : "الأندرويد") + ": ماكو رابط إله.");
+      if (!c.title || !c.text) warn.push("العنوان أو الكلام فارغ، فالكارت يطلع ناقص.");
+      if (!t && !(parseInt(val("mBelow"), 10) > 0)) warn.push("«بس للنسخ الأقدم من» صفر: حطه رقم أول نسخة بالمتجر، حتى يطلع بس للنسخ الأقدم.");
+      if (t && dev === "android" && !c.group) warn.push("ماكو رابط مجموعة Google: Play يقبل بس أعضاء المجموعة، فاللي مو بيها ما يكدر ينضم.");
+    }
+    $("pvWarn").innerHTML = warn.map(function (w) { return "⚠️ " + esc(w); }).join("<br>");
+  }
+  function chips(id, key, set) {
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("[data-" + key + "]"); if (!b) return;
+      $(id).querySelectorAll("[data-" + key + "]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      set(b.dataset[key]); draw();
+    });
+  }
+  chips("pvWhat", "w", function (v) { what = v; });
+  chips("pvDev", "d", function (v) { dev = v; });
+  chips("pvStep", "s", function (v) { step = +v; });
+  page.addEventListener("input", function (e) { if (!box.contains(e.target)) draw(); });
+  page.addEventListener("change", function (e) { if (!box.contains(e.target)) draw(); });
+  // The page fills its fields from the server every few seconds while untouched.
+  window.addEventListener("teera-overview", function () { setTimeout(draw, 0); });
+  document.querySelectorAll('.nav[data-page="stores"]').forEach(function (n) { n.addEventListener("click", function () { setTimeout(draw, 0); }); });
+  draw();
+})();
+</script>
+
+<script>
+/* preview harness for screenshots only: ?page= ?theme= ?q= ?fill= (not part of the product) */
 (function(){var st=document.createElement("style");st.textContent="*,*:before,*:after{transition:none!important;animation:none!important}";document.head.appendChild(st);
-var q=new URLSearchParams(location.search),p=q.get("page"),t=q.get("theme"),s=q.get("q");
+var AUDIT=[{"at": 1798077653525, "what": "تراجع عن تغيير 24/12 03:10: إعلان المكافأة", "who": "ali", "undoOf": 1798074893525, "changes": [{"key": "economy", "name": "الدنانير والمهام والدوري", "lines": ["دنانير إعلان المكافأة: من 150 لـ 100"], "before": {}, "after": {}}]}, {"at": 1798076693525, "what": "الإعدادات: دعوة المختبرين", "who": "ali", "changes": [{"key": "testers", "name": "دعوة المختبرين", "lines": ["شلون تطلع: من طافية لـ كارت يتسكر", "رابط مجموعة Google: من فارغ لـ «https://groups.google.com/g/teera-testers»", "زر المجموعة: من «انضم للمجموعة» لـ «انضم للمجموعة»"], "before": {}, "after": {}}]}, {"at": 1798075793525, "what": "رسالة داخل اللعبة (14 فاتحين): بطولة الجمعة الساعة 9، سجّلوا فرقكم", "who": "ali"}, {"at": 1798074893525, "what": "الإعدادات: الدنانير والمهام والدوري", "who": "ali", "undoneAt": 1798077653525, "changes": [{"key": "economy", "name": "الدنانير والمهام والدوري", "lines": ["دنانير إعلان المكافأة: من 100 لـ 150"], "before": {}, "after": {}}]}, {"at": 1798067093525, "what": "حظر 4f2a19: كلام مسيء بالدردشة", "who": "ali"}, {"at": 1797984293525, "what": "الإعدادات: features، tableView", "who": ""}];
+var of=window.fetch;window.fetch=function(u,o){u=String(u);if(u.indexOf("/admin/api/audit")===0&&!(o&&o.method==="POST"))return Promise.resolve(new Response(JSON.stringify(AUDIT),{status:200,headers:{"Content-Type":"application/json"}}));return of?of.apply(this,arguments):Promise.reject(new Error("x"));};
+var q=new URLSearchParams(location.search),p=q.get("page"),t=q.get("theme"),s=q.get("q"),f=q.get("fill");
 if(t)document.documentElement.setAttribute("data-theme",t);
 setTimeout(function(){if(p){var n=document.querySelector('.nav[data-page="'+p+'"]');if(n)n.click();}
+if(f){var set=function(id,v){var e=document.getElementById(id);if(e){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));}};
+set("tMode",f==="block"?"block":"banner");set("tGroup","https://groups.google.com/g/teera-testers");set("tAndroid","https://play.google.com/apps/testing/com.teera.app");
+set("mMode","banner");set("mAndroid","https://play.google.com/store/apps/details?id=com.teera.app");
+if(q.get("step")){var b=document.querySelector('#pvStep [data-s="2"]');b&&b.click();}
+if(q.get("store")){var c=document.querySelector('#pvWhat [data-w="store"]');c&&c.click();}
+if(q.get("ios")){var d=document.querySelector('#pvDev [data-d="ios"]');d&&d.click();}
+var pv=document.getElementById("pvCard");if(pv)pv.scrollIntoView({block:"start"});}
 if(s){document.dispatchEvent(new KeyboardEvent("keydown",{key:"?"}));setTimeout(function(){var i=document.getElementById("gSearch");i.value=s;i.dispatchEvent(new Event("input"));},500);}},150);})();
 </script>
 </body>
