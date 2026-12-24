@@ -1,27 +1,23 @@
-﻿start 2026-12-24T04:54:56.4305208+03:00
-Applying: Item 1: ads tab fits phones (fields wrap under their words), status card for the mix in words, ids kept left to right
-head ba0f0a21
-build exit 0
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-BUILD SUCCESSFUL in 20s
-pushed branch item1-ads-tab ba0f0a21
-shot D:\Teera\i1out\r2-shots\ads-now-dark-1920.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-1366.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-1280.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-1024.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-820.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-768.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-430.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-412.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-390.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-360.png True
-shot D:\Teera\i1out\r2-shots\ads-now-dark-320.png True
-shot D:\Teera\i1out\r2-shots\ads-now-light-1366.png True
-shot D:\Teera\i1out\r2-shots\ads-now-light-412.png True
-shot D:\Teera\i1out\r2-shots\ads-release-dark-1366.png True
-shot D:\Teera\i1out\r2-shots\ads-release-dark-412.png True
-shot D:\Teera\i1out\r2-shots\settings-dark-1366.png True
-shot D:\Teera\i1out\r2-shots\settings-dark-412.png True
-shot D:\Teera\i1out\r2-shots\settings-dark-360.png True
+﻿start 2026-12-24T05:05:58.4106017+03:00
+head df004059 (no build)
+pushed branch item1-ads-tab df004059
+preview css refreshed
+shot D:\Teera\i1out\r3-shots\ads-now-dark-1920.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-1366.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-1280.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-1024.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-820.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-768.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-430.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-412.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-390.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-360.png True
+shot D:\Teera\i1out\r3-shots\ads-now-dark-320.png True
+shot D:\Teera\i1out\r3-shots\ads-now-light-1366.png True
+shot D:\Teera\i1out\r3-shots\ads-now-light-412.png True
+shot D:\Teera\i1out\r3-shots\ads-release-dark-1366.png True
+shot D:\Teera\i1out\r3-shots\ads-release-dark-412.png True
+shot D:\Teera\i1out\r3-shots\settings-dark-1366.png True
+shot D:\Teera\i1out\r3-shots\settings-dark-412.png True
+shot D:\Teera\i1out\r3-shots\settings-dark-360.png True
 drive copied
