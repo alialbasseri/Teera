@@ -397,6 +397,53 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.ok()
     }
 
+    // -- one name, one player (NameBook.kt) -------------------------------------------
+
+    suspend fun setNames(rules: com.teera.core.NameRules) {
+        val app = admin.settings.app.copy(names = rules)
+        admin.settings = admin.settings.copy(app = app)
+        records.saveSetting(AppSettings.KEY, AppSettings.encode(app))
+        val words = ServerMessage.Config(app)
+        registry.online.values.forEach { present -> present.sessions.forEach { it.trySend(words) } }
+    }
+
+    suspend fun setNamesOn(on: Boolean) = setNames(admin.settings.app.names.copy(unique = on))
+
+    // What putting the names in order would do: nothing changes until it is applied.
+    get("/names") {
+        if (!call.allowed()) return@get
+        call.json(NamePlanView.serializer(), NamePlan.view(records.namedPlayers(), admin.settings.app.names, 0))
+    }
+
+    // Puts the names in order (the plan shown above it) and switches one name, one player on.
+    post("/names/apply") {
+        if (!call.allowed()) return@post
+        val players = records.namedPlayers()
+        val (holds, changes) = NamePlan.plan(players, admin.settings.app.names.reserved)
+        val changed = changes.associateBy { it.id }
+        var held = 0
+        for ((p, to) in holds) if (records.holdName(p.id, to, was = changed[p.id]?.from)) held++
+        setNamesOn(true)
+        audit("الأسماء: ترتّبت، ${changes.size} لاعب تغيّر اسمه، وصار كل اسم لواحد بس")
+        call.json(NamePlanView.serializer(), NamePlan.view(players, admin.settings.app.names, held).copy(changes = changes))
+    }
+
+    // How many days a player waits between two changes of their own name (0: no wait).
+    post("/names/rename-days") {
+        if (!call.allowed()) return@post
+        val days = call.receiveText().trim().toIntOrNull()?.coerceIn(0, 365) ?: return@post call.respondText("""{"ok":false}""", ContentType.Application.Json, HttpStatusCode.BadRequest)
+        setNames(admin.settings.app.names.copy(renameDays = days))
+        audit(if (days == 0) "الأسماء: اللاعب يغيّر اسمه وقت ما يريد" else "الأسماء: اللاعب يغيّر اسمه مرة كل $days يوم")
+        call.ok()
+    }
+
+    post("/names/off") {
+        if (!call.allowed()) return@post
+        setNamesOn(false)
+        audit("الأسماء: رجع التكرار مسموح (الأسماء المحجوزة تبقى لأصحابها)")
+        call.ok()
+    }
+
     // -- the server's settings, and words to everyone ----------------------------------
 
     post("/settings") {

@@ -86,6 +86,9 @@ fun ProfileScreen(
     onAdPrivacy: (() -> Unit)? = null,
 ) {
     var askDelete by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    // «غيّر اسمك»: the new name is checked before it is kept (NameBox.kt).
+    var renaming by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(NameDesk.draft.isNotEmpty()) }
+    if (renaming) RenameDialog(name, onClose = { renaming = false })
     if (askDelete) DeleteAccountDialog(onDelete = { onDeleteAccount?.invoke() }, onClose = { askDelete = false })
     WalnutRoom {
         Column(Modifier.fillMaxSize()) {
@@ -127,22 +130,27 @@ fun ProfileScreen(
                     Spacer(Modifier.height(12.dp))
                     },
                     {
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { onName(it.take(16)) },
-                        label = { Text("اسمك") },
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Felt.Brass,
-                            unfocusedBorderColor = Felt.Brass.copy(alpha = 0.5f),
-                            focusedLabelColor = Felt.Brass,
-                            unfocusedLabelColor = Felt.Muted,
-                            focusedTextColor = Felt.Parchment,
-                            unfocusedTextColor = Felt.Parchment,
-                            cursorColor = Felt.Brass,
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    // Tapping the name opens «غيّر اسمك», where it is checked: one name, one player (NameBox.kt).
+                    Box(Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("اسمك") },
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Felt.Brass,
+                                unfocusedBorderColor = Felt.Brass.copy(alpha = 0.5f),
+                                focusedLabelColor = Felt.Brass,
+                                unfocusedLabelColor = Felt.Muted,
+                                focusedTextColor = Felt.Parchment,
+                                unfocusedTextColor = Felt.Parchment,
+                                cursorColor = Felt.Brass,
+                            ),
+                            modifier = Modifier.fillMaxWidth().testTag("profile-name"),
+                        )
+                        Box(Modifier.matchParentSize().clickable { renaming = true })
+                    }
                     },
                     {
                     Spacer(Modifier.height(14.dp))

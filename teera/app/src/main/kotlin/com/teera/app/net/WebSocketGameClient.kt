@@ -33,7 +33,7 @@ class WebSocketGameClient(
     private val url: String,
     private val scope: CoroutineScope,
     private val playerId: String,
-    private val playerName: String,
+    playerName: String,
     private val wakeFirst: Boolean = false,
     private val wakeTimeoutMillis: Long = WAKE_TIMEOUT_MS,
     /** This player's picture, as [com.teera.core.Seat.avatar] carries it. */
@@ -41,6 +41,10 @@ class WebSocketGameClient(
     /** Their own photo, base64 JPEG, when [avatar] is "photo". */
     private val photo: String? = null,
 ) : GameClient {
+
+    /** The name said on each hello; changed when the player's name changes (NameBook on the server). */
+    @com.teera.app.SharedVolatile
+    var playerName: String = playerName
 
     // A small replay covers the gap between connecting and the screen subscribing.
     private val events = MutableSharedFlow<ServerMessage>(

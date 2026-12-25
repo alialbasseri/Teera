@@ -587,6 +587,7 @@ class SqlRecords(
             run("DELETE FROM invites WHERE invitee = ?")
             run("UPDATE invites SET inviter = '' WHERE inviter = ?")
             run("UPDATE purchases SET player_id = '' WHERE player_id = ?")
+            run("DELETE FROM names WHERE player_id = ?")
             run("DELETE FROM players WHERE id = ?")
             db.prepareStatement("DELETE FROM blobs WHERE k = ?").use { it.setString(1, "p:$playerId".take(80)); it.executeUpdate() }
             db.prepareStatement("DELETE FROM blobs WHERE k = ?").use { it.setString(1, com.teera.room.Photos.key(playerId).take(80)); it.executeUpdate() }
@@ -753,6 +754,85 @@ class SqlRecords(
                             games = r.getInt(7), result = r.getString(8), myScore = r.getInt(9), theirScore = r.getInt(10),
                             difficulty = r.getString(11), target = r.getInt(12), sentAt = r.getLong(13),
                         ),
+                    )
+                }
+            }
+        }
+    }
+
+    // -- one name, one player (Names.kt) ---------------------------------------------
+
+    override val keepsNames: Boolean get() = true
+
+    override suspend fun heldName(playerId: String): com.teera.room.HeldName? = read(null) { db ->
+        db.prepareStatement("SELECT name, was, renamed_ms FROM names WHERE player_id = ?").use {
+            it.setString(1, playerId.take(64))
+            it.executeQuery().use { r -> if (r.next()) com.teera.room.HeldName(r.getString(1), r.getString(2), r.getLong(3)) else null }
+        }
+    }
+
+    override suspend fun freeNames(keys: List<String>): Set<String> = read(emptySet()) { db ->
+        val wanted = keys.map { it.take(64) }.filter { it.isNotEmpty() }.distinct()
+        if (wanted.isEmpty()) return@read emptySet()
+        val marks = wanted.joinToString(",") { "?" }
+        val held = db.prepareStatement("SELECT k FROM names WHERE k IN ($marks)").use {
+            wanted.forEachIndexed { i, k -> it.setString(i + 1, k) }
+            it.executeQuery().use { r -> buildSet { while (r.next()) add(r.getString(1)) } }
+        }
+        wanted.toSet() - held
+    }
+
+    override suspend fun holdName(playerId: String, name: String, was: String?, renamedAt: Long?): Boolean = queued(false) { db ->
+        val id = playerId.take(64)
+        val key = com.teera.core.Names.key(name).take(64)
+        if (key.isEmpty()) return@queued false
+        val holder = db.prepareStatement("SELECT player_id FROM names WHERE k = ?").use {
+            it.setString(1, key)
+            it.executeQuery().use { r -> if (r.next()) r.getString(1) else null }
+        }
+        if (holder != null && holder != id) return@queued false
+        val renamed = renamedAt ?: db.prepareStatement("SELECT MAX(renamed_ms) FROM names WHERE player_id = ?").use {
+            it.setString(1, id)
+            it.executeQuery().use { r -> if (r.next()) r.getLong(1) else 0L }
+        }
+        db.autoCommit = false
+        try {
+            db.prepareStatement("DELETE FROM names WHERE player_id = ? AND k <> ?").use { it.setString(1, id); it.setString(2, key); it.executeUpdate() }
+            if (holder == null) {
+                db.prepareStatement("INSERT INTO names (k, player_id, name, was, at_ms, renamed_ms) VALUES (?, ?, ?, ?, ?, ?)").use {
+                    it.setString(1, key); it.setString(2, id); it.setString(3, name.take(48))
+                    if (was == null) it.setNull(4, Types.VARCHAR) else it.setString(4, was.take(48))
+                    it.setLong(5, clock()); it.setLong(6, renamed); it.executeUpdate()
+                }
+            } else {
+                db.prepareStatement("UPDATE names SET name = ?, was = ?, renamed_ms = ? WHERE k = ?").use {
+                    it.setString(1, name.take(48))
+                    if (was == null) it.setNull(2, Types.VARCHAR) else it.setString(2, was.take(48))
+                    it.setLong(3, renamed); it.setString(4, key); it.executeUpdate()
+                }
+            }
+            db.prepareStatement("UPDATE players SET name = ? WHERE id = ?").use { it.setString(1, name.take(48)); it.setString(2, id); it.executeUpdate() }
+            db.commit()
+            true
+        } catch (e: Exception) {
+            db.rollback()
+            throw e
+        } finally {
+            db.autoCommit = true
+        }
+    }
+
+    override suspend fun namedPlayers(): List<com.teera.room.NamedPlayer> = read(emptyList()) { db ->
+        db.prepareStatement(
+            """SELECT p.id, p.name, p.first_seen, p.last_seen,
+                      (SELECT COUNT(*) FROM match_seats s WHERE s.player_id = p.id),
+                      COALESCE((SELECT a.email FROM accounts a WHERE a.player_id = p.id), '')
+               FROM players p""",
+        ).use {
+            it.executeQuery().use { r ->
+                buildList {
+                    while (r.next()) add(
+                        com.teera.room.NamedPlayer(r.getString(1), r.getString(2), r.getLong(3), r.getLong(4), r.getInt(5), r.getString(6)),
                     )
                 }
             }
@@ -1877,6 +1957,17 @@ class SqlRecords(
                 for (column in listOf("games INT", "result VARCHAR(8)", "my_score INT", "their_score INT", "difficulty VARCHAR(8)", "target INT", "sent_at BIGINT")) {
                     sql.execute("ALTER TABLE solo_runs ADD COLUMN IF NOT EXISTS $column")
                 }
+                // One name, one player (Names.kt): k is the name as it reads (Names.key).
+                sql.execute(
+                    """CREATE TABLE IF NOT EXISTS names (
+                        k VARCHAR(64) PRIMARY KEY,
+                        player_id VARCHAR(64) NOT NULL,
+                        name VARCHAR(48) NOT NULL,
+                        was VARCHAR(48),
+                        at_ms BIGINT NOT NULL)""",
+                )
+                sql.execute("ALTER TABLE names ADD COLUMN IF NOT EXISTS renamed_ms BIGINT DEFAULT 0")
+                sql.execute("CREATE INDEX IF NOT EXISTS names_player ON names (player_id)")
                 sql.execute("CREATE INDEX IF NOT EXISTS solo_runs_started ON solo_runs (started_at)")
                 sql.execute("CREATE INDEX IF NOT EXISTS solo_runs_player ON solo_runs (player_id)")
                 sql.execute("CREATE INDEX IF NOT EXISTS ad_events_visitor ON ad_events (visitor, at_ms)")

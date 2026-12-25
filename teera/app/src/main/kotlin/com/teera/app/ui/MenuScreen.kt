@@ -303,7 +303,9 @@ fun MenuScreen(
     if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (askToLink) Unit
-    else if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = onNameChange)
+    else if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = { NameDesk.choose(it) })
+    // Another player held this player's name first: keep the new one or pick (NameBox.kt).
+    else if (NameDesk.taken != null) NameTakenDialog(NameDesk.taken!!)
     else if (daily != null) DailyPage(daily, myId, onDailySeen)
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
@@ -521,11 +523,15 @@ private fun <T> ChoiceRow(options: List<T>, chosen: T, label: (T) -> String, tag
 /** A name the table cannot call anybody by: empty, or the one the app starts with. */
 internal fun needsName(name: String): Boolean = name.trim().let { it.length < 2 || it.equals("Player", ignoreCase = true) || it == "لاعب" }
 
-/** Asks for a name before anything else; it cannot be put off. */
+/**
+ * Asks for a name before anything else; it cannot be put off. With a server, the name is
+ * checked as it is typed: one name, one player (NameBox.kt).
+ */
 @Composable
 private fun NameDialog(onName: (String) -> Unit) {
-    var typed by remember { mutableStateOf("") }
-    val ok = !needsName(typed)
+    var typed by remember { mutableStateOf(NameDesk.draft.also { NameDesk.draft = "" }) }
+    AskAboutName(typed, skip = needsName(typed))
+    val ok = !needsName(typed) && NameDesk.mayChoose(typed)
     androidx.compose.ui.window.Dialog(
         onDismissRequest = {},
         properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
@@ -546,7 +552,18 @@ private fun NameDialog(onName: (String) -> Unit) {
                 colors = brassField(),
                 modifier = Modifier.fillMaxWidth().testTag("name-first"),
             )
-            GoldButton(if (ok) "يلا" else "اكتب اسمك", { if (ok) onName(typed.trim()) }, Modifier.testTag("name-ok"))
+            if (!needsName(typed)) NameAnswer(typed, onPick = { typed = it })
+            GoldButton(
+                when {
+                    NameDesk.busy -> "لحظة…"
+                    needsName(typed) -> "اكتب اسمك"
+                    else -> "يلا"
+                },
+                { if (ok && !NameDesk.busy) onName(typed.trim()) },
+                Modifier.testTag("name-ok"),
+                // Bright as before while the box is empty; dim while a name cannot be had.
+                enabled = !NameDesk.busy && (needsName(typed) || ok),
+            )
         }
     }
 }

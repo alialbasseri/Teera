@@ -472,6 +472,14 @@ sealed interface ClientMessage {
     @Serializable @SerialName("askHouseAd")
     data class AskHouseAd(val id: String) : ClientMessage
 
+    /** Is [name] free to be this player's? Answered with [ServerMessage.NameCheck] (Names.kt). */
+    @Serializable @SerialName("checkName")
+    data class CheckName(val name: String) : ClientMessage
+
+    /** Make [name] this player's from now on; answered with [ServerMessage.NameSet]. */
+    @Serializable @SerialName("claimName")
+    data class ClaimName(val name: String) : ClientMessage
+
     /** Open a player's public profile (point 5); [playerId] empty for one's own. */
     @Serializable @SerialName("askProfile")
     data class AskProfile(val playerId: String = "") : ClientMessage
@@ -842,6 +850,24 @@ sealed interface ServerMessage {
     data class Profile(val profile: PublicProfile?) : ServerMessage
 
     /**
+     * Whether [name] is free: [problem] says why it cannot be anybody's ("" if it can), and
+     * [suggestions] are free names close to it when it is taken.
+     */
+    @Serializable @SerialName("nameCheck")
+    data class NameCheck(val name: String, val free: Boolean, val problem: String = "", val suggestions: List<String> = emptyList()) : ServerMessage
+
+    /** The answer to [ClientMessage.ClaimName]: [ok] when [name] is this player's now; else [name] stays theirs. */
+    @Serializable @SerialName("nameSet")
+    data class NameSet(val ok: Boolean, val name: String, val words: String = "", val suggestions: List<String> = emptyList()) : ServerMessage
+
+    /**
+     * Another player held [was] first, so this player is [now] (everything else of theirs stays);
+     * the app asks them once to keep [now] or pick another. Sent after hello until they choose.
+     */
+    @Serializable @SerialName("nameTaken")
+    data class NameTaken(val was: String, val now: String, val suggestions: List<String> = emptyList()) : ServerMessage
+
+    /**
      * How a like, a gift or a frame went: [what] is "like", "gift" or "frame", [ok] whether it
      * went, [why] a short reason in words when it did not ("today", "limit", "dinars", "locked").
      */
@@ -1136,6 +1162,8 @@ data class AppConfig(
     val words: Map<String, String> = emptyMap(),
     /** The hours and the day's cap for players who have not set their own (Engagement.kt). */
     val notifyDefault: NotifyDefault = NotifyDefault(),
+    /** One name, one player (Names.kt). */
+    val names: NameRules = NameRules(),
 ) {
     // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
     // set to open with a single ad from the admin page instead.

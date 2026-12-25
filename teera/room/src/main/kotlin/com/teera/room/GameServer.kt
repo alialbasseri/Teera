@@ -111,6 +111,8 @@ fun Application.gameServer(
     // Missions, chest, freezes, league, road and pass (Progress.kt).
     val progress = ProgressBook(records)
     val profiles = ProfileDesk(records)
+    /** One name, one player (review item 16), once the admin page switches it on. */
+    val names = NameBook(records, clock) { admin.settings.app.names }
     registry.onHappening = { seats, happening ->
         launch { countHappening(progress, registry, records, admin.settings.app.economy, seats, happening) }
     }
@@ -470,12 +472,8 @@ fun Application.gameServer(
                             // The photo is kept with the player (point 9), so the account brings it to
                             // any phone; a phone that says "photo" without one gets it back.
                             val claimed = message.playerId?.takeIf { it.isNotBlank() }
-                            if (avatar == "photo" && photo == null && claimed != null) {
-                                photo = records.loadBlob(Photos.key(claimed))?.takeIf { it.isNotEmpty() && it.length <= MAX_PHOTO_CHARS }
-                                photo?.let { trySend(ServerMessage.Avatar(claimed, it)) }
-                            } else if (photo != null && claimed != null && Photos.changed(claimed, photo)) {
-                                records.saveBlob(Photos.key(claimed), photo)
-                            }
+                            // One look in the books for the kept photo and the name (NameBook).
+                            helloLookUp(this, records, names, playerId!!, claimed, name, avatar, photo).let { name = it.name; if (it.photo != null) photo = it.photo }
                             if (avatar == "photo" && photo == null) avatar = ""
                             // The iPhone and Windows apps count their own builds and are updated
                             // their own way: never measured against Android's numbers, never sent the APK.
@@ -490,6 +488,7 @@ fun Application.gameServer(
                             }
                             registry.arrived(playerId!!, name, avatar, this)
                             friendWatch.arrived(playerId!!, name)
+
                             // The books keep each platform's builds apart: 10000+n is iOS build n,
                             // 20000+n Windows build n, 30000+n the web's.
                             val booked = when (message.platform) {
@@ -543,31 +542,9 @@ fun Application.gameServer(
                                 records.inviteByVisit(Ads.visitorOf(call), visitor)
                                 records.wallet(visitor)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
                             }
-                            when {
-                                // Apps before 1.4.1 cannot show an update window, but they do
-                                // show the words of an error: that is how they hear of it.
-                                tooOld -> refuseOld()
-                                !ios && message.appVersion < LatestApp.code -> trySend(
-                                    ServerMessage.UpdateAvailable(
-                                        LatestApp.code, LatestApp.name, if (admin.settings.app.forcePlay) PLAY_URL else apkUrl(),
-                                        required = message.appVersion < admin.minimumApp(),
-                                    ),
-                                )
-                                // The iPhone and Windows apps are told by their own build numbers,
-                                // and sent to the page that installs them.
-                                message.platform == "ios" && message.appVersion < LATEST_IOS_BUILD -> trySend(
-                                    ServerMessage.UpdateAvailable(
-                                        LATEST_IOS_BUILD, LATEST_APP_NAME, "$SITE_URL/ios",
-                                        required = message.appVersion < admin.minimumIos(),
-                                    ),
-                                )
-                                message.platform == "windows" && message.appVersion < LATEST_WINDOWS_BUILD -> trySend(
-                                    ServerMessage.UpdateAvailable(
-                                        LATEST_WINDOWS_BUILD, LATEST_APP_NAME, "$SITE_URL/windows",
-                                        required = message.appVersion < admin.minimumWindows(),
-                                    ),
-                                )
-                            }
+                            // Apps before 1.4.1 cannot show an update window, but they do
+                            // show the words of an error: that is how they hear of it.
+                            if (tooOld) refuseOld() else updateNews(message, ios, admin)?.let { trySend(it) }
                         }
 
                         is ClientMessage.CreateRoom -> {
@@ -745,6 +722,16 @@ fun Application.gameServer(
                             records.track(Tallies.TAP, dim, me!!)
                         }
 
+                        is ClientMessage.CheckName -> launch { trySend(names.check(me!!, message.name.take(40))) }
+                        is ClientMessage.ClaimName -> launch {
+                            val answer = names.claim(me!!, message.name.take(40), name)
+                            if (answer.ok && answer.name != name) {
+                                name = answer.name
+                                registry.arrived(me, name, avatar, this@webSocket)
+                                records.playerSeen(me, name, avatar, bookedVersion, device)
+                            }
+                            trySend(answer)
+                        }
                         is ClientMessage.AskProfile -> launch {
                             val target = message.playerId.ifBlank { me!! }.take(64)
                             val present = registry.online[target]
@@ -1196,6 +1183,69 @@ private suspend fun relayVoice(
     }
 }
 
+/** What a hello finds in the books: the name the player plays under (NameBook) and a kept photo. */
+private class HelloLook(val name: String, val photo: String?)
+
+private suspend fun helloLookUp(
+    session: WebSocketSession, records: Records, names: NameBook, playerId: String, claimed: String?, said: String, avatar: String, photo: String?,
+): HelloLook {
+    var found: String? = null
+    if (avatar == "photo" && photo == null && claimed != null) {
+        found = records.loadBlob(Photos.key(claimed))?.takeIf { it.isNotEmpty() && it.length <= MAX_PHOTO_CHARS }
+        found?.let { session.trySend(ServerMessage.Avatar(claimed, it)) }
+    } else if (photo != null && claimed != null && Photos.changed(claimed, photo)) {
+        records.saveBlob(Photos.key(claimed), photo)
+    }
+    // The name is the player's own, or another player held it first and they get one close to it
+    // (said to their app at once: it shows the choice whenever it hears it).
+    val settled = names.hello(playerId, said)
+    settled.tell?.let { session.trySend(it) }
+    return HelloLook(settled.name, found)
+}
+
+/** Books the games against the bots a phone sent that make sense; the ones kept. */
+private fun keepSoloGames(records: Records, message: ClientMessage.SoloGames, me: String, name: String, bookedVersion: Int, device: String): List<com.teera.core.SoloGame> {
+    val now = System.currentTimeMillis()
+    val taken = message.games.take(SOLO_GAMES_AT_ONCE).filter { game ->
+        game.endedAt > game.startedAt && game.endedAt - game.startedAt <= SoloRuns.MAX_MS &&
+            game.startedAt > now - SOLO_OLDEST_MS && game.startedAt < now + SOLO_CLOCK_SLACK_MS
+    }
+    for (game in taken) {
+        records.soloPlayed(
+            SoloRun(
+                playerId = me, name = name, appVersion = bookedVersion, device = device,
+                startedAt = game.startedAt, endedAt = game.endedAt,
+                games = game.games.coerceIn(0, 999), result = game.result.take(8),
+                myScore = game.myScore, theirScore = game.theirScore,
+                difficulty = game.difficulty.take(8), target = game.target,
+                sentAt = now,
+            ),
+        )
+    }
+    taken.sumOf { it.games.coerceIn(0, 999) }.takeIf { it > 0 }?.let { records.track(Tallies.PLAYED, "bots", me, it.toLong()) }
+    return taken
+}
+
+/**
+ * Whether a newer app is out for the one that said [hello]. The iPhone and Windows apps are
+ * told by their own build numbers, and sent to the page that installs them.
+ */
+private fun updateNews(hello: ClientMessage.Hello, ios: Boolean, admin: AdminState): ServerMessage.UpdateAvailable? = when {
+    !ios && hello.appVersion < LatestApp.code -> ServerMessage.UpdateAvailable(
+        LatestApp.code, LatestApp.name, if (admin.settings.app.forcePlay) PLAY_URL else apkUrl(),
+        required = hello.appVersion < admin.minimumApp(),
+    )
+    hello.platform == "ios" && hello.appVersion < LATEST_IOS_BUILD -> ServerMessage.UpdateAvailable(
+        LATEST_IOS_BUILD, LATEST_APP_NAME, "$SITE_URL/ios",
+        required = hello.appVersion < admin.minimumIos(),
+    )
+    hello.platform == "windows" && hello.appVersion < LATEST_WINDOWS_BUILD -> ServerMessage.UpdateAvailable(
+        LATEST_WINDOWS_BUILD, LATEST_APP_NAME, "$SITE_URL/windows",
+        required = hello.appVersion < admin.minimumWindows(),
+    )
+    else -> null
+}
+
 /** Handles the messages that only make sense once a player is seated. */
 private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message: ClientMessage): Room.Output? {
     val room = holder.room
@@ -1238,7 +1288,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard, ClientMessage.MatchAfterAd,
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
         is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent,
-        is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.Like,
+        is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.CheckName, is ClientMessage.ClaimName, is ClientMessage.Like,
         is ClientMessage.Gift, is ClientMessage.SetFrame, is ClientMessage.BuyFrame,
         ClientMessage.AskProgress, is ClientMessage.ClaimMission, ClientMessage.ClaimChest, ClientMessage.BuyFreeze,
         is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify,
@@ -1313,24 +1363,7 @@ private fun kotlinx.coroutines.CoroutineScope.soloGames(
     message: ClientMessage.SoloGames, me: String, name: String, avatar: String, bookedVersion: Int, device: String,
     records: Records, progress: ProgressBook, registry: RoomRegistry, admin: AdminState,
 ): ServerMessage {
-    val now = System.currentTimeMillis()
-    val taken = message.games.take(SOLO_GAMES_AT_ONCE).filter { game ->
-        game.endedAt > game.startedAt && game.endedAt - game.startedAt <= SoloRuns.MAX_MS &&
-            game.startedAt > now - SOLO_OLDEST_MS && game.startedAt < now + SOLO_CLOCK_SLACK_MS
-    }
-    for (game in taken) {
-        records.soloPlayed(
-            SoloRun(
-                playerId = me, name = name, appVersion = bookedVersion, device = device,
-                startedAt = game.startedAt, endedAt = game.endedAt,
-                games = game.games.coerceIn(0, 999), result = game.result.take(8),
-                myScore = game.myScore, theirScore = game.theirScore,
-                difficulty = game.difficulty.take(8), target = game.target,
-                sentAt = now,
-            ),
-        )
-    }
-    taken.sumOf { it.games.coerceIn(0, 999) }.takeIf { it > 0 }?.let { records.track(Tallies.PLAYED, "bots", me, it.toLong()) }
+    val taken = keepSoloGames(records, message, me, name, bookedVersion, device)
     // The bots count for the day's missions and a few stars on the road (not the league).
     if (taken.isNotEmpty()) launch {
         val economy = admin.settings.app.economy
