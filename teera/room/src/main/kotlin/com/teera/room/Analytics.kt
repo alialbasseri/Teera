@@ -162,7 +162,7 @@ object Analytics {
     }
 
     /** The words the page shows for a tally ("tap", "tester|click") or a game's action. */
-    fun titleOf(what: String, dim: String): String = when (what) {
+    fun titleOf(what: String, dim: String): String = if (dim.isBlank() || dim == "all") titleAll(what) else when (what) {
         Tallies.OPEN -> "فتح اللعبة · ${PLATFORM[dim] ?: dim}"
         Tallies.BUILD -> "النسخة $dim"
         Tallies.REGION -> "الدولة $dim"
@@ -174,6 +174,17 @@ object Analytics {
         Tallies.PLAYED -> "لعبوا: $dim"
         Tallies.EMOTE -> "صوت/ملصق: ${EMOTE_WORDS[dim] ?: dim}"
         else -> "$what · $dim"
+    }
+
+    /** A tally kept for everyone at once has no second word. */
+    private fun titleAll(what: String): String = when (what) {
+        Tallies.OPEN -> "فتح اللعبة"
+        Tallies.MINUTES -> "دقايق اللعب"
+        Tallies.EARNED -> "دنانير ربحوها"
+        Tallies.SPENT -> "دنانير صرفوها"
+        Tallies.PLAYED -> "لعبوا"
+        Tallies.PUSHED -> "إشعارات مرسولة"
+        else -> what
     }
 
     val EMOTE_WORDS = mapOf(
@@ -487,8 +498,8 @@ object Analytics {
 
     /** The week's lines, as the report sends them: what moved most. */
     fun weekly(kpis: List<Kpi>): List<String> = kpis.filter { it.value > 0 || it.prev > 0 }.map { k ->
-        val d = if (k.prev > 0) ((k.value - k.prev) * 100 / k.prev).roundToInt() else if (k.value > 0) 100 else 0
-        "${k.title}: ${fmt(k.value)} (${if (d >= 0) "+" else ""}$d%)"
+        if (k.prev <= 0) "${k.title}: ${fmt(k.value)} (جديد)"
+        else ((k.value - k.prev) * 100 / k.prev).roundToInt().let { d -> "${k.title}: ${fmt(k.value)} (${if (d >= 0) "+" else ""}$d%)" }
     }
 
     fun fmt(v: Double): String = if (v == v.toLong().toDouble()) v.toLong().toString() else "%.1f".format(v)

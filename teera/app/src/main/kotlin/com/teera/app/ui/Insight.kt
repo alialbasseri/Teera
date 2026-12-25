@@ -43,6 +43,10 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.Icons
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -143,7 +147,9 @@ fun InsightLayer(modifier: Modifier = Modifier) {
                 } else Locked(answer)
             }
             if (InsightNow.note.isNotBlank()) Text(InsightNow.note, color = Felt.Playable, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-            GoldButton("تمام", { InsightNow.close() }, Modifier.testTag("insight-close"))
+            // Before it is opened the price button is the gold one, so closing steps back.
+            if (!answer.off && !answer.opened) BrassButton("تمام", { InsightNow.close() }, Modifier.fillMaxWidth().testTag("insight-close"))
+            else GoldButton("تمام", { InsightNow.close() }, Modifier.testTag("insight-close"))
         }
     }
 }
@@ -163,10 +169,10 @@ private fun RuleLine() {
 private fun MonthSection(card: MonthCard, measurer: androidx.compose.ui.text.TextMeasurer) {
     Text("شهرك بطيرة · ${InsightNow.monthName(card.month)}", color = Felt.GoldLit, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        Stat("${card.games}", "جيم")
-        Stat("${card.winRate}%", "فوز")
-        Stat("${card.matches}", "مباراة")
-        Stat("${card.teeras}", "طيرة")
+        Stat("${card.games}", "جيم", Modifier.weight(1f))
+        Stat("${card.winRate}%", "فوز", Modifier.weight(1f))
+        Stat("${card.matches}", "مباراة", Modifier.weight(1f))
+        Stat("${card.teeras}", "طيرة", Modifier.weight(1f))
     }
     val extra = listOfNotNull(
         InsightNow.emoteWords(card.favouriteEmote).takeIf { it.isNotBlank() }?.let { "أكثر شي تگوله: «$it»" },
@@ -175,7 +181,7 @@ private fun MonthSection(card: MonthCard, measurer: androidx.compose.ui.text.Tex
     extra.forEach { Text(it, color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
     if (card.games > 0) {
         BrassButton("شارك بطاقة شهرك", {
-            val words = "شهري بطيرة: ${card.games} جيم وفزت بـ ${card.winRate}% منها" + (if (card.teeras > 0) " و${card.teeras} طيرة" else "") + " 🀄 ${ProfileNow.link}"
+            val words = "شهري بطيرة: ${card.games} جيم وفزت بـ ${card.winRate}% منها" + (if (card.teeras > 0) " و${card.teeras} طيرة" else "") + " ${ProfileNow.link}"
             val picture = monthPicture(card, measurer)
             if (picture != null) ProfileNow.sharePicture(picture, words) else ProfileNow.share(words)
             HouseAdsNow.tap("monthcard", "share")
@@ -185,9 +191,14 @@ private fun MonthSection(card: MonthCard, measurer: androidx.compose.ui.text.Tex
     }
 }
 
+/** A share kept whole ("54%") inside a right-to-left line. */
+private fun pct(n: Int) = "\u2066$n%\u2069"
+
+private val RTL = TextStyle(textDirection = TextDirection.Rtl)
+
 @Composable
-private fun Stat(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, color = Felt.GoldLit, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(label, color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
@@ -198,7 +209,7 @@ private fun Stat(value: String, label: String) {
 private fun Locked(answer: InsightAnswer) {
     Box(Modifier.fillMaxWidth().aspectRatio(1.25f), contentAlignment = Alignment.Center) {
         Radar(listOf(62, 48, 71, 55, 66, 52), listOf(50, 50, 50, 50, 50, 50), SKILL_TITLES, Modifier.fillMaxSize().alpha(0.28f))
-        Text("🔒", fontSize = 44.sp)
+        Icon(Icons.Rounded.Lock, contentDescription = null, tint = Felt.GoldLit, modifier = Modifier.size(46.dp))
     }
     Text("اعرف شلون تلعب بالضبط", color = Felt.Parchment, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -208,11 +219,16 @@ private fun Locked(answer: InsightAnswer) {
             "أحسن وأضعف فتحة إلك",
             "فوزك حسب الوقت والشريك، وضد الناس والبوتات",
             "3 نصايح تخليك تلعب أحسن",
-        ).forEach { Text("• $it", color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium) }
+        ).forEach {
+            Row(Modifier.fillMaxWidth()) {
+                Text("•", color = Felt.Brass, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(16.dp))
+                Text(it, color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+        }
     }
     val enough = answer.dinars >= answer.price
     Text(
-        "السعر ${answer.price} دينار · عندك ${answer.dinars}",
+        "عندك ${answer.dinars} دينار",
         color = Felt.Muted, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
     )
     if (enough) {
@@ -242,33 +258,33 @@ private fun Analysis(r: InsightReport) {
     }
     RuleLine()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        Stat("${r.games}", "جيم")
-        Stat("${r.winRate}%", "فوز بالجيمات")
-        Stat("${r.matchWinRate}%", "فوز بالمباريات")
+        Stat("${r.games}", "جيم", Modifier.weight(1f))
+        Stat("${r.winRate}%", "فوز بالجيمات", Modifier.weight(1f))
+        Stat("${r.matchWinRate}%", "فوز بالمباريات", Modifier.weight(1f))
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        Stat("${r.xs}", "اكس")
-        Stat("${r.teeras}", "طيرة")
-        Stat("${r.givesShare}%", "تعطي حجر")
+        Stat("${r.xs}", "اكس", Modifier.weight(1f))
+        Stat("${r.teeras}", "طيرة", Modifier.weight(1f))
+        Stat("${r.givesShare}%", "تعطي حجر", Modifier.weight(1f))
     }
     Text("«تعطي حجر»: من اللي بعدك ينحبس، كم مرة تعطيه بدل ما تلعب بداله", color = Felt.Muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
     if (r.bestOpening != null || r.worstOpening != null) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            r.bestOpening?.let { OpeningTile(it.tile, "أحسن فتحة", "${it.winRate}% فوز") }
-            r.worstOpening?.let { OpeningTile(it.tile, "أضعف فتحة", "${it.winRate}% فوز") }
+            r.bestOpening?.let { OpeningTile(it.tile, "أحسن فتحة", "${pct(it.winRate)} فوز") }
+            r.worstOpening?.let { OpeningTile(it.tile, "أضعف فتحة", "${pct(it.winRate)} فوز") }
         }
     }
-    Detail("ضد الناس", if (r.vsPeople.getOrElse(0) { 0 } > 0) "${r.vsPeople[0]} جيم · ${r.vsPeople[1]}% فوز" else "بعد ما لعبت")
-    Detail("ضد البوتات", if (r.vsBots.getOrElse(0) { 0 } > 0) "${r.vsBots[0]} جيم · ${r.vsBots[1]}% فوز" else "بعد ما لعبت")
+    Detail("ضد الناس", if (r.vsPeople.getOrElse(0) { 0 } > 0) "${r.vsPeople[0]} جيم · ${pct(r.vsPeople[1])} فوز" else "بعد ما لعبت")
+    Detail("ضد البوتات", if (r.vsBots.getOrElse(0) { 0 } > 0) "${r.vsBots[0]} جيم · ${pct(r.vsBots[1])} فوز" else "بعد ما لعبت")
     val parts = listOf("الصبح", "الظهر", "المسا", "الليل")
-    r.dayParts.forEachIndexed { i, d -> if (d.getOrElse(0) { 0 } > 0) Detail("لعبك ب${parts[i]}", "${d[0]} جيم · ${d[1]}% فوز") }
-    r.partners.take(3).forEach { p -> Detail("ويا ${p.name}", "${p.games} جيم · ${p.winRate}% فوز") }
+    r.dayParts.forEachIndexed { i, d -> if (d.getOrElse(0) { 0 } > 0) Detail("لعبك ب${parts[i]}", "${d[0]} جيم · ${pct(d[1])} فوز") }
+    r.partners.take(3).forEach { p -> Detail("ويا ${p.name}", "${p.games} جيم · ${pct(p.winRate)} فوز") }
     InsightNow.emoteWords(r.favouriteEmote).takeIf { it.isNotBlank() }?.let { Detail("أكثر شي تگوله", "«$it»") }
     RuleLine()
     Text("شلون تتحسن", color = Felt.GoldLit, style = MaterialTheme.typography.titleMedium)
     r.tips.forEach { tip ->
         Text(
-            "💡 $tip", color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium,
+            tip, color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF120B05).copy(alpha = 0.45f))
                 .border(1.dp, Felt.Brass.copy(alpha = 0.35f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
         )
@@ -301,7 +317,7 @@ private fun SkillRow(title: String, score: Int, average: Int) {
 private fun Detail(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = Felt.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(value, color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        Text(value, color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium.merge(RTL), maxLines = 1)
     }
 }
 
@@ -312,7 +328,7 @@ private fun OpeningTile(tile: String, label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
         if (faces.size == 2) DominoTile(Domino.of(faces[0], faces[1]), Modifier.size(width = 30.dp, height = 60.dp))
-        Text(value, color = Felt.GoldLit, style = MaterialTheme.typography.labelLarge)
+        Text(value, color = Felt.GoldLit, style = MaterialTheme.typography.labelLarge.merge(RTL))
     }
 }
 

@@ -1,5 +1,6 @@
     <!-- ================= analytics (AnalyticsApi.kt) ================= -->
     <style>
+    #page-analytics [hidden],#anModal[hidden]{display:none!important}
     .an-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:8px 10px;margin-bottom:12px}
     .an-bar select{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:5px 8px;min-width:0;max-width:150px}
     .an-bar label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
@@ -34,7 +35,8 @@
     .an-list{max-height:220px;overflow:auto;border:1px solid var(--line2);border-radius:10px;margin-top:6px}
     .an-list div{padding:6px 10px;cursor:pointer;border-bottom:1px solid var(--line2)}
     .an-list div:hover{background:var(--panel2)}
-    @media (max-width:760px){.an-bar select{max-width:120px}.an-skill{grid-template-columns:90px 1fr 34px}}
+    #page-analytics .card,#anModal .card{overflow-x:auto}
+    @media (max-width:760px){.an-bar select{max-width:120px}.an-skill{grid-template-columns:90px 1fr 34px}.an-pick input{flex:1 1 140px;width:auto;min-width:0}.an-sheet{padding:14px 12px}}
     </style>
     <section class="page" id="page-analytics">
       <div class="head">
@@ -210,9 +212,12 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // -- drawing ---------------------------------------------------------------------------
+  /** A share kept whole ("57%") inside a right-to-left line. */
+  function pc(x) { return "\u2066" + x + "%\u2069"; }
   function delta(now, before) {
     if (!before && !now) return "";
-    var d = before > 0 ? (now - before) * 100 / before : 100;
+    if (!before) return '<span class="delta up">جديد</span>';
+    var d = (now - before) * 100 / before;
     var cls = d > 2 ? "up" : d < -2 ? "down" : "flat";
     return '<span class="delta ' + cls + '">' + (d > 0 ? "▲" : d < 0 ? "▼" : "") + Math.abs(Math.round(d)) + "%</span>";
   }
@@ -329,7 +334,7 @@ document.addEventListener("DOMContentLoaded", function () {
     chart("anEcoChart", { type: "bar", data: { labels: e.byDay.map(function (d) { return d[0].slice(5); }), datasets: [
       { label: "انربحت", data: e.byDay.map(function (d) { return +d[1]; }), backgroundColor: "rgba(127,227,160,.6)" },
       { label: "انصرفت", data: e.byDay.map(function (d) { return +d[2]; }), backgroundColor: "rgba(255,138,117,.6)" }] } });
-    $("anEcoCards").innerHTML = '<div class="kpi"><b>' + n(e.perActiveDay) + '</b><span>يوم اللعب يجيب بالمعدل</span></div><div class="kpi"><b>' + n(e.heldMedian) + "</b><span>الوسط بمحافظهم</span><small>أعلى 10% من " + n(e.heldTop) + "</small></div>";
+    $("anEcoCards").innerHTML = '<div class="kpi"><b>' + n(e.perActiveDay) + '</b><span>دنانير يوم اللعب بالمعدل</span></div><div class="kpi"><b>' + n(e.heldMedian) + "</b><span>وسط محافظ اللاعبين</span><small>أغنى 10%: " + n(e.heldTop) + " وفوگ</small></div>";
     $("anSpentBy").innerHTML = e.spentBy.slice(0, 8).map(function (p) { return '<div class="bar-row"><span>' + esc(p.first) + '</span><span class="track"><i style="width:' + (p.second * 100 / Math.max(1, e.spentBy[0].second)) + '%"></i></span><span class="v">' + n(p.second) + "</span></div>"; }).join("");
     hint();
   }
@@ -428,14 +433,14 @@ document.addEventListener("DOMContentLoaded", function () {
           options: { scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "rgba(67,48,24,.6)" }, angleLines: { color: "rgba(67,48,24,.6)" } } } } });
         $("anPlayerSkills").innerHTML = rep.skills.map(function (s) { return '<div class="an-skill"><span>' + esc(s.title) + '</span><span class="track"><i style="width:' + s.score + '%"></i><em style="inset-inline-start:' + s.average + '%"></em></span><span class="an-num">' + s.score + "</span></div>"; }).join("") +
           '<div class="note" style="margin-top:6px">الخط الأزرق معدل اللاعبين</div>';
-        var det = [["الجيمات", rep.games], ["يفوز بالجيمات", rep.winRate + "%"], ["يفوز بالمباريات", rep.matchWinRate + "% من " + rep.matches], ["اكس", rep.xs], ["«طيرة»", rep.teeras],
-          ["ضد الناس", rep.vsPeople[0] + " جيم · " + rep.vsPeople[1] + "%"], ["ضد البوتات", rep.vsBots[0] + " جيم · " + rep.vsBots[1] + "%"],
-          ["لما اللي بعده ينحبس", rep.givesShare + "% يعطيه حجر، والباقي يلعب بداله"],
-          ["أحسن فتحة", rep.bestOpening ? rep.bestOpening.tile + " (" + rep.bestOpening.winRate + "%)" : "·"], ["أضعف فتحة", rep.worstOpening ? rep.worstOpening.tile + " (" + rep.worstOpening.winRate + "%)" : "·"],
+        var det = [["الجيمات", rep.games], ["يفوز بالجيمات", pc(rep.winRate) + ""], ["يفوز بالمباريات", pc(rep.matchWinRate) + " من " + rep.matches], ["اكس", rep.xs], ["«طيرة»", rep.teeras],
+          ["ضد الناس", rep.vsPeople[0] + " جيم · " + pc(rep.vsPeople[1]) + ""], ["ضد البوتات", rep.vsBots[0] + " جيم · " + pc(rep.vsBots[1]) + ""],
+          ["لما اللي بعده ينحبس", pc(rep.givesShare) + " يعطيه حجر، والباقي يلعب بداله"],
+          ["أحسن فتحة", rep.bestOpening ? rep.bestOpening.tile + " (" + pc(rep.bestOpening.winRate) + ")" : "·"], ["أضعف فتحة", rep.worstOpening ? rep.worstOpening.tile + " (" + pc(rep.worstOpening.winRate) + ")" : "·"],
           ["أكثر صوت يستعمله", rep.favouriteEmote ? (EMOTES[rep.favouriteEmote] || rep.favouriteEmote) : "·"]];
         var parts = ["الصبح", "الظهر", "المسا", "الليل"];
-        rep.dayParts.forEach(function (d, i) { if (d[0]) det.push(["فوزه " + parts[i], d[1] + "% من " + d[0]]); });
-        rep.partners.forEach(function (pt) { det.push(["ويا " + pt.name, pt.games + " جيم · " + pt.winRate + "%"]); });
+        rep.dayParts.forEach(function (d, i) { if (d[0]) det.push(["فوزه " + parts[i], pc(d[1]) + " من " + d[0]]); });
+        rep.partners.forEach(function (pt) { det.push(["ويا " + pt.name, pt.games + " جيم · " + pc(pt.winRate) + ""]); });
         $("anPlayerDetails").innerHTML = "<table>" + det.map(function (r) { return "<tr><td class=\"note\">" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>" +
           '<div class="sum-tips" style="margin-top:8px">' + rep.tips.map(function (t) { return "<div>" + esc(t) + "</div>"; }).join("") + "</div>";
       } else {

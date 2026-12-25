@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -109,7 +110,7 @@ class InsightRender {
                 }
             }
             pass(600)
-            onNodeWithTag("open-insight", useUnmergedTree = true).performScrollTo(); pass(400)
+            onAllNodesWithTag("open-insight", useUnmergedTree = true)[0].performScrollTo(); pass(400)
             shot("screen", "insight-$name-0-profile-line")
         }
     }
