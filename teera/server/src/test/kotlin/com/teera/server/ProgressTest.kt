@@ -38,7 +38,7 @@ class ProgressTest {
         ),
         chestNeeds = 2, chestDinars = 400,
         road = listOf(RewardStep(20, dinars = 100, text = "100"), RewardStep(50, item = "frame:copper", text = "إطار")),
-        adsPerDay = 2, adDinars = 100,
+        adsPerDay = 2, adDinars = 100, adLater = emptyList(),
     )
 
     @Test
@@ -121,6 +121,27 @@ class ProgressTest {
         val again = ProgressBook(books) { now }.view("ali", economy)
         assertEquals(2, again.missions.first { it.id == "b3" }.count)
         assertEquals(7, again.stars)
+    }
+
+    @Test
+    fun `after the day's full ads come smaller rewards, step by step, then none`() = runBlocking {
+        val books = books()
+        val book = ProgressBook(books) { now }
+        val stepped = economy.copy(adsPerDay = 2, adDinars = 100, adLater = listOf(com.teera.core.AdStep(50, 2), com.teera.core.AdStep(25, 1)))
+        val start = book.view("ali", stepped)
+        assertEquals(5, start.adsLeft)
+        assertEquals(100, start.adDinars)
+        assertEquals(2, start.adsAtThisPay)
+        assertEquals(50, start.adThenDinars)
+        val paid = (1..6).map { book.adWatched("ali", stepped) }
+        assertEquals(listOf(100, 100, 50, 50, 25, 0), paid)
+        books.flush()
+        assertEquals(325, books.wallet("ali")?.first)
+        val end = book.view("ali", stepped)
+        assertEquals(0, end.adsLeft)
+        assertEquals("خلصت إعلانات اليوم، ترجع باچر", com.teera.room.adNote(0, book.adRun("ali", stepped)))
+        now += day
+        assertEquals(100, book.adWatched("ali", stepped), "a new day starts at the full reward")
     }
 
     @Test

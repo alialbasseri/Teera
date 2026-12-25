@@ -162,7 +162,7 @@ internal fun WalletNote(text: String, onSeen: () -> Unit, modifier: Modifier = M
     Box(
         modifier.padding(horizontal = 24.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xF02E1E10))
             .border(1.dp, Felt.Brass, RoundedCornerShape(16.dp)).clickable(onClick = onSeen).padding(14.dp).testTag("walletNote"),
-    ) { Text(text, color = Felt.Parchment, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+    ) { CoinText(text, color = Felt.Parchment, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
     androidx.compose.runtime.LaunchedEffect(text) {
         kotlinx.coroutines.delay(5_000)
         onSeen()
