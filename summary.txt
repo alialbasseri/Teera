@@ -1,23 +1,23 @@
-﻿start 2026-12-24T05:12:03.3374854+03:00
-head 9d259565 (no build)
-pushed branch item1-ads-tab 9d259565
+﻿start 2026-12-25T21:02:46.0305744+03:00
+head 49fe1e96 (no build)
+pushed branch item1-ads-tab 49fe1e96
 preview css refreshed
-shot D:\Teera\i1out\r5-shots\ads-now-dark-1920.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-1366.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-1280.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-1024.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-820.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-768.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-430.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-412.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-390.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-360.png True
-shot D:\Teera\i1out\r5-shots\ads-now-dark-320.png True
-shot D:\Teera\i1out\r5-shots\ads-now-light-1366.png True
-shot D:\Teera\i1out\r5-shots\ads-now-light-412.png True
-shot D:\Teera\i1out\r5-shots\ads-release-dark-1366.png True
-shot D:\Teera\i1out\r5-shots\ads-release-dark-412.png True
-shot D:\Teera\i1out\r5-shots\settings-dark-1366.png True
-shot D:\Teera\i1out\r5-shots\settings-dark-412.png True
-shot D:\Teera\i1out\r5-shots\settings-dark-360.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-1920.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-1366.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-1280.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-1024.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-820.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-768.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-430.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-412.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-390.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-360.png True
+shot D:\Teera\i1out\r6-shots\ads-now-dark-320.png True
+shot D:\Teera\i1out\r6-shots\ads-now-light-1366.png True
+shot D:\Teera\i1out\r6-shots\ads-now-light-412.png True
+shot D:\Teera\i1out\r6-shots\ads-release-dark-1366.png True
+shot D:\Teera\i1out\r6-shots\ads-release-dark-412.png True
+shot D:\Teera\i1out\r6-shots\settings-dark-1366.png True
+shot D:\Teera\i1out\r6-shots\settings-dark-412.png True
+shot D:\Teera\i1out\r6-shots\settings-dark-360.png True
 drive copied
