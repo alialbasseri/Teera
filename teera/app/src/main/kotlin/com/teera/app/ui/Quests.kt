@@ -161,13 +161,16 @@ internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit, onLeag
                 // Each part shows only while the admin page has it on (Features).
                 val on = HouseAdsNow.features
                 // The run of days first, in one place with the rest (item 8).
+                // A heading goes with the card under it, so a page never ends on a heading alone.
                 quests.day?.let { day ->
-                    add { Heading("يومك 🔥", "ادخل كل يوم وهديتك تكبر") }
-                    add { DayLoginCard(day) }
+                    add { Headed("يومك 🔥", "ادخل كل يوم وهديتك تكبر") { DayLoginCard(day) } }
                 }
                 if (on.missions) {
-                    add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
-                    v.missions.forEach { mission -> add { MissionCard(mission, quests.onClaim) } }
+                    v.missions.forEachIndexed { i, mission ->
+                        if (i == 0) add { Headed("مهام اليوم", "تتجدد كل يوم بنص الليل") { MissionCard(mission, quests.onClaim) } }
+                        else add { MissionCard(mission, quests.onClaim) }
+                    }
+                    if (v.missions.isEmpty()) add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
                     add { ChestCard(v, quests.onChest) }
                 }
                 add { EarnCard(v, quests.onEarn, dinars ?: 0) }
@@ -187,6 +190,15 @@ internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit, onLeag
                 }
             },
         )
+    }
+}
+
+/** A heading and the first card under it, kept together on one page. */
+@Composable
+private fun Headed(title: String, sub: String, card: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Heading(title, sub)
+        card()
     }
 }
 
@@ -211,12 +223,13 @@ private fun Bar(count: Int, target: Int, modifier: Modifier = Modifier) {
 private fun MissionCard(m: MissionView, onClaim: (String) -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Row(
-        Modifier.fillMaxWidth().height(72.dp).goldCard(shape).padding(horizontal = 14.dp).testTag("mission-${m.id}"),
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).goldCard(shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("mission-${m.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(m.text, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Whole words on a narrow phone or with big text: two lines rather than «…».
+            Text(m.text, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Bar(m.count, m.target, Modifier.weight(1f))
                 Text("${m.count}/${m.target}", color = Home3.Cream, fontSize = 12.sp)
@@ -280,6 +293,8 @@ private fun ChestCard(v: ProgressView, onChest: () -> Unit) {
             }
         },
         extra = { if (!v.chestClaimed) Bar(v.weekDone, v.chestNeeds, Modifier.fillMaxWidth()) },
+        subLines = 2,
+        titleLines = 2,
     )
 }
 

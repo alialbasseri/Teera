@@ -113,7 +113,9 @@ class DailyHubRender {
                     while (n < 6) {
                         val next = onAllNodesWithTag("page-next")
                         if (next.fetchSemanticsNodes().isEmpty()) break
-                        next[0].performClick(); mainClock.advanceTimeBy(800)
+                        next[0].performClick()
+                        // Frame by frame, so the page turn ends before the picture.
+                        repeat(30) { mainClock.advanceTimeBy(50); Thread.sleep(10) }
                         shot("hub-$name-2-$dayName-page$n")
                         n++
                     }
