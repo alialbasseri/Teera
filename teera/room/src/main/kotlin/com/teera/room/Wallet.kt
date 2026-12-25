@@ -93,6 +93,7 @@ object AppSettings {
             perDay = c.gifts.perDay.coerceIn(0, 1_000_000),
         ),
         weeklyCup = c.weeklyCup.clean(),
+        updateTour = c.updateTour.clean(),
         words = c.words.filterKeys { it in com.teera.core.Words.KEYS }.mapValues { (_, v) -> v.trim().take(200) }.filterValues { it.isNotEmpty() },
     )
 

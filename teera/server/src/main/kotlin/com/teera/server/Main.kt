@@ -71,7 +71,7 @@ fun main() {
         gameServer(
             registry = registry,
             records = records,
-            latestFrom = com.teera.room.VERSION_URL,
+            latestFrom = com.teera.room.versionUrl(System.getenv("RENDER_GIT_BRANCH")),
             pusher = pusher,
             adminKey = System.getenv("ADMIN_KEY"),
             // The developer's door: Google for ADMIN_EMAILS, or ADMIN_USER + ADMIN_PASSWORD_HASH;

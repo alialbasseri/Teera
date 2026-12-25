@@ -186,9 +186,20 @@ object LatestApp {
     }
 }
 
-/** The newest build's number and name, next to the build itself. */
+/** The newest build's number and name, next to the build itself (the live server's branch). */
 const val VERSION_URL =
     "https://raw.githubusercontent.com/alialbasseri/johnny-five/claude/android-domino-multiplayer-0drvhg/teera/downloads/version.json"
+
+/**
+ * The version file of the branch this server was built from: Render says it in
+ * RENDER_GIT_BRANCH, so the test server (teera-2.0-staging) reads its own branch's file and not
+ * the live one's (item 7: teera-test showed 2.0.1's notes under 3.0). Anything odd: the live one.
+ */
+fun versionUrl(branch: String?): String {
+    val clean = branch?.trim().orEmpty()
+    if (clean.isEmpty() || !clean.matches(Regex("[A-Za-z0-9._/-]{1,100}")) || ".." in clean) return VERSION_URL
+    return "https://raw.githubusercontent.com/alialbasseri/johnny-five/$clean/teera/downloads/version.json"
+}
 
 /** The build at [APK_URL] when the server was last deployed; [LatestApp] keeps up after that. */
 const val LATEST_APP_VERSION = 35

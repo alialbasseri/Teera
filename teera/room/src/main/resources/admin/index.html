@@ -154,6 +154,13 @@ textarea{min-height:90px;resize:vertical}
 .had .row label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
 .had input.field,.had select.field{padding:5px 8px}
 .had .stat{font-size:12px;color:var(--muted)}
+.tpage{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin-top:10px}
+.tpage .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tpage .num{min-width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1008;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.tpage textarea{min-height:64px}
+.news-ver{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin:8px 0 4px}
+.news-list{margin:0;padding-inline-start:20px}
+.news-list li{margin:3px 0}
 .feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .feature:last-child{border:0}
 
@@ -173,6 +180,7 @@ textarea{min-height:90px;resize:vertical}
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
     <button class="nav" data-page="stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6"/></svg>المتاجر والمختبرين</button>
     <button class="nav" data-page="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="6"/><circle cx="15" cy="12" r="3"/></svg>المزايا</button>
+    <button class="nav" data-page="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.6L20 9.3l-4.5 3.9L17 19l-5-3.1L7 19l1.5-5.8L4 9.3l5.8-.7z"/></svg>التحديثات</button>
     <button class="nav" data-page="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>السجل</button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
     <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
@@ -492,6 +500,26 @@ textarea{min-height:90px;resize:vertical}
         </div>
       </div>
       <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="featureSave">احفظ</button></div>
+    </section>
+
+    <!-- ================= what is new (item 7) ================= -->
+    <section class="page" id="page-updates">
+      <div class="head"><h1>التحديثات</h1><span class="note">اللي يشوفه اللاعب بعد كل تحديث، و«شنو الجديد» باللعبة وبالموقع.</span></div>
+      <div class="card"><h3>جولة الجديد بعد التحديث 🎬 <span class="note">تطلع مرة وحدة، أول ما يفتح النسخة الجديدة، بنفس شكل تعليم اللعبة للاعب الجديد: صفحات بصور وحركة، ويكدر يتخطاها.</span></h3>
+        <div class="feature"><div style="flex:1"><div class="t">الجولة شغالة</div><div class="note">إذا طفيتها ما تطلع لأحد، والي مفتوحة عنده تتسكر.</div></div><label class="switch"><input type="checkbox" id="tourOn"><span></span></label></div>
+        <div class="toolbar" style="margin-top:10px">
+          <label class="mini" style="width:170px">للنسخة<input class="field" id="tourFor" dir="ltr" maxlength="16" placeholder="3.0"></label>
+          <label class="mini" style="flex:1">رقمها عند اللاعبين<input class="field" id="tourId" dir="ltr" readonly></label>
+          <button class="btn" id="tourAgain" style="align-self:flex-end;margin-bottom:6px">اعرضها مرة ثانية للكل</button>
+        </div>
+        <p class="note">النسخ الأقدم من «للنسخة» ما تشوفها، لأن ما بيها هالأشياء. اللاعب الجديد ما يشوفها: ياخذ تعليم اللعبة بمكانها. «اعرضها مرة ثانية» تطلعها حتى للي شافها.</p>
+        <div id="tourPages"></div>
+        <div class="toolbar" style="margin-top:10px"><button class="btn" id="tourAdd">+ ضيف صفحة</button><button class="btn" id="tourReset">رجّع صفحات النسخة الأصلية</button><span class="spacer"></span><span class="note" id="tourCount"></span></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>«شنو الجديد» باللعبة وبالموقع 📰 <span class="note">يتحدث وحده من قائمة التحديثات اللي بالنسخة نفسها. كل نسخة تنزل، تطلع ملاحظاتها هنا وباللعبة وبالموقع بدون ما تسوي شي.</span></h3>
+        <div id="siteNews"></div>
+      </div>
+      <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="tourSave">احفظ</button></div>
     </section>
 
     <!-- ================= audit ================= -->
@@ -1615,6 +1643,101 @@ textarea{min-height:90px;resize:vertical}
   if (first) window.dispatchEvent(new CustomEvent("teera-overview", { detail: { settings: { app: first } } }));
   loadSummary(); loadTallies();
   setInterval(function () { loadSummary(); loadTallies(); }, 60000);
+})();
+</script>
+<script>
+/* «التحديثات» (item 7): the update tour's pages, set from here and sent to every app, and what
+   «شنو الجديد» shows (the game's own list, read only). */
+(function () {
+  "use strict";
+  var T = window.teeraAdmin; if (!T) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var toast = T.toast, esc = T.esc;
+  var DATA = /*UPDATES*/null || { version: "", notes: [], releases: [], tour: { on: true, id: "", forVersion: "", pages: [] } };
+  var PICTURES = [["medallion", "الوردة (شعار اللعبة)"], ["tiles", "بولات"], ["people", "لاعبين"], ["coin", "دينار"], ["medals", "ميداليات الدوري"],
+    ["frame", "صورة بإطار"], ["stickers", "ستيكرات الشتاء"], ["none", "بدون صورة"]];
+  var tour = null, dirty = false;
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+
+  function drawNews() {
+    var r = (DATA.releases || []).map(function (rel, i) {
+      return '<div><span class="news-ver">نسخة ' + esc(rel.version) + ' · ' + esc(rel.date) + (i === 0 ? ' · الأحدث' : '') + '</span>' +
+        (i === 0 ? '<ul class="news-list">' + rel.notes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"
+          : '<div class="note">' + rel.notes.length + ' ملاحظة</div>') + "</div>";
+    }).join("");
+    $("siteNews").innerHTML = '<div class="note">الموقع يعرض هسه: نسخة <b>' + esc(DATA.version) + "</b>، " + (DATA.notes || []).length + " ملاحظة.</div>" + r;
+  }
+
+  function drawTour() {
+    $("tourOn").checked = tour.on !== false;
+    $("tourFor").value = tour.forVersion || ""; $("tourId").value = tour.id || "";
+    var pages = tour.pages || [];
+    $("tourPages").innerHTML = pages.map(function (p, i) {
+      var pics = PICTURES.map(function (x) { return '<option value="' + x[0] + '"' + (p.picture === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("");
+      return '<div class="tpage" data-i="' + i + '"><div class="row"><span class="num">' + (i + 1) + '</span>' +
+        '<label class="mini" style="flex:1;min-width:160px">العنوان<input class="field" data-k="title" maxlength="30" value="' + esc(p.title || "") + '"></label>' +
+        '<label class="mini" style="width:190px">الصورة<select class="field" data-k="picture">' + pics + "</select></label>" +
+        '<label class="mini" style="width:150px' + (p.picture === "tiles" ? "" : ";display:none") + '">البولات<input class="field" data-k="tiles" dir="ltr" placeholder="6-3,6-6,6-1" value="' + esc(p.tiles || "") + '"></label></div>' +
+        '<label class="mini">الكلام (كل سطر لحاله، 3 أسطر بالكثير)<textarea class="field" data-k="lines" maxlength="340">' + esc((p.lines || []).join("\n")) + "</textarea></label>" +
+        '<div class="row"><button class="btn" data-a="up"' + (i === 0 ? " disabled" : "") + '>↑ فوق</button><button class="btn" data-a="down"' + (i === pages.length - 1 ? " disabled" : "") +
+        '>↓ جوة</button><span class="spacer"></span><button class="btn red" data-a="del">احذف الصفحة</button></div></div>';
+    }).join("") || '<div class="empty">ماكو صفحات: الجولة ما تطلع.</div>';
+    $("tourCount").textContent = pages.length + " من 8 صفحات";
+    $("tourAdd").disabled = pages.length >= 8;
+  }
+  function readPages() {
+    document.querySelectorAll("#tourPages .tpage").forEach(function (el) {
+      var p = tour.pages[+el.dataset.i]; if (!p) return;
+      el.querySelectorAll("[data-k]").forEach(function (f) {
+        if (f.dataset.k === "lines") p.lines = f.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
+        else p[f.dataset.k] = f.value.trim();
+      });
+    });
+  }
+  $("tourPages").addEventListener("input", function () { dirty = true; });
+  $("tourPages").addEventListener("change", function (e) { dirty = true; if (e.target.dataset.k === "picture") { readPages(); drawTour(); } });
+  $("tourPages").addEventListener("click", function (e) {
+    var a = e.target.dataset && e.target.dataset.a; if (!a) return;
+    readPages(); var i = +e.target.closest(".tpage").dataset.i, ps = tour.pages;
+    if (a === "up" && i > 0) ps.splice(i - 1, 0, ps.splice(i, 1)[0]);
+    if (a === "down" && i < ps.length - 1) ps.splice(i + 1, 0, ps.splice(i, 1)[0]);
+    if (a === "del" && confirm("تحذف صفحة «" + (ps[i].title || (i + 1)) + "»؟")) ps.splice(i, 1);
+    dirty = true; drawTour();
+  });
+  ["tourOn", "tourFor"].forEach(function (id) { $(id).addEventListener("input", function () { dirty = true; }); });
+  $("tourAdd").addEventListener("click", function () { readPages(); if (tour.pages.length < 8) tour.pages.push({ title: "", lines: [], picture: "none", tiles: "" }); dirty = true; drawTour(); });
+  $("tourReset").addEventListener("click", function () {
+    if (!confirm("ترجع صفحات الجولة مثل ما بالنسخة؟ تغييراتك على الصفحات تروح.")) return;
+    tour.pages = copy(DATA.tour.pages || []); dirty = true; drawTour();
+  });
+  $("tourAgain").addEventListener("click", function () {
+    if (!confirm("الجولة تطلع مرة ثانية لكل اللاعبين حتى اللي شافوها، من يحفظ. متأكد؟")) return;
+    var d = new Date(), pad = function (x) { return (x < 10 ? "0" : "") + x; };
+    tour.id = ($("tourFor").value.trim() || "0") + "-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());
+    $("tourId").value = tour.id; dirty = true; toast("دوس احفظ حتى توصل");
+  });
+  $("tourSave").addEventListener("click", function () {
+    readPages();
+    var ver = $("tourFor").value.trim();
+    if (!/^[0-9]+(\.[0-9]+)*$/.test(ver)) return toast("«للنسخة» لازم رقم مثل 3.0");
+    var empty = tour.pages.filter(function (p) { return !p.title && !(p.lines || []).length; }).length;
+    if (empty) return toast("بيها صفحة فاضية: اكتب عنوانها أو احذفها");
+    var app = T.app(); if (!app) return toast("انتظر لحد ما تنزل الإعدادات");
+    var next = Object.assign({}, app);
+    next.updateTour = { on: $("tourOn").checked, id: tour.id || ver, forVersion: ver, pages: tour.pages };
+    T.api("/settings", T.body(next)).then(function (r) {
+      if (r && r.ok === false) return toast("ما انحفظ");
+      T.saved(next); dirty = false; toast("انحفظ، ووصل للتطبيقات المفتوحة");
+    }).catch(function () { toast("ما انحفظ"); });
+  });
+
+  window.addEventListener("teera-overview", function (e) {
+    var a = e.detail && e.detail.settings && e.detail.settings.app; if (!a || dirty) return;
+    tour = copy(a.updateTour || DATA.tour); tour.pages = tour.pages || []; drawTour();
+  });
+  var first = T.app();
+  tour = copy((first && first.updateTour) || DATA.tour); tour.pages = tour.pages || [];
+  drawTour(); drawNews();
 })();
 </script>
 </body>

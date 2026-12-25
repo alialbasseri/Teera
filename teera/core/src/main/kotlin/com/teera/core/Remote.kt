@@ -211,3 +211,105 @@ object TableViews {
 
     fun valid(view: String?): String = if (view in ALL) view!! else ROW
 }
+
+/**
+ * The pictures a page of the update tour can show: each one the game's own drawing (the
+ * medallion, the bones, the dinar, the league's medals, a framed picture, the stickers), never
+ * a picture from outside the game (DESIGN-RULES.md).
+ */
+object TourPicture {
+    const val MEDALLION = "medallion"
+    const val TILES = "tiles"
+    const val PEOPLE = "people"
+    const val COIN = "coin"
+    const val MEDALS = "medals"
+    const val FRAME = "frame"
+    const val STICKERS = "stickers"
+    const val NONE = "none"
+    val ALL = listOf(MEDALLION, TILES, PEOPLE, COIN, MEDALS, FRAME, STICKERS, NONE)
+    fun clean(name: String): String = name.takeIf { it in ALL } ?: NONE
+}
+
+/**
+ * One page of the update tour: a heading, two or three short lines, and its picture. [tiles] is
+ * for [TourPicture.TILES]: the bones to lay, as "6-6,6-3,3-1".
+ */
+@Serializable
+data class TourPage(
+    val title: String,
+    val lines: List<String>,
+    val picture: String = TourPicture.NONE,
+    val tiles: String = "",
+)
+
+/**
+ * What a new version brought, shown once to a player who already knew the game, the first time
+ * the new version opens (item 7, Ali 20 Dec): page by page like the lesson for somebody new, not
+ * a list. Set from the admin page; [id] is what a phone remembers having seen, so a new id shows
+ * it again to everyone. [forVersion] keeps it from builds older than what it tells of.
+ */
+@Serializable
+data class UpdateTour(
+    val on: Boolean = true,
+    val id: String = "3.0",
+    val forVersion: String = "3.0",
+    val pages: List<TourPage> = DEFAULT_TOUR_PAGES,
+) {
+    /** Shown to this build ([appVersion]), when its player last saw [seenId]? */
+    fun dueFor(appVersion: String, seenId: String): Boolean =
+        on && pages.isNotEmpty() && id.isNotBlank() && seenId != id && compareVersions(appVersion, forVersion) >= 0
+
+    /** Within sense: a few short pages, known pictures, bones that exist. */
+    fun clean(): UpdateTour = copy(
+        id = id.trim().take(40).ifEmpty { forVersion.trim() },
+        forVersion = forVersion.trim().take(16).filter { it.isDigit() || it == '.' }.ifEmpty { "0" },
+        pages = pages.map { p ->
+            TourPage(
+                title = p.title.trim().take(30),
+                lines = p.lines.map { it.trim().take(110) }.filter { it.isNotEmpty() }.take(3),
+                picture = TourPicture.clean(p.picture),
+                tiles = tourTiles(p.tiles).joinToString(",") { "${it.first}-${it.second}" },
+            )
+        }.filter { it.title.isNotEmpty() || it.lines.isNotEmpty() }.take(8),
+    )
+}
+
+/** "6-6, 6-3" as pairs of spots, each 0 to 6; at most four bones, anything else left out. */
+fun tourTiles(text: String): List<Pair<Int, Int>> = text.split(',', '،', ' ').mapNotNull { part ->
+    val n = part.trim().split('-', '|').mapNotNull { it.trim().toIntOrNull() }
+    if (n.size == 2 && n.all { it in 0..6 }) n[0] to n[1] else null
+}.take(4)
+
+/** The 3.0 tour as the game first shows it; the admin page can change every word of it. */
+val DEFAULT_TOUR_PAGES = listOf(
+    TourPage(
+        "طيرة الجديدة",
+        listOf("واجهة جديدة وكلشي بمكانه.", "«العب ويا ناس» بالنص، وتحتها ويا جماعتك وويا البوتات وتفرّج."),
+        TourPicture.MEDALLION,
+    ),
+    TourPage(
+        "العب ويا ناس",
+        listOf("دوس «العب ويا ناس» وندوّرلك لاعبين.", "إذا ماكو، تبدون ويا بوتات، وأول واحد يجي ياخذ مكان البوت."),
+        TourPicture.PEOPLE,
+    ),
+    TourPage(
+        "الطاولة بثلاث طرق",
+        listOf("من ⋮ بالطاولة اختار شلون تشوف اللاعبين والبولات.", "صف فوق، على الحافات، أو كاميرا تقرّب على الأطراف."),
+        TourPicture.TILES, "6-3,6-6,6-1",
+    ),
+    TourPage(
+        "الدينار والمهام",
+        listOf("3 مهام كل يوم، وصندوق الأسبوع، والدينار من دخولك كل يوم.", "بالدينار تشتري إطارات وثيمات وأصوات وستيكرات من المتجر."),
+        TourPicture.COIN,
+    ),
+    TourPage(
+        "الدوري والبطولة",
+        listOf("الدوري الأسبوعي من البرونز للألماس.", "وبطولة الأسبوع: سجّل ويا صاحبك والعب على الكأس."),
+        TourPicture.MEDALS,
+    ),
+    TourPage(
+        "موسم الشتاء",
+        listOf("طاولة ثلج وستيكرات بصوت.", "العب ليلة راس السنة وخذ إطارها."),
+        TourPicture.STICKERS,
+    ),
+)

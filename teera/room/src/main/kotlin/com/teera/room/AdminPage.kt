@@ -22,7 +22,23 @@ fun adminPage(overview: AdminOverview, banner: String = ""): String {
     return adminTemplate
         .replace("/*INIT*/null", data)
         .replace("{{LATEST}}", LatestApp.code.toString())
+        .replace("/*UPDATES*/null", updatesData())
         .replace("<!--BANNER-->", banner)
+}
+
+/**
+ * For the page's «التحديثات» (item 7): what the website shows now, the last versions' notes,
+ * and the tour the game carries (to go back to). Inside a <script>, so no "</" in it.
+ */
+internal fun updatesData(): String {
+    val json = com.teera.core.Protocol.json
+    val site = kotlinx.serialization.json.buildJsonObject {
+        put("version", kotlinx.serialization.json.JsonPrimitive(LatestApp.name))
+        put("notes", kotlinx.serialization.json.JsonArray(siteNotes().map { kotlinx.serialization.json.JsonPrimitive(it) }))
+        put("releases", json.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(com.teera.core.Release.serializer()), com.teera.core.CHANGELOG.take(4)))
+        put("tour", json.encodeToJsonElement(com.teera.core.UpdateTour.serializer(), com.teera.core.UpdateTour()))
+    }
+    return site.toString().replace("</", "<\\/")
 }
 
 /** Why the developer's page is not shown yet. */

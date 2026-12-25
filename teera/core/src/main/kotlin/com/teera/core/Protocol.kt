@@ -1133,6 +1133,8 @@ data class AppConfig(
     val tableView: String = TableViews.ROW,
     /** The words of the notifications and calls, by key (Words.kt); missing keys keep the game's own. */
     val words: Map<String, String> = emptyMap(),
+    /** What the new version brought, shown once after an update, page by page (item 7). */
+    val updateTour: UpdateTour = UpdateTour(),
 ) {
     // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
     // set to open with a single ad from the admin page instead.
