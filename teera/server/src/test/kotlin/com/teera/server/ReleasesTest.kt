@@ -50,8 +50,8 @@ class ReleasesTest {
             File("build/landing-preview.html").writeText(page)
             assertTrue(notes.first().replace("&", "&amp;") in page, "the first note of $LATEST_APP_NAME is on the page")
             // A version file naming an older version than this server's list still shows the list's notes.
-            LatestApp.update("""{"code": 35, "name": "$LATEST_APP_NAME", "notes": ["قديم"]}""")
-            assertTrue("قديم" !in landingPage("https://teera.techvisi0n.com", LiveCount(0, 0)))
+            LatestApp.update("""{"code": 35, "name": "$LATEST_APP_NAME", "notes": ["سطر-من-ملف-النسخة"]}""")
+            assertTrue("سطر-من-ملف-النسخة" !in landingPage("https://teera.techvisi0n.com", LiveCount(0, 0)))
         } finally {
             LatestApp.reset()
         }

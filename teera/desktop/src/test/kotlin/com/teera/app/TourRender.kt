@@ -61,9 +61,12 @@ class TourRender {
         Size("web-wide-1280", 1280, 800, 1f),
     )
 
+    /** Moves the test's own clock (a real wait made every page take minutes on Ali-ROG). */
     private fun DesktopComposeUiTest.pass(millis: Long) {
+        mainClock.autoAdvance = false
         var left = millis
-        while (left > 0) { Thread.sleep(minOf(left, 50)); left -= 50; waitForIdle() }
+        while (left > 0) { mainClock.advanceTimeBy(minOf(left, 100L)); left -= 100 }
+        waitForIdle()
     }
 
     private fun DesktopComposeUiTest.shot(dir: File, name: String) {

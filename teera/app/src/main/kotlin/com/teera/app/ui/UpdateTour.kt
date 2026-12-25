@@ -84,7 +84,7 @@ fun UpdateTourScreen(tour: UpdateTour, onDone: (read: Boolean) -> Unit) {
                     modifier = Modifier.clip(CircleShape).clickable { onDone(false) }.padding(8.dp).testTag("tour-skip"),
                 )
                 Spacer(Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     pages.indices.forEach { i ->
                         Box(
                             Modifier.size(if (i == page) 10.dp else 7.dp).clip(CircleShape)

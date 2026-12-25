@@ -260,9 +260,11 @@ data class UpdateTour(
         on && pages.isNotEmpty() && id.isNotBlank() && seenId != id && compareVersions(appVersion, forVersion) >= 0
 
     /** Within sense: a few short pages, known pictures, bones that exist. */
-    fun clean(): UpdateTour = copy(
-        id = id.trim().take(40).ifEmpty { forVersion.trim() },
-        forVersion = forVersion.trim().take(16).filter { it.isDigit() || it == '.' }.ifEmpty { "0" },
+    fun clean(): UpdateTour {
+        val version = forVersion.trim().take(16).filter { it.isDigit() || it == '.' }.ifEmpty { "0" }
+        return copy(
+        id = id.trim().take(40).ifEmpty { version },
+        forVersion = version,
         pages = pages.map { p ->
             TourPage(
                 title = p.title.trim().take(30),
@@ -271,7 +273,8 @@ data class UpdateTour(
                 tiles = tourTiles(p.tiles).joinToString(",") { "${it.first}-${it.second}" },
             )
         }.filter { it.title.isNotEmpty() || it.lines.isNotEmpty() }.take(8),
-    )
+        )
+    }
 }
 
 /** "6-6, 6-3" as pairs of spots, each 0 to 6; at most four bones, anything else left out. */
@@ -294,7 +297,7 @@ val DEFAULT_TOUR_PAGES = listOf(
     ),
     TourPage(
         "الطاولة بثلاث طرق",
-        listOf("من ⋮ بالطاولة اختار شلون تشوف اللاعبين والبولات.", "صف فوق، على الحافات، أو كاميرا تقرّب على الأطراف."),
+        listOf("من قائمة الطاولة اختار شلون تشوف اللاعبين والبولات.", "صف فوق، على الحافات، أو كاميرا تقرّب على الأطراف."),
         TourPicture.TILES, "6-3,6-6,6-1",
     ),
     TourPage(
