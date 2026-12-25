@@ -24,6 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +46,7 @@ import com.teera.core.MissionView
 import com.teera.core.ProgressView
 import com.teera.core.StepView
 import com.teera.app.ui.theme.Felt
+import kotlinx.coroutines.delay
 
 /*
  * المهام والدوري والمتجر (points 3, 11, 12): the day's three missions, the week's chest, a
@@ -66,7 +72,9 @@ data class Quests(
     val cup: CupCard? = null,
 ) {
     /** Missions finished and not yet taken, for the badge on the tab. */
-    val ready: Int get() = view?.let { v -> v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0) } ?: 0
+    val ready: Int get() = view?.takeIf { HouseAdsNow.features.missions }?.let { v ->
+        v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0)
+    } ?: 0
 }
 
 private val green = Color(0xFF5FD07A)
@@ -83,10 +91,40 @@ private fun TabPage(title: String, tag: String, onBack: () -> Unit, body: @Compo
     }
 }
 
+/** How long the pages wait on the server before saying so: long enough for a sleeping server to wake. */
+private const val WAIT_MS = 40_000L
+
+/**
+ * The server has not answered yet. It used to say «نجيب مهامك» for ever (the iPhone and the
+ * Fold in December 2026, talking to a server too old to know the missions); after a while it
+ * now says so plainly and offers to ask again.
+ */
 @Composable
-private fun Waiting(modifier: Modifier, what: String = "مهامك") {
+private fun Waiting(modifier: Modifier, onRetry: () -> Unit, what: String = "مهامك") {
+    var tries by remember { mutableIntStateOf(0) }
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(tries) {
+        late = false
+        delay(WAIT_MS)
+        late = true
+    }
     Box(modifier, contentAlignment = Alignment.Center) {
-        Text("نجيب $what من السيرفر…", color = Felt.Muted, fontSize = 15.sp)
+        if (!late) {
+            Text("نجيب $what من السيرفر…", color = Felt.Muted, fontSize = 15.sp)
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(
+                    "السيرفر ما رد بعد.\nتأكد من الإنترنت وحاول مرة ثانية.",
+                    color = Home3.Cream, fontSize = 15.sp, textAlign = TextAlign.Center,
+                )
+                GoldSlab(
+                    Modifier.width(150.dp).height(42.dp).testTag("askAgain"), corner = 12.dp,
+                    onClick = { tries++; onRetry() },
+                ) {
+                    Text("حاول مرة ثانية", color = Home3.GoldInk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     }
 }
 
@@ -95,23 +133,31 @@ private fun Waiting(modifier: Modifier, what: String = "مهامك") {
 internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit) {
     LaunchedEffect(Unit) { quests.onOpen() }
     TabPage("المهام", "questsPage", onBack) { m ->
-        val v = quests.view ?: return@TabPage Waiting(m)
+        val v = quests.view ?: return@TabPage Waiting(m, quests.onOpen)
         PagedColumn(
             m,
             gap = 10.dp,
             blocks = buildList<@Composable () -> Unit> {
-                add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
-                v.missions.forEach { mission -> add { MissionCard(mission, quests.onClaim) } }
-                add { ChestCard(v, quests.onChest) }
+                // Each part shows only while the admin page has it on (Features).
+                val on = HouseAdsNow.features
+                if (on.missions) {
+                    add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
+                    v.missions.forEach { mission -> add { MissionCard(mission, quests.onClaim) } }
+                    add { ChestCard(v, quests.onChest) }
+                }
                 add { EarnCard(v, quests.onEarn, dinars ?: 0) }
                 add { FreezeCard(v, quests.onFreeze) }
-                add { Heading("طريق النجوم ⭐ ${v.stars}", "النجوم من الفوز ويا ناس وعلى البوتات") }
-                add { StepsRow(v.road, v.stars, "⭐", "road") { quests.onStep(it, false) } }
-                add {
-                    val days = ((v.seasonEnds - com.teera.app.nowMillis()) / 86_400_000L).coerceAtLeast(0)
-                    Heading("باس ${v.season} · ${v.seasonXp} نقطة", if (days > 0) "مجاني للكل · يخلص بعد $days يوم" else "خلص الموسم")
+                if (on.road) {
+                    add { Heading("طريق النجوم ⭐ ${v.stars}", "النجوم من الفوز ويا ناس وعلى البوتات") }
+                    add { StepsRow(v.road, v.stars, "⭐", "road") { quests.onStep(it, false) } }
                 }
-                add { StepsRow(v.pass, v.seasonXp, "✦", "pass") { quests.onStep(it, true) } }
+                if (on.pass) {
+                    add {
+                        val days = ((v.seasonEnds - com.teera.app.nowMillis()) / 86_400_000L).coerceAtLeast(0)
+                        Heading("باس ${v.season} · ${v.seasonXp} نقطة", if (days > 0) "مجاني للكل · يخلص بعد $days يوم" else "خلص الموسم")
+                    }
+                    add { StepsRow(v.pass, v.seasonXp, "✦", "pass") { quests.onStep(it, true) } }
+                }
             },
         )
     }
@@ -291,7 +337,7 @@ private fun StepsRow(steps: List<StepView>, have: Int, mark: String, tag: String
 internal fun LeaguePage(quests: Quests, myId: String, onRanking: () -> Unit, onBack: () -> Unit) {
     LaunchedEffect(Unit) { quests.onOpen() }
     TabPage("الدوري", "leaguePage", onBack) { m ->
-        val v = quests.view ?: return@TabPage Waiting(m, "الدوري")
+        val v = quests.view ?: return@TabPage Waiting(m, quests.onOpen, "الدوري")
         val league = v.league
         Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val left = (league.endsAt - com.teera.app.nowMillis()).coerceAtLeast(0)

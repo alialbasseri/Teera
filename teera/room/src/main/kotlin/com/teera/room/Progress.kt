@@ -261,12 +261,17 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
         return p.copy(leagueWeek = weekId)
     }
 
-    /** Takes a finished mission's dinars; the dinars given, or null. */
-    suspend fun claimMission(id: String, missionId: String, e: Economy): Int? = lock.withLock {
+    /**
+     * Takes a finished mission's dinars; the dinars given, or null. A mission done also counts
+     * [Economy.xpMission] league and season points, as the league page tells the players.
+     */
+    suspend fun claimMission(id: String, missionId: String, e: Economy, name: String = "", avatar: String = ""): Int? = lock.withLock {
         val p = current(id, e)
         val m = e.missions.firstOrNull { it.id == missionId && it.id in p.missions } ?: return@withLock null
         if (m.id in p.claimed || (p.counts[m.id] ?: 0) < m.target) return@withLock null
-        keep(id, p.copy(claimed = p.claimed + m.id, weekDone = p.weekDone + 1))
+        var done = p.copy(claimed = p.claimed + m.id, weekDone = p.weekDone + 1)
+        if (e.xpMission > 0) done = joinLeague(id, name, avatar, done.copy(seasonXp = done.seasonXp + e.xpMission), e.xpMission, e)
+        keep(id, done)
         records.addDinars(id, m.reward)
         m.reward
     }

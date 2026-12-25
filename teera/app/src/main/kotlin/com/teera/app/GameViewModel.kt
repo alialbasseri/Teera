@@ -1168,7 +1168,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         presence?.send(message) ?: client?.send(message) ?: _state.update { it.copy(walletNote = "تحتاج إنترنت") }
     }
 
-    fun askProgress() { presence?.send(ClientMessage.AskProgress) }
+    /** The missions and league pages opened (or «حاول مرة ثانية»): ask, opening the line if it is closed. */
+    fun askProgress() {
+        if (presence == null) startPresence()
+        presence?.send(ClientMessage.AskProgress)
+    }
     fun claimMission(id: String) = ask(ClientMessage.ClaimMission(id))
     fun claimChest() = ask(ClientMessage.ClaimChest)
     fun buyFreeze() = ask(ClientMessage.BuyFreeze)

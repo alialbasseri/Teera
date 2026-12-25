@@ -715,7 +715,7 @@ fun Application.gameServer(
                         }
                         is ClientMessage.ClaimMission -> launch {
                             val economy = admin.settings.app.economy
-                            val got = progress.claimMission(me!!, message.id.take(20), economy)
+                            val got = progress.claimMission(me!!, message.id.take(20), economy, name, avatar)
                             tellProgress(progress, registry, records, me!!, economy, wallet = true, note = got?.let { "أخذت $it دينار 🪙" }.orEmpty())
                         }
                         ClientMessage.ClaimChest -> launch {
