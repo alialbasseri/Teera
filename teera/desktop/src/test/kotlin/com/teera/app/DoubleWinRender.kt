@@ -61,7 +61,7 @@ class DoubleWinRender {
         val names = listOf("علي البصري", "عبدالرحمن الكبيسي البغدادي", "مصطفى", "أبو حيدر الحلاوي")
         val us = base.yourTeam
         val scored = if (us == 0) listOf(0, 19) else listOf(19, 0)
-        val result = GameResult(base.gameNumber, GameEnd.TEERA, base.yourSeat, listOf(0, 12, 0, 7), scored, (base.yourSeat + 1) % 4)
+        val result = GameResult(base.gameNumber, GameEnd.TEERA, base.yourSeat, List(4) { seat -> if (seat == base.yourSeat) 25 else 9 }, scored, (base.yourSeat + 1) % 4)
         return base.copy(
             seats = base.seats.map { it.copy(name = names[(it.seat - base.yourSeat + 4) % 4], isBot = false) },
             phase = Phase.MATCH_OVER,
@@ -108,9 +108,12 @@ class DoubleWinRender {
                             }
                         }
                     }
-                    pass(2600)
+                    // The table has endless little animations, so the test's own clock is moved
+                    // on by hand: waiting for it to go idle would wait seconds every frame.
+                    mainClock.autoAdvance = false
+                    repeat(30) { mainClock.advanceTimeBy(100) }
                     assertTrue(onAllNodesWithTag("double-win").fetchSemanticsNodes().isNotEmpty(), "the card shows at $name")
-                    if (taken) { DoubleWinNow.said = "تضاعف ربحك: +30 دينار 🪙"; pass(400) }
+                    if (taken) { DoubleWinNow.said = "تضاعف ربحك: +30 دينار 🪙"; repeat(5) { mainClock.advanceTimeBy(100) } }
                     ImageIO.write(captureToImage().toAwtImage(), "png", File(dir, name + (if (taken) "-taken" else "") + ".png"))
                 }
             }

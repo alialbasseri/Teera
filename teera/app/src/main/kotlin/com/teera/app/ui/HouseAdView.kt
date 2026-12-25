@@ -106,9 +106,10 @@ fun DoubleWinCard(modifier: Modifier = Modifier) {
     ) {
         Column(Modifier.weight(1f)) {
             Text("ضاعف ربحك", color = Felt.GoldLit, style = MaterialTheme.typography.titleSmall)
-            Text("شوف فيديو قصير وخذ $dinars دينار مرة ثانية", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+            Text("شوف فيديو وخذ $dinars دينار ثانية", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
         }
-        HousePill("🎬 +$dinars", lit = true, tag = "double-go", onClick = go)
+        // The amount kept left to right ("+30", not "30+") inside the Arabic line.
+        HousePill("🎬 \u2066+$dinars\u2069", lit = true, tag = "double-go", onClick = go)
     }
 }
 
