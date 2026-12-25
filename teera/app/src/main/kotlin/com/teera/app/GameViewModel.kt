@@ -1283,6 +1283,60 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         _state.update { it.copy(houseEarn = true) }
     }
 
+    /** «العب ويا ناس» after the day's free games: this one paid with dinars, as the player chose. */
+    fun matchWithDinars() {
+        client?.send(ClientMessage.PayMatch) ?: _state.update { it.copy(walletNote = "تحتاج إنترنت") }
+    }
+
+    /** Set while a day ticket bought from the play card waits for its wallet, to look for a table then. */
+    private var ticketThenMatch = false
+
+    /** «تذكرة اليوم»: bought on the game's line; from the play card the table is looked for once it is held. */
+    fun buyDayTicket(thenMatch: Boolean = false) {
+        val link = (if (thenMatch) client ?: presence else presence ?: client) ?: return _state.update { it.copy(walletNote = "تحتاج إنترنت") }
+        ticketThenMatch = thenMatch && client != null
+        link.send(ClientMessage.Unlock(com.teera.core.Store.DAY_TICKET))
+    }
+
+    /**
+     * Buys a thing of the store with dinars: a frame through its own desk (it is worn at once),
+     * a look the way looks open, anything else by name. The server answers with the wallet.
+     */
+    fun buyItem(item: com.teera.core.StoreItem) {
+        when (item.section) {
+            com.teera.core.StoreSection.FRAMES -> toPresence(ClientMessage.BuyFrame(item.id.removePrefix("frame:")))
+            com.teera.core.StoreSection.THEMES -> com.teera.app.ui.theme.Skin.entries.firstOrNull { it.name == item.id }?.let(::chooseSkin)
+            else -> presence?.send(ClientMessage.Unlock(item.id)) ?: _state.update { it.copy(walletNote = "تحتاج إنترنت حتى تشتريه") }
+        }
+    }
+
+    /** The server said what this player owns, this time the app is open. */
+    private var walletHeard = false
+
+    /** What this phone last heard it owns and what the store sells, for before the server answers. */
+    private fun loadShelf() {
+        val shelf = com.teera.app.ui.Shelf
+        shelf.opened = prefs.getString(KEY_OPENED, null).orEmpty().split(",").filter { it.isNotBlank() }.toSet()
+        prefs.getString(KEY_STORE_RULES, null)?.let { saved ->
+            runCatching { shelf.rules = com.teera.core.Protocol.json.decodeFromString(com.teera.core.StoreRules.serializer(), saved) }
+        }
+    }
+
+    /**
+     * A felt, bones or picture this player no longer has (a new player's pick on a phone that
+     * had the old free ones) goes back to the game's own, so the table never shows a locked look.
+     */
+    private fun keepOwnLooks() {
+        // Only once the server said what this player owns: before that, nothing is taken away.
+        if (!walletHeard) return
+        val shelf = com.teera.app.ui.Shelf
+        val looks = com.teera.app.ui.theme.Looks
+        if (!shelf.hasFelt(looks.felt)) chooseFelt(com.teera.app.ui.theme.FeltStyle.GREEN)
+        if (!shelf.hasBones(looks.bones)) chooseBones(com.teera.app.ui.theme.BoneStyle.IVORY)
+        val avatar = _state.value.avatar
+        avatar.removePrefix("p:").toIntOrNull()?.takeIf { avatar.startsWith("p:") && !shelf.hasAvatar(it) }?.let { choosePreset(0) }
+    }
+
     /** What the missions, league and store pages need, the same on every platform. */
     fun quests(state: UiState): com.teera.app.ui.Quests = com.teera.app.ui.Quests(
         view = state.progress,
@@ -1393,6 +1447,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 com.teera.app.ui.TableViewNow.adminDefault = com.teera.core.TableViews.valid(message.config.tableView)
                 com.teera.app.ui.NotifyNow.adminDefault = message.config.notifyDefault
                 com.teera.app.ui.ProfileNow.giftChoices = message.config.gifts.choices
+                com.teera.app.ui.Shelf.rules = message.config.store
+                prefs.edit().putString(KEY_STORE_RULES, com.teera.core.Protocol.json.encodeToString(com.teera.core.StoreRules.serializer(), message.config.store)).apply()
+                keepOwnLooks()
                 // One's own frame, for the picture on the home page.
                 if (message.config.features.frames) askProfile("")
                 ads.start(message.config)
@@ -1406,7 +1463,12 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                     looks.opened = looks.opened + fromServer
                     prefs.edit().putString(KEY_SKINS, looks.opened.joinToString(",") { it.name }).apply()
                 }
+                com.teera.app.ui.Shelf.opened = message.opened.toSet()
+                prefs.edit().putString(KEY_OPENED, message.opened.joinToString(",")).apply()
+                walletHeard = true
+                keepOwnLooks()
                 pendingSkin?.let { skin -> if (skin.name in message.opened) { pendingSkin = null; useSkin(skin) } }
+                if (ticketThenMatch && com.teera.core.Store.hasTicket(message.opened, com.teera.app.ui.Shelf.today())) { ticketThenMatch = false; client?.send(ClientMessage.FindMatch) }
                 if (message.note.isNotEmpty()) pendingSkin = null
                 _state.update {
                     it.copy(
@@ -1426,7 +1488,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             is ServerMessage.Profile -> {
                 val profile = message.profile
                 val now = com.teera.app.ui.ProfileNow
-                if (profile?.mine == true) now.myFrame = profile.frame
+                if (profile?.mine == true) {
+                    now.myFrame = profile.frame
+                    com.teera.app.ui.Shelf.myFrames = profile.frames.toSet()
+                }
                 if (profile != null && now.open?.playerId == profile.playerId) {
                     now.photos = _state.value.photos
                     now.profile = profile
@@ -1441,6 +1506,15 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                         message.why == "limit" -> "خلص حد هدايا اليوم"
                         message.why == "dinars" -> "ما عندك دنانير كافية"
                         else -> "ما وصلت الهدية"
+                    }
+                    "giftItem" -> {
+                        if (!message.ok) _state.update { s -> s.copy(walletNote = when (message.why) {
+                            "owned" -> "صديقك عنده هالشي"
+                            "dinars" -> "ما عندك دنانير كافية"
+                            "off" -> "الهدايا متوقفة هسه"
+                            else -> "ما وصلت الهدية"
+                        }) }
+                        ""
                     }
                     "frame" -> when {
                         message.ok -> { now.myFrame = message.why; if (message.why.isEmpty()) "شلت الإطار" else "لبست الإطار ✨" }
@@ -1710,6 +1784,19 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.NameDesk.online = _state.value.hasInternetServer && !testMode()
         com.teera.app.ui.QuickPlayNow.onAd = ::matchWithAd
         com.teera.app.ui.QuickPlayNow.onEarn = ::earnWithAd
+        com.teera.app.ui.QuickPlayNow.onPay = ::matchWithDinars
+        com.teera.app.ui.QuickPlayNow.onTicket = { buyDayTicket(thenMatch = true) }
+        // The store (ShopPage.kt): what this phone last heard it owns, and what it may do there.
+        loadShelf()
+        com.teera.app.ui.Shelf.buy = ::buyItem
+        com.teera.app.ui.Shelf.earn = ::earnWithAd
+        com.teera.app.ui.Shelf.hear = { emote -> _reactions.tryEmit(react(emote)) }
+        com.teera.app.ui.Shelf.useFelt = ::chooseFelt
+        com.teera.app.ui.Shelf.useBones = ::chooseBones
+        com.teera.app.ui.Shelf.useAvatar = ::choosePreset
+        com.teera.app.ui.Shelf.ticket = { buyDayTicket(thenMatch = false) }
+        com.teera.app.ui.Shelf.gift = { item, friend -> toPresence(ClientMessage.GiftItem(friend, item.id)) }
+        com.teera.app.ui.Shelf.useTheme = { name -> com.teera.app.ui.theme.Skin.entries.firstOrNull { it.name == name }?.let(::chooseSkin) }
         com.teera.app.ui.ProfileNow.like = { id -> toPresence(ClientMessage.Like(id)) }
         com.teera.app.ui.ProfileNow.gift = { id, dinars -> toPresence(ClientMessage.Gift(id, dinars)) }
         com.teera.app.ui.ProfileNow.wear = { frame -> toPresence(ClientMessage.SetFrame(frame)) }
@@ -2267,6 +2354,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_BONES = "boneStyle"
         const val KEY_SKIN = "skin"
         const val KEY_SKINS = "skinsOpened"
+        const val KEY_OPENED = "storeOpened"
+        const val KEY_STORE_RULES = "storeRules"
         const val KEY_SEASON = "winterSeason"
         const val KEY_EMOJI_SOUNDS = "emojiSounds"
         const val KEY_MATCHES_DONE = "matchesDone"

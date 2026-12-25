@@ -207,7 +207,7 @@ private fun MissionCard(m: MissionView, onClaim: (String) -> Unit) {
 
 /** A card with a mark on the side, words, and an action (or its state) at the end. */
 @Composable
-private fun ActionCard(mark: String, title: String, sub: String, tag: String, action: @Composable () -> Unit, extra: @Composable () -> Unit = {}, subLines: Int = 1, titleLines: Int = 1) {
+private fun ActionCard(mark: String, title: String, sub: String, tag: String, action: @Composable () -> Unit, extra: @Composable () -> Unit = {}, subLines: Int = 2, titleLines: Int = 1) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 78.dp).goldCard(shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag(tag),
@@ -220,7 +220,7 @@ private fun ActionCard(mark: String, title: String, sub: String, tag: String, ac
             // A line that may wrap (the ad card's) keeps its lines close, as one sentence.
             CoinText(
                 sub, color = Felt.Muted, fontSize = 12.sp, maxLines = subLines, overflow = TextOverflow.Ellipsis,
-                style = if (subLines > 1) androidx.compose.material3.LocalTextStyle.current.copy(lineHeight = 17.sp) else androidx.compose.material3.LocalTextStyle.current,
+                style = if (subLines > 2) androidx.compose.material3.LocalTextStyle.current.copy(lineHeight = 17.sp) else androidx.compose.material3.LocalTextStyle.current,
             )
             extra()
         }
@@ -294,7 +294,7 @@ internal fun adsCount(n: Int): String = when {
 }
 
 @Composable
-private fun FreezeCard(v: ProgressView, onFreeze: () -> Unit) {
+internal fun FreezeCard(v: ProgressView, onFreeze: () -> Unit) {
     ActionCard(
         "❄️", "تجميد ${v.freezes}/${v.freezeMax}", "يحفظ سلسلتك إذا فاتك يوم", "freeze",
         action = { if (v.freezes < v.freezeMax) ActionButton("${v.freezePrice} 🪙", "freeze-buy", onFreeze) else ActionState("مليان") },
@@ -414,39 +414,11 @@ internal fun TierMedal(tier: Int, size: Dp) {
 }
 
 /**
- * المتجر: what dinars buy (the looks, freezes) and how to earn them, always open; the dinar
- * packs and «بلا إعلانات» for real money only once the developer switches the store on.
+ * المتجر: every section of things dinars open, the day's deal, how to earn dinars, and the
+ * dinar packs for real money once the developer switches the store on (ShopPage.kt).
  */
 @Composable
 internal fun StorePage(money: Money, quests: Quests, onLooks: () -> Unit, onBack: () -> Unit) {
     LaunchedEffect(Unit) { quests.onOpen() }
-    TabPage("المتجر", "shopPage", onBack) { m ->
-        val v = quests.view
-        PagedColumn(
-            m,
-            gap = 10.dp,
-            blocks = buildList<@Composable () -> Unit> {
-                add { Heading("دنانيرك: ${money.dinars ?: 0} 🪙", "تجمعها من الدخول اليومي والمهام والإعلانات والفوز") }
-                add { EarnCard(v, quests.onEarn) }
-                add {
-                    val winter = "WINTER"
-                    val owned = com.teera.app.ui.theme.Skin.entries.firstOrNull { it.name == winter }?.let { it in com.teera.app.ui.theme.Looks.opened } == true
-                    ActionCard(
-                        "⛄", "ثيم الشتاء", if (owned) "عندك، اختاره من «غيّر الثيم»" else "ثلج وأضوية وموسيقى", "shop-winter",
-                        action = { if (owned) ActionState("✓ عندك", green) else ActionButton("${money.config.priceOf(winter)} 🪙", "shop-winter-buy", onLooks) },
-                    )
-                }
-                if (v != null) add { FreezeCard(v, quests.onFreeze) }
-                if (money.config.purchasesOn) {
-                    add { Heading("بفلوس حقيقية", "من خلال Google Play أو App Store") }
-                    add { ShopRow("1,000 دينار", "تفتح بيها الثيمات والإطارات", money.prices[com.teera.core.Products.DINARS_SMALL], "buy-small") { money.onBuy(com.teera.core.Products.DINARS_SMALL) } }
-                    add { ShopRow("5,000 دينار", "الأوفر", money.prices[com.teera.core.Products.DINARS_BIG], "buy-big") { money.onBuy(com.teera.core.Products.DINARS_BIG) } }
-                    add {
-                        if (money.noAds) Text("✓ اشتريت «بلا إعلانات»", color = green, fontSize = 15.sp)
-                        else ShopRow("بلا إعلانات", "ماكو إعلانات بين الگيمات، للأبد", money.prices[com.teera.core.Products.NO_ADS], "buy-noads") { money.onBuy(com.teera.core.Products.NO_ADS) }
-                    }
-                }
-            },
-        )
-    }
+    TabPage("المتجر", "shopPage", onBack) { m -> ShopPage(money, quests, onLooks, m) }
 }

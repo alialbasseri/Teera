@@ -88,6 +88,10 @@ class CountedRecords(private val inner: Records) : Records by inner {
         if (it != null && dinars > 0) inner.track(Tallies.SPENT, "all", playerId, dinars.toLong())
     }
 
+    override suspend fun giftItem(from: String, to: String, item: String, price: Int): Pair<Int, List<String>>? = inner.giftItem(from, to, item, price).also {
+        if (it != null && price > 0) inner.track(Tallies.SPENT, "all", from, price.toLong())
+    }
+
     override suspend fun buyWithDinars(playerId: String, item: String, price: Int): Pair<Int, List<String>>? {
         val before = inner.wallet(playerId)
         val after = inner.buyWithDinars(playerId, item, price)

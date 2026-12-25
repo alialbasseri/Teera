@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -90,6 +92,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -1123,6 +1126,14 @@ private fun Emote.words(): String = when (this) {
     Emote.AFYA -> "عفية!"
     Emote.MAQAMAT -> "وحّد المقامات"
     Emote.FEEMA_BAAD -> "فيما بعد"
+    Emote.YA_SALAM -> "يا سلام!"
+    Emote.SAKKIRHA -> "سكّرها"
+    Emote.KHALLI_NSHOOF -> "خلّي نشوف"
+    Emote.MINU_LIABHA -> "هاي منو لعبها؟"
+    Emote.WALAK_SHNU -> "ولك شنو هذا!"
+    Emote.ALA_KEIFAK -> "على كيفك"
+    Emote.YALLA_KHALLISNI -> "يلا خلّصني"
+    Emote.DAGGEIT -> "دگّيت"
     else -> ""
 }
 
@@ -1675,22 +1686,46 @@ private fun SoundboardButton(open: Boolean, onToggle: () -> Unit) {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun SoundTray(onEmote: (Emote) -> Unit) {
+    // With the new voices the tray is taller than a small phone has room for above the hand,
+    // so it stops at a height that always fits and scrolls inside.
+    val scroll = rememberScrollState()
     androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().heightIn(max = 340.dp)
+            // The row that does not fit fades at the bottom, so the tray reads as one that slides.
+            .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+            .drawWithContent {
+                drawContent()
+                val fade = 34.dp.toPx()
+                if (scroll.value < scroll.maxValue) drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(1f - fade / size.height to Color.Black, 1f to Color.Transparent),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+                if (scroll.value > 0) drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, fade / size.height to Color.Black),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+            }
+            .verticalScroll(scroll)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Emote.BOARD.forEach { emote ->
+            // A voice not opened yet shows locked; a tap opens its buy card (ShopPage.kt).
+            val mine = Shelf.hasVoice(emote)
             Box(
                 Modifier
                     .clip(RoundedCornerShape(14.dp))
                     .background(Color(0xFF120B05).copy(alpha = 0.55f))
-                    .border(1.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
-                    .clickable { onEmote(emote) }
-                    .padding(horizontal = 12.dp, vertical = 5.dp)
+                    .border(1.dp, Felt.Brass.copy(alpha = if (mine) 0.7f else 0.35f), RoundedCornerShape(14.dp))
+                    .clickable { if (mine) onEmote(emote) else Shelf.ask(com.teera.core.Store.voiceId(emote)) }
+                    .padding(start = 12.dp, end = if (mine) 12.dp else 6.dp, top = 5.dp, bottom = 5.dp)
                     .testTag("emote-${emote.name}"),
             ) {
-                Text(emote.label(), color = Felt.Parchment, style = MaterialTheme.typography.labelLarge)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(emote.label(), color = if (mine) Felt.Parchment else Felt.Muted, style = MaterialTheme.typography.labelLarge)
+                    if (!mine) LockMark(size = 16.dp)
+                }
             }
         }
     }
@@ -2141,6 +2176,14 @@ private fun Emote.label(): String = when (this) {
     Emote.AFYA -> "عفية"
     Emote.MAQAMAT -> "وحّد المقامات"
     Emote.FEEMA_BAAD -> "فيما بعد"
+    Emote.YA_SALAM -> "يا سلام!"
+    Emote.SAKKIRHA -> "سكّرها"
+    Emote.KHALLI_NSHOOF -> "خلّي نشوف"
+    Emote.MINU_LIABHA -> "هاي منو لعبها؟"
+    Emote.WALAK_SHNU -> "ولك شنو هذا!"
+    Emote.ALA_KEIFAK -> "على كيفك"
+    Emote.YALLA_KHALLISNI -> "يلا خلّصني"
+    Emote.DAGGEIT -> "دگّيت"
     else -> ""
 }
 
@@ -2507,3 +2550,4 @@ internal fun tableStatus(view: PlayerView, selected: Domino?, standingIn: Boolea
                         else -> "دور ${view.actingSeat?.let { view.seatInfo(it)?.name?.substringBefore(' ') }.orEmpty()}"
                     }
 }
+

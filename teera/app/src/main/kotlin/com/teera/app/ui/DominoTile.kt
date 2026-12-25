@@ -35,11 +35,11 @@ fun pipColour(value: Int): Color = Color(TileArt.colourOf(value) or 0xFF000000.t
  * down they are turned with it, so the six's two rows of three always run along the
  * bone's length, as on a real one.
  */
-private fun DrawScope.drawFace(value: Int, area: Rect, standing: Boolean) {
+private fun DrawScope.drawFace(value: Int, area: Rect, standing: Boolean, dark: Boolean = com.teera.app.ui.theme.Looks.bones.dark) {
     val radius = min(area.width, area.height) * 0.095f
-    // On black bones the darker spots (navy, grey) would vanish: lift them towards white.
+    // On dark bones the darker spots (navy, grey) would vanish: lift them towards white.
     val colour = pipColour(value).let {
-        if (com.teera.app.ui.theme.Looks.bones == com.teera.app.ui.theme.BoneStyle.BLACK) {
+        if (dark) {
             androidx.compose.ui.graphics.lerp(it, Color.White, 0.35f)
         } else {
             it
@@ -74,8 +74,17 @@ fun DrawScope.drawDomino(
     faceUp: Boolean = true,
     highlight: Color? = null,
     faded: Boolean = false,
+    /** Another set of bones than the player's own, for the store's pictures. */
+    style: com.teera.app.ui.theme.BoneStyle? = null,
 ) {
     val corner = CornerRadius(min(width, height) * 0.17f)
+    val back = style?.back ?: Felt.TileBack
+    val backEdge = style?.backEdge ?: Felt.TileBackEdge
+    val lit = style?.faceLit ?: Felt.IvoryLit
+    val face = style?.face ?: Felt.Ivory
+    val faceEdge = style?.faceEdge ?: Felt.IvoryEdge
+    val boneEdge = style?.edge ?: Felt.BoneEdge
+    val dark = style?.dark ?: com.teera.app.ui.theme.Looks.bones.dark
     val alpha = if (faded) 0.82f else 1f
 
     // The tile sits on the felt rather than being printed on it.
@@ -89,7 +98,7 @@ fun DrawScope.drawDomino(
     if (!faceUp) {
         drawRoundRect(
             brush = Brush.linearGradient(
-                listOf(Felt.TileBack, Felt.TileBackEdge),
+                listOf(back, backEdge),
                 start = Offset.Zero,
                 end = Offset(width * 0.3f, height),
             ),
@@ -108,7 +117,7 @@ fun DrawScope.drawDomino(
 
     drawRoundRect(
         brush = Brush.linearGradient(
-            listOf(Felt.IvoryLit, Felt.Ivory, Felt.IvoryEdge),
+            listOf(lit, face, faceEdge),
             start = Offset.Zero,
             end = Offset(width * 0.25f, height),
         ),
@@ -125,7 +134,7 @@ fun DrawScope.drawDomino(
         style = Stroke(width = 1f),
     )
     drawRoundRect(
-        color = Felt.BoneEdge.copy(alpha = 0.35f * alpha),
+        color = boneEdge.copy(alpha = 0.35f * alpha),
         size = Size(width, height),
         cornerRadius = corner,
         style = Stroke(width = 1f),
@@ -134,24 +143,24 @@ fun DrawScope.drawDomino(
     val divider = min(width, height) * 0.05f
     if (vertical) {
         drawLine(
-            color = Felt.BoneEdge.copy(alpha = 0.45f * alpha),
+            color = boneEdge.copy(alpha = 0.45f * alpha),
             start = Offset(width * 0.14f, height / 2f),
             end = Offset(width * 0.86f, height / 2f),
             strokeWidth = divider,
             cap = StrokeCap.Round,
         )
-        drawFace(faceA ?: 0, Rect(0f, 0f, width, height / 2f), standing = true)
-        drawFace(faceB ?: 0, Rect(0f, height / 2f, width, height), standing = true)
+        drawFace(faceA ?: 0, Rect(0f, 0f, width, height / 2f), standing = true, dark = dark)
+        drawFace(faceB ?: 0, Rect(0f, height / 2f, width, height), standing = true, dark = dark)
     } else {
         drawLine(
-            color = Felt.BoneEdge.copy(alpha = 0.45f * alpha),
+            color = boneEdge.copy(alpha = 0.45f * alpha),
             start = Offset(width / 2f, height * 0.14f),
             end = Offset(width / 2f, height * 0.86f),
             strokeWidth = divider,
             cap = StrokeCap.Round,
         )
-        drawFace(faceA ?: 0, Rect(0f, 0f, width / 2f, height), standing = false)
-        drawFace(faceB ?: 0, Rect(width / 2f, 0f, width, height), standing = false)
+        drawFace(faceA ?: 0, Rect(0f, 0f, width / 2f, height), standing = false, dark = dark)
+        drawFace(faceB ?: 0, Rect(width / 2f, 0f, width, height), standing = false, dark = dark)
     }
 
     if (highlight != null) {
@@ -173,6 +182,7 @@ fun DominoTile(
     faceUp: Boolean = true,
     highlight: Color? = null,
     faded: Boolean = false,
+    style: com.teera.app.ui.theme.BoneStyle? = null,
 ) {
     Canvas(modifier) {
         drawDomino(
@@ -184,6 +194,7 @@ fun DominoTile(
             faceUp = faceUp,
             highlight = highlight,
             faded = faded,
+            style = style,
         )
     }
 }

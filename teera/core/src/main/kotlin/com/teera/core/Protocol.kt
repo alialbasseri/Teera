@@ -492,6 +492,14 @@ sealed interface ClientMessage {
     @Serializable @SerialName("gift")
     data class Gift(val playerId: String, val dinars: Int) : ClientMessage
 
+    /**
+     * Buy [item] of the store for another player, as a gift: paid from one's own dinars at today's
+     * price, if the store allows gifts and they do not own it already. Answered by
+     * [ServerMessage.ProfileAnswer] ("giftItem"), the wallet, and a note to them.
+     */
+    @Serializable @SerialName("giftItem")
+    data class GiftItem(val playerId: String, val item: String) : ClientMessage
+
     /** Wear one of one's own frames, or none with an empty [frame]. Buying one goes through [BuyFrame]. */
     @Serializable @SerialName("setFrame")
     data class SetFrame(val frame: String) : ClientMessage
@@ -515,6 +523,10 @@ sealed interface ClientMessage {
     /** «العب ويا ناس» after a rewarded ad: this match free, counted among the day's ads. */
     @Serializable @SerialName("matchAfterAd")
     data object MatchAfterAd : ClientMessage
+
+    /** «العب ويا ناس» once the day's free games are used: this one paid with dinars, as the player chose. */
+    @Serializable @SerialName("payMatch")
+    data object PayMatch : ClientMessage
 
     /**
      * Something the developer's page counts that only the app sees: a notification opened
@@ -690,6 +702,36 @@ enum class Emote {
     STK_SHH,
     /** «دنانير»: coins. */
     STK_COINS,
+
+    // From the store (Ali, 23 Dec): new voices in the table's voice, and new café stickers. Older phones pass over them.
+    /** «يا سلام!» */
+    YA_SALAM,
+    /** «سكّرها» */
+    SAKKIRHA,
+    /** «خلّي نشوف» */
+    KHALLI_NSHOOF,
+    /** «هاي منو لعبها؟» */
+    MINU_LIABHA,
+    /** «ولك شنو هذا!» */
+    WALAK_SHNU,
+    /** «على كيفك» */
+    ALA_KEIFAK,
+    /** «يلا خلّصني» */
+    YALLA_KHALLISNI,
+    /** «دگّيت» */
+    DAGGEIT,
+    /** «كعك السيد» */
+    STK_KAAK,
+    /** «نومي بصرة» */
+    STK_NOOMI,
+    /** «فنجان قهوة» */
+    STK_GAHWA,
+    /** «محبس» */
+    STK_MIHBAS,
+    /** «دگّة»: a fist on the table. */
+    STK_KNOCK,
+    /** «زعلان» */
+    STK_ZAALAN,
     ;
 
     val isFace: Boolean get() = this in FACES
@@ -698,7 +740,13 @@ enum class Emote {
 
     companion object {
         /** What the soundboard offers, in order. */
-        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, MAQAMAT, FEEMA_BAAD, CHAT, DRUMROLL, SAD)
+        val BOARD = listOf(GULP, NO_WAY, SHEEL, SPLOOSH, GHASHANA, KHATLA, MALYAN, BAS_QALEEL, MUKHRIJ, LAW_ATEEQ, AFYA, MAQAMAT, FEEMA_BAAD, CHAT, DRUMROLL, SAD) + NEW_VOICES
+
+        /** The store's new voices (bought, never free). */
+        val NEW_VOICES: List<Emote> get() = listOf(YA_SALAM, SAKKIRHA, KHALLI_NSHOOF, MINU_LIABHA, WALAK_SHNU, ALA_KEIFAK, YALLA_KHALLISNI, DAGGEIT)
+
+        /** The store's new café stickers (bought, never free). */
+        val NEW_STICKERS: List<Emote> get() = listOf(STK_KAAK, STK_NOOMI, STK_GAHWA, STK_MIHBAS, STK_KNOCK, STK_ZAALAN)
 
         /** The faces tray, in order. */
         val FACES = listOf(
@@ -710,7 +758,7 @@ enum class Emote {
         val STICKERS = listOf(STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT)
 
         /** The café stickers, for everybody all year (point 25). */
-        val CAFE_STICKERS = listOf(STK_SLAM, STK_CROWN, STK_ROCKET, STK_HEART, STK_SHH, STK_COINS)
+        val CAFE_STICKERS = listOf(STK_SLAM, STK_CROWN, STK_ROCKET, STK_HEART, STK_SHH, STK_COINS) + NEW_STICKERS
     }
 }
 
@@ -844,7 +892,7 @@ sealed interface ServerMessage {
      * ([ClientMessage.MatchAfterAd]) while [adsLeft] lasts, or a way to earn dinars.
      */
     @Serializable @SerialName("matchPrice")
-    data class MatchPrice(val price: Int, val dinars: Int, val adsLeft: Int) : ServerMessage
+    data class MatchPrice(val price: Int, val dinars: Int, val adsLeft: Int, val freePerDay: Int = 1, val ticketPrice: Int = 0) : ServerMessage
 
     @Serializable @SerialName("profile")
     data class Profile(val profile: PublicProfile?) : ServerMessage
@@ -1164,6 +1212,8 @@ data class AppConfig(
     val notifyDefault: NotifyDefault = NotifyDefault(),
     /** One name, one player (Names.kt). */
     val names: NameRules = NameRules(),
+    /** The store: prices, what a newcomer starts with, the locks (Store.kt). */
+    val store: StoreRules = StoreRules(),
 ) {
     // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
     // set to open with a single ad from the admin page instead.

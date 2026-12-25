@@ -1192,6 +1192,39 @@ class SqlRecords(
         }
     }
 
+    override suspend fun giftItem(from: String, to: String, item: String, price: Int): Pair<Int, List<String>>? = queued(null) { db ->
+        if (from == to || price < 0) return@queued null
+        val (have, opened) = walletIn(db, from)
+        if (have < price) return@queued null
+        db.autoCommit = false
+        try {
+            val (theirs, theirOpened) = walletIn(db, to)
+            if (item in theirOpened) { db.rollback(); return@queued null }
+            val mine = have - price to opened
+            keepWallet(db, from, mine)
+            keepWallet(db, to, theirs to theirOpened + item)
+            db.commit()
+            mine
+        } catch (e: Exception) {
+            db.rollback()
+            throw e
+        } finally {
+            db.autoCommit = true
+        }
+    }
+
+    override suspend fun grantEveryone(item: String): Int = queued(0) { db ->
+        val ids = linkedSetOf<String>()
+        db.prepareStatement("SELECT id FROM players").use { st -> st.executeQuery().use { r -> while (r.next()) ids += r.getString(1) } }
+        db.prepareStatement("SELECT player_id FROM wallets").use { st -> st.executeQuery().use { r -> while (r.next()) ids += r.getString(1) } }
+        var given = 0
+        for (id in ids) {
+            val (have, opened) = walletIn(db, id)
+            if (item !in opened) { keepWallet(db, id, have to opened + item); given++ }
+        }
+        given
+    }
+
     override suspend fun firstUseOfPurchase(token: String, playerId: String, product: String): Boolean = queued(false) { db ->
         val seen = db.prepareStatement("SELECT 1 FROM purchases WHERE token = ?").use {
             it.setString(1, token.take(400))

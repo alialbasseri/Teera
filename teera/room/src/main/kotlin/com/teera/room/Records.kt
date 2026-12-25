@@ -153,6 +153,15 @@ interface Records {
     /** Opens [item] for [price] dinars; the wallet after, or null if they have too few (or no books). */
         suspend fun buyWithDinars(playerId: String, item: String, price: Int): Pair<Int, List<String>>? = null
 
+    /**
+     * Gives [item] for nothing to every player the books know, kept among what they opened: the
+     * store's locks coming on give everybody there now the old things (Store.VETERAN). How many got it.
+     */
+    suspend fun grantEveryone(item: String): Int = 0
+
+    /** [price] dinars from [from], [item] to [to]'s opened things, in one go; [from]'s wallet after, or null (too few). */
+    suspend fun giftItem(from: String, to: String, item: String, price: Int): Pair<Int, List<String>>? = null
+
     /** Whether the store's [token] was already counted, and counts it now if not. */
     suspend fun firstUseOfPurchase(token: String, playerId: String, product: String): Boolean = false
 

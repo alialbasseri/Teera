@@ -50,8 +50,13 @@ data class Economy(
     val season: String = "شتاء 2026",
     val seasonEnds: Long = 1_800_478_800_000L, // as WinterSeason.ENDS
     val pass: List<RewardStep> = DEFAULT_PASS,
-    /** «العب ويا ناس»: the first game of the day free, then this many dinars (0: always free). */
-    val matchPrice: Int = 0,
+    /**
+     * «العب ويا ناس» (Ali, 20 Dec: "very important"): [freeMatchesPerDay] free a day, then each
+     * one a full rewarded ad or this many dinars (0: always free). Friends' tables and the bots
+     * are always free.
+     */
+    val matchPrice: Int = 100,
+    val freeMatchesPerDay: Int = 1,
 )
 
 /** [count] rewarded ads at [dinars] each, after the ones before them in the day. */

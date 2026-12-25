@@ -32,13 +32,15 @@ import com.teera.app.ui.theme.Felt
 import com.teera.core.ServerMessage
 
 /**
- * «العب ويا ناس» when the day's free game is used and the dinars do not cover the price
- * (point 12): an ad pays for this one, or the player earns dinars first.
+ * «العب ويا ناس» when the day's free games are used (point 12; Ali, 20 Dec): a full ad pays for
+ * this one, or the dinars if the player has them and says so, or an ad earns them first.
  */
 object QuickPlayNow {
     var asked by mutableStateOf<ServerMessage.MatchPrice?>(null)
     var onAd: () -> Unit = {}
     var onEarn: () -> Unit = {}
+    var onPay: () -> Unit = {}
+    var onTicket: () -> Unit = {}
 }
 
 @Composable
@@ -63,26 +65,43 @@ fun QuickPlayChoice() {
         ) {
             Text("العب ويا ناس", color = Felt.GoldLit, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(
-                "لعبة اليوم المجانية خلصت. اللعبة بـ ${asked.price} دينار وعندك ${asked.dinars}.",
+                if (asked.freePerDay == 1) "خلصت لعبتك المجانية لليوم" else "خلصت ألعابك المجانية لليوم (${asked.freePerDay})",
                 color = Felt.Parchment, fontSize = 15.sp, textAlign = TextAlign.Center,
             )
+            CoinText("هاي اللعبة بإعلان أو بـ\u00A0${asked.price}\u00A0🪙", color = Felt.Muted, fontSize = 14.sp, textAlign = TextAlign.Center)
+            CoinText("عندك ${asked.dinars}\u00A0🪙", color = Felt.Muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+            val canPay = asked.dinars >= asked.price
             if (asked.adsLeft > 0) {
-                Choice("🎬 اتفرج إعلان والعب ببلاش", primary = true, tag = "quick-ad") { QuickPlayNow.asked = null; QuickPlayNow.onAd() }
+                Choice("🎬 اتفرج إعلان والعب", primary = true, tag = "quick-ad") { QuickPlayNow.asked = null; QuickPlayNow.onAd() }
             } else {
                 Text("خلصت إعلانات اليوم", color = Felt.Muted, fontSize = 13.sp)
             }
-            Choice("🪙 اربح دنانير", primary = asked.adsLeft == 0, tag = "quick-earn") { QuickPlayNow.asked = null; QuickPlayNow.onEarn() }
-            Text("ارجع باچر وأول لعبة ببلاش", color = Felt.Muted, fontSize = 12.sp)
+            if (canPay) {
+                Choice("🪙 العب بـ ${asked.price} دينار", primary = asked.adsLeft == 0, tag = "quick-pay") { QuickPlayNow.asked = null; QuickPlayNow.onPay() }
+            } else {
+                Choice("🪙 اربح دنانير", primary = asked.adsLeft == 0, tag = "quick-earn") { QuickPlayNow.asked = null; QuickPlayNow.onEarn() }
+            }
+            if (asked.ticketPrice > 0 && asked.dinars >= asked.ticketPrice) {
+                Choice("🎟️ تذكرة اليوم بـ ${asked.ticketPrice}", primary = false, tag = "quick-ticket", sub = "بلا حدود لحد نص الليل") { QuickPlayNow.asked = null; QuickPlayNow.onTicket() }
+            }
+            Text("ويا الأصدقاء والبوتات ببلاش دايماً", color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+            Text("باچر ترجع ${if (asked.freePerDay == 1) "لعبتك المجانية" else "ألعابك المجانية"}", color = Felt.Muted, fontSize = 12.sp)
         }
     }
 }
 
 @Composable
-private fun Choice(text: String, primary: Boolean, tag: String, onClick: () -> Unit) {
+private fun Choice(text: String, primary: Boolean, tag: String, sub: String? = null, onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(50))
             .background(if (primary) Brush.verticalGradient(listOf(Color(0xFFF0D79A), Color(0xFFD9B166), Color(0xFFA67C2E))) else Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x22FFFFFF))))
             .clickable(onClick = onClick).padding(vertical = 12.dp).testTag(tag),
         contentAlignment = Alignment.Center,
-    ) { CoinText(text, color = if (primary) Felt.Ink else Felt.Parchment, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+    ) {
+        // The small second line keeps a long choice whole on a narrow phone.
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            CoinText(text, color = if (primary) Felt.Ink else Felt.Parchment, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+            if (sub != null) Text(sub, color = if (primary) Felt.Ink else Felt.Muted, fontSize = 12.sp, maxLines = 1)
+        }
+    }
 }

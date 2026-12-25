@@ -20,6 +20,27 @@ class RoomRegistry(
     private val turnSeconds: Int = 0,
 ) {
 
+    /** What each player here opened (their wallet's list), for the voices and stickers they may use. */
+    val opened = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
+
+    /** The store's rules now, as the admin page set them. */
+    @Volatile
+    var storeRules: () -> com.teera.core.StoreRules = { com.teera.core.StoreRules() }
+
+    /**
+     * May [playerId] send [emote]: a voice or a sticker must be theirs (Store.kt). Somebody whose
+     * wallet was not read (no books, an old hello) is not stopped.
+     */
+    fun mayUse(playerId: String, emote: com.teera.core.Emote): Boolean {
+        val id = when {
+            emote in com.teera.core.Emote.BOARD -> com.teera.core.Store.voiceId(emote)
+            emote.isSticker -> com.teera.core.Store.stickerId(emote)
+            else -> return true
+        }
+        val mine = opened[playerId] ?: return true
+        return com.teera.core.Store.owns(id, mine, storeRules())
+    }
+
     class Holder(val room: Room, val registry: RoomRegistry? = null) {
         /** The people (not bots) who sat down when the match started, for what a finished game earns. */
         @Volatile

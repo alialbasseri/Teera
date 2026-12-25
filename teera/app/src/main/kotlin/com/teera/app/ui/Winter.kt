@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -267,6 +268,12 @@ fun Emote.stickerName(): String = when (this) {
     Emote.STK_HEART -> "حبيبي"
     Emote.STK_SHH -> "هسّ!"
     Emote.STK_COINS -> "دنانير"
+    Emote.STK_KAAK -> "كعك السيد"
+    Emote.STK_NOOMI -> "نومي بصرة"
+    Emote.STK_GAHWA -> "فنجان قهوة"
+    Emote.STK_MIHBAS -> "محبس"
+    Emote.STK_KNOCK -> "دگّة!"
+    Emote.STK_ZAALAN -> "زعلان"
     else -> ""
 }
 
@@ -349,10 +356,15 @@ internal fun StickerRow(onPick: (Emote) -> Unit) {
                         .clip(RoundedCornerShape(12.dp))
                         .background(Brush.radialGradient(listOf(Color(0xFF2B5DA8), Color(0xFF0F3256))))
                         .border(1.dp, Winter.Ice.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
-                        .clickable { onPick(sticker) }
+                        .clickable { if (Shelf.hasSticker(sticker)) onPick(sticker) else Shelf.ask(com.teera.core.Store.stickerId(sticker)) }
                         .testTag("sticker-${sticker.name}"),
                     contentAlignment = Alignment.Center,
-                ) { StickerArt(sticker, Modifier.size(40.dp)) }
+                ) {
+                    // A sticker not opened yet shows dimmed with a lock; a tap opens its buy card.
+                    val mine = Shelf.hasSticker(sticker)
+                    StickerArt(sticker, Modifier.size(40.dp).alpha(if (mine) 1f else 0.45f))
+                    if (!mine) LockMark(Modifier.align(Alignment.BottomEnd).padding(2.dp), size = 15.dp)
+                }
             }
         }
     }

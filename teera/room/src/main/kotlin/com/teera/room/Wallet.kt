@@ -5,6 +5,8 @@ import com.teera.core.ClientMessage
 import com.teera.core.Products
 import com.teera.core.Protocol
 import com.teera.core.ServerMessage
+import com.teera.core.Store
+import com.teera.core.StoreSection
 import com.teera.core.UnlockMode
 import io.ktor.server.application.call
 import io.ktor.server.request.header
@@ -98,6 +100,7 @@ object AppSettings {
             perDay = c.gifts.perDay.coerceIn(0, 1_000_000),
         ),
         weeklyCup = c.weeklyCup.clean(),
+        store = Store.clean(c.store),
         words = c.words.filterKeys { it in com.teera.core.Words.KEYS }.mapValues { (_, v) -> v.trim().take(200) }.filterValues { it.isNotEmpty() },
         names = c.names.copy(reserved = c.names.reserved.map { it.trim().take(24) }.filter { it.isNotEmpty() }.distinct().take(200), renameDays = c.names.renameDays.coerceIn(0, 365)),
     )
@@ -129,6 +132,7 @@ object AppSettings {
         pass = e.pass.filter { it.at > 0 }.distinctBy { it.at }.sortedBy { it.at }.take(60).map { it.copy(dinars = money(it.dinars), item = it.item.take(30), text = it.text.take(40)) },
         season = e.season.take(30),
         matchPrice = money(e.matchPrice),
+        freeMatchesPerDay = e.freeMatchesPerDay.coerceIn(0, 50),
     )
 }
 
@@ -151,19 +155,104 @@ internal object WalletWords {
     const val NO_BOOKS = "ما نكدر نفتحه هسه، جرّب بعدين"
     const val NOT_CHECKED = "ما كدرنا نتأكد من الشراء، ما انسحب منك شي إذا ما وصل"
     fun friendPlayed(dinars: Int) = "صديقك لعب أول لعبة! أخذت $dinars دينار 🎉"
+    fun opened(name: String) = "صار عندك «$name» 🎉"
+    const val TICKET = "تذكرتك جاهزة 🎟️ العب ويا ناس بلا حدود لنص الليل"
+    fun setDone(set: String, prize: Int) = "كملت مجموعة «$set» 🏆 وصلتك $prize دينار"
+    fun giftSent(item: String) = "وصلت هديتك «$item» 🎁"
+    fun giftCame(from: String, item: String) = "$from هداك «$item» 🎁"
 }
 
-/** Opens [message].item with dinars, at the developer's price, and answers with the wallet. */
-internal suspend fun WebSocketSession.unlockWithDinars(message: ClientMessage.Unlock, me: String, records: Records, config: AppConfig) {
-    val item = message.item.take(20)
-    if (item !in UNLOCKABLE || config.unlockOf(item) != UnlockMode.DINAR) return
-    val after = records.buyWithDinars(me, item, config.priceOf(item))
-    if (after != null) {
-        trySend(ServerMessage.Wallet(after.first, after.second))
-    } else {
-        val now = records.wallet(me)
-        trySend(ServerMessage.Wallet(now?.first ?: 0, now?.second.orEmpty(), if (now == null) WalletWords.NO_BOOKS else WalletWords.TOO_FEW))
+/**
+ * Opens [message].item with dinars, at the developer's price (the day's deal taken off), and
+ * answers with the wallet: a look ("WINTER") or anything of the store (Store.kt) but the frames,
+ * which go through their own desk ([ClientMessage.BuyFrame]).
+ */
+internal suspend fun WebSocketSession.unlockWithDinars(message: ClientMessage.Unlock, me: String, records: Records, config: AppConfig, registry: RoomRegistry? = null, now: Long = System.currentTimeMillis()) {
+    val item = message.item.take(30)
+    val rules = config.store
+    if (item == Store.DAY_TICKET) return buyDayTicket(me, records, rules, now)
+    val stock = Store.item(item)
+    val price = when {
+        item in UNLOCKABLE -> {
+            if (config.unlockOf(item) != UnlockMode.DINAR) return
+            val full = rules.prices[item] ?: config.priceOf(item)
+            if (Store.dealOf(Store.dayOf(now), rules)?.id == item) full - full * rules.dealPercent / 100 else full
+        }
+        stock != null && stock.section != StoreSection.FRAMES && Store.forSale(stock, rules, now) -> Store.priceToday(stock, rules, Store.dayOf(now))
+        else -> return
     }
+    val bought = records.buyWithDinars(me, item, price)
+    if (bought != null) {
+        val (after, setWords) = paySets(me, bought, records, rules)
+        registry?.opened?.put(me, after.second.toSet())
+        trySend(ServerMessage.Wallet(after.first, after.second, listOfNotNull(stock?.let { WalletWords.opened(it.name) }, setWords).joinToString("\n")))
+    } else {
+        val now2 = records.wallet(me)
+        trySend(ServerMessage.Wallet(now2?.first ?: 0, now2?.second.orEmpty(), if (now2 == null) WalletWords.NO_BOOKS else WalletWords.TOO_FEW))
+    }
+}
+
+/** «تذكرة اليوم»: kept as today's ticket; play with strangers is free with it until Baghdad midnight. */
+private suspend fun WebSocketSession.buyDayTicket(me: String, records: Records, rules: com.teera.core.StoreRules, now: Long) {
+    if (rules.dayTicketPrice <= 0) return
+    val after = records.buyWithDinars(me, Store.ticketFor(Store.dayOf(now)), rules.dayTicketPrice)
+    if (after != null) {
+        trySend(ServerMessage.Wallet(after.first, after.second, WalletWords.TICKET))
+    } else {
+        val now2 = records.wallet(me)
+        trySend(ServerMessage.Wallet(now2?.first ?: 0, now2?.second.orEmpty(), if (now2 == null) WalletWords.NO_BOOKS else WalletWords.TOO_FEW))
+    }
+}
+
+/**
+ * The sets («مجموعات») a purchase or a gift has just completed: each one's prize paid once and
+ * kept as done. Returns the wallet after, and the words to say (null when none was completed).
+ */
+internal suspend fun paySets(me: String, wallet: Pair<Int, List<String>>, records: Records, rules: com.teera.core.StoreRules): Pair<Pair<Int, List<String>>, String?> {
+    var now = wallet
+    val paid = mutableListOf<com.teera.core.StoreSet>()
+    for (set in Store.setsToPay(now.second, rules)) {
+        val marked = records.buyWithDinars(me, Store.setDone(set.id), 0) ?: continue
+        if (Store.setDone(set.id) in now.second) continue
+        val dinars = records.addDinars(me, set.prize) ?: marked.first
+        now = dinars to marked.second
+        paid += set
+    }
+    return now to paid.takeIf { it.isNotEmpty() }?.joinToString("\n") { WalletWords.setDone(it.name, it.prize) }
+}
+
+/**
+ * A gift from the store («هدّيه»): [message].item bought for another player at today's price,
+ * if the store allows gifts, it is for sale, and they do not own it already.
+ */
+internal suspend fun WebSocketSession.giftItem(message: ClientMessage.GiftItem, me: String, name: String, records: Records, config: AppConfig, registry: RoomRegistry, pusher: Pusher, now: Long = System.currentTimeMillis()) {
+    val rules = config.store
+    val target = message.playerId.take(64)
+    val stock = Store.item(message.item.take(30))
+    val why = when {
+        !rules.giftsOn -> "off"
+        target == me || target.isBlank() -> "self"
+        stock == null || stock.section == StoreSection.FRAMES || !Store.forSale(stock, rules, now) -> "item"
+        Store.owns(stock.id, records.wallet(target)?.second.orEmpty(), rules) -> "owned"
+        else -> null
+    }
+    if (why != null || stock == null) { trySend(ServerMessage.ProfileAnswer("giftItem", false, why.orEmpty(), target)); return }
+    val price = Store.priceToday(stock, rules, Store.dayOf(now))
+    val mine = records.giftItem(me, target, stock.id, price)
+    if (mine == null) {
+        trySend(ServerMessage.ProfileAnswer("giftItem", false, "dinars", target))
+        return
+    }
+    records.track(Tallies.SPENT, "giftItem", me, price.toLong())
+    trySend(ServerMessage.ProfileAnswer("giftItem", true, stock.id, target))
+    trySend(ServerMessage.Wallet(mine.first, mine.second, WalletWords.giftSent(stock.name)))
+    val theirs = records.wallet(target) ?: return
+    val (after, setWords) = paySets(target, theirs, records, rules)
+    registry.opened[target] = after.second.toSet()
+    val words = listOfNotNull(WalletWords.giftCame(name, stock.name), setWords).joinToString("\n")
+    val there = registry.online[target]
+    if (there != null) there.sessions.forEach { it.trySend(ServerMessage.Wallet(after.first, after.second, words)) }
+    else pusher.notify(target, "$name دزلك هدية 🎁", WalletWords.giftCame(name, stock.name), mapOf("kind" to "gift", "say" to "giftItem", "w_name" to name, "w_item" to stock.name))
 }
 
 /** A friend's code typed in by a new player: kept, if they can still be somebody's invite. */

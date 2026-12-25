@@ -50,6 +50,19 @@ enum class FeltStyle(val label: String, val deep: Color, val table: Color, val l
     RED("أحمر", Color(0xFF2E0A0E), Color(0xFF5A1620), Color(0xFF7E2430)),
     BLUE("أزرق", Color(0xFF071C33), Color(0xFF0F3256), Color(0xFF1B4C7A)),
     BLACK("أسود", Color(0xFF0B0B0C), Color(0xFF1C1C1F), Color(0xFF2E2E33)),
+    // The store's new felts (Ali, 20 Dec, item 10): each from colours the game already draws.
+    /** The walnut of the table's rails (Ornament.WalnutSurface). */
+    WALNUT("جوزي", Color(0xFF1E1309), Color(0xFF3A2616), Color(0xFF55371F)),
+    /** The home's lapis (Home3.Lapis, LapisLit) over the winter night. */
+    LAPIS("لازوردي", Color(0xFF0B1830), Color(0xFF16355F), Color(0xFF2B5DA8)),
+    /** The olive frame's greens. */
+    OLIVE("زيتوني", Color(0xFF262C10), Color(0xFF4E5A22), Color(0xFF6A7A30)),
+    /** The «ملك الطيرة» frame's purple. */
+    ROYAL("ملكي", Color(0xFF250C35), Color(0xFF451760), Color(0xFF5B1E80)),
+    /** The emerald frame's green. */
+    EMERALD("زمردي", Color(0xFF052E1E), Color(0xFF0B4D33), Color(0xFF0F6B45)),
+    /** The «خرزة زرگة» picture's blue-green. */
+    TURQUOISE("فيروزي", Color(0xFF06292C), Color(0xFF0D4A4F), Color(0xFF156B70)),
 }
 
 /** The bones themselves: ivory, wood, or black with bright spots. */
@@ -62,6 +75,8 @@ enum class BoneStyle(
     val edge: Color,
     val back: Color,
     val backEdge: Color,
+    /** A dark face: the darker spots are lifted towards white so they still show. */
+    val dark: Boolean = false,
 ) {
     IVORY(
         "عاج", Color(0xFFFBF6EC), Color(0xFFFFFCF5), Color(0xFFD8CCB6), Color(0xFFE2D8C6),
@@ -73,7 +88,28 @@ enum class BoneStyle(
     ),
     BLACK(
         "أسود", Color(0xFF26262A), Color(0xFF3A3A40), Color(0xFF121214), Color(0xFF1E1E22),
-        Color(0xFF000000), Color(0xFFB08A3E), Color(0xFF6E5420),
+        Color(0xFF000000), Color(0xFFB08A3E), Color(0xFF6E5420), dark = true,
+    ),
+    // The store's new bones (item 10): the same bone, faced in colours the game already draws.
+    /** Lapis with a gold back, as the home's medallion. */
+    LAPIS(
+        "لازورد", Color(0xFF1F4A85), Color(0xFF2B5DA8), Color(0xFF16355F), Color(0xFF1A3F72),
+        Color(0xFF0B1830), Color(0xFFC99A45), Color(0xFFA67C2E), dark = true,
+    ),
+    /** Brass, the gold of the buttons, with a walnut back. */
+    BRASS(
+        "نحاس", Color(0xFFEBC56E), Color(0xFFFFF0C2), Color(0xFFC99A45), Color(0xFFD9B166),
+        Color(0xFF5A3B1C), Color(0xFF3A2616), Color(0xFF1E1309),
+    ),
+    /** Snow and ice, from the winter look, with a night-blue back. */
+    ICE(
+        "ثلج", Color(0xFFF4F8FF), Color(0xFFFBFDFF), Color(0xFFB9CCE6), Color(0xFFDDEBFF),
+        Color(0xFF3A557F), Color(0xFF16233A), Color(0xFF0B1830),
+    ),
+    /** The rose-gold frame's blush, with a ruby back. */
+    ROSE(
+        "ورد", Color(0xFFF7DDD2), Color(0xFFFFF0EA), Color(0xFFC98B7A), Color(0xFFF0CDBF),
+        Color(0xFF8A5A4E), Color(0xFF8E1E1A), Color(0xFF5A1414),
     ),
 }
 
