@@ -99,6 +99,7 @@ class AdminAuditTest {
         val books = books()
         application { gameServer(records = books, adminKey = key) }
         client.post("/admin/api/announce") { header("X-Admin-Key", key); setBody("""{"text":"بطولة الجمعة"}""") }
+        books.flush() // the log is written in the background; wait for it like the other tests
         val rows = Protocol.json.decodeFromString(ListSerializer(AuditRow.serializer()),
             client.get("/admin/api/audit") { header("X-Admin-Key", key) }.bodyAsText())
         assertTrue(rows.any { it.what.startsWith("رسالة داخل اللعبة") && "بطولة الجمعة" in it.what }, rows.toString())
