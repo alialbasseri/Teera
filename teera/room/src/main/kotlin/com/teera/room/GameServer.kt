@@ -125,6 +125,7 @@ fun Application.gameServer(
         }
     }
     if (records !== Records.NONE && pusher !== Pusher.NONE) startWeeklyReport(records, pusher)
+    Insights.app = { admin.settings.app }
     val auth = adminAuth ?: AdminAuth(legacyKey = adminKey, records = records)
     // Sessions and the door's log, back from the books after a restart (a sleeping database wakes within minutes).
     if (records !== Records.NONE) launch {
@@ -893,10 +894,9 @@ fun Application.gameServer(
                                         games = game.games.coerceIn(0, 999), result = game.result.take(8),
                                         myScore = game.myScore, theirScore = game.theirScore,
                                         difficulty = game.difficulty.take(8), target = game.target,
-                                        sentAt = now,
+                                        sentAt = now, insight = game.insight,
                                     ),
                                 )
-                                Insights.keepSolo(records, me!!, game.startedAt, game.insight)
                             }
                             taken.sumOf { it.games.coerceIn(0, 999) }.takeIf { it > 0 }?.let { records.track(Tallies.PLAYED, "bots", me!!, it.toLong()) }
                             // The bots count for the day's missions and a few stars on the road (not the league).
@@ -960,9 +960,8 @@ fun Application.gameServer(
                             tournaments.get(t.id)?.let { trySend(ServerMessage.TournamentIs(it.id, it)) }
                         }
                         // The week's cup, handled out of line: this function is at the JVM's size limit.
-                        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> cupMessage(cups, registry, records, me!!, name, message)
+                        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, ClientMessage.AskInsight -> cupMessage(cups, registry, records, me!!, name, message)
                         ClientMessage.MyRecord -> trySend(ServerMessage.Record(records.recordOf(me!!)))
-                        ClientMessage.AskInsight -> launch { trySend(ServerMessage.Insight(Insights.answer(records, me!!, admin.settings.app))) }
                         ClientMessage.AskLeaderboard -> trySend(ServerMessage.LeaderboardIs(records.leaderboard()))
                         is ClientMessage.AskMatch -> trySend(
                             ServerMessage.MatchIs(message.matchId, records.matchDetail(message.matchId.take(36))),
@@ -1149,6 +1148,8 @@ private suspend fun WebSocketSession.feedback(
 /** «بطولة الأسبوع»: where it stands for this player, signing up (alone or by a friend's code) and leaving. */
 private fun WebSocketSession.cupMessage(cups: CupDesk, registry: RoomRegistry, records: Records, me: String, name: String, message: ClientMessage) {
     launch {
+        // «تحليل لعبك» shares this way out of the session's code, which is at the JVM's size limit.
+        if (message == ClientMessage.AskInsight) { trySend(ServerMessage.Insight(Insights.answer(records, me, Insights.app()))); return@launch }
         val answer = when (message) {
             is ClientMessage.CupSignUp -> cups.signUp(me, name, message.partnerCode) { code ->
                 val id = registry.byShortCode(code)?.first ?: records.playerByCode(code)

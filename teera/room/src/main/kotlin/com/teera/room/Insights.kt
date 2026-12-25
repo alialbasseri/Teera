@@ -108,12 +108,18 @@ object Insights {
         )
     }
 
+    /** The settings every app has, for the answers sent out of the session's code. */
+    @Volatile var app: () -> AppConfig = { AppConfig() }
+
+    /** The phone's counts, if they could be true: a phone could send nonsense. */
+    fun sane(counts: InsightCounts?): InsightCounts? = counts?.takeIf {
+        !it.isEmpty && it.games in 0..200 && it.plays <= it.games * 14 + 14 && it.emotes.size <= 200
+    }?.copy(partners = emptyMap())
+
     /** The phone's counts of its games against the bots, kept by the day they were played. */
     fun keepSolo(records: Records, playerId: String, startedAt: Long, counts: InsightCounts?) {
-        if (counts == null || counts.isEmpty) return
-        // A phone could send nonsense: hold every number to what a long evening could hold.
-        if (counts.games !in 0..200 || counts.plays > counts.games * 14 + 14) return
-        records.saveSoloInsight(playerId, startedAt, GameClock.day(startedAt), counts.copy(partners = emptyMap()))
+        val ok = sane(counts) ?: return
+        records.saveSoloInsight(playerId, startedAt, GameClock.day(startedAt), ok)
         crowdAt = 0
     }
 }

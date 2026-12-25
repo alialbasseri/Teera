@@ -737,6 +737,8 @@ class SqlRecords(
             it.setString(11, run.difficulty.take(8)); it.setInt(12, run.target); it.setLong(13, run.sentAt)
             it.executeUpdate()
         }
+        // «تحليل لعبك»: what the phone counted at this match, kept once with it.
+        com.teera.room.Insights.sane(run.insight)?.let { AnalyticsSql.saveSolo(db, run.playerId, run.startedAt, com.teera.room.GameClock.day(run.startedAt), it) }
     }
 
     override suspend fun soloRuns(limit: Int): List<SoloRun> = read(emptyList()) { db ->

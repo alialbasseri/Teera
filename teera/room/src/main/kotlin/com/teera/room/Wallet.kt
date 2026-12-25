@@ -22,7 +22,7 @@ import io.ktor.websocket.WebSocketSession
 const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.teera.app"
 
 /** The things that can be opened, by name: the looks. */
-val UNLOCKABLE = setOf("WINTER", "RAMADAN", com.teera.core.INSIGHT_ITEM)
+val UNLOCKABLE = setOf("WINTER", "RAMADAN")
 
 /**
  * Checks a purchase with the store it came from before anything is given. Until the store's
@@ -57,7 +57,8 @@ object AppSettings {
         // Looks are bought with dinars, never opened by one ad (Ali, 19 Dec): the dinars come from
         // ads. Said for every look, so apps from before this rule (whose default was "ad") hear it.
         unlock = UNLOCKABLE.associateWith { UnlockMode.DINAR },
-        price = c.price.filterKeys { it in UNLOCKABLE }.mapValues { (_, v) -> v.coerceIn(1, 100_000) },
+        // «تحليل لعبك» keeps its own price beside the looks' (set from «التحليلات»).
+        price = c.price.filterKeys { it in UNLOCKABLE || it == com.teera.core.INSIGHT_ITEM }.mapValues { (k, v) -> if (k == com.teera.core.INSIGHT_ITEM) v.coerceIn(0, 1_000_000) else v.coerceIn(1, 100_000) },
         reviewEvery = c.reviewEvery.coerceIn(0, 50),
         inviteReward = c.inviteReward.coerceIn(0, 10_000),
         matchWaitSeconds = c.matchWaitSeconds.coerceIn(5, 300),
@@ -149,7 +150,8 @@ internal object WalletWords {
 /** Opens [message].item with dinars, at the developer's price, and answers with the wallet. */
 internal suspend fun WebSocketSession.unlockWithDinars(message: ClientMessage.Unlock, me: String, records: Records, config: AppConfig) {
     val item = message.item.take(20)
-    if (item !in UNLOCKABLE || config.unlockOf(item) != UnlockMode.DINAR) return
+    val insight = item == com.teera.core.INSIGHT_ITEM
+    if (!insight && (item !in UNLOCKABLE || config.unlockOf(item) != UnlockMode.DINAR)) return
     // «تحليل لعبك» has its own price (about four and a half days of dinars), set from «التحليلات».
     val price = if (item == com.teera.core.INSIGHT_ITEM) Insights.priceOf(config) else config.priceOf(item)
     if (item == com.teera.core.INSIGHT_ITEM && !config.features.insight) return

@@ -96,8 +96,8 @@ object InsightMath {
         var lastWasMine = false
         for (step in steps) {
             when (step) {
-                is GameEvent.Opened -> if (step.seat == seat) { opened = step.domino; plays++; if (plays <= EARLY) { early++; if (step.domino.pips() >= HEAVY) heavy++ } ; lastWasMine = true } else lastWasMine = false
-                is GameEvent.Played -> if (step.seat == seat) { plays++; if (plays <= EARLY) { early++; if (step.domino.pips() >= HEAVY) heavy++ }; lastWasMine = true } else lastWasMine = false
+                is GameEvent.Opened -> if (step.seat == seat) { opened = step.domino; plays++; if (plays <= EARLY) { early++; if (step.domino.pips >= HEAVY) heavy++ } ; lastWasMine = true } else lastWasMine = false
+                is GameEvent.Played -> if (step.seat == seat) { plays++; if (plays <= EARLY) { early++; if (step.domino.pips >= HEAVY) heavy++ }; lastWasMine = true } else lastWasMine = false
                 is GameEvent.PlayedFor -> if (step.rescuer == seat) { playedFor++; lastWasMine = true } else lastWasMine = false
                 is GameEvent.Gave -> if (step.from == seat) gave++
                 is GameEvent.Stuck -> if (step.seat == next && step.rescuer == seat && lastWasMine) blocks++
