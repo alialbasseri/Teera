@@ -92,6 +92,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -1687,9 +1688,24 @@ private fun SoundboardButton(open: Boolean, onToggle: () -> Unit) {
 internal fun SoundTray(onEmote: (Emote) -> Unit) {
     // With the new voices the tray is taller than a small phone has room for above the hand,
     // so it stops at a height that always fits and scrolls inside.
+    val scroll = rememberScrollState()
     androidx.compose.foundation.layout.FlowRow(
         Modifier.fillMaxWidth().heightIn(max = 340.dp)
-            .verticalScroll(rememberScrollState())
+            // The row that does not fit fades at the bottom, so the tray reads as one that slides.
+            .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+            .drawWithContent {
+                drawContent()
+                val fade = 34.dp.toPx()
+                if (scroll.value < scroll.maxValue) drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(1f - fade / size.height to Color.Black, 1f to Color.Transparent),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+                if (scroll.value > 0) drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, fade / size.height to Color.Black),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+            }
+            .verticalScroll(scroll)
             .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(6.dp),
