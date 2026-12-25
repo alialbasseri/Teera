@@ -32,7 +32,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -540,7 +540,7 @@ fun WinterEventPage(progress: com.teera.app.SeasonProgress, onBack: () -> Unit, 
                         Modifier.size(42.dp).clip(CircleShape).background(Winter.Navy).border(1.5.dp, Winter.Ice, CircleShape)
                             .clickable(onClick = onBack).testTag("back"),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "رجوع", tint = Winter.IceLit) }
+                    ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = Winter.IceLit) }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("موسم الشتاء", color = Winter.Snow, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Text("20 كانون الأول إلى 20 كانون الثاني", color = Winter.IceText, fontSize = 13.sp)
