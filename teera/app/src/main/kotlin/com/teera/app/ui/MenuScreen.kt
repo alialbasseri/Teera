@@ -218,16 +218,18 @@ fun MenuScreen(
                 },
             )
         }
-        // The trophy and the theme, in the corner (the right, in Arabic).
-        if (onHome) Column(Modifier.align(Alignment.TopStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(if (onDaily != null) 11.dp else 8.dp)) {
-            CornerButton(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, "الترتيب والبطولات", "ranking", onRanking)
-            // Under the cup, the run of days again (item 8): a tap opens the missions page, where
-            // the day's login sits first with the rest; with that page off, the day's page itself.
-            if (onDaily != null) {
-                DayBadge(quests.day?.streak ?: streak, onClick = {
-                    val on = HouseAdsNow.features
-                    if (on.missions || on.road || on.pass) { friendsPage = false; eventPage = false; tabPage = HomeTab.QUESTS } else onDaily()
-                })
+        // The trophy and the theme, in the corner (the right, in Arabic); beside the trophy the run
+        // of days again (item 8): a tap opens the missions page, where the day's login sits first
+        // with the rest; with that page off, the day's page itself.
+        if (onHome) Column(Modifier.align(Alignment.TopStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CornerButton(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, "الترتيب والبطولات", "ranking", onRanking)
+                if (onDaily != null) {
+                    DayBadge(quests.day?.streak ?: streak, onClick = {
+                        val on = HouseAdsNow.features
+                        if (on.missions || on.road || on.pass) { friendsPage = false; eventPage = false; tabPage = HomeTab.QUESTS } else onDaily()
+                    })
+                }
             }
             CornerButton(androidx.compose.material.icons.Icons.Rounded.Palette, "غيّر الثيم", "theme", { themeOpen = true })
         }

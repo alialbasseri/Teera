@@ -102,7 +102,7 @@ class DailyHubRender {
                 put(); mainClock.advanceTimeBy(300)
                 if (dayName == "day5") shot("hub-$name-1-home")
                 // The badge under the cup opens the missions page, the day's login first.
-                onNodeWithTag("daily").performClick()
+                onNodeWithTag("daily-badge").performClick()
                 onNodeWithTag("screen").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
                 mainClock.advanceTimeBy(900)
                 put(); mainClock.advanceTimeBy(600)
@@ -114,7 +114,6 @@ class DailyHubRender {
                         val next = onAllNodesWithTag("page-next")
                         if (next.fetchSemanticsNodes().isEmpty()) break
                         next[0].performClick(); mainClock.advanceTimeBy(800)
-                        if (inSight("league-line", this)) Unit
                         shot("hub-$name-2-$dayName-page$n")
                         n++
                     }

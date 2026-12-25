@@ -229,30 +229,46 @@ internal fun CornerButton(icon: ImageVector, label: String, tag: String, onClick
  */
 @Composable
 internal fun DayBadge(days: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shown = days != null && days > 0
     Box(modifier.size(44.dp)) {
         Box(
-            Modifier.size(44.dp).goldCard(CircleShape).clickable(onClick = onClick).testTag("daily"),
+            Modifier.size(44.dp).goldCard(CircleShape).clickable(onClick = onClick).testTag("daily-badge"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(androidx.compose.material.icons.Icons.Rounded.LocalFireDepartment, contentDescription = "أيامي", tint = Color(0xFFFF9F43), modifier = Modifier.size(22.dp))
+            // The fire sits a little higher while the days' tag is under it.
+            Icon(
+                Icons.Rounded.LocalFireDepartment, contentDescription = "أيامي", tint = Color(0xFFFF9F43),
+                modifier = Modifier.size(22.dp).offset(y = if (shown) (-4).dp else 0.dp),
+            )
         }
-        if (days != null && days > 0) {
-            Text(
-                "$days",
-                color = Home3.GoldInk,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                modifier = Modifier
+        if (shown) {
+            Box(
+                Modifier
                     .align(Alignment.BottomCenter)
                     .offset(y = 5.dp)
+                    .height(17.dp)
                     .widthIn(min = 20.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(9.dp))
                     .background(Home3.gold)
-                    .padding(horizontal = 4.dp)
+                    .padding(horizontal = 5.dp)
                     .testTag("daily-days"),
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "$days",
+                    color = Home3.GoldInk,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    style = androidx.compose.material3.LocalTextStyle.current.copy(
+                        fontSize = 11.sp,
+                        lineHeight = 12.sp,
+                        lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+                            androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+                            androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
+                        ),
+                    ),
+                )
+            }
         }
     }
 }
