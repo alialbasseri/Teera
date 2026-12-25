@@ -224,10 +224,10 @@ fun MenuScreen(
             // Under the cup, the run of days again (item 8): a tap opens the missions page, where
             // the day's login sits first with the rest; with that page off, the day's page itself.
             if (onDaily != null) {
-                DayBadge(quests.day?.streak ?: streak) {
+                DayBadge(quests.day?.streak ?: streak, onClick = {
                     val on = HouseAdsNow.features
                     if (on.missions || on.road || on.pass) { friendsPage = false; eventPage = false; tabPage = HomeTab.QUESTS } else onDaily()
-                }
+                })
             }
             CornerButton(androidx.compose.material.icons.Icons.Rounded.Palette, "غيّر الثيم", "theme", { themeOpen = true })
         }
