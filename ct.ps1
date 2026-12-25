@@ -29,7 +29,7 @@ function Push-Pics($msg) {
   Get-ChildItem $out -File | Where-Object { $_.Length -lt 95MB } | Copy-Item -Destination "$pics\$tag\" -Force
   foreach ($d in @("shots","admin","web","tests")) { if (Test-Path "$out\$d") { Copy-Item -Recurse -Force "$out\$d" "$pics\$tag\" } }
   git -C $pics add -A
-  git -C $pics -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -q -m "combined $tag: $msg" 2>$null
+  git -C $pics -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -q -m "combined ${tag}: $msg" 2>$null
   git -C $pics push -q origin HEAD:combined-pics 2>&1 | Out-Null
   if (Test-Path "G:\My Drive") { $dr = "G:\My Drive\teera-combined\$tag"; New-Item -ItemType Directory -Force -Path $dr | Out-Null; Copy-Item -Recurse -Force "$out\*" $dr -ErrorAction SilentlyContinue }
   Say "pushed: $msg"
