@@ -6,32 +6,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
 
-/** One thing the admin page did, for its audit log. */
-@Serializable
-data class AuditRow(val at: Long, val what: String)
-
 /** A notification's words the page can change: its key, what it is, and the game's own words. */
 @Serializable
 data class WordRow(val key: String, val about: String, val title: String, val body: String)
-
-object Audit {
-    const val KEY = "audit"
-    private val list = ListSerializer(AuditRow.serializer())
-
-    fun parse(saved: String?): List<AuditRow> = runCatching { Protocol.json.decodeFromString(list, saved.orEmpty()) }.getOrDefault(emptyList())
-    fun encode(rows: List<AuditRow>): String = Protocol.json.encodeToString(list, rows)
-
-    /** Which parts of the settings changed, by their names, for the log line. */
-    fun changes(before: AdminSettings, after: AdminSettings): String {
-        val a = Protocol.json.encodeToJsonElement(AdminSettings.serializer(), before) as JsonObject
-        val b = Protocol.json.encodeToJsonElement(AdminSettings.serializer(), after) as JsonObject
-        val top = (a.keys + b.keys).filter { it != "app" && a[it] != b[it] }
-        val appA = a["app"] as? JsonObject
-        val appB = b["app"] as? JsonObject
-        val app = if (appA != null && appB != null) (appA.keys + appB.keys).filter { appA[it] != appB[it] } else emptyList()
-        return (top + app).distinct().joinToString("، ")
-    }
-}
 
 /** The day's summary on the dashboard: a line that says how it went, what moved, and what to try. */
 @Serializable

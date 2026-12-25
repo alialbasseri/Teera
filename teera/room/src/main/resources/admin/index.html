@@ -171,6 +171,18 @@ input[type=range]{accent-color:var(--gold)}
 .had input.field,.had select.field{padding:5px 8px}
 .had .stat{font-size:12px;color:var(--muted)}
 .feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.audit-lines{margin:4px 0 0;padding-inline-start:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.audit-lines bdi{word-break:break-all}
+@media (max-width:760px){
+  #auditTable thead{display:none}
+  #auditTable tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line2)}
+  #auditTable td{border:0;padding:0}
+  #auditTable td:nth-child(1){grid-column:1;color:var(--muted);font-size:12px}
+  #auditTable td:nth-child(2){grid-column:2;font-size:12px}
+  #auditTable td:nth-child(4){grid-column:3;grid-row:1}
+  #auditTable td:nth-child(3){grid-column:1 / -1}
+  #auditTable td.empty{grid-column:1 / -1}
+}
 .feature:last-child{border:0}
 
 </style>
@@ -508,12 +520,14 @@ input[type=range]{accent-color:var(--gold)}
       <div class="grid halves" style="margin-top:14px">
         <div class="card"><h3>دعوة المختبرين 🧪 <span class="note">Google Play يطلب 12 مختبر على الأقل يبقون 14 يوم. TestFlight ما يطلب عدد.</span></h3>
           <label class="mini">شلون تطلع<select class="field" id="tMode"><option value="off">طافية</option><option value="banner">كارت يتسكر</option><option value="block">تبقى لحد ما يضغط انضم</option></select></label>
+          <label class="mini">رابط مجموعة Google (الخطوة الأولى، أندرويد)<input class="field" id="tGroup" dir="ltr" placeholder="https://groups.google.com/g/..."></label>
+          <label class="mini">زر المجموعة<input class="field" id="tGroupButton" maxlength="24"></label>
           <label class="mini">رابط اختبار Google Play<input class="field" id="tAndroid" dir="ltr" placeholder="https://play.google.com/apps/testing/com.teera.app"></label>
           <label class="mini">رابط TestFlight العام<input class="field" id="tIos" dir="ltr" placeholder="https://testflight.apple.com/join/..."></label>
           <label class="mini">العنوان<input class="field" id="tTitle" maxlength="60"></label>
           <label class="mini">الكلام<textarea id="tText" maxlength="300"></textarea></label>
           <div class="toolbar"><label class="mini" style="flex:1">الزر<input class="field" id="tButton" maxlength="24"></label><label class="mini" style="width:140px">ترجع بعد (ساعات)<input class="field" id="tAgain" type="number" min="1"></label></div>
-          <p class="note">اللعبة ما تكدر تنصّب نسخة المتجر بنفسها: تفتح الرابط، واللاعب يضغط «صير مختبر» ويثبّت. اللي ضغط ما ترجعله الدعوة.</p>
+          <p class="note">اللعبة ما تكدر تنصّب نسخة المتجر بنفسها: تفتح الرابط، واللاعب يضغط «صير مختبر» ويثبّت. اللي ضغط ما ترجعله الدعوة. Google Play يقبل بس أعضاء المجموعة: إذا حطيت رابطها، الكارت يطلع بخطوتين، المجموعة أول وبعدين الاختبار. نسخة المتجر نفسها ما تطلعلها الدعوة.</p>
         </div>
         <div class="card"><h3>الانتقال لنسخة المتجر 🏪 <span class="note">من تنزل اللعبة بالمتاجر</span></h3>
           <label class="mini">شلون تطلع<select class="field" id="mMode"><option value="off">طافية</option><option value="banner">كارت يتسكر (اختياري)</option><option value="block">إجباري: ما يكمل بدون</option></select></label>
@@ -522,7 +536,7 @@ input[type=range]{accent-color:var(--gold)}
           <label class="mini">العنوان<input class="field" id="mTitle" maxlength="60"></label>
           <label class="mini">الكلام<textarea id="mText" maxlength="300"></textarea></label>
           <div class="toolbar"><label class="mini" style="flex:1">الزر<input class="field" id="mButton" maxlength="24"></label><label class="mini" style="width:140px">بس للنسخ الأقدم من<input class="field" id="mBelow" type="number" min="0"></label></div>
-          <p class="note">نسخة المتجر إلها اسم ثاني بالجهاز (com.teera.app)، فاللاعب يسجل دخول بنفس حسابه حتى ترجعله دنانيره وتقدمه.</p>
+          <p class="note">نسخة المتجر إلها اسم ثاني بالجهاز (com.teera.app)، فاللاعب يسجل دخول بنفس حسابه حتى ترجعله دنانيره وتقدمه. نسخة المتجر نفسها ما يطلعلها هالكارت.</p>
         </div>
       </div>
       <div class="card" style="margin-top:14px"><h3>أقل نسخة تلعب <span class="note">الأقدم منها تطلعلها نافذة التحديث الإجبارية. 0 = حسب اللعبة نفسها.</span></h3>
@@ -598,7 +612,7 @@ input[type=range]{accent-color:var(--gold)}
     <!-- ================= audit ================= -->
     <section class="page" id="page-audit">
       <div class="head"><h1>سجل اللوحة</h1><span class="note">كل تغيير انسوى من هنا، الأحدث أول.</span><button class="btn" id="auditRefresh">حدّث</button></div>
-      <div class="card" style="padding:4px 8px;overflow-x:auto"><table id="auditTable"><thead><tr><th>الوقت</th><th>شنو انسوى</th></tr></thead><tbody></tbody></table></div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto"><table id="auditTable"><thead><tr><th>الوقت</th><th>منو</th><th>شنو انسوى</th><th></th></tr></thead><tbody></tbody></table></div>
     </section>
     <!-- ================= messages ================= -->
     <section class="page" id="page-messages">
@@ -1731,6 +1745,7 @@ input[type=range]{accent-color:var(--gold)}
     var t = a.testers || {}, m = a.storeMove || {}, b = a.minBuilds || {};
     $("tMode").value = t.mode || "off"; $("tAndroid").value = t.androidUrl || ""; $("tIos").value = t.iosUrl || "";
     $("tTitle").value = t.title || ""; $("tText").value = t.text || ""; $("tButton").value = t.button || ""; $("tAgain").value = t.againHours || 24;
+    $("tGroup").value = t.groupUrl || ""; $("tGroupButton").value = t.groupButton || "انضم للمجموعة";
     $("mMode").value = m.mode || "off"; $("mAndroid").value = m.androidUrl || ""; $("mIos").value = m.iosUrl || "";
     $("mTitle").value = m.title || ""; $("mText").value = m.text || ""; $("mButton").value = m.button || ""; $("mBelow").value = m.belowBuild || 0;
     $("minA").value = Math.max(b.android || 0, 0); $("minI").value = b.ios || 0; $("minW").value = b.windows || 0;
@@ -1740,6 +1755,7 @@ input[type=range]{accent-color:var(--gold)}
     var joined = people("tester|click");
     $("storeCards").innerHTML = [
       [n(people("tester|seen")), "شافوا دعوة الاختبار"],
+      [n(people("tester|group")), "فتحوا مجموعة Google"],
       [n(joined) + " / 12", "ضغطوا انضم (Play يحتاج 12)"],
       [n(people("tester|close")), "سكّروا الدعوة"],
       [n(people("store|seen")), "شافوا الانتقال للمتجر"],
@@ -1750,12 +1766,13 @@ input[type=range]{accent-color:var(--gold)}
     el.addEventListener("input", function () { storeDirty = true; });
   });
   $("storeSave").addEventListener("click", function () {
-    var links = ["tAndroid", "tIos", "mAndroid", "mIos"].filter(function (id) { var v = $(id).value.trim(); return v && v.indexOf("https://") !== 0; });
+    var links = ["tAndroid", "tIos", "tGroup", "mAndroid", "mIos"].filter(function (id) { var v = $(id).value.trim(); return v && v.indexOf("https://") !== 0; });
     if (links.length) return toast("الروابط لازم تبدي بـ https://");
     if ($("mMode").value === "block" && !confirm("الانتقال الإجباري يوقف اللعب للي ما عنده نسخة المتجر. متأكد؟")) return;
     saveApp(function (app) {
       app.testers = { mode: $("tMode").value, androidUrl: $("tAndroid").value.trim(), iosUrl: $("tIos").value.trim(), title: $("tTitle").value.trim(),
-        text: $("tText").value.trim(), button: $("tButton").value.trim(), againHours: int("tAgain", 1) || 24 };
+        text: $("tText").value.trim(), button: $("tButton").value.trim(), againHours: int("tAgain", 1) || 24,
+        groupUrl: $("tGroup").value.trim(), groupButton: $("tGroupButton").value.trim() };
       app.storeMove = { mode: $("mMode").value, androidUrl: $("mAndroid").value.trim(), iosUrl: $("mIos").value.trim(), title: $("mTitle").value.trim(),
         text: $("mText").value.trim(), button: $("mButton").value.trim(), belowBuild: int("mBelow"), againHours: (app.storeMove || {}).againHours || 24 };
       app.minBuilds = { android: int("minA"), ios: int("minI"), windows: int("minW") };
@@ -1822,13 +1839,40 @@ input[type=range]{accent-color:var(--gold)}
   });
 
   // ---- the audit log ---------------------------------------------------------------
+  // Each row: when, who, what, each changed part's old and new value, and an undo (AdminAudit.kt).
+  // Links and English names inside an Arabic line are kept whole, left to right.
+  function rtl(text) {
+    var raw = String(text == null ? "" : text), out = "", at = 0, m, re = /[0-9]*[A-Za-z][A-Za-z0-9._:\/\-~@?=+%#]*(?: [A-Za-z0-9._:\/\-~@?=+%#]+)*/g;
+    while ((m = re.exec(raw))) { out += esc(raw.slice(at, m.index)) + '<bdi dir="ltr">' + esc(m[0]) + "</bdi>"; at = m.index + m[0].length; }
+    return out + esc(raw.slice(at));
+  }
   function loadAudit() {
     api("/audit").then(function (rows) {
       $("auditTable").tBodies[0].innerHTML = rows.length ? rows.map(function (r) {
-        return "<tr><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + "</td><td>" + esc(r.what) + "</td></tr>";
-      }).join("") : '<tr><td colspan="2" class="empty">بعد ماكو شي</td></tr>';
+        var lines = [];
+        (r.changes || []).forEach(function (c) { (c.lines || []).forEach(function (l) { lines.push(l); }); });
+        var canUndo = !r.undoneAt && (r.changes || []).some(function (c) { return c.before != null; });
+        var tags = (r.undoOf ? ' <span class="tag blue">تراجع</span>' : "") + (r.undoneAt ? ' <span class="tag" title="' + new Date(r.undoneAt).toLocaleString("en-GB") + '">انتراجع عنه</span>' : "");
+        return "<tr" + (r.undoneAt ? ' style="opacity:.6"' : "") + "><td style=\"white-space:nowrap\">" + new Date(r.at).toLocaleString("en-GB") + '</td><td class="note" dir="auto">' + esc(r.who || "-") + "</td><td>" + rtl(r.what) + tags +
+          (lines.length ? '<ul class="audit-lines">' + lines.map(function (l) { return "<li>" + rtl(l) + "</li>"; }).join("") + "</ul>" : "") + "</td><td>" +
+          (canUndo ? '<button class="btn" data-undo="' + r.at + '">↶ رجّعه</button>' : "") + "</td></tr>";
+      }).join("") : '<tr><td colspan="4" class="empty">بعد ماكو شي</td></tr>';
     }).catch(function () {});
   }
+  function undo(at, force) {
+    api("/audit/undo", { at: String(at), force: !!force }).then(function (r) {
+      if (r.ok) { toast("رجع مثل ما كان، ووصل للتطبيقات المفتوحة"); loadAudit(); return; }
+      if (r.why === "moved") {
+        if (confirm("تغيّر بعدها مرة ثانية: " + (r.moved || []).join("، ") + ". ترجّعه لقبل هالتغيير، وتروح التغييرات اللي بعده؟")) undo(at, true);
+        return;
+      }
+      toast(r.why === "done" ? "انتراجع عنه قبل" : "هذا ما ينرجع");
+    }).catch(function () { toast("ما رجع"); });
+  }
+  $("auditTable").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-undo]"); if (!b) return;
+    if (confirm("ترجّع الإعدادات اللي بهالسطر مثل ما كانت قبله؟ يوصل للاعبين خلال ثواني، وينكتب بالسجل.")) undo(b.dataset.undo, false);
+  });
   $("auditRefresh").addEventListener("click", loadAudit);
   document.querySelectorAll('.nav[data-page="audit"]').forEach(function (b) { b.addEventListener("click", loadAudit); });
 

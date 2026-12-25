@@ -1,0 +1,96 @@
+<!-- ================= the players' cards, before saving (Ali, 24 Dec) =================
+  On «المتاجر والمختبرين»: the tester call and the store move drawn as the game draws them
+  (HouseAdView.kt CallCard: colours, sizes, the two steps), from what is typed now, before «احفظ».
+  AdminPage.kt adds this file to the page like guide.html. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&display=swap">
+<style>
+.pv-card{margin-top:14px}
+.pv-bar{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pv-bar>span{display:inline-flex;gap:6px}
+.pv-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.pv-phone{position:relative;border-radius:26px;border:1px solid var(--line);background:#1e1309;overflow:hidden;min-height:420px;padding:16px 12px;direction:rtl}
+.pv-phone .cap{position:absolute;bottom:8px;inset-inline:0;text-align:center;font-size:11.5px;color:#a79274;font-family:system-ui,sans-serif}
+.pv-home{display:flex;flex-direction:column;gap:10px;align-items:center}
+.pv-ghost{width:100%;height:46px;border-radius:14px;background:rgba(217,177,102,.07);border:1px dashed rgba(217,177,102,.18)}
+.pv-veil{position:absolute;inset:0;background:rgba(16,10,5,.94);display:flex;align-items:center;justify-content:center;padding:24px}
+/* CallCard, as HouseAdView.kt draws it */
+.cc{position:relative;width:100%;max-width:460px;border-radius:20px;background:linear-gradient(#4a3019,#2a1a0e);border:1.5px solid #d9b166;font-family:"El Messiri",system-ui,sans-serif;direction:rtl}
+.cc .in{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px;text-align:center}
+.cc.compact .in{gap:6px;padding:14px}
+.cc .emo{font-size:36px;line-height:1.2}
+.cc .ti{color:#d9b166;font-weight:700;font-size:22px;line-height:1.35}
+.cc.compact .ti{font-size:18px}
+.cc .tx{color:#fbf7ef;font-size:15px;line-height:24px;font-weight:500;white-space:pre-wrap;word-break:break-word}
+.cc .pill{border-radius:20px;border:1px solid rgba(217,177,102,.7);padding:8px 18px;font-weight:700;font-size:15px;line-height:1.3;background:rgba(18,11,5,.6);color:#fbf7ef}
+.cc .pill.lit{background:#d9b166;color:#14110c}
+.cc .x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(18,11,5,.67);color:#fbf7ef;display:flex;align-items:center;justify-content:center;font-size:13px}
+.pv-warn{color:var(--red);font-size:12.5px;margin-top:8px;line-height:1.7}
+.pv-off{color:#a79274;font-size:13px;text-align:center;padding:40px 10px;font-family:system-ui,sans-serif}
+.pv-phone.idle{min-height:150px}
+</style>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var page = $("page-stores"); if (!page || !$("tMode")) return;
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var box = document.createElement("div");
+  box.className = "card pv-card"; box.id = "pvCard";
+  box.innerHTML = '<h3>شلون يشوفها اللاعب <span class="note">من الكلام اللي مكتوب هسه، قبل «احفظ». نفس ألوان وحجم الكارت باللعبة.</span></h3>' +
+    '<div class="pv-bar" id="pvWhat"><button class="chip on" data-w="tester">دعوة المختبرين</button><button class="chip" data-w="store">الانتقال للمتجر</button>' +
+    '<span id="pvDev"><button class="chip on" data-d="android">أندرويد</button><button class="chip" data-d="ios">آيفون</button></span>' +
+    '<span id="pvStep"><button class="chip on" data-s="1">قبل الخطوة الأولى</button><button class="chip" data-s="2">بعدها</button></span></div>' +
+    '<div class="pv-wrap"><div class="pv-phone" id="pvBanner"></div><div class="pv-phone" id="pvBlock"></div></div><div class="pv-warn" id="pvWarn"></div>';
+  var grid = page.querySelector(".grid.halves");
+  if (grid && grid.nextSibling) page.insertBefore(box, grid.nextSibling); else page.appendChild(box);
+
+  var what = "tester", dev = "android", step = 1;
+  function val(id) { var el = $(id); return el ? el.value.trim() : ""; }
+  function card(c, compact) {
+    var pills = c.group
+      ? '<span class="pill' + (step === 1 ? " lit" : "") + '">' + esc((step === 2 ? "✓ " : "1 · ") + c.groupButton) + '</span><span class="pill' + (step === 2 ? " lit" : "") + '">' + esc("2 · " + c.button) + "</span>"
+      : '<span class="pill lit">' + esc(c.button) + "</span>";
+    return '<div class="cc' + (compact ? " compact" : "") + '">' + (compact ? '<span class="x">✕</span>' : "") + '<div class="in">' +
+      (compact ? "" : '<div class="emo">' + (c.what === "tester" ? "🧪" : "🏪") + "</div>") +
+      '<div class="ti">' + esc(c.title) + '</div><div class="tx">' + esc(c.text) + "</div>" + pills + "</div></div>";
+  }
+  function draw() {
+    var t = what === "tester";
+    var c = t ? { what: "tester", mode: $("tMode").value, title: val("tTitle"), text: val("tText"), button: val("tButton") || "انضم للاختبار",
+                  url: dev === "ios" ? val("tIos") : val("tAndroid"), group: dev === "android" ? val("tGroup") : "", groupButton: val("tGroupButton") || "انضم للمجموعة" }
+              : { what: "store", mode: $("mMode").value, title: val("mTitle"), text: val("mText"), button: val("mButton") || "روح للمتجر",
+                  url: dev === "ios" ? val("mIos") : val("mAndroid"), group: "" };
+    $("pvStep").style.display = c.group ? "" : "none";
+    var off = '<div class="pv-off">', home = '<div class="pv-home"><div class="pv-ghost"></div>';
+    $("pvBanner").classList.toggle("idle", c.mode !== "banner");
+    $("pvBlock").classList.toggle("idle", c.mode !== "block");
+    $("pvBanner").innerHTML = (c.mode === "banner" ? home + card(c, true) + '<div class="pv-ghost"></div><div class="pv-ghost"></div></div>'
+      : off + (c.mode === "off" ? "طافية: ما تطلع لأحد." : "«كارت يتسكر» يطلع هنا بالرئيسية.") + "</div>") + '<span class="cap">الكارت بالرئيسية (يتسكر)</span>';
+    $("pvBlock").innerHTML = (c.mode === "block" ? '<div class="pv-veil">' + card(c, false) + "</div>"
+      : off + "«" + (t ? "تبقى لحد ما يضغط" : "إجباري") + "» تغطي اللعبة هيچ.</div>") + '<span class="cap">فوق اللعبة (ما يتسكر)</span>';
+    var warn = [];
+    if (c.mode !== "off") {
+      if (!c.url) warn.push("ما تطلع على " + (dev === "ios" ? "الآيفون" : "الأندرويد") + ": ماكو رابط إله.");
+      if (!c.title || !c.text) warn.push("العنوان أو الكلام فارغ، فالكارت يطلع ناقص.");
+      if (t && dev === "android" && !c.group) warn.push("ماكو رابط مجموعة Google: Play يقبل بس أعضاء المجموعة، فاللي مو بيها ما يكدر ينضم.");
+    }
+    $("pvWarn").innerHTML = warn.map(function (w) { return "⚠️ " + esc(w); }).join("<br>");
+  }
+  function chips(id, key, set) {
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("[data-" + key + "]"); if (!b) return;
+      $(id).querySelectorAll("[data-" + key + "]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      set(b.dataset[key]); draw();
+    });
+  }
+  chips("pvWhat", "w", function (v) { what = v; });
+  chips("pvDev", "d", function (v) { dev = v; });
+  chips("pvStep", "s", function (v) { step = +v; });
+  page.addEventListener("input", function (e) { if (!box.contains(e.target)) draw(); });
+  page.addEventListener("change", function (e) { if (!box.contains(e.target)) draw(); });
+  // The page fills its fields from the server every few seconds while untouched.
+  window.addEventListener("teera-overview", function () { setTimeout(draw, 0); });
+  document.querySelectorAll('.nav[data-page="stores"]').forEach(function (n) { n.addEventListener("click", function () { setTimeout(draw, 0); }); });
+  draw();
+})();
+</script>

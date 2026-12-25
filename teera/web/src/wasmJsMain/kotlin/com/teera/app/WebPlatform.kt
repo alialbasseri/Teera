@@ -57,6 +57,9 @@ object AppInfo {
     /** The web build number the server books (as 30000 + this). Up by one each release. */
     const val VERSION_CODE = 6
     const val VERSION_NAME = "3.0"
+    /** The web has no store version: the store calls never show here anyway (no link). */
+    const val FROM_STORE = false
+    const val FROM_STORE_TEST = false
 
     /**
      * The game's own server when the page comes from it (/play); the live one when it is

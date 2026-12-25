@@ -88,15 +88,60 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
     fun JsonObject.text(name: String, max: Int): String =
         (this[name]?.jsonPrimitive?.content ?: "").trim().take(max)
 
-    // What the page did, newest first, for its audit log: kept in the books, the last 300.
-    suspend fun audit(what: String) {
+    // What the page did, newest first, for its audit log: kept in the books, the last 300 (AdminAudit.kt).
+    suspend fun audit(what: String, who: String = "", changes: List<AuditChange> = emptyList(), undoOf: Long = 0) {
         val list = Audit.parse(records.loadBlob(Audit.KEY))
-        records.saveBlob(Audit.KEY, Audit.encode((listOf(AuditRow(System.currentTimeMillis(), what.take(200))) + list).take(300)))
+        records.saveBlob(Audit.KEY, Audit.encode(listOf(AuditRow(System.currentTimeMillis(), what.take(200), who, changes, undoOf)) + list))
     }
+    // The same, with who did it: the email or username of the page's session.
+    suspend fun ApplicationCall.audit(what: String, changes: List<AuditChange> = emptyList()) = audit(what, context.auth.whoIs(this), changes)
 
     get("/audit") {
         if (!call.allowed()) return@get
         call.json(ListSerializer(AuditRow.serializer()), Audit.parse(records.loadBlob(Audit.KEY)))
+    }
+
+    // Puts the parts one saved row changed back as they were (Ali, 24 Dec). When a part has
+    // changed again since, it says which, and goes on only when the page sends force.
+    post("/audit/undo") {
+        if (!call.allowed()) return@post
+        val body = call.body()
+        val at = body?.get("at")?.jsonPrimitive?.content?.toLongOrNull()
+        val force = body?.get("force")?.jsonPrimitive?.content == "true"
+        val rows = Audit.parse(records.loadBlob(Audit.KEY))
+        val row = rows.firstOrNull { it.at == at }
+        val parts = row?.changes.orEmpty().filter { it.before != null }
+        if (row == null || parts.isEmpty() || row.undoneAt > 0) {
+            return@post call.respondText("""{"ok":false,"why":"${if (row?.undoneAt ?: 0 > 0) "done" else "none"}"}""", ContentType.Application.Json)
+        }
+        val now = Audit.parts(admin.settings)
+        val moved = parts.filter { now[it.key] != it.after }.map { it.name }
+        if (moved.isNotEmpty() && !force) {
+            val names = moved.joinToString(",") { Protocol.json.encodeToString(kotlinx.serialization.serializer<String>(), it) }
+            return@post call.respondText("""{"ok":false,"why":"moved","moved":[$names]}""", ContentType.Application.Json)
+        }
+        val back = runCatching { Audit.restore(admin.settings, parts) }.getOrNull()
+            ?: return@post call.respondText("""{"ok":false,"why":"none"}""", ContentType.Application.Json)
+        // The app's switches are cleaned only when the undo touches them, as a save that sent none.
+        val app = if (back.app != admin.settings.app) AppSettings.clean(back.app) else back.app
+        val clean = back.copy(minAppVersion = back.minAppVersion.coerceIn(0, 100_000), app = app)
+        val changes = Audit.diff(admin.settings, clean)
+        val changedApp = clean.app != admin.settings.app
+        admin.settings = clean
+        records.saveSetting("minAppVersion", clean.minAppVersion.toString())
+        records.saveSetting("remindersOn", clean.remindersOn.toString())
+        records.saveSetting(AppSettings.KEY, AppSettings.encode(clean.app))
+        if (changedApp) {
+            val words = ServerMessage.Config(clean.app)
+            registry.online.values.forEach { present -> present.sessions.forEach { it.trySend(words) } }
+        }
+        val stamp = java.time.Instant.ofEpochMilli(row.at).atZone(java.time.ZoneId.of("Asia/Baghdad"))
+            .format(java.time.format.DateTimeFormatter.ofPattern("d/M HH:mm"))
+        // One write: the undo's own row on top, and the row it undid marked.
+        val t = System.currentTimeMillis()
+        val undo = AuditRow(t, ("تراجع عن تغيير $stamp: " + changes.joinToString("، ") { it.name }).take(200), context.auth.whoIs(call), changes, undoOf = row.at)
+        records.saveBlob(Audit.KEY, Audit.encode(listOf(undo) + rows.map { if (it.at == row.at) it.copy(undoneAt = t) else it }))
+        call.ok()
     }
 
     // The notifications' words the page can change, with the game's own (Words.kt).
@@ -120,7 +165,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
             return@post call.respondText("""{"ok":false,"why":"picture"}""", ContentType.Application.Json)
         }
         records.saveBlob(HouseAds.pictureKey(id), picture)
-        audit("صورة إعلان: $id")
+        call.audit("صورة إعلان: $id")
         // Apps open now get it when they next show that ad (they ask by id).
         call.ok()
     }
@@ -194,6 +239,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         if (holder == null || text.isEmpty()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
         val line = ServerMessage.ChatMessage(seat = -1, name = "الإدارة", text = text, atEpochMs = System.currentTimeMillis())
         holder.sessions.values.forEach { it.trySend(line) }
+        call.audit("رسالة لطاولة ${holder.room.code}: $text")
         call.ok()
     }
 
@@ -204,7 +250,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val told = ServerMessage.Failure(ErrorCode.KICKED, "الإدارة سدّت هالطاولة")
         holder.sessions.values.forEach { it.trySend(told) }
         holder.sessions.clear()
-        audit("سد طاولة ${call.parameters["code"].orEmpty()}")
+        call.audit("سد طاولة ${call.parameters["code"].orEmpty()}")
         call.ok()
     }
 
@@ -256,6 +302,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val unmarked = TestMarks.idsOf(saved[TestMarks.NOT_TEST_KEY]) - person.ids.toSet()
         records.saveSetting(TestMarks.TEST_KEY, (if (test) marked + person.id else marked).joinToString(","))
         records.saveSetting(TestMarks.NOT_TEST_KEY, (if (test) unmarked else unmarked + person.id).joinToString(","))
+        call.audit((if (test) "علامة تيست: " else "رجع فعلي: ") + person.name.ifBlank { person.id })
         call.ok()
     }
 
@@ -271,6 +318,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val reach = records.pushable().toSet()
         val to = ids.filter { it in reach }
         to.forEach { context.pusher.notify(it, title, words, mapOf("kind" to "admin")) }
+        call.audit("إشعار للاعب واحد ($id، وصل لـ ${to.size} جهاز): $title")
         call.ok(""","reached":${to.size}""")
     }
 
@@ -293,7 +341,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val reason = call.body()?.text("reason", 200).orEmpty()
         admin.banned[id] = reason
         records.setBanned(id, banned = true, reason = reason)
-        audit("حظر $id: $reason")
+        call.audit("حظر $id: $reason")
         // Off the server now: every app they have open is told and let go.
         registry.online[id]?.sessions?.toList()?.forEach { session ->
             session.trySend(ServerMessage.Failure(ErrorCode.INTERNAL, BANNED_WORDS))
@@ -309,7 +357,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         if (id.isBlank()) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
         records.saveBlob(Photos.key(id), "")
         Photos.forget(id)
-        audit("شيل صورة $id")
+        call.audit("شيل صورة $id")
         call.ok()
     }
 
@@ -318,7 +366,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val id = call.parameters["id"].orEmpty()
         admin.banned.remove(id)
         records.setBanned(id, banned = false)
-        audit("فك حظر $id")
+        call.audit("فك حظر $id")
         call.ok()
     }
 
@@ -357,6 +405,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
             created = old?.created ?: System.currentTimeMillis(),
         )
         records.saveSetting(Ads.KEY, Ads.encode(ads.filter { it.code != ad.code } + ad))
+        call.audit((if (old == null) "رابط تتبع جديد: " else "عدّل رابط تتبع: ") + ad.name)
         call.ok(""","code":"${ad.code}"""")
     }
 
@@ -367,6 +416,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val ads = Ads.parse(saved[Ads.KEY])
         if (ads.none { it.code == code }) return@post call.respondText("""{"ok":false}""", ContentType.Application.Json)
         records.saveSetting(Ads.KEY, Ads.encode(ads.filter { it.code != code }))
+        call.audit("حذف رابط تتبع: " + ads.first { it.code == code }.name)
         call.ok()
     }
 
@@ -388,12 +438,14 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         if (!call.allowed()) return@post
         val done = call.request.queryParameters["done"]?.toBooleanStrictOrNull() ?: true
         records.setFeedbackDone(call.parameters["id"].orEmpty(), done)
+        call.audit((if (done) "بلاغ خلص: " else "بلاغ رجع مفتوح: ") + call.parameters["id"].orEmpty())
         call.ok()
     }
 
     post("/feedback/{id}/delete") {
         if (!call.allowed()) return@post
         records.deleteFeedback(call.parameters["id"].orEmpty())
+        call.audit("حذف بلاغ: " + call.parameters["id"].orEmpty())
         call.ok()
     }
 
@@ -456,7 +508,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val app = if (sentApp) AppSettings.clean(next.app) else admin.settings.app
         val clean = next.copy(minAppVersion = next.minAppVersion.coerceIn(0, 100_000), app = app)
         val changedApp = clean.app != admin.settings.app
-        audit("الإعدادات: " + Audit.changes(admin.settings, clean).ifEmpty { "بدون تغيير" })
+        Audit.diff(admin.settings, clean).let { call.audit(Audit.summary(it), it) }
         admin.settings = clean
         records.saveSetting("minAppVersion", clean.minAppVersion.toString())
         records.saveSetting("remindersOn", clean.remindersOn.toString())
@@ -510,6 +562,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
             present.sessions.forEach { it.trySend(words) }
             reached++
         }
+        call.audit("رسالة داخل اللعبة ($reached فاتحين): $text")
         call.ok(""","reached":$reached""")
     }
 
@@ -522,7 +575,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val everyone = records.pushable().filter { !admin.isBanned(it) }
         everyone.forEach { context.pusher.notify(it, title, words, mapOf("kind" to "admin")) }
         everyone.forEach { records.track(Tallies.PUSHED, "admin", it) }
-        audit("إشعار للكل (${everyone.size}): $title")
+        call.audit("إشعار للكل (${everyone.size}): $title")
         call.ok(""","reached":${everyone.size}""")
     }
 }

@@ -82,6 +82,20 @@ object AppInfo {
     const val SERVER_URL = IosBuildInfo.SERVER_URL
     const val PLATFORM = "ios"
 
+    /**
+     * Installed from the store itself, so the call to move to the store's version never shows
+     * here (Ali, 24 Dec), whatever the admin page's «بس للنسخ الأقدم من» says.
+     */
+    val FROM_STORE: Boolean by lazy {
+        platform.Foundation.NSBundle.mainBundle.appStoreReceiptURL?.lastPathComponent == "receipt"
+    }
+    /** From TestFlight: its receipt is the sandbox one, and only a store build has it on the phone. */
+    val FROM_STORE_TEST: Boolean by lazy {
+        val url = platform.Foundation.NSBundle.mainBundle.appStoreReceiptURL
+        url?.lastPathComponent == "sandboxReceipt" &&
+            url.path?.let { platform.Foundation.NSFileManager.defaultManager.fileExistsAtPath(it) } == true
+    }
+
     /** Whether this app can play a table on the Wi-Fi (the menu's «وايفاي»). */
     const val HAS_WIFI = true
 }

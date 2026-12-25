@@ -58,6 +58,9 @@ object AppInfo {
     const val VERSION_NAME = BuildInfo.VERSION_NAME
     const val SERVER_URL = BuildInfo.SERVER_URL
     const val PLATFORM = "windows"
+    /** No store version on Windows yet: the store calls never show here anyway (no link). */
+    const val FROM_STORE = false
+    const val FROM_STORE_TEST = false
 
     /** Whether this app can play a table on the Wi-Fi (the menu's «وايفاي»). */
     const val HAS_WIFI = true

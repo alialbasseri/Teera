@@ -59,6 +59,8 @@ object HouseAdsNow {
     var tap: (what: String, step: String) -> Unit = { _, _ -> }
     var onCall: () -> Unit = {}
     var onCallClosed: () -> Unit = {}
+    /** The tester call's first step (Google's group) was tapped. */
+    var onCallGroup: () -> Unit = {}
     /** The card under a match's result, picked when the result shows. */
     var afterMatch: () -> HouseAd? = { null }
     /** The home card was closed for this sitting. */
@@ -237,12 +239,13 @@ fun CallLayer() {
     val call = HouseAdsNow.call ?: return
     val openUri = LocalUriHandler.current
     val go = { HouseAdsNow.onCall(); openUri.openUri(call.url) }
+    val group = { HouseAdsNow.onCallGroup(); openUri.openUri(call.groupUrl) }
     if (call.mode == com.teera.core.CallMode.BLOCK) {
         Box(
             Modifier.fillMaxSize().background(Color(0xF0100A05)).clickable(enabled = true, onClick = {})
                 .windowInsetsPadding(WindowInsets.safeDrawing).testTag("call-block"),
             contentAlignment = Alignment.Center,
-        ) { CallCard(call, onGo = go, onClose = null, modifier = Modifier.padding(24.dp)) }
+        ) { CallCard(call, onGo = go, onGroup = group, onClose = null, modifier = Modifier.padding(24.dp)) }
     }
 }
 
@@ -252,11 +255,15 @@ fun CallBanner(modifier: Modifier = Modifier) {
     val call = HouseAdsNow.call ?: return
     if (call.mode != com.teera.core.CallMode.BANNER) return
     val openUri = LocalUriHandler.current
-    CallCard(call, onGo = { HouseAdsNow.onCall(); openUri.openUri(call.url) }, onClose = HouseAdsNow.onCallClosed, modifier = modifier, compact = true)
+    CallCard(
+        call, onGo = { HouseAdsNow.onCall(); openUri.openUri(call.url) },
+        onGroup = { HouseAdsNow.onCallGroup(); openUri.openUri(call.groupUrl) },
+        onClose = HouseAdsNow.onCallClosed, modifier = modifier, compact = true,
+    )
 }
 
 @Composable
-private fun CallCard(call: ShownCall, onGo: () -> Unit, onClose: (() -> Unit)?, modifier: Modifier = Modifier, compact: Boolean = false) {
+private fun CallCard(call: ShownCall, onGo: () -> Unit, onGroup: () -> Unit, onClose: (() -> Unit)?, modifier: Modifier = Modifier, compact: Boolean = false) {
     Box(
         modifier.widthIn(max = 460.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(Brush.verticalGradient(listOf(Color(0xFF4A3019), Color(0xFF2A1A0E))))
@@ -271,7 +278,12 @@ private fun CallCard(call: ShownCall, onGo: () -> Unit, onClose: (() -> Unit)?, 
             if (!compact) Text(if (call.what == "tester") "🧪" else "🏪", style = MaterialTheme.typography.displaySmall)
             Text(call.title, color = Felt.Brass, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Text(call.text, color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-            HousePill(call.button, lit = true, tag = "call-go", onClick = onGo)
+            if (call.groupUrl.isEmpty()) HousePill(call.button, lit = true, tag = "call-go", onClick = onGo)
+            else {
+                // Google Play takes only the group's members: the group first, then the test.
+                HousePill((if (call.groupDone) "✓ " else "1 · ") + call.groupButton, lit = !call.groupDone, tag = "call-group", onClick = onGroup)
+                HousePill("2 · " + call.button, lit = call.groupDone, tag = "call-go", onClick = onGo)
+            }
         }
         if (onClose != null) {
             Box(

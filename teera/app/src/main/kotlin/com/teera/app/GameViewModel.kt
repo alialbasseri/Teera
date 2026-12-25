@@ -45,7 +45,11 @@ data class Friend(val id: String, val name: String, val avatar: String)
 data class ChatLine(val name: String, val text: String, val seat: Int = 0, val id: Long = 0)
 
 /** A call shown over the game or as a card: the store tester call or the move to the store. */
-data class ShownCall(val what: String, val mode: String, val title: String, val text: String, val button: String, val url: String)
+data class ShownCall(
+    val what: String, val mode: String, val title: String, val text: String, val button: String, val url: String,
+    /** The tester call's first step, Google's group (empty: one step), and whether it was tapped. */
+    val groupUrl: String = "", val groupButton: String = "", val groupDone: Boolean = false,
+)
 
 data class UiState(
     val myId: String = "",
@@ -1134,14 +1138,20 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val tester = config.testers
         val testerUrl = if (platform == "ios") tester.iosUrl else if (platform == "android") tester.androidUrl else ""
         val call = when {
-            move.mode != com.teera.core.CallMode.OFF && moveUrl.isNotEmpty() &&
+            move.mode != com.teera.core.CallMode.OFF && moveUrl.isNotEmpty() && !AppInfo.FROM_STORE &&
                 (move.belowBuild == 0 || AppInfo.VERSION_CODE < move.belowBuild) &&
                 (move.mode == com.teera.core.CallMode.BLOCK || !closedRecently(KEY_STORE_CLOSED, move.againHours)) ->
                 ShownCall("store", move.mode, move.title, move.text, move.button, moveUrl)
             tester.mode != com.teera.core.CallMode.OFF && testerUrl.isNotEmpty() &&
+                !AppInfo.FROM_STORE && !AppInfo.FROM_STORE_TEST &&
                 !prefs.getBoolean(KEY_TESTER_JOINED, false) &&
                 (tester.mode == com.teera.core.CallMode.BLOCK || !closedRecently(KEY_TESTER_CLOSED, tester.againHours)) ->
-                ShownCall("tester", tester.mode, tester.title, tester.text, tester.button, testerUrl)
+                ShownCall(
+                    "tester", tester.mode, tester.title, tester.text, tester.button, testerUrl,
+                    // Google's group is Google Play's step; TestFlight's link needs none.
+                    groupUrl = if (platform == "android") tester.groupUrl else "", groupButton = tester.groupButton,
+                    groupDone = prefs.getBoolean(KEY_TESTER_GROUP, false),
+                )
             else -> null
         }
         val before = _state.value.call
@@ -1160,6 +1170,17 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             _state.update { it.copy(call = null) }
             com.teera.app.ui.HouseAdsNow.call = null
         }
+    }
+
+    /** The tester call's first step: Google's group opened; the card stays for the second. */
+    fun callGroupTapped() {
+        val call = _state.value.call ?: return
+        if (call.what != "tester" || call.groupUrl.isEmpty()) return
+        tap("tester", "group")
+        prefs.edit().putBoolean(KEY_TESTER_GROUP, true).apply()
+        val next = call.copy(groupDone = true)
+        _state.update { it.copy(call = next) }
+        com.teera.app.ui.HouseAdsNow.call = next
     }
 
     /** A card closed: it comes back after the page's hours. A blocking one cannot be closed. */
@@ -1849,6 +1870,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.ProfileNow.buy = { frame -> toPresence(ClientMessage.BuyFrame(frame)) }
         com.teera.app.ui.HouseAdsNow.onCall = ::callTapped
         com.teera.app.ui.HouseAdsNow.onCallClosed = ::callClosed
+        com.teera.app.ui.HouseAdsNow.onCallGroup = ::callGroupTapped
         com.teera.app.ui.HouseAdsNow.afterMatch = ::afterMatchAd
         com.teera.app.ui.DoubleWinNow.onDouble = ::doubleWin
         com.teera.app.ui.DoubleWinNow.onPlayed = ::doubleWinDone
@@ -2412,6 +2434,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_AD_MEMORY = "adMemory"
         const val KEY_TESTER_CLOSED = "testerClosedAt"
         const val KEY_TESTER_JOINED = "testerJoined"
+        const val KEY_TESTER_GROUP = "testerGroup"
         const val KEY_STORE_CLOSED = "storeClosedAt"
         const val PHOTO_SIZE = 160
         const val PHOTO_FILE = "avatar.jpg"
