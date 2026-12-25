@@ -1294,12 +1294,12 @@ textarea{min-height:90px;resize:vertical}
   });
 
   // ---- for the store-release pages below (admin-plus) -------------------------------
-  window.teeraAdmin = {
+  window.teeraAdmin = Object.assign(window.teeraAdmin || {}, {
     api: api, toast: toast, esc: esc, n: n, ago: ago, show: show,
     app: function () { return lastApp; },
     saved: function (app) { lastApp = app; if (!appDirty) drawApp(app); },
     body: function (app) { return { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, app: app }; }
-  };
+  });
 
   // ---- start ---------------------------------------------------------------------
   if (INIT) drawOverview(INIT);
