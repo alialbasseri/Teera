@@ -1442,6 +1442,7 @@ input[type=range]{accent-color:var(--gold)}
       return '<div class="kpi"><b>' + n(count(k[0], true)) + "</b><span>" + esc(k[1]) + "</span><small>(" + n(count(k[0], false)) + " بـ 30 يوم)</small></div>";
     }).join("");
   }
+  drawAdCounts(); // zeros until the tallies come
 
   // ---- the game's own ads (AppConfig.houseAds) and when ads show (AppConfig.adRules) -----
   var house = null, houseDirty = false;
