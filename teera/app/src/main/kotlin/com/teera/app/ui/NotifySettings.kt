@@ -3,6 +3,8 @@ package com.teera.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,7 +71,9 @@ internal fun NotifyDialog(
     var p by remember { mutableStateOf(current) }
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
         Column(
-            Modifier.fillMaxWidth().goldCard(RoundedCornerShape(22.dp)).padding(18.dp).testTag("notifyDialog"),
+            // Scrolls on short screens (iPhone SE, 320 x 568), where it no longer fits whole.
+            Modifier.fillMaxWidth().testTag("notifyDialog").goldCard(RoundedCornerShape(22.dp))
+                .verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text("الإشعارات", color = Felt.Parchment, fontSize = 20.sp, fontWeight = FontWeight.Bold)

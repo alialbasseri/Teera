@@ -9,6 +9,8 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
@@ -71,9 +73,15 @@ class NotifyRender {
             }
             shot("screen", "notify-$name-1-profile")
             onAllNodesWithTag("reminders", useUnmergedTree = true)[shown()].performClick(); pass(600)
+            // The pointer off every chip, so none is drawn as hovered.
+            fun away() = onNodeWithTag("notifyDialog").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
+            away(); pass(300)
             shot("notifyDialog", "notify-$name-2-all-day")
-            onNodeWithTag("hours-evening", useUnmergedTree = true).performClick(); pass(400)
+            onNodeWithTag("hours-evening", useUnmergedTree = true).performClick(); away(); pass(400)
             shot("notifyDialog", "notify-$name-3-evening")
+            // A short screen scrolls the window to its buttons.
+            onNodeWithTag("notifySave", useUnmergedTree = true).performScrollTo(); away(); pass(400)
+            shot("notifyDialog", "notify-$name-4-buttons")
         }
     }
 }
