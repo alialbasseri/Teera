@@ -46,7 +46,16 @@ data class Economy(
     val pass: List<RewardStep> = DEFAULT_PASS,
     /** «العب ويا ناس»: the first game of the day free, then this many dinars (0: always free). */
     val matchPrice: Int = 0,
+    /**
+     * «ضاعف ربحك»: after a match won with people, a rewarded video the player chooses to watch
+     * pays the match's dinars once more, within [DOUBLE_WIN_MINUTES], so many times a day at most.
+     */
+    val doubleWinOn: Boolean = true,
+    val doubleWinPerDay: Int = 3,
 )
+
+/** How long after a won match «ضاعف ربحك» can still be taken. */
+const val DOUBLE_WIN_MINUTES = 15
 
 /**
  * A mission: do [kind] [target] times in a day for [reward] dinars. Kinds: [MissionKind].
@@ -135,6 +144,8 @@ data class ProgressView(
     val seasonXp: Int = 0,
     val pass: List<StepView> = emptyList(),
     val league: LeagueView = LeagueView(),
+    /** «ضاعف ربحك»: the dinars a video would pay now for the match just won; 0 none. */
+    val doubleWin: Int = 0,
 )
 
 @Serializable

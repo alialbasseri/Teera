@@ -12,6 +12,7 @@
 		A10000012900000100000021 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000021 /* Assets.xcassets */; };
 		A10000012900000100000022 /* GameFiles in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000022 /* GameFiles */; };
 		A10000012900000100000B01 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A10000192900000100000001 /* GoogleMobileAds */; };
+		A10000012900000100000B02 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A10000192900000100000002 /* GoogleUserMessagingPlatform */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +30,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000012900000100000B01 /* GoogleMobileAds in Frameworks */,
+				A10000012900000100000B02 /* GoogleUserMessagingPlatform in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -90,6 +92,7 @@
 			name = Teera;
 			packageProductDependencies = (
 				A10000192900000100000001 /* GoogleMobileAds */,
+				A10000192900000100000002 /* GoogleUserMessagingPlatform */,
 			);
 			productName = Teera;
 			productReference = A10000032900000100000001 /* Teera.app */;
@@ -121,6 +124,7 @@
 			mainGroup = A10000052900000100000001;
 			packageReferences = (
 				A10000182900000100000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				A10000182900000100000002 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 			);
 			productRefGroup = A10000072900000100000001 /* Products */;
 			projectDirPath = "";
@@ -327,6 +331,14 @@
 				minimumVersion = 12.0.0;
 			};
 		};
+		A10000182900000100000002 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -334,6 +346,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A10000182900000100000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
+		};
+		A10000192900000100000002 /* GoogleUserMessagingPlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000182900000100000002 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
+			productName = GoogleUserMessagingPlatform;
 		};
 /* End XCSwiftPackageProductDependency section */
 

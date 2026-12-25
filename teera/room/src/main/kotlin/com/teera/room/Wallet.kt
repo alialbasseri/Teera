@@ -78,6 +78,7 @@ object AppSettings {
             againHours = c.storeMove.againHours.coerceIn(1, 24 * 30),
         ),
         houseAds = HouseAds.clean(c.houseAds),
+        adTesters = c.adTesters.map { it.trim().take(64) }.filter { it.isNotEmpty() }.distinctBy { it.uppercase() }.take(20),
         adRules = c.adRules.copy(
             everyGames = c.adRules.everyGames.coerceIn(1, 50),
             minGapMinutes = c.adRules.minGapMinutes.coerceIn(0, 240),
@@ -115,6 +116,7 @@ object AppSettings {
         adDinars = money(e.adDinars),
         adsPerDay = e.adsPerDay.coerceIn(0, 50),
         winDinars = money(e.winDinars),
+        doubleWinPerDay = e.doubleWinPerDay.coerceIn(0, 20),
         leagueSize = e.leagueSize.coerceIn(5, 100),
         leagueUp = e.leagueUp.coerceIn(0, 20),
         leagueDown = e.leagueDown.coerceIn(0, 20),

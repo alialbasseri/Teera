@@ -39,7 +39,15 @@ class PlayAds(private val activity: Activity) : AdNetwork {
     private var config = AppConfig()
 
     override fun start(config: AppConfig) {
+        val before = this.config
         this.config = config
+        // Other units now (the developer's own phone gets Google's test ones): the loaded ads go.
+        if (begun && (before.androidRewarded != config.androidRewarded || before.androidInterstitial != config.androidInterstitial)) {
+            rewarded = null
+            interstitial = null
+            loadRewarded()
+            loadInterstitial()
+        }
         if (!config.adsOn || started) return
         started = true
         // Consent first (Europe and the UK); ads are only asked for once it allows them.

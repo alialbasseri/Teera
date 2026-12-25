@@ -51,6 +51,10 @@ data class PlayerProgress(
     val freeMatchDay: String = "",
     /** The last day the app was opened, for the smart nudges. */
     val seen: String = "",
+    /** «ضاعف ربحك»: when the last match with people was won, its dinars, and the day's doubles. */
+    val winAt: Long = 0,
+    val winDinars: Int = 0,
+    val doubles: Int = 0,
 )
 
 /** A week's league: its groups by tier, each a list of players with their points. */
@@ -85,12 +89,19 @@ object ProgressRules {
     fun rolled(p: PlayerProgress, playerId: String, now: Long, e: Economy): PlayerProgress {
         var q = p
         val today = GameClock.day(now)
-        if (q.day != today) q = q.copy(day = today, missions = pick(playerId, today, e), counts = emptyMap(), claimed = emptySet())
+        if (q.day != today) q = q.copy(day = today, missions = pick(playerId, today, e), counts = emptyMap(), claimed = emptySet(), doubles = 0)
         val week = GameClock.week(now)
         if (q.week != week) q = q.copy(week = week, weekDone = 0, chestClaimed = false)
         if (q.season != e.season) q = q.copy(season = e.season, seasonXp = 0, pass = emptySet())
         if (q.adsDay != today) q = q.copy(adsDay = today, ads = 0)
         return q
+    }
+
+    /** «ضاعف ربحك»: the dinars a video would pay [now] for the match just won; 0 when none. */
+    fun doubleWin(p: PlayerProgress, e: Economy, now: Long): Int = when {
+        !e.doubleWinOn || p.winDinars <= 0 || p.doubles >= e.doubleWinPerDay -> 0
+        now - p.winAt > com.teera.core.DOUBLE_WIN_MINUTES * 60_000L || now < p.winAt -> 0
+        else -> p.winDinars
     }
 
     /** The day's missions: the same three all day for this player, different day to day. */
@@ -177,7 +188,23 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
     /** Where [id] stands now, with last week's ending settled first. */
     suspend fun view(id: String, e: Economy): ProgressView = lock.withLock {
         val p = current(id, e)
-        ProgressRules.view(p, e, leagueOf(id, p, e))
+        ProgressRules.view(p, e, leagueOf(id, p, e)).copy(doubleWin = ProgressRules.doubleWin(p, e, clock()))
+    }
+
+    /** A match ended: won with people for [dinars], «ضاعف ربحك» may follow for a while; 0 ends any earlier one. */
+    suspend fun won(id: String, dinars: Int, e: Economy) = lock.withLock {
+        val p = current(id, e)
+        if (dinars > 0 || p.winDinars > 0) keep(id, p.copy(winAt = clock(), winDinars = dinars))
+    }
+
+    /** «ضاعف ربحك» taken after its video: the match's dinars again, once; 0 when not due. */
+    suspend fun doubleWin(id: String, e: Economy): Int = lock.withLock {
+        val p = current(id, e)
+        val got = ProgressRules.doubleWin(p, e, clock())
+        if (got <= 0) return@withLock 0
+        keep(id, ProgressRules.did(p.copy(winDinars = 0, doubles = p.doubles + 1), Deed(MissionKind.AD), e))
+        records.addDinars(id, got)
+        got
     }
 
     /** The app was opened today. */
@@ -373,6 +400,7 @@ internal suspend fun countHappening(
         }
         val changed = book.did(seat.playerId, seat.name, seat.avatar, e, deeds, stars = stars, xp = xp)
         if (dinars > 0) records.addDinars(seat.playerId, dinars)
+        if (happening is com.teera.core.Room.Happening.MatchFinished) book.won(seat.playerId, dinars, e)
         if (changed || dinars > 0) tellProgress(book, registry, records, seat.playerId, e, wallet = dinars > 0)
     }
 }

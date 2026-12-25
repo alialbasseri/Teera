@@ -748,6 +748,7 @@ fun Application.gameServer(
                             val got = progress.adWatched(me!!, economy)
                             tellProgress(progress, registry, records, me!!, economy, wallet = true, note = if (got > 0) "أخذت $got دينار 🪙" else "خلصت إعلانات اليوم، ارجع باچر")
                         }
+                        ClientMessage.DoubleWin -> launch { doubleWin(progress, registry, records, me!!, admin.settings.app.economy) }
                         is ClientMessage.Purchased -> launch { purchased(message, me!!, records, purchaseCheck) }
 
                         is ClientMessage.AdSeen -> if (message.step in IN_GAME_AD_STEPS) {
@@ -1286,7 +1287,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.Like,
         is ClientMessage.Gift, is ClientMessage.SetFrame, is ClientMessage.BuyFrame,
         ClientMessage.AskProgress, is ClientMessage.ClaimMission, ClientMessage.ClaimChest, ClientMessage.BuyFreeze,
-        is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify,
+        is ClientMessage.ClaimStep, ClientMessage.AdWatched, ClientMessage.DoubleWin, is ClientMessage.SetNotify,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
@@ -1346,4 +1347,11 @@ internal suspend fun WebSocketSession.trySend(message: ServerMessage) {
     } catch (e: Exception) {
         log.debug("dropping frame for a closed socket: {}", e.message)
     }
+}
+
+/** «ضاعف ربحك»: the video after a won match was watched; the match's dinars again, once. */
+private suspend fun doubleWin(progress: ProgressBook, registry: RoomRegistry, records: Records, me: String, economy: com.teera.core.Economy) {
+    val got = progress.doubleWin(me, economy)
+    if (got > 0) records.track(Tallies.TAP, "double|done", me)
+    tellProgress(progress, registry, records, me, economy, wallet = got > 0, note = if (got > 0) "تضاعف ربحك: +$got دينار 🪙" else "فات وقت المضاعفة")
 }

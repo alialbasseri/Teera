@@ -67,6 +67,51 @@ object HouseAdsNow {
     var features by mutableStateOf(com.teera.core.Features())
 }
 
+/**
+ * «ضاعف ربحك» (Ali, 25 Dec): after a match won with people, a video the player chooses to
+ * watch pays the match's dinars once more. The view model keeps these in step with the server.
+ */
+object DoubleWinNow {
+    /** The dinars a video would pay now; 0 hides the card. */
+    var dinars by mutableStateOf(0)
+    /** The game's own video is playing for it (Google's plays by itself). */
+    var playing by mutableStateOf(false)
+    /** What the server said once it was asked, shown in the card's place. */
+    var said by mutableStateOf("")
+    var onDouble: () -> Unit = {}
+    /** The game's own video ended: watched to its end or not. */
+    var onPlayed: (Boolean) -> Unit = {}
+}
+
+/** The card under a won match's result: watch a video, take the win's dinars again. */
+@Composable
+fun DoubleWinCard(modifier: Modifier = Modifier) {
+    val said = DoubleWinNow.said
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { DoubleWinNow.said = "" } }
+    if (said.isNotEmpty()) {
+        Text(said, color = Felt.GoldLit, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
+            modifier = modifier.fillMaxWidth().testTag("double-said"))
+        return
+    }
+    val dinars = DoubleWinNow.dinars
+    if (dinars <= 0) return
+    LaunchedEffect(Unit) { HouseAdsNow.tap("double:offer", "seen") }
+    val go = { HouseAdsNow.tap("double:offer", "click"); DoubleWinNow.onDouble() }
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x66120B05))
+            .border(1.dp, Felt.Brass, RoundedCornerShape(14.dp))
+            .clickable(onClick = go).padding(horizontal = 12.dp, vertical = 8.dp).testTag("double-win"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("ضاعف ربحك", color = Felt.GoldLit, style = MaterialTheme.typography.titleSmall)
+            Text("شوف فيديو قصير وخذ $dinars دينار مرة ثانية", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+        }
+        HousePill("🎬 +$dinars", lit = true, tag = "double-go", onClick = go)
+    }
+}
+
 private const val IMAGE_SKIP_AFTER_MS = 4_000L
 
 /** An uploaded ad between games: its picture, its button to the link, and the way on. */

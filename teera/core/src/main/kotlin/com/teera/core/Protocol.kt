@@ -590,6 +590,10 @@ sealed interface ClientMessage {
     @Serializable @SerialName("adWatched")
     data object AdWatched : ClientMessage
 
+    /** «ضاعف ربحك»: a rewarded ad watched to its end after a won match; the match's dinars again. */
+    @Serializable @SerialName("doubleWin")
+    data object DoubleWin : ClientMessage
+
     /** «بطولة الأسبوع» as it stands for this player, answered with [ServerMessage.Cup]. */
     @Serializable @SerialName("askCup")
     data object AskCup : ClientMessage
@@ -1133,7 +1137,28 @@ data class AppConfig(
     val tableView: String = TableViews.ROW,
     /** The words of the notifications and calls, by key (Words.kt); missing keys keep the game's own. */
     val words: Map<String, String> = emptyMap(),
+    /**
+     * The developer's own phones, by player id or the six-letter code on the profile page: they
+     * always get Google's test ads, even once the real units are in, so tapping them never
+     * breaks AdMob's rules (Ali, 25 Dec).
+     */
+    val adTesters: List<String> = emptyList(),
 ) {
+    /** Whether [playerId] is one of [adTesters]. */
+    fun isAdTester(playerId: String): Boolean {
+        if (playerId.isBlank() || adTesters.isEmpty()) return false
+        val code = shortCodeOf(playerId)
+        return adTesters.any { it.equals(playerId, ignoreCase = true) || it.equals(code, ignoreCase = true) }
+    }
+
+    /** These switches with Google's test units in place of the real ones (for [adTesters]). */
+    fun withTestUnits(): AppConfig = copy(
+        androidRewarded = TestAds.ANDROID_REWARDED,
+        androidInterstitial = TestAds.ANDROID_INTERSTITIAL,
+        iosRewarded = TestAds.IOS_REWARDED,
+        iosInterstitial = TestAds.IOS_INTERSTITIAL,
+    )
+
     // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
     // set to open with a single ad from the admin page instead.
     fun unlockOf(item: String): String = unlock[item] ?: UnlockMode.DINAR

@@ -383,6 +383,8 @@ input[type=range]{accent-color:var(--gold)}
     <section class="page" id="page-ads">
       <div class="head"><h1>الإعلانات</h1><button class="btn" id="adsRefresh">حدّث</button><button class="btn gold" id="adNew">+ إعلان جديد</button></div>
       <div class="grid kpis five" id="adsStatus" style="margin-bottom:14px"></div>
+      <div class="card" style="margin-bottom:14px"><h3>شكد انشافت الإعلانات <span class="note">اليوم، وبين قوسين آخر 30 يوم. ينحسب من النسخة الجاية للعبة.</span></h3>
+        <div class="grid kpis five" id="adCounts"></div></div>
 
       <div class="card" style="margin-bottom:14px"><h3>إعلانات جوجل (AdMob) <span class="note">فيديو المكافأة والإعلان اللي بين الگيمات، على أندرويد والآيفون. الكمبيوتر والمتصفح ما بيهم إعلانات جوجل، بس إعلاناتنا.</span></h3>
         <div class="setting"><div style="flex:1"><div class="t">إعلانات جوجل</div><div class="note">المفتاح الرئيسي. طافي: ماكو ولا إعلان من جوجل، واللعبة تعرض إعلاناتها هي بس. شغّله بالأرقام الحقيقية بس بعد ما تنزل اللعبة بالمتجر وتربطها بـ AdMob. بأرقام التجربة تكدر تشغّله تجربة: تطلع إعلانات جوجل التجريبية وما تجيب فلوس.</div></div><label class="switch"><input type="checkbox" id="adsOn"><span></span></label></div>
@@ -393,12 +395,13 @@ input[type=range]{accent-color:var(--gold)}
         <div class="setting"><div style="flex:1"><div class="t">أندرويد: بين الگيمات <span class="tag" id="tag-androidInterstitial"></span></div><div class="note">Interstitial. الإعلان الكامل بين گيم وگيم.</div></div><input class="field" id="androidInterstitial" type="text" style="width:320px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">آيفون: فيديو المكافأة <span class="tag" id="tag-iosRewarded"></span></div><div class="note">Rewarded، من تطبيق الآيفون بـ AdMob (غير رقم أندرويد).</div></div><input class="field" id="iosRewarded" type="text" style="width:320px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">آيفون: بين الگيمات <span class="tag" id="tag-iosInterstitial"></span></div><div class="note">Interstitial، من تطبيق الآيفون بـ AdMob.</div></div><input class="field" id="iosInterstitial" type="text" style="width:320px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">أجهزتك: إعلانات تجربة دائماً</div><div class="note">اكتب رمز حسابك (6 حروف، تلگاه بصفحة البروفايل باللعبة، أو بعمود «الرمز» بصفحة «اللاعبين»). هالحسابات تشوف إعلانات جوجل التجريبية دائماً، حتى بعد الأرقام الحقيقية، فتكدر تجرب وتضغط بأمان. إذا أكثر من رمز افصل بينها بفارزة.</div></div><input class="field" id="adTesters" type="text" style="width:320px" dir="ltr" placeholder="ABC123, XYZ789"></div>
         <div class="toolbar" style="margin-top:8px"><button class="btn" id="adsReal">حط الأرقام الحقيقية</button><button class="btn" id="adsTest">رجّع أرقام التجربة</button><span class="spacer"></span></div>
         <div class="note" style="margin-top:8px;line-height:1.8">
           • <b>أرقام التجربة</b> (تبدي بـ <code class="id">ca-app-pub-3940256099942544</code>) من جوجل نفسها: تطلع إعلانات تجربة، آمنة للضغط، وما تجيب فلوس. تبقى لحد نزول المتجر.<br>
           • <b>رقم التطبيق (App ID)</b> يكون داخل التطبيق نفسه، مو من هنا: نسخة المتجر بأندرويد (<code class="id">ca-app-pub-8409808508228842~9043856588</code>) والآيفون (<code class="id">ca-app-pub-8409808508228842~4711051879</code>) بيها رقمك الحقيقي تلقائياً، ونسخ التجربة بيها رقم جوجل التجريبي.<br>
           • <b>البانر</b> (الشريط الصغير): أرقامه محفوظة، بس اللعبة ما بيها مكان بانر هسه، لأن الإعلان أبد ما يطلع بنص الگيم.<br>
-          • لا تضغط على إعلاناتك الحقيقية بنفسك: جوجل توقف الحساب. للتجربة خليها على أرقام التجربة.
+          • لا تضغط على إعلاناتك الحقيقية بنفسك: جوجل توقف الحساب. للتجربة خلّي رمزك بـ «أجهزتك» فوگ، أو خليها على أرقام التجربة.
         </div>
       </div>
 
@@ -409,6 +412,8 @@ input[type=range]{accent-color:var(--gold)}
 
       <div class="card" style="margin-bottom:14px"><h3>مكافأة فيديو الإعلان <span class="note">جوجل أو إعلاننا، نفس المكافأة. تنعطى بس لما يخلص الفيديو.</span></h3>
         <div class="setting"><div style="flex:1"><div class="t">دنانير كل فيديو، وكم فيديو باليوم</div><div class="note">مثلاً 100 و8: كل فيديو 100 دينار، ولحد 8 فيديوات باليوم. بعدها زر الفيديو يقول «ارجع باچر».</div></div><input class="field" id="ecoAdDinars" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoAdsPerDay" type="number" style="width:70px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">«ضاعف ربحك» بعد الفوز</div><div class="note">بعد ما يفوز اللاعب بمباراة ويا ناس يطلعله زر تحت النتيجة: إذا يختار يشوف فيديو، ياخذ دنانير الفوز مرة ثانية. اللاعب هو اللي يختار، وأبد ما يطلع بالگيم. يبقى الزر 15 دقيقة.</div></div><label class="switch"><input type="checkbox" id="ecoDoubleOn"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">كم مرة «ضاعف ربحك» باليوم</div><div class="note">لكل لاعب. مثلاً 3: أول 3 فوزات باليوم بس يكدر يضاعفها. 0 = ما يطلع الزر.</div></div><input class="field" id="ecoDoublePerDay" type="number" min="0" max="20" style="width:70px" dir="ltr"></div>
         <div class="toolbar" style="margin-top:10px"><span class="note" id="adsSetupNote"></span><span class="spacer"></span><button class="btn gold" id="adsSave">احفظ إعدادات الإعلانات</button></div>
       </div>
 
@@ -1415,8 +1420,27 @@ input[type=range]{accent-color:var(--gold)}
           datasets: [{ label: "دقايق", data: labels.map(function (d) { return days[d][0] ? +(days[d][1] / days[d][0]).toFixed(1) : 0; }), borderColor: "#d9b166", backgroundColor: "rgba(217,177,102,.25)", fill: true, tension: .35, pointRadius: 2 }] },
           options: { maintainAspectRatio: false, plugins: { legend: { display: false } } } });
       }
-      drawStoreCards(); drawHouse();
+      drawStoreCards(); drawHouse(); drawAdCounts();
     }).catch(function () {});
+  }
+  // Each kind of ad shown, today and in 30 days (the app's taps, the server's «ضاعف ربحك»).
+  function drawAdCounts() {
+    var el = $("adCounts"); if (!el) return;
+    var today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    function count(test, onlyToday) {
+      return tallies.filter(function (t) { return t.name === "tap" && test.test(t.dim) && (!onlyToday || t.day === today); })
+        .reduce(function (a, t) { return a + t.times; }, 0);
+    }
+    var kinds = [
+      [/^google:between\|seen$/, "جوجل بين الگيمات"],
+      [/^google:reward\|done$/, "فيديو جوجل (مكافأة)"],
+      [/^house:(?!earn\|)[^|]*\|seen$/, "إعلاناتنا انشافت"],
+      [/^house:earn\|done$/, "فيديو إعلاننا (مكافأة)"],
+      [/^double\|done$/, "«ضاعف ربحك» انأخذ"]
+    ];
+    el.innerHTML = kinds.map(function (k) {
+      return '<div class="kpi"><b>' + n(count(k[0], true)) + "</b><span>" + esc(k[1]) + "</span><small>(" + n(count(k[0], false)) + " بـ 30 يوم)</small></div>";
+    }).join("");
   }
 
   // ---- the game's own ads (AppConfig.houseAds) and when ads show (AppConfig.adRules) -----
@@ -1569,6 +1593,9 @@ input[type=range]{accent-color:var(--gold)}
     $("aShare").value = g; $("aShareRange").value = g;
     $("ecoAdDinars").value = e.adDinars == null ? 100 : e.adDinars;
     $("ecoAdsPerDay").value = e.adsPerDay == null ? 8 : e.adsPerDay;
+    $("ecoDoubleOn").checked = e.doubleWinOn !== false;
+    $("ecoDoublePerDay").value = e.doubleWinPerDay == null ? 3 : e.doubleWinPerDay;
+    $("adTesters").value = (a.adTesters || []).join(", ");
     drawUnitTags(); shareNote();
   }
   function drawAdsStatus(a) {
@@ -1585,7 +1612,7 @@ input[type=range]{accent-color:var(--gold)}
     $("adsStatus").innerHTML = cards.map(function (c) { return '<div class="kpi"><b>' + esc(c[0]) + "</b><span>" + esc(c[1]) + "</span><small>" + esc(c[2]) + "</small></div>"; }).join("");
   }
   var setupDirty = false;
-  ["adsOn", "aGBetween", "aGReward", "houseAdsOn", "aShare", "aShareRange", "ecoAdDinars", "ecoAdsPerDay"].concat(UNITS).forEach(function (id) {
+  ["adsOn", "aGBetween", "aGReward", "houseAdsOn", "aShare", "aShareRange", "ecoAdDinars", "ecoAdsPerDay", "ecoDoubleOn", "ecoDoublePerDay", "adTesters"].concat(UNITS).forEach(function (id) {
     $(id).addEventListener("input", function () { setupDirty = true; $("adsSetupNote").textContent = "بيه تغيير ما انحفظ"; });
     $(id).addEventListener("change", function () { setupDirty = true; $("adsSetupNote").textContent = "بيه تغيير ما انحفظ"; });
   });
@@ -1610,11 +1637,13 @@ input[type=range]{accent-color:var(--gold)}
     saveApp(function (next) {
       next.adsOn = $("adsOn").checked; next.houseAdsOn = $("houseAdsOn").checked;
       UNITS.forEach(function (f) { next[f] = $(f).value.trim(); });
+      next.adTesters = $("adTesters").value.split(/[\s,،]+/).map(function (x) { return x.trim(); }).filter(Boolean);
       next.adRules = Object.assign({}, next.adRules || {}, {
         googleBetween: $("aGBetween").checked, googleRewarded: $("aGReward").checked,
         googleShare: Math.max(0, Math.min(100, int("aShare")))
       });
-      next.economy = Object.assign({}, next.economy || {}, { adDinars: int("ecoAdDinars"), adsPerDay: int("ecoAdsPerDay") });
+      next.economy = Object.assign({}, next.economy || {}, { adDinars: int("ecoAdDinars"), adsPerDay: int("ecoAdsPerDay"),
+        doubleWinOn: $("ecoDoubleOn").checked, doubleWinPerDay: Math.min(20, int("ecoDoublePerDay")) });
     }, function () { setupDirty = false; $("adsSetupNote").textContent = ""; drawAdsStatus(T.app()); });
   });
 

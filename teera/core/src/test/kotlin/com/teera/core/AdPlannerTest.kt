@@ -81,4 +81,21 @@ class AdPlannerTest {
             .forEach { assertFalse(TestAds.isTest(it), it) }
         assertEquals("pub-8409808508228842", RealAds.PUBLISHER)
     }
+
+    @Test
+    fun `the developer's own phones get Google's test units`() {
+        val real = AppConfig(
+            androidRewarded = RealAds.ANDROID_REWARDED, androidInterstitial = RealAds.ANDROID_INTERSTITIAL,
+            iosRewarded = RealAds.IOS_REWARDED, iosInterstitial = RealAds.IOS_INTERSTITIAL,
+            adTesters = listOf("ab12cd", "player-xyz"),
+        )
+        assertTrue(real.isAdTester("AB12CDEF-1234"), "by the six-letter code, any case")
+        assertTrue(real.isAdTester("player-xyz"), "by the whole id")
+        assertFalse(real.isAdTester("ZZ99YY-0000"))
+        assertFalse(real.isAdTester(""))
+        assertFalse(AppConfig().isAdTester("AB12CDEF"))
+        val test = real.withTestUnits()
+        listOf(test.androidRewarded, test.androidInterstitial, test.iosRewarded, test.iosInterstitial).forEach { assertTrue(TestAds.isTest(it), it) }
+        assertEquals(real.adsOn, test.adsOn)
+    }
 }

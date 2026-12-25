@@ -32,6 +32,9 @@ class AdsIdsTest {
         assertTrue("ADMOB_APP_ID = \"${TestAds.IOS_APP}\";" in ios, "iPhone Debug")
         assertTrue("swift-package-manager-google-mobile-ads" in ios && "productName = GoogleMobileAds;" in ios, "Google's ads package in the iPhone project")
         assertTrue("<string>\$(ADMOB_APP_ID)</string>" in text("../ios/Teera/App/Info.plist"))
+        assertTrue("swift-package-manager-google-user-messaging-platform" in ios && "productName = GoogleUserMessagingPlatform;" in ios, "Google's consent package")
+        val swift = text("../ios/Teera/App/Ads.swift")
+        assertTrue("ConsentForm.loadAndPresentIfRequired" in swift && swift.indexOf("askConsent()") < swift.indexOf("requestTrackingAuthorization"), "consent first, then tracking")
     }
 
     @Test
@@ -48,7 +51,8 @@ class AdsIdsTest {
         val ads = page.substringAfter("id=\"page-ads\"").substringBefore("<!-- ================= reports")
         val settings = page.substringAfter("id=\"page-settings\"").substringBefore("</section>")
         listOf("adsOn", "aGBetween", "aGReward", "androidRewarded", "androidInterstitial", "iosRewarded", "iosInterstitial",
-            "houseAdsOn", "aShare", "ecoAdDinars", "ecoAdsPerDay", "rEvery", "hadList").forEach {
+            "houseAdsOn", "aShare", "ecoAdDinars", "ecoAdsPerDay", "rEvery", "hadList",
+            "adTesters", "ecoDoubleOn", "ecoDoublePerDay", "adCounts").forEach {
             assertTrue("id=\"$it\"" in ads, "$it on the ads page")
             assertFalse("id=\"$it\"" in settings, "$it not on the settings page")
         }
@@ -68,5 +72,15 @@ class AdsIdsTest {
     @Test
     fun `app-ads txt names the publisher for Google`() {
         assertEquals("google.com, pub-8409808508228842, DIRECT, f08c47fec0942fa0\n", APP_ADS_TXT)
+    }
+
+    @Test
+    fun `the developer's phones and double-your-win are kept within bounds`() {
+        val clean = AppSettings.clean(AppConfig(
+            adTesters = listOf(" ab12cd ", "AB12CD", "", "x".repeat(100)),
+            economy = com.teera.core.Economy(doubleWinPerDay = 99),
+        ))
+        assertEquals(listOf("ab12cd", "x".repeat(64)), clean.adTesters)
+        assertEquals(20, clean.economy.doubleWinPerDay)
     }
 }

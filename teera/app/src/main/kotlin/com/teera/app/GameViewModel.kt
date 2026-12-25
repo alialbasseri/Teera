@@ -978,7 +978,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     /** Google's ad between games, when it is switched on and one is ready; then the next game follows it. */
     private fun googleBetween(config: com.teera.core.AppConfig, now: Long): Boolean {
         if (!config.adsOn || !config.adRules.googleBetween) return false
-        if (!ads.showInterstitial(config) { client?.send(ClientMessage.NextGame) }) return false
+        if (!ads.showInterstitial(adsFor(config)) { client?.send(ClientMessage.NextGame) }) return false
+        tap("google:between", "seen")
         adMemory = com.teera.core.AdPlanner.shown(adMemory, "admob", now)
         saveAdMemory()
         return true
@@ -986,7 +987,12 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     /** Google's rewarded video, when Google's ads and their videos are on and one is ready. */
     private fun googleRewarded(config: com.teera.core.AppConfig, onReward: () -> Unit): Boolean =
-        config.adsOn && config.adRules.googleRewarded && ads.showRewarded(config, onReward = onReward, onDone = {})
+        config.adsOn && config.adRules.googleRewarded &&
+            ads.showRewarded(adsFor(config), onReward = { tap("google:reward", "done"); onReward() }, onDone = {})
+
+    /** The switches as this phone's ads use them: the developer's own phones get Google's test units. */
+    private fun adsFor(config: com.teera.core.AppConfig): com.teera.core.AppConfig =
+        if (config.isAdTester(_state.value.myId)) config.withTestUnits() else config
 
     /** Asks the server for a house ad's picture once (an uploaded one; the built-in ones carry their own). */
     private fun askHousePicture(ad: com.teera.core.HouseAd) {
@@ -1193,7 +1199,31 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val forMatch = earningForMatch
         earningForMatch = false
         if (watched) {
+            tap("house:earn", "done")
             if (forMatch) client?.send(ClientMessage.MatchAfterAd) else ask(ClientMessage.AdWatched)
+        }
+    }
+
+    /**
+     * «ضاعف ربحك» under a won match's result: the player chose to watch a video, Google's when
+     * its videos are on and one is ready, else the game's own, watched to its end. The server
+     * pays the match's dinars again, once, within a while of the win.
+     */
+    fun doubleWin() {
+        if ((_state.value.progress?.doubleWin ?: 0) <= 0) return
+        if (googleRewarded(_state.value.config) { doubleAsked = true; ask(ClientMessage.DoubleWin) }) return
+        com.teera.app.ui.DoubleWinNow.playing = true
+    }
+
+    /** «ضاعف ربحك» was asked of the server: its answer shows in the card's place. */
+    private var doubleAsked = false
+
+    fun doubleWinDone(watched: Boolean) {
+        com.teera.app.ui.DoubleWinNow.playing = false
+        if (watched) {
+            tap("house:earn", "done")
+            doubleAsked = true
+            ask(ClientMessage.DoubleWin)
         }
     }
 
@@ -1248,7 +1278,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun houseUnlockDone(watched: Boolean) {
         val skin = _state.value.houseUnlock ?: return
         _state.update { it.copy(houseUnlock = null) }
-        if (watched) openSkin(skin)
+        if (watched) { tap("house:earn", "done"); openSkin(skin) }
     }
 
     private var pendingSkin: com.teera.app.ui.theme.Skin? = null
@@ -1319,7 +1349,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 com.teera.app.ui.ProfileNow.giftChoices = message.config.gifts.choices
                 // One's own frame, for the picture on the home page.
                 if (message.config.features.frames) askProfile("")
-                ads.start(message.config)
+                ads.start(adsFor(message.config))
                 if (message.config.purchasesOn) store.prices { p -> _state.update { it.copy(prices = p) } }
             }
             is ServerMessage.Wallet -> {
@@ -1385,6 +1415,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             is ServerMessage.Progress -> _state.update {
                 val say = message.note.ifEmpty { message.view.league.note }
                 it.copy(progress = message.view, walletNote = say.ifEmpty { null } ?: it.walletNote)
+            }.also {
+                val double = com.teera.app.ui.DoubleWinNow
+                double.dinars = message.view.doubleWin
+                if (doubleAsked && message.note.isNotEmpty()) { double.said = message.note; doubleAsked = false }
             }
             // The week's cup: the home card follows it; a word (signed up, drawn, won) said once.
             is ServerMessage.Cup -> _state.update {
@@ -1637,6 +1671,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.HouseAdsNow.onCall = ::callTapped
         com.teera.app.ui.HouseAdsNow.onCallClosed = ::callClosed
         com.teera.app.ui.HouseAdsNow.afterMatch = ::afterMatchAd
+        com.teera.app.ui.DoubleWinNow.onDouble = ::doubleWin
+        com.teera.app.ui.DoubleWinNow.onPlayed = ::doubleWinDone
         com.teera.app.ui.HouseAdsNow.onHomeClosed = { homeClosed = true; com.teera.app.ui.HouseAdsNow.home = null }
         // Somebody new starts with the lesson (never in a test, which drives the menu itself).
         // Asked to sign in first: a player coming back on a new phone gets their own back

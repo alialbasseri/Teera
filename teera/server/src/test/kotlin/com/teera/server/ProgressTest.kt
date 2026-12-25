@@ -106,6 +106,39 @@ class ProgressTest {
     }
 
     @Test
+    fun `a won match's dinars can be doubled once by a video, a few times a day, for a while`() = runBlocking {
+        val books = books()
+        val book = ProgressBook(books) { now }
+        val e = economy.copy(doubleWinPerDay = 2)
+        assertEquals(0, book.view("ali", e).doubleWin, "nothing won yet")
+        assertEquals(0, book.doubleWin("ali", e))
+        book.won("ali", 30, e)
+        assertEquals(30, book.view("ali", e).doubleWin)
+        assertEquals(30, book.doubleWin("ali", e))
+        assertEquals(0, book.doubleWin("ali", e), "once per win")
+        assertEquals(0, book.view("ali", e).doubleWin)
+        // Too late: past the minutes.
+        book.won("ali", 30, e)
+        now += (com.teera.core.DOUBLE_WIN_MINUTES + 1) * 60_000L
+        assertEquals(0, book.doubleWin("ali", e), "too late")
+        // A match lost after a win ends the offer.
+        book.won("ali", 30, e)
+        book.won("ali", 0, e)
+        assertEquals(0, book.view("ali", e).doubleWin)
+        // The day's cap, and switched off from the admin page.
+        book.won("ali", 30, e)
+        assertEquals(30, book.doubleWin("ali", e))
+        book.won("ali", 30, e)
+        assertEquals(0, book.doubleWin("ali", e), "two a day")
+        now += day
+        book.won("ali", 30, e)
+        assertEquals(0, book.view("ali", e.copy(doubleWinOn = false)).doubleWin)
+        assertEquals(30, book.doubleWin("ali", e), "a new day")
+        books.flush()
+        assertEquals(90, books.wallet("ali")?.first)
+    }
+
+    @Test
     fun `the road gives each step once it is reached`() = runBlocking {
         val books = books()
         val book = ProgressBook(books) { now }
