@@ -104,7 +104,7 @@ object Summary {
                 add("أكثر المباريات بيها بوتات: «العب سريع» يحتاج ناس أكثر بنفس الوقت؛ دز إشعار «تعال العب» بوقت الذروة")
             }
             if (avgSitting in 1..4) add("القعدة قصيرة ($avgSitting دقايق): خلي الإعلان أبعد (كل كم جيم) من صفحة الإعلانات")
-            if (app.adsOn && app.androidRewarded.contains("3940256099942544")) {
+            if (app.adsOn && listOf(app.androidRewarded, app.androidInterstitial, app.iosRewarded, app.iosInterstitial).any(com.teera.core.TestAds::isTest)) {
                 add("إعلانات Google شغالة بس بأرقام التجربة: حط أرقام الإعلانات الحقيقية قبل ما تنزل للمتجر")
             }
         }

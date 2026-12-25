@@ -268,6 +268,23 @@ fun TableScreen(
             ),
         ) { AdOverlay(onDone = onAdDone, audio = sound.onAd, onStep = onAdStep) }
     }
+    // The game's own video for «ضاعف ربحك» (under a won match's result), in a window of its own.
+    if (DoubleWinNow.playing) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = {},
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+            ),
+        ) {
+            AdOverlay(
+                onDone = { DoubleWinNow.onPlayed(true) },
+                audio = sound.onAd,
+                onSkip = { DoubleWinNow.onPlayed(false) },
+            )
+        }
+    }
 
     // The game ends with a moment, and only then the sums.
     val over = view.phase == Phase.GAME_OVER || view.phase == Phase.MATCH_OVER
@@ -2338,6 +2355,8 @@ private fun GameSummary(
                     }.padding(8.dp).testTag("finish-shot"),
                 )
             }
+            // «ضاعف ربحك»: a won match with people, the player's own choice of a video.
+            if (matchOver && !weLost && !view.spectating && view.seats.count { !it.isBot } >= 2) DoubleWinCard()
             // The match's end: the game's own card from the admin page, under the result (never mid-match).
             if (matchOver && !view.spectating) AfterMatchAdCard()
         }

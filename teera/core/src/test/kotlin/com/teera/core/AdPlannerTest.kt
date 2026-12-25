@@ -55,4 +55,47 @@ class AdPlannerTest {
         assertEquals("e", AdPlanner.pick(ads, "android", AdSpot.HOME, 100, m)?.id)
         assertNull(AdPlanner.pick(ads, "web", AdSpot.AFTER, 100, m))
     }
+
+    @Test
+    fun `the mix sends the share of slots to Google first, and the old way is all Google`() {
+        assertEquals(100, AdRules().googleShare, "before item 1 Google always came first")
+        assertTrue(AdPlanner.googleFirst(AdRules(googleShare = 100), Random(1)))
+        assertFalse(AdPlanner.googleFirst(AdRules(googleShare = 0), Random(1)))
+        val random = Random(7)
+        val google = (1..10_000).count { AdPlanner.googleFirst(AdRules(googleShare = 70), random) }
+        assertTrue(google in 6_700..7_300, "about 70 of every 100: $google")
+    }
+
+    @Test
+    fun `an old setting with no mix reads as Google on, both kinds, first always`() {
+        val old = Protocol.json.decodeFromString(AppConfig.serializer(), """{"adsOn":true,"adRules":{"everyGames":4}}""")
+        assertTrue(old.adRules.googleBetween && old.adRules.googleRewarded)
+        assertEquals(100, old.adRules.googleShare)
+        assertEquals(4, old.adRules.everyGames)
+    }
+
+    @Test
+    fun `the test units are Google's and the real ones are not`() {
+        assertTrue(TestAds.isTest(TestAds.ANDROID_REWARDED) && TestAds.isTest(TestAds.IOS_APP))
+        listOf(RealAds.ANDROID_APP, RealAds.ANDROID_REWARDED, RealAds.ANDROID_INTERSTITIAL, RealAds.IOS_APP, RealAds.IOS_REWARDED, RealAds.IOS_INTERSTITIAL)
+            .forEach { assertFalse(TestAds.isTest(it), it) }
+        assertEquals("pub-8409808508228842", RealAds.PUBLISHER)
+    }
+
+    @Test
+    fun `the developer's own phones get Google's test units`() {
+        val real = AppConfig(
+            androidRewarded = RealAds.ANDROID_REWARDED, androidInterstitial = RealAds.ANDROID_INTERSTITIAL,
+            iosRewarded = RealAds.IOS_REWARDED, iosInterstitial = RealAds.IOS_INTERSTITIAL,
+            adTesters = listOf("ab12cd", "player-xyz"),
+        )
+        assertTrue(real.isAdTester("AB12CDEF-1234"), "by the six-letter code, any case")
+        assertTrue(real.isAdTester("player-xyz"), "by the whole id")
+        assertFalse(real.isAdTester("ZZ99YY-0000"))
+        assertFalse(real.isAdTester(""))
+        assertFalse(AppConfig().isAdTester("AB12CDEF"))
+        val test = real.withTestUnits()
+        listOf(test.androidRewarded, test.androidInterstitial, test.iosRewarded, test.iosInterstitial).forEach { assertTrue(TestAds.isTest(it), it) }
+        assertEquals(real.adsOn, test.adsOn)
+    }
 }

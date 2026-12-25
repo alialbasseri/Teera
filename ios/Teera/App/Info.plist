@@ -34,7 +34,7 @@
 		</dict>
 	</array>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>$(ADMOB_APP_ID)</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>حتى تطلعلك إعلانات تناسبك أكثر. تكدر ترفض وتبقى اللعبة كاملة ببلاش.</string>
 	<key>SKAdNetworkItems</key>

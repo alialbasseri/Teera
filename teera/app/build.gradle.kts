@@ -6,6 +6,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+/** Google's test AdMob app, and Ali's real one (the same as core RealAds.ANDROID_APP; AdsIdsTest checks). */
+val ADMOB_TEST_APP = "ca-app-pub-3940256099942544~3347511713"
+val ADMOB_REAL_APP = "ca-app-pub-8409808508228842~9043856588"
+
 android {
     namespace = "com.teera.app"
     compileSdk = 36
@@ -21,8 +25,9 @@ android {
         // The room server: teera-test for a build from any branch but the live one (the
         // root build.gradle.kts says why); -Pteera.server=... points a build elsewhere.
         // AdMob's app id is read from the manifest, so it cannot come from the server: Google's
-        // test app until -Pteera.admobApp=ca-app-pub-... (the real one) is given to a build.
-        manifestPlaceholders["admobAppId"] = project.findProperty("teera.admobApp") ?: "ca-app-pub-3940256099942544~3347511713"
+        // test app in debug builds (teera-test, the download page); the store build (release,
+        // below) carries the real one by itself. -Pteera.admobApp=... overrides either.
+        manifestPlaceholders["admobAppId"] = project.findProperty("teera.admobApp") ?: ADMOB_TEST_APP
         buildConfigField(
             "String", "SERVER_URL",
             "\"${rootProject.extra["teeraAppServer"]}\"",
@@ -62,6 +67,9 @@ android {
                 "String", "SERVER_URL",
                 "\"${project.findProperty("teera.server") ?: rootProject.extra["teeraLiveServer"]}\"",
             )
+            // The store build: Ali's real AdMob app (core RealAds.ANDROID_APP). The ad units stay
+            // Google's test ones until the admin page's ads tab gets the real ones at release.
+            manifestPlaceholders["admobAppId"] = project.findProperty("teera.admobApp") ?: ADMOB_REAL_APP
             signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true

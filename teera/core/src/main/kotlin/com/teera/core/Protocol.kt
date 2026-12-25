@@ -611,6 +611,10 @@ sealed interface ClientMessage {
     @Serializable @SerialName("adWatched")
     data object AdWatched : ClientMessage
 
+    /** «ضاعف ربحك»: a rewarded ad watched to its end after a won match; the match's dinars again. */
+    @Serializable @SerialName("doubleWin")
+    data object DoubleWin : ClientMessage
+
     /** «بطولة الأسبوع» as it stands for this player, answered with [ServerMessage.Cup]. */
     @Serializable @SerialName("askCup")
     data object AskCup : ClientMessage
@@ -1214,7 +1218,28 @@ data class AppConfig(
     val names: NameRules = NameRules(),
     /** The store: prices, what a newcomer starts with, the locks (Store.kt). */
     val store: StoreRules = StoreRules(),
+    /**
+     * The developer's own phones, by player id or the six-letter code on the profile page: they
+     * always get Google's test ads, even once the real units are in, so tapping them never
+     * breaks AdMob's rules (Ali, 25 Dec).
+     */
+    val adTesters: List<String> = emptyList(),
 ) {
+    /** Whether [playerId] is one of [adTesters]. */
+    fun isAdTester(playerId: String): Boolean {
+        if (playerId.isBlank() || adTesters.isEmpty()) return false
+        val code = shortCodeOf(playerId)
+        return adTesters.any { it.equals(playerId, ignoreCase = true) || it.equals(code, ignoreCase = true) }
+    }
+
+    /** These switches with Google's test units in place of the real ones (for [adTesters]). */
+    fun withTestUnits(): AppConfig = copy(
+        androidRewarded = TestAds.ANDROID_REWARDED,
+        androidInterstitial = TestAds.ANDROID_INTERSTITIAL,
+        iosRewarded = TestAds.IOS_REWARDED,
+        iosInterstitial = TestAds.IOS_INTERSTITIAL,
+    )
+
     // Looks are bought with dinars (earned by ads, missions and the day's visit); one may be
     // set to open with a single ad from the admin page instead.
     fun unlockOf(item: String): String = unlock[item] ?: UnlockMode.DINAR
@@ -1235,6 +1260,34 @@ object TestAds {
     const val IOS_APP = "ca-app-pub-3940256099942544~1458002511"
     const val IOS_REWARDED = "ca-app-pub-3940256099942544/1712485313"
     const val IOS_INTERSTITIAL = "ca-app-pub-3940256099942544/4411468910"
+
+    /** Google's test publisher: a unit or app id with it shows sample ads that never pay. */
+    const val PUBLISHER = "3940256099942544"
+
+    fun isTest(id: String): Boolean = PUBLISHER in id
+}
+
+/**
+ * The developer's own AdMob ids (Ali, 20 Dec 2026; the order banner, between games, reward
+ * confirmed by him). The app ids go into the store builds (app/build.gradle.kts for Android,
+ * the Release setting ADMOB_APP_ID in ios/Teera.xcodeproj for the iPhone), because AdMob reads
+ * them from the app, never from the server. The units are typed on the admin page («حط الأرقام
+ * الحقيقية» on the ads page fills them in) only at the store release; until then Google's test
+ * units. No banner place in the game yet, so the banner units wait. AdsIdsTest keeps these,
+ * the Android build and the admin page the same.
+ */
+object RealAds {
+    const val ANDROID_APP = "ca-app-pub-8409808508228842~9043856588"
+    const val ANDROID_BANNER = "ca-app-pub-8409808508228842/6034549864"
+    const val ANDROID_INTERSTITIAL = "ca-app-pub-8409808508228842/3272655158"
+    const val ANDROID_REWARDED = "ca-app-pub-8409808508228842/3081083468"
+    const val IOS_APP = "ca-app-pub-8409808508228842~4711051879"
+    const val IOS_BANNER = "ca-app-pub-8409808508228842/6338315540"
+    const val IOS_INTERSTITIAL = "ca-app-pub-8409808508228842/8458725190"
+    const val IOS_REWARDED = "ca-app-pub-8409808508228842/8030671167"
+
+    /** For app-ads.txt: the publisher id without its ca-app- part. */
+    const val PUBLISHER = "pub-8409808508228842"
 }
 
 /** What the store sells; the same names in Google Play and App Store Connect. */

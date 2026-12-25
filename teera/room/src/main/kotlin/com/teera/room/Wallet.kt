@@ -85,12 +85,14 @@ object AppSettings {
             againHours = c.storeMove.againHours.coerceIn(1, 24 * 30),
         ),
         houseAds = HouseAds.clean(c.houseAds),
+        adTesters = c.adTesters.map { it.trim().take(64) }.filter { it.isNotEmpty() }.distinctBy { it.uppercase() }.take(20),
         adRules = c.adRules.copy(
             everyGames = c.adRules.everyGames.coerceIn(1, 50),
             minGapMinutes = c.adRules.minGapMinutes.coerceIn(0, 240),
             maxPerDay = c.adRules.maxPerDay.coerceIn(0, 100),
             freshGames = c.adRules.freshGames.coerceIn(0, 50),
             sittingGames = c.adRules.sittingGames.coerceIn(0, 20),
+            googleShare = c.adRules.googleShare.coerceIn(0, 100),
         ),
         minBuilds = com.teera.core.MinBuilds(
             c.minBuilds.android.coerceIn(0, 100_000), c.minBuilds.ios.coerceIn(0, 100_000), c.minBuilds.windows.coerceIn(0, 100_000),
@@ -124,6 +126,7 @@ object AppSettings {
         adsPerDay = e.adsPerDay.coerceIn(0, 50),
         adLater = e.adLater.filter { it.dinars > 0 && it.count > 0 }.take(5).map { com.teera.core.AdStep(money(it.dinars), it.count.coerceIn(1, 50)) },
         winDinars = money(e.winDinars),
+        doubleWinPerDay = e.doubleWinPerDay.coerceIn(0, 20),
         leagueSize = e.leagueSize.coerceIn(5, 100),
         leagueUp = e.leagueUp.coerceIn(0, 20),
         leagueDown = e.leagueDown.coerceIn(0, 20),

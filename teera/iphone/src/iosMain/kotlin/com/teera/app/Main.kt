@@ -120,6 +120,12 @@ interface IosAdsBridge {
 
     /** Apple's own rating window; Apple decides whether it shows. */
     fun askReview()
+
+    /** Whether the law wants a way back to Google's consent form here (Europe, the UK). */
+    val needsPrivacyOptions: Boolean
+
+    /** Google's consent form again, to change one's mind. */
+    fun privacyOptions()
 }
 
 private var adsBridge: IosAdsBridge? = null
@@ -157,6 +163,10 @@ private object IosAds : AdNetwork {
         onAdClosed = onDone
         return bridge.showInterstitial().also { if (!it) onAdClosed = null }
     }
+
+    override val needsPrivacyOptions: Boolean get() = adsBridge?.needsPrivacyOptions == true
+
+    override fun privacyOptions() { adsBridge?.privacyOptions() }
 }
 
 /** Runs [block] on the main thread (answers from iOS can come on any). */
@@ -410,6 +420,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onPreset = viewModel::choosePreset,
                     onPickPhoto = { PhotoPicker.pick(viewModel::choosePhoto) },
                     onClose = viewModel::closeProfile,
+                    onAdPrivacy = { viewModel.ads.privacyOptions() }.takeIf { viewModel.ads.needsPrivacyOptions },
                     myCode = state.myCode,
                     record = state.record,
                     recordLoading = state.recordLoading,
