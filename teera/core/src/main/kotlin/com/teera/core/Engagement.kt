@@ -22,9 +22,14 @@ data class Economy(
     /** A freeze keeps the run of days over one missed day; bought with dinars, a few at most. */
     val freezePrice: Int = 200,
     val freezeMax: Int = 2,
-    /** A rewarded ad watched to its end pays this, so many times a day at most. */
+    /** A rewarded ad watched to its end pays this, so many times a day at the full reward. */
     val adDinars: Int = 100,
     val adsPerDay: Int = 8,
+    /**
+     * After the day's full ones, more ads at a smaller reward, step by step (Ali, 20 Dec: 50,
+     * then 25). Each step: so many ads at so many dinars. Empty: no ads after the full ones.
+     */
+    val adLater: List<AdStep> = DEFAULT_AD_LATER,
     /** Dinars for winning a match with people. */
     val winDinars: Int = 30,
     /** League points: a game played, a match won, a mission done. */
@@ -48,6 +53,43 @@ data class Economy(
     /** «العب ويا ناس»: the first game of the day free, then this many dinars (0: always free). */
     val matchPrice: Int = 0,
 )
+
+/** [count] rewarded ads at [dinars] each, after the ones before them in the day. */
+@Serializable
+data class AdStep(val dinars: Int, val count: Int)
+
+val DEFAULT_AD_LATER: List<AdStep> = listOf(AdStep(50, 4), AdStep(25, 4))
+
+/** Where the day's rewarded ads stand after [watched] of them. */
+data class AdRun(
+    /** What the next ad pays; 0 once the day's ads are all used up. */
+    val pays: Int,
+    /** How many more ads pay [pays]. */
+    val atThisPay: Int,
+    /** What the ads after these pay; 0 when none come after them. */
+    val thenPays: Int,
+    /** Every ad still left today, at any reward. */
+    val left: Int,
+)
+
+/** The day's rewarded ads as one ladder: the full ones, then [Economy.adLater], in order. */
+fun Economy.adLadder(): List<AdStep> =
+    (listOf(AdStep(adDinars, adsPerDay)) + adLater).filter { it.dinars > 0 && it.count > 0 }
+
+/** Where the day's rewarded ads stand once [watched] were seen today. */
+fun Economy.adRun(watched: Int): AdRun {
+    val ladder = adLadder()
+    var before = 0
+    ladder.forEachIndexed { i, step ->
+        val end = before + step.count
+        if (watched < end) {
+            val left = ladder.drop(i + 1).sumOf { it.count } + (end - watched)
+            return AdRun(step.dinars, end - watched, ladder.getOrNull(i + 1)?.dinars ?: 0, left)
+        }
+        before = end
+    }
+    return AdRun(0, 0, 0, 0)
+}
 
 /**
  * A mission: do [kind] [target] times in a day for [reward] dinars. Kinds: [MissionKind].
@@ -127,8 +169,13 @@ data class ProgressView(
     val freezes: Int = 0,
     val freezeMax: Int = 2,
     val freezePrice: Int = 200,
+    /** Every rewarded ad still left today, at any reward. */
     val adsLeft: Int = 0,
+    /** What the next rewarded ad pays. */
     val adDinars: Int = 0,
+    /** How many of [adsLeft] pay [adDinars]; then [adThenDinars] each (0: none after them). */
+    val adsAtThisPay: Int = 0,
+    val adThenDinars: Int = 0,
     val stars: Int = 0,
     val road: List<StepView> = emptyList(),
     val season: String = "",

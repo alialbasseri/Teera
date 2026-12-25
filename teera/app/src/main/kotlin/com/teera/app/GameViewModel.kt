@@ -1181,7 +1181,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun earnWithAd() {
         val config = _state.value.config
         if (_state.value.progress?.adsLeft == 0) {
-            _state.update { it.copy(walletNote = "خلصت إعلانات اليوم، ارجع باچر") }
+            _state.update { it.copy(walletNote = "خلصت إعلانات اليوم، ترجع باچر") }
             return
         }
         if (config.adsOn && ads.showRewarded(config, onReward = { ask(ClientMessage.AdWatched) }, onDone = {})) return
@@ -1189,6 +1189,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     }
 
     fun houseEarnDone(watched: Boolean) {
+        // One ad, one reward: a second tap on «خذ جائزتك» before the ad closes sends nothing.
+        if (!_state.value.houseEarn) return
         _state.update { it.copy(houseEarn = false) }
         val forMatch = earningForMatch
         earningForMatch = false

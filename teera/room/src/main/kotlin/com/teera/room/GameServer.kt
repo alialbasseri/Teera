@@ -733,11 +733,8 @@ fun Application.gameServer(
                             val step = progress.claimStep(me!!, message.at, message.pass, economy)
                             tellProgress(progress, registry, records, me!!, economy, wallet = true, note = step?.let { "وصلتك: ${it.text} 🎉" }.orEmpty())
                         }
-                        ClientMessage.AdWatched -> launch {
-                            val economy = admin.settings.app.economy
-                            val got = progress.adWatched(me!!, economy)
-                            tellProgress(progress, registry, records, me!!, economy, wallet = true, note = if (got > 0) "أخذت $got دينار 🪙" else "خلصت إعلانات اليوم، ارجع باچر")
-                        }
+                        // Its handling lives outside: this handler is near the JVM's 64 KB method limit.
+                        ClientMessage.AdWatched -> launch { payAdWatched(progress, registry, records, me!!, admin.settings.app.economy) }
                         is ClientMessage.Purchased -> launch { purchased(message, me!!, records, purchaseCheck) }
 
                         is ClientMessage.AdSeen -> if (message.step in IN_GAME_AD_STEPS) {

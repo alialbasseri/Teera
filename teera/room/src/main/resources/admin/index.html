@@ -559,7 +559,8 @@ textarea{min-height:90px;resize:vertical}
         <h3 style="margin:0 0 6px">الدنانير والمهام والدوري</h3>
         <div class="note" style="margin-bottom:8px">كلشي هنا يوصل للاعبين بدون تحديث. الثيمات تنشترى بالدينار، والدينار من الإعلانات والمهام والدخول اليومي.</div>
         <div class="setting"><div style="flex:1"><div class="t">دنانير الدخول اليومي</div><div class="note">لكل يوم بالسلسلة، مفصولة بفاريزة. الأخير يتكرر بعد آخر يوم.</div></div><input class="field" id="ecoDaily" type="text" style="width:220px" dir="ltr"></div>
-        <div class="setting"><div style="flex:1"><div class="t">إعلان المكافأة يعطي</div><div class="note">دينار لكل إعلان، وكم إعلان باليوم كحد أقصى.</div></div><input class="field" id="ecoAdDinars" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoAdsPerDay" type="number" style="width:70px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">إعلان المكافأة يعطي</div><div class="note">دينار لكل إعلان، وكم إعلان باليوم بهالمكافأة الكاملة.</div></div><input class="field" id="ecoAdDinars" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoAdsPerDay" type="number" style="width:70px" dir="ltr"></div>
+        <div class="setting"><div style="flex:1"><div class="t">بعد إعلانات اليوم: مكافأة أقل</div><div class="note">لما تخلص الإعلانات اللي فوك، يكمل اللاعب بمكافأة أصغر. كل خطوة: الدينار × كم إعلان، مفصولة بفاريزة. مثلاً 50×4، 25×4 يعني 4 إعلانات بـ50 وبعدها 4 بـ25. فارغ = ماكو إعلانات بعد الحد.</div></div><input class="field" id="ecoAdLater" type="text" style="width:160px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">سعر ثيم الشتاء (دينار)</div><div class="note">250 يعني تقريباً 2 إلى 3 إعلانات.</div></div><input class="field" id="ecoPriceWinter" type="number" style="width:90px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">التجميد</div><div class="note">سعره بالدينار، وأكثر عدد يكدر يشيله اللاعب.</div></div><input class="field" id="ecoFreezePrice" type="number" style="width:90px" dir="ltr"> <input class="field" id="ecoFreezeMax" type="number" style="width:70px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">المهام اليومية</div><div class="note">كم مهمة باليوم، والصندوق الأسبوعي: ينفتح بعد كم مهمة، وكم دينار بيه.</div></div><input class="field" id="ecoPerDay" type="number" style="width:60px" dir="ltr"> <input class="field" id="ecoChestNeeds" type="number" style="width:70px" dir="ltr"> <input class="field" id="ecoChestDinars" type="number" style="width:90px" dir="ltr"></div>
@@ -1243,11 +1244,19 @@ textarea{min-height:90px;resize:vertical}
 
   // ---- dinars, missions, league, road, pass (AppConfig.economy) ----------------------
   var ecoDirty = false;
+  // "50×4, 25×4" (× or x or *): 4 ads at 50, then 4 at 25.
+  function adSteps(text) {
+    return String(text).split(/[,،]+/).map(function (part) {
+      var m = part.trim().match(/^(\d+)\s*[×xX*]\s*(\d+)$/);
+      return m ? { dinars: parseInt(m[1], 10), count: parseInt(m[2], 10) } : null;
+    }).filter(function (st) { return st && st.dinars > 0 && st.count > 0; });
+  }
   function nums(text) { return String(text).split(/[,،\s]+/).filter(Boolean).map(function (n) { return Math.max(0, parseInt(n, 10) || 0); }); }
   function drawEconomy(a) {
     var e = a.economy || {};
     $("ecoDaily").value = (e.dailyDinars || []).join(", ");
     $("ecoAdDinars").value = e.adDinars; $("ecoAdsPerDay").value = e.adsPerDay;
+    $("ecoAdLater").value = (e.adLater || []).map(function (st) { return st.dinars + "×" + st.count; }).join(", ");
     $("ecoPriceWinter").value = (a.price && a.price.WINTER) || 250;
     $("ecoFreezePrice").value = e.freezePrice; $("ecoFreezeMax").value = e.freezeMax;
     $("ecoPerDay").value = e.missionsPerDay; $("ecoChestNeeds").value = e.chestNeeds; $("ecoChestDinars").value = e.chestDinars;
@@ -1261,7 +1270,7 @@ textarea{min-height:90px;resize:vertical}
     $("ecoRoad").value = JSON.stringify(e.road || [], null, 1);
     $("ecoPass").value = JSON.stringify(e.pass || [], null, 1);
   }
-  ["ecoDaily", "ecoAdDinars", "ecoAdsPerDay", "ecoPriceWinter", "ecoFreezePrice", "ecoFreezeMax", "ecoPerDay", "ecoChestNeeds", "ecoChestDinars",
+  ["ecoDaily", "ecoAdDinars", "ecoAdsPerDay", "ecoAdLater", "ecoPriceWinter", "ecoFreezePrice", "ecoFreezeMax", "ecoPerDay", "ecoChestNeeds", "ecoChestDinars",
    "ecoWin", "ecoLeagueSize", "ecoLeagueUp", "ecoLeagueDown", "ecoPrizes", "ecoWait", "ecoMatchPrice", "ecoByLevel", "ecoSeason",
    "ecoMissions", "ecoRoad", "ecoPass"].forEach(function (id) {
     $(id).addEventListener("input", function () { ecoDirty = true; });
@@ -1274,7 +1283,7 @@ textarea{min-height:90px;resize:vertical}
     catch (err) { return toast("بالـ JSON غلط: " + err.message); }
     function n(id) { return Math.max(0, parseInt($(id).value, 10) || 0); }
     var e = Object.assign({}, lastApp.economy || {}, {
-      dailyDinars: nums($("ecoDaily").value), adDinars: n("ecoAdDinars"), adsPerDay: n("ecoAdsPerDay"),
+      dailyDinars: nums($("ecoDaily").value), adDinars: n("ecoAdDinars"), adsPerDay: n("ecoAdsPerDay"), adLater: adSteps($("ecoAdLater").value),
       freezePrice: n("ecoFreezePrice"), freezeMax: n("ecoFreezeMax"),
       missionsPerDay: n("ecoPerDay"), chestNeeds: n("ecoChestNeeds"), chestDinars: n("ecoChestDinars"), winDinars: n("ecoWin"),
       leagueSize: n("ecoLeagueSize"), leagueUp: n("ecoLeagueUp"), leagueDown: n("ecoLeagueDown"), leaguePrizes: nums($("ecoPrizes").value),

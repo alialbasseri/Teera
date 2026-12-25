@@ -10,6 +10,7 @@ import com.teera.core.ProgressView
 import com.teera.core.Protocol
 import com.teera.core.RewardStep
 import com.teera.core.StepView
+import com.teera.core.adRun
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
@@ -121,8 +122,10 @@ object ProgressRules {
         freezes = p.freezes,
         freezeMax = e.freezeMax,
         freezePrice = e.freezePrice,
-        adsLeft = (e.adsPerDay - p.ads).coerceAtLeast(0),
-        adDinars = e.adDinars,
+        adsLeft = e.adRun(p.ads).left,
+        adDinars = e.adRun(p.ads).pays,
+        adsAtThisPay = e.adRun(p.ads).atThisPay,
+        adThenDinars = e.adRun(p.ads).thenPays,
         stars = p.stars,
         road = e.road.map { StepView(it.at, it.text, it.at in p.road) },
         season = e.season,
@@ -309,14 +312,21 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
         step
     }
 
-    /** A rewarded ad watched: the dinars, or 0 once today's are used up. */
+    /**
+     * A rewarded ad watched: the dinars it pays (the full reward for the day's first ones, then
+     * the smaller steps), or 0 once today's are all used up.
+     */
     suspend fun adWatched(id: String, e: Economy): Int = lock.withLock {
         val p = current(id, e)
-        if (p.ads >= e.adsPerDay || e.adDinars <= 0) return@withLock 0
+        val pays = e.adRun(p.ads).pays
+        if (pays <= 0) return@withLock 0
         keep(id, ProgressRules.did(p.copy(ads = p.ads + 1), Deed(MissionKind.AD), e))
-        records.addDinars(id, e.adDinars)
-        e.adDinars
+        records.addDinars(id, pays)
+        pays
     }
+
+    /** Where the day's rewarded ads stand now. */
+    suspend fun adRun(id: String, e: Economy): com.teera.core.AdRun = lock.withLock { e.adRun(current(id, e).ads) }
 
     /** «العب ويا ناس» paid for by a rewarded ad: one of the day's ads. True when it may go. */
     suspend fun adMatch(id: String, e: Economy): Boolean = lock.withLock {
@@ -326,7 +336,7 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
         true
     }
 
-    /** The day's rewarded ads still to watch. */
+    /** The day's full-reward ads still to watch: these may also pay for «العب ويا ناس». */
     suspend fun adsLeft(id: String, e: Economy): Int = lock.withLock { (e.adsPerDay - current(id, e).ads).coerceAtLeast(0) }
 
     /** «العب ويا ناس»: free once a day, then [Economy.matchPrice] dinars. True when it may go. */
@@ -387,6 +397,23 @@ internal suspend fun tellProgress(book: ProgressBook, registry: RoomRegistry, re
         s.trySend(message)
         money?.let { s.trySend(it) }
     }
+}
+
+/** A rewarded ad watched to its end: pay it (the day's ladder) and tell the player's open apps. */
+internal suspend fun payAdWatched(book: ProgressBook, registry: RoomRegistry, records: Records, id: String, e: Economy) {
+    val got = book.adWatched(id, e)
+    tellProgress(book, registry, records, id, e, wallet = true, note = adNote(got, book.adRun(id, e)))
+}
+
+/**
+ * What the player reads after a rewarded ad: what it paid and what the next ones pay, or that
+ * the day's are used up.
+ */
+fun adNote(got: Int, next: com.teera.core.AdRun): String = when {
+    got <= 0 -> "خلصت إعلانات اليوم، ترجع باچر"
+    next.pays <= 0 -> "أخذت $got دينار 🪙 · هذا آخر إعلان اليوم"
+    next.pays < got -> "أخذت $got دينار 🪙 · الإعلانات الجاية بـ${next.pays}"
+    else -> "أخذت $got دينار 🪙"
 }
 
 /** The day's dinars for the [streak]th day running. */
