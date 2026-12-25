@@ -163,11 +163,11 @@ fun ProfileScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text(if (HouseAdsNow.features.insight) "تحليل لعبك 📊" else "شهرك بطيرة 📅", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+                                Text(if (HouseAdsNow.features.insight) "تحليل لعبك" else "شهرك بطيرة", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    if (HouseAdsNow.features.insight) "مهاراتك، أسلوبك، وشلون تتحسن" + if (HouseAdsNow.features.monthCard) " · وبطاقة شهرك" else ""
+                                    if (HouseAdsNow.features.insight) if (HouseAdsNow.features.monthCard) "مهاراتك وأسلوبك، وبطاقة شهرك" else "مهاراتك، أسلوبك، وشلون تتحسن"
                                     else "بطاقة شهرك تشاركها",
-                                    color = Felt.Muted, style = MaterialTheme.typography.labelSmall,
+                                    color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             Text("افتح ‹", color = Felt.Brass, style = MaterialTheme.typography.labelLarge)

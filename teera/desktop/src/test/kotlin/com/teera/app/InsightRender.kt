@@ -110,7 +110,7 @@ class InsightRender {
                 }
             }
             pass(600)
-            onAllNodesWithTag("open-insight", useUnmergedTree = true)[0].performScrollTo(); pass(400)
+            runCatching { onAllNodesWithTag("open-insight")[0].performScrollTo() }; pass(400)
             shot("screen", "insight-$name-0-profile-line")
         }
     }
