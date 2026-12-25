@@ -223,6 +223,40 @@ internal fun CornerButton(icon: ImageVector, label: String, tag: String, onClick
 }
 
 /**
+ * The run of days under the cup (item 8; 2.0 had it there): the fire in the same gold round
+ * button, and the days in a gold tag at its foot, like the level on the picture.
+ */
+@Composable
+internal fun DayBadge(days: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier.size(44.dp)) {
+        Box(
+            Modifier.size(44.dp).goldCard(CircleShape).clickable(onClick = onClick).testTag("daily"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(androidx.compose.material.icons.Icons.Rounded.LocalFireDepartment, contentDescription = "أيامي", tint = Color(0xFFFF9F43), modifier = Modifier.size(22.dp))
+        }
+        if (days != null && days > 0) {
+            Text(
+                "$days",
+                color = Home3.GoldInk,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = 5.dp)
+                    .widthIn(min = 20.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Home3.gold)
+                    .padding(horizontal = 4.dp)
+                    .testTag("daily-days"),
+            )
+        }
+    }
+}
+
+/**
  * The game's medallion: a lapis disc rimmed in gold and the twelve-petalled Assyrian
  * rosette on it, alone, nothing laid behind it (Ali, 18 Dec).
  */
