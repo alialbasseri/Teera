@@ -182,7 +182,9 @@ class AndroidLayoutRender {
             spectating = true, hand = emptyList(), legalMoves = emptyList(),
             spectators = listOf(com.teera.core.Seat(4, "w1", "حسن", avatar = "p:7")),
         )
-        for (p in chosen()) for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA)) {
+        // The table also on a tablet and Windows: view C must stay its own (side players, camera close) everywhere.
+        val sizes = chosen() + listOf(Phone("ipad", 820, 1180, 1f), Phone("windows-1366x768", 1366, 768, 1f)).filter { only == null || it.name in only }
+        for (p in sizes) for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA)) {
             com.teera.app.ui.TableViewNow.chosen = look
             for ((what, v) in listOf("menu" to view, "late" to late, "watch" to watching)) {
                 com.teera.app.ui.NoticeSpot.message = null
