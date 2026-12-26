@@ -309,6 +309,7 @@ fun MenuScreen(
     if (askToLink) Unit
     else if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = onNameChange)
     else if (daily != null && UpdateTourNow.tour == null) DailyPage(daily, myId, onDailySeen)
+    else if (UpdateTourNow.tour == null) WidgetAskNow.ask?.let { WidgetAskDialog(it) }
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
         LevelDialog(

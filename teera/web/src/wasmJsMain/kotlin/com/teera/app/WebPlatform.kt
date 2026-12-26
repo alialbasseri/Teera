@@ -216,8 +216,14 @@ fun rememberPicturePicker(onPicked: (Picture) -> Unit): () -> Unit {
 
 /** The view model's footing in a browser: storage is the browser's own. */
 abstract class PlatformViewModel(app: PlatformApp) {
-    /** A browser has no home-screen widget. */
-    protected fun homeNews(streak: Int, cups: Int) {}
+    /** The home-screen widget's news (item 28): what it knows of the player, changed by [change]. */
+    protected fun widgetFeed(change: (com.teera.core.WidgetState) -> com.teera.core.WidgetState) { Unit }
+    /** How many of the game's widgets are on the home screens (item 28). */
+    protected fun widgetsOnScreen(): Int = 0
+    /** The launcher's own «add widget» window, where the phone has one. */
+    protected fun askToPinWidget(): Boolean = false
+    /** Which phone this is for the widget ("android", "ios"), or null where there are no widgets. */
+    protected val widgetPlatform: String? = null
 
     protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     protected val prefs: WebPrefs = app.prefs

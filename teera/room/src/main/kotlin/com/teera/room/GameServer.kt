@@ -240,6 +240,8 @@ fun Application.gameServer(
         adLinks(records)
         inviteLinks(records)
         seo()
+        // The widget's «استلمها»: the day's visit without opening the game (item 28).
+        widgetVisit(records, progress) { admin.settings.app }
 
         roomLinks(records = records, live = {
             LiveCount(
@@ -958,7 +960,8 @@ fun Application.gameServer(
                             tournaments.get(t.id)?.let { trySend(ServerMessage.TournamentIs(it.id, it)) }
                         }
                         // The week's cup, handled out of line: this function is at the JVM's size limit.
-                        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> cupMessage(cups, registry, records, me!!, name, message)
+                        // The widget's reward (item 28) rides on the same line for the same reason.
+                        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, is ClientMessage.WidgetAdded -> cupMessage(cups, registry, records, me!!, name, message)
                         ClientMessage.MyRecord -> trySend(ServerMessage.Record(records.recordOf(me!!)))
                         ClientMessage.AskLeaderboard -> trySend(ServerMessage.LeaderboardIs(records.leaderboard()))
                         is ClientMessage.AskMatch -> trySend(
@@ -1146,6 +1149,7 @@ private suspend fun WebSocketSession.feedback(
 /** «بطولة الأسبوع»: where it stands for this player, signing up (alone or by a friend's code) and leaving. */
 private fun WebSocketSession.cupMessage(cups: CupDesk, registry: RoomRegistry, records: Records, me: String, name: String, message: ClientMessage) {
     launch {
+        if (message is ClientMessage.WidgetAdded) return@launch widgetAdded(me, records, cups.settings().widget.reward)
         val answer = when (message) {
             is ClientMessage.CupSignUp -> cups.signUp(me, name, message.partnerCode) { code ->
                 val id = registry.byShortCode(code)?.first ?: records.playerByCode(code)
@@ -1291,7 +1295,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
         is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount,
-        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> null
+        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, is ClientMessage.WidgetAdded -> null
     }
 }
 

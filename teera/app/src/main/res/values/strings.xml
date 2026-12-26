@@ -2,5 +2,9 @@
 <resources>
     <!-- طيرة on every phone, whatever its language: it is the game's name, not a translation. -->
     <string name="app_name" translatable="false">طيرة</string>
-    <string name="widget_description">طيرة على الشاشة: أيامك ورا بعض، والعب بدوسة</string>
+    <string name="widget_description">طيرة على الشاشة: سلسلتك، أصحابك ودورك، والعب بدوسة</string>
+    <string name="widget_friend_description">صديقك على الشاشة: سلسلته، وإذا أونلاين، وتحداه بدوسة</string>
+    <string name="widget_friend_label">طيرة · صديق</string>
+    <string name="widget_main">العب</string>
+    <string name="widget_people">ويا ناس</string>
 </resources>

@@ -102,7 +102,7 @@ class LocalGameClient(
             is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
             is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount, ClientMessage.AskProgress, is ClientMessage.ClaimMission,
             ClientMessage.ClaimChest, ClientMessage.BuyFreeze, is ClientMessage.ClaimStep, ClientMessage.AdWatched, is ClientMessage.SetNotify,
-            ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave -> Room.Output.NOTHING
+            ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, is ClientMessage.WidgetAdded -> Room.Output.NOTHING
         }
         publish(output)
     }

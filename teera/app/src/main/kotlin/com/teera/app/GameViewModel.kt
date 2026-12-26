@@ -1,6 +1,7 @@
 package com.teera.app
 
 import com.teera.core.pagesFor
+import com.teera.core.afterVisit
 import com.teera.app.net.GameClient
 import com.teera.app.net.LanBeacon
 import com.teera.app.net.LanHost
@@ -899,7 +900,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.Daily -> {
                 _state.update { it.copy(daily = message, streak = message.streak) }
-                homeNews(message.streak, message.cups)
+                widgetFeed { it.afterVisit(message, nowMillis()) }
             }
             // The answer to the games against the bots comes on the presence line (onPresence).
             is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer, is ServerMessage.Progress, is ServerMessage.HouseAdPicture,
@@ -1301,6 +1302,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         when (message) {
             is ServerMessage.Config -> {
                 _state.update { it.copy(config = message.config) }
+                widgetFeed { it.copy(rules = message.config.widget) }
+                // A widget already on a home screen gets its dinars (the server pays once per player).
+                if (message.config.features.widget && widgetsOnScreen() > 0) presence?.send(ClientMessage.WidgetAdded(widgetPlatform.orEmpty()))
+                considerWidgetAsk(message.config)
                 tourHeard = true
                 considerTour(message.config.updateTour)
                 decideCall(message.config)
@@ -1378,8 +1383,13 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 it.copy(progress = message.view, walletNote = say.ifEmpty { null } ?: it.walletNote)
             }
             // The week's cup: the home card follows it; a word (signed up, drawn, won) said once.
-            is ServerMessage.Cup -> _state.update {
-                it.copy(cup = message.cup, walletNote = message.note.ifEmpty { null } ?: it.walletNote)
+            is ServerMessage.Cup -> {
+                _state.update { it.copy(cup = message.cup, walletNote = message.note.ifEmpty { null } ?: it.walletNote) }
+                // The widget celebrates a cup won (item 28 extra 8, with item 29), once per cup.
+                val cup = message.cup
+                if (cup.mine && cup.champion.isNotBlank() && _state.value.playerName.isNotBlank() && cup.champion.contains(_state.value.playerName)) {
+                    widgetFeed { w -> if (w.cupName == cup.name && nowMillis() - w.cupAt < 24 * 3_600_000L) w else w.copy(cupAt = nowMillis(), cupName = cup.name, cupDinars = cup.winnerDinars) }
+                }
             }
             else -> return false
         }
@@ -1392,6 +1402,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
      */
     private fun askForRating(before: PlayerView?, view: PlayerView) {
         if (view.spectating || view.phase != com.teera.core.Phase.MATCH_OVER || before?.phase == com.teera.core.Phase.MATCH_OVER) return
+        // A match won: the widget shows it for a few hours (item 28).
+        val mine = com.teera.core.teamOf(view.yourSeat)
+        if (view.scores.getOrElse(mine) { 0 } > view.scores.getOrElse(1 - mine) { 0 }) widgetFeed { it.copy(winAt = nowMillis()) }
         val matches = prefs.getInt(KEY_MATCHES_DONE, 0) + 1
         prefs.edit().putInt(KEY_MATCHES_DONE, matches).apply()
         val now = nowMillis()
@@ -1746,7 +1759,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         when (message) {
             is ServerMessage.Daily -> {
                 _state.update { it.copy(daily = message, streak = message.streak) }
-                homeNews(message.streak, message.cups)
+                widgetFeed { it.afterVisit(message, nowMillis()) }
             }
             is ServerMessage.SoloSaved -> {
                 val kept = message.startedAt.toSet()
@@ -1754,7 +1767,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
-            is ServerMessage.Online -> _state.update { it.copy(online = message.playerIds.toSet()) }
+            is ServerMessage.Online -> {
+                _state.update { it.copy(online = message.playerIds.toSet()) }
+                feedFriends()
+            }
             is ServerMessage.PlayerFound -> {
                 val id = message.playerId
                 if (id == null || id == playerId) {
@@ -1831,6 +1847,57 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
             else -> Unit
         }
+    }
+
+    /** The widget's friends (item 28): who is online now, and everyone for the friend's widget. */
+    private fun feedFriends() {
+        val s = _state.value
+        val now = nowMillis()
+        val on = s.friends.filter { it.id in s.online }.map { com.teera.core.WidgetPal(it.id, it.name, it.avatar, seenAt = now) }
+        widgetFeed { w ->
+            val seen = w.pals.associateBy { it.id }
+            w.copy(
+                pals = s.friends.map { f -> com.teera.core.WidgetPal(f.id, f.name, f.avatar, seen[f.id]?.streak ?: 0, if (f.id in s.online) now else seen[f.id]?.seenAt ?: 0L, seen[f.id]?.playedDay ?: -1) },
+                online = if (on.isNotEmpty()) on else w.online,
+                onlineAt = if (on.isNotEmpty()) now else w.onlineAt,
+            )
+        }
+    }
+
+    /**
+     * The first-open ask to put the widget on the home screen (Ali, 20 Dec), after the name,
+     * the tour and the day's page; again after the admin page's days if they said later.
+     */
+    private fun considerWidgetAsk(config: com.teera.core.AppConfig) {
+        val r = config.widget
+        val phone = widgetPlatform ?: return
+        if (!config.features.widget || !r.ask || com.teera.app.testMode() || widgetsOnScreen() > 0) return
+        if (com.teera.app.ui.WidgetAskNow.ask != null) return
+        val asked = prefs.getString(KEY_WIDGET_ASKED, null)?.toLongOrNull()
+        if (asked != null && (r.askAgainDays == 0 || nowMillis() - asked < r.askAgainDays * 86_400_000L)) return
+        com.teera.app.ui.WidgetAskNow.ask = com.teera.app.ui.WidgetAsk(reward = r.reward, look = r.look, iphone = phone == "ios")
+        com.teera.app.ui.WidgetAskNow.onLater = {
+            prefs.edit().putString(KEY_WIDGET_ASKED, nowMillis().toString()).apply()
+            com.teera.app.ui.WidgetAskNow.ask = null
+            tap("widgetask", "close")
+        }
+        com.teera.app.ui.WidgetAskNow.onAdd = {
+            prefs.edit().putString(KEY_WIDGET_ASKED, nowMillis().toString()).apply()
+            tap("widgetask", "click")
+            val ask = com.teera.app.ui.WidgetAskNow.ask
+            // Android asks the launcher; where it cannot (and on the iPhone) the steps stay up to follow.
+            if (askToPinWidget()) com.teera.app.ui.WidgetAskNow.ask = null
+            else if (ask != null && !ask.showSteps) com.teera.app.ui.WidgetAskNow.ask = ask.copy(showSteps = true)
+            else com.teera.app.ui.WidgetAskNow.ask = null
+        }
+        tap("widgetask", "seen")
+    }
+
+    /** A widget was put on the home screen (item 28): the server gives its dinars once. */
+    fun widgetAdded(platform: String) {
+        if (presence == null) startPresence()
+        presence?.send(ClientMessage.WidgetAdded(platform))
+        appEvent("widget_added")
     }
 
     fun showFriends() {
@@ -2194,6 +2261,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         /** How long the table waits on one player before somebody yawns. */
         const val YAWN_AFTER_MS = 15_000L
         const val KEY_ID = "playerId"
+        const val KEY_WIDGET_ASKED = "widgetAskedAt"
         const val KEY_ACCOUNT = "accountEmail"
         const val KEY_LINK_ASKED = "linkAsked"
         const val KEY_NAME = "playerName"

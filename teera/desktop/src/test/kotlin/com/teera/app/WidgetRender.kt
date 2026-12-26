@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,50 +32,66 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.loadXmlImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.teera.app.ui.CafeTable
+import com.teera.app.ui.FriendWidgetFace
 import com.teera.app.ui.TeeraWidgetFace
+import com.teera.app.ui.UpdateTourScreen
 import com.teera.app.ui.WidgetAskSheet
+import com.teera.app.ui.WidgetFriend
 import com.teera.app.ui.WidgetMood
 import com.teera.app.ui.WidgetNews
+import com.teera.app.ui.WidgetSetupScreen
 import com.teera.app.ui.WidgetSize
 import com.teera.app.ui.WidgetStyle
+import com.teera.app.ui.drawTeeraWidget
 import com.teera.app.ui.theme.Messiri
 import com.teera.app.ui.theme.TeeraTheme
+import com.teera.core.TourPage
+import com.teera.core.TourPicture
+import com.teera.core.UpdateTour
+import com.teera.core.WidgetPal
+import com.teera.core.WidgetState
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import org.xml.sax.InputSource
 
 /**
- * Item 28: the widget designs for Ali, only when asked:
+ * Item 28: the widget, the friend's widget, the icons, the first-open ask, the look picker and
+ * the tour's widget page, only when asked:
  * gradlew :desktop:test --tests '*WidgetRender*' -Pteera.screens=DIR
- * Every piece is the game's own (WidgetArt.kt); the phone round them is a plain stand-in.
+ * The widgets are drawn by WidgetCanvas.kt, the very drawing the phone puts on its home screen.
  */
 class WidgetRender {
     private val out = System.getProperty("teera.screens")?.takeIf { it.isNotBlank() }?.let { File(it).apply { mkdirs() } }
     private val res = File(System.getProperty("teera.res") ?: "")
 
     private val moodNames = mapOf(
-        WidgetMood.READY to "١ الطاولة جاهزة (الصبح)",
-        WidgetMood.PLAYED to "٢ لعب اليوم",
-        WidgetMood.EVENING to "٣ المسا: السلسلة بخطر",
-        WidgetMood.LAST_HOUR to "٤ آخر ساعة",
-        WidgetMood.FROZEN to "٥ التجميد حفظها",
-        WidgetMood.LOST to "٦ انقطعت",
-        WidgetMood.WON to "٧ بعد الفوز",
-        WidgetMood.FRIENDS to "٨ أصحابه يلعبون",
-        WidgetMood.GIFT to "٩ هدية اليوم",
+        WidgetMood.READY to "١ الطاولة جاهزة",
+        WidgetMood.GIFT to "٢ هدية اليوم (قبل المسا)",
+        WidgetMood.PLAYED to "٣ دخل اليوم",
+        WidgetMood.EVENING to "٤ المسا: السلسلة بخطر",
+        WidgetMood.LAST_HOUR to "٥ آخر ساعة (العداد يمشي)",
+        WidgetMood.FROZEN to "٦ التجميد حفظها",
+        WidgetMood.LOST to "٧ انقطعت",
+        WidgetMood.WON to "٨ بعد الفوز",
+        WidgetMood.CUP to "٩ فاز بالكأس",
+        WidgetMood.FRIENDS to "١٠ أصحابه يلعبون",
     )
 
     private fun news(m: WidgetMood) = when (m) {
-        WidgetMood.PLAYED -> WidgetNews(m, streak = 13, week = listOf(true, true, true, true, true, true, null))
-        WidgetMood.LOST -> WidgetNews(m, streak = 0, week = listOf(true, true, true, true, false, null, null))
-        WidgetMood.FROZEN -> WidgetNews(m, week = listOf(true, true, true, true, false, null, null))
-        WidgetMood.LAST_HOUR -> WidgetNews(m, hoursLeft = 0)
-        WidgetMood.GIFT -> WidgetNews(m, dinars = 60)
+        WidgetMood.PLAYED -> WidgetNews(m, streak = 13, week = List(7) { true })
+        WidgetMood.LOST -> WidgetNews(m, streak = 0, week = listOf(true, true, true, false, false, false, null))
+        WidgetMood.FROZEN -> WidgetNews(m, week = listOf(true, true, true, true, true, false, null))
+        WidgetMood.LAST_HOUR -> WidgetNews(m, hoursLeft = 1)
+        WidgetMood.GIFT -> WidgetNews(m, dinars = 60, day = 13)
+        WidgetMood.WON -> WidgetNews(m, streak = 13, dinars = 150, week = List(7) { true })
+        WidgetMood.CUP -> WidgetNews(m, streak = 13, dinars = 500, week = List(7) { true })
         else -> WidgetNews(m)
     }
 
@@ -104,8 +119,8 @@ class WidgetRender {
         ?.inputStream()?.use { loadXmlImageVector(InputSource(it), Density(1f)) }
 
     @Composable
-    private fun AppIcon(foreground: String, label: String?, size: Float = 60f) {
-        val back = icon("ic_launcher_background")
+    private fun AppIcon(background: String, foreground: String, label: String?, size: Float = 60f) {
+        val back = icon(background)
         val fore = icon(foreground)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.23f).dp))) {
@@ -127,84 +142,131 @@ class WidgetRender {
         }
     }
 
+    /** The widget at any size a launcher gives it, drawn as the phone draws it. */
+    @Composable
+    private fun AnySize(style: WidgetStyle, news: WidgetNews, w: Float, h: Float, corner: Float = 22f) {
+        val measurer = rememberTextMeasurer()
+        Canvas(Modifier.size(w.dp, h.dp)) { drawTeeraWidget(style, news, measurer, corner.dp) }
+    }
+
     @Test
-    fun designs() {
+    fun widgets() {
         out ?: return
-        // 1. Every mood, each look, medium and small, on a plain ground with its caption.
+        // 1. Every face, each look, wide and small.
         WidgetStyle.entries.forEach { style ->
-            save("1-moods-${style.name.lowercase()}-medium", 3 * 338f + 4 * 20f, 3 * 190f + 60f + 20f, 2.75f) {
+            save("1-faces-${style.name.lowercase()}-wide", 4 * 338f + 5 * 20f, 3 * 190f + 60f + 20f, 2.75f) {
                 Column(Modifier.fillMaxSize().background(Color(0xFF15171C)).padding(20.dp)) {
-                    Text("الشكل ${style.label} · الحجم الوسط", color = Color.White, fontSize = 18.sp, fontFamily = Messiri, modifier = Modifier.height(40.dp))
-                    WidgetMood.entries.chunked(3).forEach { row ->
+                    Text("الشكل ${style.label} · العريض", color = Color.White, fontSize = 18.sp, fontFamily = Messiri, modifier = Modifier.height(40.dp))
+                    com.teera.core.WidgetFace.entries.chunked(4).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.height(190.dp)) {
-                            row.forEach { m ->
-                                Column {
-                                    TeeraWidgetFace(style, WidgetSize.MEDIUM, news(m))
-                                    Caption(moodNames.getValue(m))
-                                }
-                            }
+                            row.forEach { m -> Column { TeeraWidgetFace(style, WidgetSize.MEDIUM, news(m)); Caption(moodNames.getValue(m)) } }
                         }
                     }
                 }
             }
-            save("2-moods-${style.name.lowercase()}-small", 5 * 158f + 6 * 20f, 2 * 190f + 60f + 20f, 2.75f) {
+            save("2-faces-${style.name.lowercase()}-small", 5 * 158f + 6 * 20f, 2 * 190f + 60f + 20f, 2.75f) {
                 Column(Modifier.fillMaxSize().background(Color(0xFF15171C)).padding(20.dp)) {
-                    Text("الشكل ${style.label} · الحجم الصغير", color = Color.White, fontSize = 18.sp, fontFamily = Messiri, modifier = Modifier.height(40.dp))
-                    WidgetMood.entries.chunked(5).forEach { row ->
+                    Text("الشكل ${style.label} · الصغير", color = Color.White, fontSize = 18.sp, fontFamily = Messiri, modifier = Modifier.height(40.dp))
+                    com.teera.core.WidgetFace.entries.chunked(5).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.height(190.dp)) {
-                            row.forEach { m ->
-                                Column {
-                                    TeeraWidgetFace(style, WidgetSize.SMALL, news(m))
-                                    Caption(moodNames.getValue(m))
-                                }
-                            }
+                            row.forEach { m -> Column { TeeraWidgetFace(style, WidgetSize.SMALL, news(m)); Caption(moodNames.getValue(m)) } }
                         }
                     }
                 }
             }
         }
 
-        // 2. On a home screen: Ali's Realme and an iPhone 15, each look in the evening (streak at risk).
+        // 2. The sizes launchers really give (dp, portrait): Ali's Realme 4×2, a Samsung 4×2, the Fold open 5×2,
+        //    a small phone's 4×2, 3×2, 2×2, a tall 4×3, the iPhone's small, medium and large, iPad.
+        val sizes = listOf(
+            "realme-4x2" to (370f to 176f), "samsung-4x2" to (344f to 168f), "fold-open-5x2" to (560f to 190f), "small-4x2" to (312f to 150f),
+            "3x2" to (260f to 160f), "2x2" to (150f to 150f), "tall-4x3" to (344f to 260f), "iphone-small" to (170f to 170f),
+            "iphone-medium" to (364f to 170f), "iphone-se-medium" to (322f to 148f), "ipad-medium" to (348f to 159f),
+        )
+        WidgetStyle.entries.forEach { style ->
+            save("3-sizes-${style.name.lowercase()}", 600f, sizes.sumOf { (it.second.second + 34f).toDouble() }.toFloat() + 60f, 2f) {
+                Column(Modifier.fillMaxSize().background(Color(0xFF15171C)).padding(20.dp)) {
+                    Text("الشكل ${style.label} · كل الأحجام", color = Color.White, fontSize = 18.sp, fontFamily = Messiri, modifier = Modifier.height(30.dp))
+                    sizes.forEachIndexed { i, (name, wh) ->
+                        val m = listOf(WidgetMood.EVENING, WidgetMood.LAST_HOUR, WidgetMood.GIFT, WidgetMood.FRIENDS)[i % 4]
+                        AnySize(style, news(m), wh.first, wh.second, corner = if (name.startsWith("iphone") || name.startsWith("ipad")) 22f else 16f)
+                        Caption("$name · ${wh.first.toInt()}×${wh.second.toInt()}")
+                    }
+                }
+            }
+        }
+
+        // 3. The friend's widget: online, played today, not yet.
+        val friends = listOf(
+            WidgetFriend("أحمد", 5, 21, online = true, playedToday = true),
+            WidgetFriend("سارة", 2, 8, online = false, playedToday = true),
+            WidgetFriend("علي العراقي", 6, 0, online = false, playedToday = false),
+        )
+        save("4-friend", 338f + 158f + 60f, 3 * 190f + 60f, 2.75f) {
+            Column(Modifier.fillMaxSize().background(Color(0xFF15171C)).padding(20.dp)) {
+                Text("ودجت الصديق", color = Color.White, fontSize = 18.sp, fontFamily = Messiri, modifier = Modifier.height(40.dp))
+                friends.forEach { f ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.height(190.dp)) {
+                        FriendWidgetFace(f, WidgetSize.MEDIUM)
+                        FriendWidgetFace(f, WidgetSize.SMALL)
+                    }
+                }
+            }
+        }
+
+        // 4. On home screens: Ali's Realme, an iPhone 15 and the Fold open.
         listOf(Triple("realme", 393f, 873f) to 2.75f, Triple("iphone-15", 393f, 852f) to 3f).forEach { (phone, density) ->
             WidgetStyle.entries.forEach { style ->
-                save("3-home-${phone.first}-${style.name.lowercase()}", phone.second, phone.third, density) {
+                save("5-home-${phone.first}-${style.name.lowercase()}", phone.second, phone.third, density) {
                     Wallpaper {
-                        Column(Modifier.fillMaxSize().padding(horizontal = 27.dp, vertical = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(338.dp, 158.dp)) { TeeraWidgetFace(style, WidgetSize.MEDIUM, news(WidgetMood.EVENING)) }
+                        Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            AnySize(style, news(WidgetMood.EVENING), 349f, 166f)
                             Spacer(Modifier.height(24.dp))
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Box(Modifier.size(158.dp)) { TeeraWidgetFace(style, WidgetSize.SMALL, news(WidgetMood.READY)) }
-                                Column(Modifier.height(158.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { AppIcon("ic_launcher_foreground", "طيرة"); BlankIcon() }
+                                AnySize(style, news(WidgetMood.GIFT), 164f, 164f)
+                                Column(Modifier.height(164.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { AppIcon("ic_launcher_background", "ic_launcher_foreground", "طيرة"); BlankIcon() }
                                     Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { BlankIcon(); BlankIcon() }
                                 }
                             }
                             Spacer(Modifier.height(24.dp))
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { repeat(4) { BlankIcon() } }
+                            FriendWidgetFace(friends[0], WidgetSize.MEDIUM)
                         }
                     }
                 }
             }
         }
-
-        // 3. The icon through the year (Android): the usual one and the winter one the game already has.
-        save("4-icons-android", 360f, 160f, 2.75f) {
+        save("5-home-fold-open", 690f, 838f, 2.6f) {
             Wallpaper {
-                Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    AppIcon("ic_launcher_foreground", "طوال السنة", 72f)
-                    AppIcon("ic_launcher_foreground_winter", "الشتا", 72f)
+                Column(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    AnySize(WidgetStyle.CAFE, news(WidgetMood.LAST_HOUR), 560f, 190f, 16f)
+                    Spacer(Modifier.height(24.dp))
+                    AnySize(WidgetStyle.FELT, news(WidgetMood.EVENING), 560f, 190f, 16f)
+                    Spacer(Modifier.height(24.dp))
+                    AnySize(WidgetStyle.MEDALLION, news(WidgetMood.CUP), 560f, 190f, 16f)
                 }
             }
         }
 
-        // 4. The iPhone's lock screen: the run of days and the hours left, in the system's own white.
-        save("5-lock-iphone", 393f, 420f, 3f) {
+        // 5. The icon through the year (Android), and the red felt while the run is at risk (off unless the admin page turns it on).
+        save("6-icons-android", 520f, 180f, 2.75f) {
+            Wallpaper {
+                Row(Modifier.fillMaxSize().padding(20.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    AppIcon("ic_launcher_background", "ic_launcher_foreground", "طوال السنة", 72f)
+                    AppIcon("ic_launcher_background", "ic_launcher_foreground_winter", "الشتا", 72f)
+                    AppIcon("ic_launcher_background", "ic_launcher_foreground_ramadan", "رمضان والعيد", 72f)
+                    AppIcon("ic_launcher_background_risk", "ic_launcher_foreground", "السلسلة بخطر", 72f)
+                }
+            }
+        }
+
+        // 6. The iPhone's lock screen: the run of days and the hours left, in the system's own white.
+        save("7-lock-iphone", 393f, 420f, 3f) {
             Wallpaper {
                 Column(Modifier.fillMaxSize().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("9:41", color = Color.White, fontSize = 84.sp, fontFamily = Messiri, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Text("9:41", color = Color.White, fontSize = 84.sp, fontFamily = Messiri, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // Circular: the ring of the day left, the run in the middle.
                         Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
                             Canvas(Modifier.fillMaxSize()) {
                                 val w = 6.dp.toPx()
@@ -213,9 +275,8 @@ class WidgetRender {
                             }
                             Text("🔥12", color = Color.White, fontSize = 17.sp, fontFamily = Messiri)
                         }
-                        // Rectangular: the words.
                         Column(Modifier.width(172.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x33FFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                            Text("طيرة · سلسلتك بخطر", color = Color.White, fontSize = 14.sp, fontFamily = Messiri, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            Text("طيرة · سلسلتك بخطر", color = Color.White, fontSize = 14.sp, fontFamily = Messiri, fontWeight = FontWeight.Bold)
                             Text("🔥 12 يوم · باقي 4 ساعات", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, fontFamily = Messiri)
                         }
                     }
@@ -223,27 +284,45 @@ class WidgetRender {
             }
         }
 
-        // 5. The first-open ask, Android and iPhone, over the game's café, at Ali's phone sizes.
+        // 7. In-app screens at Ali's phone sizes: the first-open ask (Android, Android with the steps, iPhone),
+        //    the look picker, the friend picker, and the update tour's widget page.
         val phones = listOf(
             Triple("realme-1080x2400", 393f to 873f, 2.75f),
             Triple("fold-folded", 344f to 882f, 2.6f),
+            Triple("fold-open", 690f to 838f, 2.6f),
+            Triple("samsung-s24", 360f to 780f, 3f),
             Triple("small-360x640", 360f to 640f, 2f),
             Triple("very-small-320x568", 320f to 568f, 2f),
+            Triple("big-text-360x740", 360f to 740f, 3f),
             Triple("iphone-se", 375f to 667f, 2f),
             Triple("iphone-15", 393f to 852f, 3f),
             Triple("iphone-pro-max", 430f to 932f, 3f),
         )
+        val iphoneSteps = listOf("اضغط مطوّل على مكان فاضي بالشاشة", "اضغط + فوق، يم الزاوية", "دوّر على طيرة واختار الحجم")
+        val androidSteps = listOf("اضغط مطوّل على مكان فاضي بالشاشة", "اختار «الودجت» (Widgets)", "دوّر على طيرة واسحبها للشاشة")
+        val state = WidgetState(
+            streak = 12, visitDay = com.teera.core.BaghdadTime.day(System.currentTimeMillis()) - 1, nextDinars = 60,
+            pals = listOf(WidgetPal("a", "أحمد", "p:5", 21), WidgetPal("b", "سارة", "p:2", 8), WidgetPal("c", "علي", "p:6", 3), WidgetPal("d", "زينب", "p:1", 40)),
+        )
+        val tourPage = UpdateTour(pages = listOf(TourPage("طيرة على شاشتك", listOf("ودجت يعرفك: سلسلتك وأصحابك ودورك بلمحة، والچاي يبرد من تتأخر.", "ضيفه وخذ دنانير مرة وحدة، واختار شكله."), TourPicture.WIDGET)))
         phones.forEach { (name, wh, density) ->
-            listOf(false, true).forEach { iphone ->
-                save("6-ask-${if (iphone) "iphone" else "android"}-$name", wh.first, wh.second, density) {
+            val font = if (name.startsWith("big-text")) 1.3f else 1f
+            fun screen(file: String, content: @Composable () -> Unit) {
+                val scene = ImageComposeScene((wh.first * density).toInt(), (wh.second * density).toInt(), Density(density, font)) { TeeraTheme(dark = true) { content() } }
+                ImageIO.write(scene.render().toComposeImageBitmap().toAwtImage(), "png", File(out, "$file-$name.png"))
+                scene.close()
+            }
+            listOf(Triple("android", null, "ضيفها هسه"), Triple("android-steps", androidSteps, "تمام، راح أضيفها"), Triple("iphone", iphoneSteps, "تمام، راح أضيفها")).forEach { (kind, steps, button) ->
+                screen("8-ask-$kind") {
                     CafeTable {
                         Box(Modifier.fillMaxSize().background(Color(0x99000000)))
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                            WidgetAskSheet(WidgetStyle.CAFE, reward = 100, iphone = iphone)
-                        }
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { WidgetAskSheet(WidgetStyle.CAFE, 100, steps, button) }
                     }
                 }
             }
+            screen("9-setup-look") { WidgetSetupScreen(false, state, System.currentTimeMillis(), {}, {}) }
+            screen("9-setup-friend") { WidgetSetupScreen(true, state, System.currentTimeMillis(), {}, {}) }
+            screen("10-tour-widget") { UpdateTourScreen(tourPage) {} }
         }
     }
 }
