@@ -1603,6 +1603,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 decideCall(message.config)
                 pickHomeAd(message.config)
                 com.teera.app.ui.HouseAdsNow.features = message.config.features
+                com.teera.app.ui.SocialNow.social = message.config.social
                 com.teera.app.ui.TableViewNow.adminDefault = com.teera.core.TableViews.valid(message.config.tableView)
                 com.teera.app.ui.TableViewNow.adminDefaultBig = message.config.tableViewBig.takeIf { it in com.teera.core.TableViews.ALL }.orEmpty()
                 com.teera.app.ui.TableViewNow.oldBendUnits = message.config.oldBendUnits.coerceAtLeast(0)

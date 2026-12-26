@@ -1254,6 +1254,8 @@ data class AppConfig(
     val adTesters: List<String> = emptyList(),
     /** What the new version brought, shown once after an update, page by page (item 7). */
     val updateTour: UpdateTour = UpdateTour(),
+    /** Teera's own social media pages on the profile page (Social.kt, item 30). */
+    val social: Social = Social(),
 ) {
     /** Whether [playerId] is one of [adTesters]. */
     fun isAdTester(playerId: String): Boolean {
