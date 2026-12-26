@@ -40,7 +40,7 @@ class WidgetStateTest {
     }
 
     @Test
-    fun `a visit today: kept, a win or a cup for a few hours, friends online`() {
+    fun `a visit today keeps the run, a win or a cup for a few hours, friends online`() {
         val visited = run.copy(visitDay = day, streak = 13)
         assertEquals(WidgetFace.PLAYED, widgetMoment(visited, at(21)).face)
         assertEquals(WidgetFace.WON, widgetMoment(visited.copy(winAt = at(20)), at(21)).face)
