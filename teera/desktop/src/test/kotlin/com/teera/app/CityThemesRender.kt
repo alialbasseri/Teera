@@ -52,20 +52,19 @@ class CityThemesRender {
         if (out == null) return
         val only = System.getProperty("teera.lang")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
         val languages = Language.entries.filter { only.isEmpty() || it.code in only }
-        // Ali's Realme again with the phone's text at 130 %, Arabic and English.
-        val cases = languages.flatMap { l -> sizes.map { Triple(l, it, 1f) } } +
-            languages.filter { it == Language.AR || it == Language.EN }.map { Triple(it, "ali-realme-text130" to (356 to 690), 1.3f) }
-        for ((language, sized, fontScale) in cases) {
+        // One app a size, the language switched inside it (a fresh app per picture took too long).
+        // Ali's Realme again with the phone's text at 130 %.
+        val cases = sizes.map { it to 1f } + listOf(("ali-realme-text130" to (356 to 690)) to 1.3f)
+        for ((sized, fontScale) in cases) {
             val (name, size) = sized
-            Lang.set(language)
+            Lang.set(Language.AR)
             val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-cities").toFile()))
-            Lang.set(language)
+            Lang.set(Language.AR)
             javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
             val field = GameViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
             @Suppress("UNCHECKED_CAST")
             val flow = field.get(model) as kotlinx.coroutines.flow.MutableStateFlow<UiState>
             javax.swing.SwingUtilities.invokeAndWait { flow.value = flow.value.copy(dinars = 1250) }
-            val tag = "${language.code}-$name"
             runDesktopComposeUiTest(size.first * 2, size.second * 2) {
                 mainClock.autoAdvance = false
                 setContent {
@@ -76,21 +75,30 @@ class CityThemesRender {
                     }
                 }
                 mainClock.advanceTimeBy(1500)
-                onNodeWithTag("theme").performClick()
-                lift()
-                mainClock.advanceTimeBy(800)
-                shot("$tag-1-picker")
-                onNodeWithTag("themes").performScrollToNode(hasTestTag("theme-cities-soon"))
-                mainClock.advanceTimeBy(800)
-                shot("$tag-2-picker-end")
-                onNodeWithTag("themeClose").performClick()
-                mainClock.advanceTimeBy(600)
-                onNodeWithTag("tab:SHOP").performClick()
-                lift()
-                mainClock.advanceTimeBy(700)
-                onNodeWithTag("store-section-${com.teera.core.StoreSection.THEMES}").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-                mainClock.advanceTimeBy(900)
-                shot("$tag-3-store-themes")
+                for (language in languages) {
+                    if (fontScale != 1f && language != Language.AR && language != Language.EN) continue
+                    Lang.set(language)
+                    mainClock.advanceTimeBy(600)
+                    val tag = "${language.code}-$name"
+                    runCatching { onNodeWithTag("tab:HOME").performClick() }
+                    lift()
+                    mainClock.advanceTimeBy(700)
+                    onNodeWithTag("theme").performClick()
+                    lift()
+                    mainClock.advanceTimeBy(800)
+                    shot("$tag-1-picker")
+                    onNodeWithTag("themes").performScrollToNode(hasTestTag("theme-cities-soon"))
+                    mainClock.advanceTimeBy(800)
+                    shot("$tag-2-picker-end")
+                    onNodeWithTag("themeClose").performClick()
+                    mainClock.advanceTimeBy(600)
+                    onNodeWithTag("tab:SHOP").performClick()
+                    lift()
+                    mainClock.advanceTimeBy(700)
+                    onNodeWithTag("store-section-${com.teera.core.StoreSection.THEMES}").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                    mainClock.advanceTimeBy(900)
+                    shot("$tag-3-store-themes")
+                }
             }
             model.close()
         }

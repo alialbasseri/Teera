@@ -6,5 +6,5 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-item31  *CityThemesRender*
 item31-samples  *CitySamplesRender*
+item31  *CityThemesRender*
