@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<map>
+    <string name="playerName">علي فحص</string>
+    <boolean name="askedNotifications" value="true" />
+</map>
+== On screen: text="طيرة" text="ادخل حسابك" text="إذا لعبت قبل، يرجعلك اسمك وسجلّك وترتيبك وكؤوسك. وإذا جديد، ينحفظ لاعبك حتى ما يضيع إذا بدلت التليفون." text="ادخل بـ Google" text="ادخل بـ Facebook" text="بإيميل ورمز" text="أنا جديد، بعدين" 
+== Reached the table: 1
+== On screen: text="فريقك" text="⁦0⁩" text="خصمك" text="⁦0⁩" text="الهدف" text="201" text="گيم 1" text="العب الچفت" text="بوت 2" text=" " text="2" text="بوت 3" 
+== Phone now turns its screen off after 15000 ms untouched
+== Teera's window flags (KEEP_SCREEN_ON must be there):
+fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+fl=NO_MOVE_ANIMATION FORCE_DRAW_STATUS_BAR_BACKGROUND USE_BLAST APPEARANCE_CONTROLLED FIT_INSETS_CONTROLLED
+== At the table, untouched for 45 s (the phone's timeout is 15 s)...
+== Screen after 45 s at the table: mWakefulness=Awake  (Awake = kept on)
+== Android's game state and game modes for Teera:
+ No intervention found for package com.teera.app.debug
+== Launcher entries now (WinterIcon through the winter season):
+    com.teera.app.debug/com.teera.app.WinterIcon
+== Enabled and disabled entries:
+      disabledComponents:
+        com.teera.app.DefaultIcon
+      enabledComponents:
+        com.teera.app.WinterIcon
+        androidx.work.impl.background.systemjob.SystemJobService
+
+== Teera on top after the second open:     topResumedActivity=ActivityRecord{8809b6c u0 com.teera.app.debug/com.teera.app.WinterIcon t9}
+== On screen: text="طيرة" text="دومينا عراقية · أربعة · فريقين" text="علي فحص" text="&#128293;" text="1" text="&#129689;" text="20" text="العب ويا ناس" text="ويا جماعتك" text="غرفة أو كود" text="ويا البوتات" text="تدرّب" 
+== On screen: text="طيرة" text="دومينا عراقية · أربعة · فريقين" text="علي فحص" text="&#128293;" text="1" text="&#129689;" text="20" text="العب ويا ناس" text="ويا جماعتك" text="غرفة أو كود" text="ويا البوتات" text="تدرّب" 
+== Phone now turns its screen off after  ms untouched
+== On the home page, untouched for 35 s...
+== Screen after 35 s on the home page:   (Asleep or Dozing = went off as it should)
+== Crashes, if any:
