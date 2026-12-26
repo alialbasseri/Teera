@@ -83,9 +83,11 @@ private fun PageArrow(back: Boolean, enabled: Boolean, onClick: () -> Unit) {
             .testTag(if (back) "page-back" else "page-next"),
         contentAlignment = Alignment.Center,
     ) {
-        // Right to left, the next page is to the left.
+        // The icons turn round by themselves in right to left: "back" points right (to the
+        // page before, which sits on the right) and "next" points left. Choosing the
+        // other-handed icon as well, as before, turned them round twice, so both pointed in.
         Icon(
-            if (back) Icons.AutoMirrored.Rounded.KeyboardArrowRight else Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+            if (back) Icons.AutoMirrored.Rounded.KeyboardArrowLeft else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = if (back) "الصفحة اللي قبل" else "الصفحة الجاية",
             tint = Home3.GoldMid.copy(alpha = if (enabled) 1f else 0.3f),
         )
