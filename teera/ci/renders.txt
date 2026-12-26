@@ -8,4 +8,3 @@
 #   pages   *ScreensRender.pages*
 combined-switchers *SwitcherRender*
 combined-tour      *TourRender*
-combined-site      *SitePreviewRender*
