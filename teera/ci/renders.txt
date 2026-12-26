@@ -6,6 +6,4 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-combined-profile   *ProfileRender*
-combined-store12   *StoreRender*
-combined-season    *SeasonRender*
+combined-fullscreen *FullScreenRender*
