@@ -1,6 +1,10 @@
 <script>
-/* preview harness for screenshots only (item 29): opens «المزايا» and shows the cup ceremony card. Not part of the product. */
+/* preview harness for screenshots only (item 29): fills the page with the game's defaults, opens «المزايا» and shows the cup ceremony card. Not part of the product. */
 (function(){var st=document.createElement("style");st.textContent="*,*:before,*:after{transition:none!important;animation:none!important}";document.head.appendChild(st);
-setTimeout(function(){var n=document.querySelector('.nav[data-page="features"]');if(n)n.click();
-setTimeout(function(){var c=document.getElementById("celebrationCard");if(c)c.scrollIntoView({block:"start"});},400);},200);})();
+var app={features:{},tableView:"row",gifts:{choices:[50,100,250,500],perDay:1000},weeklyCup:{day:5,hour:21,opensHours:48,teams:8,winnerDinars:500,runnerUpDinars:200},
+ celebration:{on:true,look:"cafe",summary:true,training:true,weekly:true,days:true,records:true,spinTap:true,share:true,shareMotion:true,story:true,fullTimes:3,sound:true,buzz:true,shelf:true,streakFrom:3},
+ adRules:{},houseAds:[],notifyDefault:{blocks:[],cap:3},names:{reserved:[]},store:{},economy:{},testers:{},storeMove:{},minBuilds:{},updateTour:{}};
+setTimeout(function(){try{window.dispatchEvent(new CustomEvent("teera-overview",{detail:{settings:{app:app}}}));}catch(e){}
+var n=document.querySelector('.nav[data-page="features"]');if(n)n.click();
+setTimeout(function(){var c=document.getElementById("celebrationCard");if(c)c.scrollIntoView({block:"start"});},400);},300);})();
 </script>
