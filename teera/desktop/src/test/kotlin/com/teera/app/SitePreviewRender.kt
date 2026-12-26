@@ -36,14 +36,14 @@ class SitePreviewRender {
         if (landing.exists()) {
             // Only the «شنو الجديد» box and what is around it: the rest of the page did not change.
             val html = landing.readText().replace("</body>",
-                "<script>addEventListener('load',function(){var n=document.querySelector('.news');if(n)n.scrollIntoView({block:'start'});});</script></body>")
+                "<style>body>*:not(section:has(.news)):not(script):not(style){display:none!important}*{animation:none!important;transition:none!important}</style></body>")
             val page = File(dir, "landing-news.html").apply { writeText(html) }
-            for ((w, h) in listOf(1920 to 1400, 1366 to 1300, 820 to 1600, 412 to 2200, 360 to 2400, 320 to 2600)) shoot(browser, page, File(dir, "site-news-$w.png"), w, h)
+            for ((w, h) in listOf(1920 to 1000, 1366 to 1100, 820 to 1700, 412 to 2000, 360 to 2200, 320 to 2400)) shoot(browser, page, File(dir, "site-news-$w.png"), w, h)
             page.delete()
         }
         if (admin.exists()) {
             val html = admin.readText().replace("</body>",
-                "<script>addEventListener('load',function(){var b=document.querySelector('[data-page=updates]');if(b)b.click();});</script></body>")
+                "<style>*{animation:none!important;transition:none!important}</style><script>addEventListener('load',function(){var b=document.querySelector('[data-page=updates]');if(b)b.click();});</script></body>")
             val page = File(dir, "admin-updates.html").apply { writeText(html) }
             for ((w, h) in listOf(1920 to 2600, 1366 to 2800, 820 to 3800, 412 to 5600, 360 to 6000, 320 to 6400)) shoot(browser, page, File(dir, "admin-updates-$w.png"), w, h)
             page.delete()
