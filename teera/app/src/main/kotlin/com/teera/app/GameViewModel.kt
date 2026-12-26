@@ -1063,10 +1063,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             // whichever has nothing ready leaves the slot to the other.
             val googleFirst = com.teera.core.AdPlanner.googleFirst(config.adRules)
             if (googleFirst && googleBetween(config, now)) return
-            val house = if (config.houseAdsOn) com.teera.core.AdPlanner.pick(config.houseAds, AppInfo.PLATFORM, com.teera.core.AdSpot.BETWEEN, now, adMemory) else null
+            val house = if (config.houseAdsOn) com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.BETWEEN), AppInfo.PLATFORM, com.teera.core.AdSpot.BETWEEN, now, adMemory) else null
             if (house == null && !googleFirst && googleBetween(config, now)) return
             if (house != null) {
-                adMemory = com.teera.core.AdPlanner.shown(adMemory, house.id, now)
+                adMemory = com.teera.core.AdPlanner.shown(adMemory, house.id, now, house.group)
                 saveAdMemory()
                 askHousePicture(house)
                 nextAfterAd = true
@@ -1099,13 +1099,41 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private fun adsFor(config: com.teera.core.AppConfig): com.teera.core.AppConfig =
         if (config.isAdTester(_state.value.myId)) config.withTestUnits() else config
 
-    /** Asks the server for a house ad's picture once (an uploaded one; the built-in ones carry their own). */
+    /** Asks the server for a house ad's picture or video once (an uploaded one; the built-in ones carry their own). */
     private fun askHousePicture(ad: com.teera.core.HouseAd) {
-        if (ad.kind != "image" || ad.id in _state.value.housePictures || ad.id in picturesAsked) return
-        picturesAsked += ad.id
+        if (!ad.uploaded) return
+        // A new upload ([HouseAd.media] changed) is fetched again.
+        val key = "${ad.id}@${ad.media}"
+        if (key in picturesAsked) return
+        picturesAsked += key
         val message = ClientMessage.AskHouseAd(ad.id)
         val link = presence
         if (link != null) link.send(message) else client?.send(message)
+    }
+
+    /**
+     * The game's own ads that can show now (item 26): an uploaded picture or video only once it
+     * has come, so a slot never opens on an empty frame; the ones still to come are asked for,
+     * ready for the next slot.
+     */
+    private fun houseReady(config: com.teera.core.AppConfig, spot: String): List<com.teera.core.HouseAd> {
+        val now = com.teera.app.nowMillis()
+        return config.houseAds.filter { ad ->
+            if (!ad.uploaded) return@filter true
+            if (ad.liveAt(now, AppInfo.PLATFORM, spot) || (spot == "reward" && com.teera.core.HouseKinds.isVideo(ad.kind))) askHousePicture(ad)
+            ad.id in _state.value.housePictures
+        }
+    }
+
+    /** The game's own video, or poster, for the dinars when Google's has none on this device. */
+    private fun rewardHouseAd(): com.teera.core.HouseAd? {
+        val config = _state.value.config
+        val now = com.teera.app.nowMillis()
+        val ready = houseReady(config, "reward")
+        com.teera.core.AdPlanner.pickVideo(ready, AppInfo.PLATFORM, now, adMemory)?.let { return it }
+        val posters = ready.filter { com.teera.app.ui.isDesignCard(it.kind) }
+            .map { if (com.teera.core.AdSpot.BETWEEN in it.spots) it else it.copy(spots = it.spots + com.teera.core.AdSpot.BETWEEN) }
+        return com.teera.core.AdPlanner.pick(posters, AppInfo.PLATFORM, com.teera.core.AdSpot.BETWEEN, now, adMemory.copy(seenToday = emptyMap()))
     }
 
     private val picturesAsked = mutableSetOf<String>()
@@ -1149,7 +1177,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             return
         }
         val still = _state.value.homeAd?.let { held -> config.houseAds.firstOrNull { it.id == held.id } }
-        val ad = still ?: com.teera.core.AdPlanner.pick(config.houseAds, AppInfo.PLATFORM, com.teera.core.AdSpot.HOME, com.teera.app.nowMillis(), adMemory)
+        val ad = still ?: com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.HOME), AppInfo.PLATFORM, com.teera.core.AdSpot.HOME, com.teera.app.nowMillis(), adMemory)
         ad?.let(::askHousePicture)
         _state.update { it.copy(homeAd = ad) }
         com.teera.app.ui.HouseAdsNow.home = if (homeClosed) null else ad
@@ -1159,7 +1187,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun afterMatchAd(): com.teera.core.HouseAd? {
         val config = _state.value.config
         if (!config.houseAdsOn || !config.adRules.afterCard || _state.value.noAds) return null
-        return com.teera.core.AdPlanner.pick(config.houseAds, AppInfo.PLATFORM, com.teera.core.AdSpot.AFTER, com.teera.app.nowMillis(), adMemory)
+        return com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.AFTER), AppInfo.PLATFORM, com.teera.core.AdSpot.AFTER, com.teera.app.nowMillis(), adMemory)
             ?.also(::askHousePicture)
     }
 
@@ -1964,6 +1992,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.HouseAdsNow.onCallClosed = ::callClosed
         com.teera.app.ui.HouseAdsNow.onCallGroup = ::callGroupTapped
         com.teera.app.ui.HouseAdsNow.afterMatch = ::afterMatchAd
+        com.teera.app.ui.HouseAdsNow.reward = ::rewardHouseAd
         com.teera.app.ui.DoubleWinNow.onDouble = ::doubleWin
         com.teera.app.ui.DoubleWinNow.onPlayed = ::doubleWinDone
         com.teera.app.ui.HouseAdsNow.onHomeClosed = { homeClosed = true; com.teera.app.ui.HouseAdsNow.home = null }

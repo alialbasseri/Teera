@@ -173,6 +173,29 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.ok()
     }
 
+    // An uploaded video for one of the game's own ads (item 26): the page turns the file into
+    // its frames ("TEAD", as the Silencer video plays) in the browser and sends them as base64.
+    post("/housead/{id}/video") {
+        if (!call.allowed()) return@post
+        val id = HouseAds.cleanId(call.parameters["id"].orEmpty())
+        val video = call.body()?.get("video")?.jsonPrimitive?.content?.substringAfter("base64,")?.trim().orEmpty()
+        val bytes = runCatching { java.util.Base64.getDecoder().decode(video) }.getOrNull()
+        if (id.isEmpty() || video.length > HouseAds.MAX_VIDEO || bytes == null || !HouseAds.isVideoPack(bytes)) {
+            return@post call.respondText("""{"ok":false,"why":"video"}""", ContentType.Application.Json)
+        }
+        records.saveBlob(HouseAds.videoKey(id), video)
+        call.audit("فيديو إعلان: $id")
+        call.ok()
+    }
+
+    get("/housead/{id}/video") {
+        if (!call.allowed()) return@get
+        val id = HouseAds.cleanId(call.parameters["id"].orEmpty())
+        val bytes = records.loadBlob(HouseAds.videoKey(id))?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
+            ?: return@get call.respondText("", status = HttpStatusCode.NotFound)
+        call.respondBytes(bytes, ContentType.Application.OctetStream)
+    }
+
     get("/housead/{id}/picture") {
         if (!call.allowed()) return@get
         val id = HouseAds.cleanId(call.parameters["id"].orEmpty())
