@@ -827,7 +827,11 @@ private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean
 /** The banner's line on the home while the season is on: the count, and how far along. */
 fun seasonBanner(now: Long): String {
     val (d, h, _) = WinterSeason.countdown(now)
-    return if (now < WinterSeason.NEW_YEAR) if (d > 0) "راس السنة بعد $d يوم" else "راس السنة بعد $h ساعة" else "الجوائز لحد 20 كانون الثاني"
+    // Kept as one piece (no-break spaces): on a narrow phone the whole phrase goes to the banner's
+    // second line, never a lone «يوم» (item 20).
+    val nb = "\u00A0"
+    return if (now < WinterSeason.NEW_YEAR) if (d > 0) "راس${nb}السنة${nb}بعد${nb}$d${nb}يوم" else "راس${nb}السنة${nb}بعد${nb}$h${nb}ساعة"
+    else "الجوائز${nb}لحد${nb}20${nb}كانون${nb}الثاني"
 }
 
 /**
