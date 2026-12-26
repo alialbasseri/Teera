@@ -21,7 +21,7 @@ jobs:
       - name: Chromium
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji > /dev/null
-          mkdir -p /tmp/w && cd /tmp/w && npm init -y > /dev/null && npm i -s playwright@1.49.1 && npx playwright install --with-deps chromium > /dev/null
+          mkdir -p /tmp/w && cd /tmp/w && npm init -y > /dev/null && npm i -s playwright@1 && npx playwright install --with-deps chromium > /dev/null
       - name: Pictures
         run: |
           mkdir -p teera/design/combined-webcheck
