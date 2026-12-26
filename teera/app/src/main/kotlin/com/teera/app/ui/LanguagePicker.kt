@@ -45,12 +45,13 @@ fun LanguagePicker(first: Boolean) {
         WalnutRoom(Modifier.testTag("languagePicker").clickable(enabled = false) {}) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
                 val short = maxHeight < 620.dp
+                val tall = maxHeight
                 Column(
                     Modifier.widthIn(max = 420.dp).fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (short) 8.dp else 12.dp),
                 ) {
-                    if (!short) RosetteMedallion(if (maxHeight < 760.dp) 96.dp else 124.dp)
+                    if (!short) RosetteMedallion(if (tall < 760.dp) 96.dp else 124.dp)
                     GoldLogo(if (short) 40.sp else 52.sp)
                     // "Choose your language" in all four, Arabic first: the player may read only one.
                     androidx.compose.material3.Text(
