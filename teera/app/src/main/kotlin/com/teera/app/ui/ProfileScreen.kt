@@ -124,9 +124,28 @@ fun ProfileScreen(
                     },
                     {
                     // The public profile: what others see, the frames and the training cups (points 5, 10, 18).
+                    // A card of its own, not a small line (review item 12: Ali could not find it).
                     if (myCode.isNotEmpty() && (HouseAdsNow.features.frames || HouseAdsNow.features.likes)) {
-                        androidx.compose.material3.TextButton(onClick = { ProfileNow.show("") }, modifier = Modifier.testTag("open-public-profile")) {
-                            Text("بروفايلي العام · الإطارات والكؤوس ✨", color = Felt.GoldLit, style = MaterialTheme.typography.labelLarge)
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Felt.Brass.copy(alpha = 0.14f))
+                                .border(1.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                                .clickable { ProfileNow.show("") }
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .testTag("open-public-profile"),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("بروفايلك العام", color = Felt.GoldLit, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "مثل ما يشوفه الكل: أرقامك، كؤوسك، إطارك، ومشاركته بصورة",
+                                    color = Felt.Muted, style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
+                            Text("افتح ‹", color = Felt.Brass, style = MaterialTheme.typography.labelLarge)
                         }
                     }
                     },

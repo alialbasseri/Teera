@@ -129,6 +129,14 @@ fun RankingScreen(
                 Note("تنحسب المباراة إذا بكل فريق لاعب واحد على الأقل، مو بوتات بس")
                 return@Column
             }
+            // Each player's line opens their profile (review item 12: say so, it was not found).
+            if (!pairs && HouseAdsNow.features.likes) {
+                Text(
+                    "دوس على أي لاعب حتى تشوف بروفايله",
+                    color = Felt.Muted, style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp).testTag("ranking-hint"),
+                )
+            }
             PagedLazy(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ranking")) {
                 if (!pairs) {
                     itemsIndexed(board!!.players, key = { _, it -> it.playerId }) { index, player ->

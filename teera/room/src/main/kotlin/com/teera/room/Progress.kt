@@ -189,6 +189,9 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
         records.saveBlob("league:$id", Protocol.json.encodeToString(LeagueWeek.serializer(), w))
     }
 
+    /** What the books hold for [id] now, as it is, for the public profile's numbers. */
+    suspend fun peek(id: String): PlayerProgress = lock.withLock { load(id) }
+
     /** Where [id] stands now, with last week's ending settled first. */
     suspend fun view(id: String, e: Economy): ProgressView = lock.withLock {
         val p = current(id, e)

@@ -5,6 +5,8 @@ import com.teera.core.FrameFacts
 import com.teera.core.Frames
 import com.teera.core.PublicProfile
 import com.teera.core.ServerMessage
+import com.teera.core.Store
+import com.teera.core.StoreRules
 import com.teera.core.Training
 
 /**
@@ -14,6 +16,10 @@ import com.teera.core.Training
 class ProfileDesk(
     private val records: Records,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** The store's rules from the admin page, for the free frames under the locks (review item 12). */
+    private val rules: () -> StoreRules = { StoreRules() },
+    /** Where a player stands on the road and in the league (ProgressBook), for the profile's numbers. */
+    private val progressOf: suspend (String) -> PlayerProgress? = { null },
 ) {
     private fun today() = GameClock.day(clock())
 
@@ -23,6 +29,7 @@ class ProfileDesk(
         val (likes, likedToday) = records.likesOf(target, asker, today())
         val mine = asker == target
         val owned = if (mine) owned(target) else emptySet()
+        val progress = runCatching { progressOf(target) }.getOrNull()
         return PublicProfile(
             playerId = target,
             name = name,
@@ -38,6 +45,9 @@ class ProfileDesk(
             gifts = records.giftsTo(target),
             frames = Frames.ALL.map { it.id }.filter { it in owned },
             mine = mine,
+            leagueTier = progress?.tier ?: 0,
+            stars = progress?.stars ?: 0,
+            bestStreak = maxOf(daily?.best ?: 0, daily?.streak ?: 0),
         )
     }
 
@@ -53,6 +63,7 @@ class ProfileDesk(
                 wins = record?.wins ?: 0,
                 teeras = record?.teeras ?: 0,
                 rank = record?.rank ?: 0,
+                rules = rules(),
             ),
         )
     }
@@ -87,10 +98,17 @@ class ProfileDesk(
         return ServerMessage.ProfileAnswer("frame", true, frame, playerId)
     }
 
-    /** Buys a dinar frame (at the catalog's price) and wears it. */
+    /**
+     * Buys a frame the store sells (a dinar one, or a free one locked for a newcomer) at the price
+     * the store page shows, the day's deal taken off, and wears it.
+     */
     suspend fun buy(playerId: String, frame: String): ServerMessage.ProfileAnswer {
-        val def = Frames.byId(frame)?.takeIf { it.how == "dinar" } ?: return ServerMessage.ProfileAnswer("frame", false, "locked", playerId)
-        records.buyWithDinars(playerId, Frames.item(def.id), def.price) ?: return ServerMessage.ProfileAnswer("frame", false, "dinars", playerId)
+        val def = Frames.byId(frame)?.takeIf { it.how == "dinar" || it.how == "free" } ?: return ServerMessage.ProfileAnswer("frame", false, "locked", playerId)
+        if (def.id in owned(playerId)) return wear(playerId, def.id)
+        val now = clock()
+        val rules = rules()
+        val item = Store.item(Frames.item(def.id))?.takeIf { Store.forSale(it, rules, now) } ?: return ServerMessage.ProfileAnswer("frame", false, "locked", playerId)
+        records.buyWithDinars(playerId, item.id, Store.priceToday(item, rules, Store.dayOf(now))) ?: return ServerMessage.ProfileAnswer("frame", false, "dinars", playerId)
         return wear(playerId, def.id)
     }
 

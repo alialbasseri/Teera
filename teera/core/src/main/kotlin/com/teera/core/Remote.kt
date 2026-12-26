@@ -220,12 +220,19 @@ object TableViews {
     const val ROW = "row"
     /** As [EDGES], with the table brought close to the ends that can be played on. */
     const val CAMERA = "camera"
+    /**
+     * The table as it was before the three views (D): the players larger at the edges, and the
+     * line of play running straight out from the opening double, the whole cross shrinking to
+     * fit so every bone, doubles across the line, stays on the felt (Ali, 20 Dec).
+     */
+    const val OLD = "old"
 
-    val ALL = listOf(ROW, EDGES, CAMERA)
+    val ALL = listOf(ROW, EDGES, CAMERA, OLD)
 
     fun nameOf(view: String): String = when (view) {
         EDGES -> "اللاعبين على الحافات"
         CAMERA -> "كاميرا تقرّب على الأطراف"
+        OLD -> "الطاولة القديمة"
         else -> "اللاعبين بصف فوق"
     }
 
