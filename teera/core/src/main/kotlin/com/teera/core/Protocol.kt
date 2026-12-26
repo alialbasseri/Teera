@@ -249,6 +249,12 @@ sealed interface ClientMessage {
         val device: String = "",
         /** The country the phone is set to (two letters, from its language settings), for coarse numbers only. */
         val region: String = "",
+        /**
+         * This device's own secret, made once on the device and never shown to anybody: [playerId]
+         * is seen by everyone, so the server lets a device be that player only with a key it
+         * already knows for them (PlayerKeys). Empty from apps before 3.0.
+         */
+        val key: String = "",
     ) : ClientMessage
 
     @Serializable @SerialName("createRoom")

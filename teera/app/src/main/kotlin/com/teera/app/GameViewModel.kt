@@ -244,6 +244,27 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         prefs.edit().putString(KEY_ID, it).apply()
     }
 
+    /**
+     * This device's own secret (item 25), made once and kept: everybody can see [playerId], so
+     * the server lets this device be that player only with this key. It never leaves for
+     * anywhere but Teera's own server, and is never shown.
+     */
+    private val deviceKey: String = prefs.getString(KEY_DEVICE_KEY, null)?.takeIf { it.length >= 32 }
+        ?: (randomId() + randomId()).filter { it.isLetterOrDigit() }.also {
+            prefs.edit().putString(KEY_DEVICE_KEY, it).apply()
+        }
+
+    /**
+     * The server would not let this device be [playerId] (another device holds it): it is a
+     * new player of its own now, and signing in to the account brings the old one back.
+     */
+    private fun adoptId(fresh: String) {
+        if (fresh == playerId || fresh.isBlank()) return
+        playerId = fresh
+        prefs.edit().putString(KEY_ID, fresh).remove(KEY_ACCOUNT).apply()
+        _state.update { it.copy(myId = fresh, accountEmail = null) }
+    }
+
     private val _state = MutableStateFlow(
         UiState(
             myId = playerId,
@@ -842,6 +863,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 wakeFirst = internet,
                 avatar = _state.value.avatar,
                 photo = if (_state.value.avatar == "photo") myPhotoBase64 else null,
+                key = deviceKey,
+                onNewId = { fresh -> scope.launch { adoptId(fresh) } },
             ),
         )
         onInternet = internet
@@ -2031,6 +2054,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             // phone the player signs in on, and sends it back to a phone that lost it.
             avatar = _state.value.avatar,
             photo = if (_state.value.avatar == "photo") myPhotoBase64 else null,
+            key = deviceKey,
+            onNewId = { fresh -> scope.launch { adoptId(fresh) } },
         )
         presence = link
         presencePump = scope.launch { link.incoming.collect(::onPresence) }
@@ -2520,6 +2545,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         /** How long the table waits on one player before somebody yawns. */
         const val YAWN_AFTER_MS = 15_000L
         const val KEY_ID = "playerId"
+        const val KEY_DEVICE_KEY = "deviceKey"
         const val KEY_ACCOUNT = "accountEmail"
         const val KEY_LINK_ASKED = "linkAsked"
         const val KEY_NAME = "playerName"

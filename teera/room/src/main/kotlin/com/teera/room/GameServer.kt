@@ -82,6 +82,12 @@ fun Application.gameServer(
     purchaseCheck: PurchaseCheck = PurchaseCheck.NONE,
     /** The week's cup's clock: the tests move it to sign-up, the draw and the payout. */
     clock: () -> Long = System::currentTimeMillis,
+    /**
+     * Whether /rooms lists the rooms still waiting for players: a phone hosting on the Wi-Fi
+     * needs it so a friend finds the table without a code; the cloud server must not, or anybody
+     * could read every private room's code (item 25).
+     */
+    listRooms: Boolean = true,
 ) {
     // The economy counted for the admin page, whatever moves the dinars.
     @Suppress("NAME_SHADOWING")
@@ -113,6 +119,10 @@ fun Application.gameServer(
     val profiles = ProfileDesk(records, rules = { admin.settings.app.store }, progressOf = { progress.peek(it) })
     /** One name, one player (review item 16), once the admin page switches it on. */
     val names = NameBook(records, clock) { admin.settings.app.names }
+    // Which device may be which player (item 25): an id alone opens nothing.
+    val playerKeys = PlayerKeys(records)
+    // Wrong passwords per e-mail, across connections (item 25).
+    val signInGuard = SignInGuard()
     registry.storeRules = { admin.settings.app.store }
     registry.onHappening = { seats, happening ->
         launch { countHappening(progress, registry, records, admin.settings.app.economy, seats, happening) }
@@ -161,6 +171,9 @@ fun Application.gameServer(
     install(WebSockets) {
         pingPeriodMillis = 20_000
         timeoutMillis = 45_000
+        // Nothing the apps send comes near this (a photo is under 50 KB, a voice frame far less);
+        // a bigger frame is somebody trying to fill the server's memory, and closes the line.
+        maxFrameSize = MAX_FRAME_BYTES
     }
 
     // One ticker for the whole server: it moves bots, covers players who have run out
@@ -338,7 +351,7 @@ fun Application.gameServer(
         adminApi(AdminContext(registry, records, pusher, admin, auth, peak = { peak }))
 
         get("/rooms") {
-            val open = registry.all().filter { !it.room.isStarted }.map { it.room.code }
+            val open = if (!listRooms) emptyList() else registry.all().filter { !it.room.isStarted }.map { it.room.code }
             call.respondText(
                 Protocol.json.encodeToString(ListSerializer(String.serializer()), open),
                 ContentType.Application.Json,
@@ -357,6 +370,8 @@ fun Application.gameServer(
             // The build as the books keep it, platform included (see [IOS_BUILD_BASE]).
             var bookedVersion = 0
             var wrongPasswords = 0
+            // This device's own key, from its hello: a sign-in adds it to the account's player.
+            var deviceKey = ""
             var device = ""
             var platform = ""
             // When this connection said hello, for the length of the sitting (the developer's numbers).
@@ -374,6 +389,8 @@ fun Application.gameServer(
             )
 
             val voiceAllowance = VoiceAllowance()
+            // Item 25: one connection cannot flood the server with messages.
+            val messageAllowance = MessageAllowance()
 
             /** One line on the developer's sign-in page (SignInRow). */
             fun logSignIn(method: String, account: String, ok: Boolean, note: String = "") = records.signedIn(
@@ -400,6 +417,7 @@ fun Application.gameServer(
                 when {
                     // Kept already, on this device or another: be that player.
                     kept != null -> {
+                        playerKeys.addDevice(kept.playerId, deviceKey)
                         logSignIn(provider, who.shown, true, "رجع لحسابه")
                         trySend(
                             ServerMessage.AccountAnswer(
@@ -430,6 +448,10 @@ fun Application.gameServer(
                         return@consumeEach
                     }
                     val text = (frame as? Frame.Text)?.readText() ?: return@consumeEach
+                    if (!messageAllowance.take()) {
+                        if (messageAllowance.flooding) close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "too fast"))
+                        return@consumeEach
+                    }
                     val message = try {
                         Protocol.decodeClient(text)
                     } catch (e: Exception) {
@@ -466,15 +488,23 @@ fun Application.gameServer(
                                 close(CloseReason(CloseReason.Codes.NORMAL, "version"))
                                 return@consumeEach
                             }
-                            // The client keeps its id between runs so a reconnect finds its seat.
-                            playerId = message.playerId?.takeIf { it.isNotBlank() }
-                                ?: UUID.randomUUID().toString()
+                            // The client keeps its id between runs so a reconnect finds its seat;
+                            // the device's key decides whether it may be that player (PlayerKeys).
+                            val who = helloIdentity(playerKeys, message.playerId, message.key)
+                            if (who.close) {
+                                fail(ErrorCode.INTERNAL, who.words.orEmpty())
+                                close(CloseReason(CloseReason.Codes.NORMAL, "key"))
+                                return@consumeEach
+                            }
+                            playerId = who.id
+                            deviceKey = message.key
+                            who.words?.let { fail(ErrorCode.INTERNAL, it) }
                             name = message.name.trim().take(24).ifEmpty { "Player" }
                             avatar = message.avatar.take(12).filter { it.isLetterOrDigit() || it == ':' }
                             photo = message.photo?.takeIf { avatar == "photo" && it.length <= MAX_PHOTO_CHARS }
                             // The photo is kept with the player (point 9), so the account brings it to
                             // any phone; a phone that says "photo" without one gets it back.
-                            val claimed = message.playerId?.takeIf { it.isNotBlank() }
+                            val claimed = who.id.takeIf { it == message.playerId?.trim() }
                             // One look in the books for the kept photo and the name (NameBook).
                             helloLookUp(this, records, names, playerId!!, claimed, name, avatar, photo).let { name = it.name; if (it.photo != null) photo = it.photo }
                             if (avatar == "photo" && photo == null) avatar = ""
@@ -635,6 +665,7 @@ fun Application.gameServer(
                             holder = null
                             registry.forget(who)
                             val ok = records.deletePlayer(who)
+                            if (ok) playerKeys.forget(who)
                             trySend(ServerMessage.AccountDeleted(ok))
                         }
 
@@ -776,13 +807,20 @@ fun Application.gameServer(
                                 return@consumeEach
                             }
                             val email = Accounts.cleanEmail(message.email)
+                            if (email != null && signInGuard.locked(email)) {
+                                trySend(ServerMessage.AccountAnswer(false, "حاولت هواية، سكّر اللعبة وحاول بعدين"))
+                                return@consumeEach
+                            }
                             val kept = email?.let { records.account(it) }
                             val right = kept != null && withContext(Dispatchers.Default) { Accounts.matches(message.password, kept.secret) }
                             if (kept == null || !right) {
                                 wrongPasswords++
+                                email?.let(signInGuard::wrong)
                                 logSignIn("email", email ?: message.email.take(60), false, if (kept == null) "ماكو حساب بهذا الإيميل" else "رمز غلط")
                                 trySend(ServerMessage.AccountAnswer(false, "الإيميل أو الرمز غلط"))
                             } else {
+                                playerKeys.addDevice(kept.playerId, deviceKey)
+                                signInGuard.right(email!!)
                                 logSignIn("email", email!!, true, "رجع لحسابه")
                                 trySend(
                                     ServerMessage.AccountAnswer(
