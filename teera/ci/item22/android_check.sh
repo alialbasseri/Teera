@@ -13,6 +13,15 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell dumpsys package $PKG | grep -iE "POST_PROMOTED|POST_NOTIFICATIONS" > "$OUT/api$API-permissions.txt" || true
 adb shell getprop ro.build.version.release_or_codename >> "$OUT/api$API-permissions.txt" || true
 adb shell getprop ro.build.version.sdk_full >> "$OUT/api$API-permissions.txt" || true
+# Arabic, the game's own language, kept as if picked: the first-open language picker (item 24) stays away.
+cat > /tmp/lang.sh <<'X'
+mkdir -p shared_prefs
+printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="language">ar</string>\n</map>\n' > shared_prefs/dominoes.xml
+cat shared_prefs/dominoes.xml
+X
+adb push /tmp/lang.sh /data/local/tmp/lang.sh
+adb shell chmod 644 /data/local/tmp/lang.sh
+adb shell run-as $PKG sh /data/local/tmp/lang.sh
 adb shell am start -n $PKG/com.teera.app.MainActivity
 sleep 35
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS

@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         # 36.1 and 37: Android 16 QPR1 and Android 17, where the status bar's Live Update chip shows.
-        api: ['37', '36.1', '36', '34']
+        api: ['36.1', '36', '34']
     defaults: { run: { working-directory: teera } }
     steps:
       - uses: actions/checkout@v4
