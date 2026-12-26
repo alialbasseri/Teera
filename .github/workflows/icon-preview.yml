@@ -15,13 +15,17 @@ on:
       options:
         description: 'Icon options, comma separated (see make_ios_icon.py)'
         default: 'now,1,2,3'
+      runner:
+        description: 'Mac to use (macos-latest is arm64, macos-15-intel is Intel)'
+        default: 'macos-15-intel'
 
 permissions:
   contents: read
 
 jobs:
   preview:
-    runs-on: macos-latest
+    # GitHub's arm64 Macs are often full; the Intel ones are picked up sooner.
+    runs-on: ${{ github.event.inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -37,12 +41,13 @@ jobs:
         run: |
           set -e
           OPTS="${OPTS//,/ }"
+          ARCH=$(uname -m)   # arm64 or x86_64; the simulator runs the Mac's own
           i=0
           for o in $OPTS; do
             i=$((i+1))
             case "$o" in now) NAME="الحالية";; *) NAME="خيار $o";; esac
             APP="build/apps/Option$i.app"; mkdir -p "$APP"
-            xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios17.0-simulator \
+            xcrun -sdk iphonesimulator swiftc -parse-as-library -target $ARCH-apple-ios17.0-simulator \
               teera/tools/icon/preview/PreviewApp.swift -o "$APP/PreviewApp"
             xcrun actool "build/opt-$o/Assets.xcassets" --compile "$APP" --platform iphonesimulator \
               --minimum-deployment-target 17.0 --app-icon AppIcon --target-device iphone --target-device ipad \
