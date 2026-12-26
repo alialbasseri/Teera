@@ -34,6 +34,11 @@ audit-1366 1366 900 1 ?page=audit
 audit-390 390 1200 2 ?page=audit
 guide-1366 1366 900 1 ?page=shop&q=متجر
 guide-390 390 844 2 ?page=shop&q=متجر
+guide-words-390 390 844 2 ?page=messages&q=كلام الإشعارات
+guide-words-1366 1366 900 1 ?page=messages&q=كلام الإشعارات
+shop-320 320 1700 2 ?page=shop
+season-390 390 1700 2 ?page=season
+season-1366 1366 1500 1 ?page=season
 stores-1366 1366 1200 1 ?page=stores
 dash-1366 1366 1200 1 ?page=dash
 analytics-1366 1366 1400 1 ?page=analytics
