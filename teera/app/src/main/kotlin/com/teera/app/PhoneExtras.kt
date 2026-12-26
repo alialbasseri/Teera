@@ -127,8 +127,8 @@ object LiveTable {
         last = key
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "طاولتك هسه", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "النتيجة ودور منو، وانت برا اللعبة"
+                NotificationChannel(CHANNEL, com.teera.app.ui.tr("طاولتك هسه"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = com.teera.app.ui.tr("النتيجة ودور منو، وانت برا اللعبة")
                     setSound(null, null)
                     enableVibration(false)
                 },
@@ -141,8 +141,8 @@ object LiveTable {
         )
         val builder = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(context))
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(turn)
-            .setContentText(text)
+            .setContentTitle(com.teera.app.ui.tr(turn))
+            .setContentText(com.teera.app.ui.tr(text))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)

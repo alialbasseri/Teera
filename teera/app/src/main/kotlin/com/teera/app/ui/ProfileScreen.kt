@@ -23,7 +23,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -261,6 +260,13 @@ fun ProfileScreen(
                         Text("اضبطها ‹", color = Felt.Brass, style = MaterialTheme.typography.labelLarge)
                     }
                     if (notifyOpen) NotifyDialog(hours, onNotify, onClose = { notifyOpen = false }, onTest = onTestPush)
+                    },
+                    {
+                    Spacer(Modifier.height(10.dp))
+                    },
+                    {
+                    // The game's language (item 24): Arabic, Kurdish Sorani and Badini, English.
+                    LanguageSettingRow()
                     },
                     {
                     Spacer(Modifier.height(14.dp))

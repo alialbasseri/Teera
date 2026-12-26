@@ -197,7 +197,7 @@ internal fun ReactionsTray(onPick: (Emote) -> Unit) {
                         .padding(horizontal = 16.dp, vertical = 4.dp)
                         .testTag(if (isFaces) "tab-faces" else "tab-sounds"),
                 ) {
-                    androidx.compose.material3.Text(
+                    com.teera.app.ui.Text(
                         label,
                         color = if (on) Felt.Ink else Felt.Parchment,
                         style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
