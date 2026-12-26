@@ -370,7 +370,8 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
                 ).joinToString(" · "),
                 color = Felt.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
             )
-            record?.titles?.takeIf { it.isNotEmpty() }?.let { titles ->
+            // A pinned title shows once, in gold among the pins.
+            record?.titles?.filter { "t:$it" !in profile.pins }?.takeIf { it.isNotEmpty() }?.let { titles ->
                 Text(titles.joinToString(" · ") { "👑 $it" }, color = Felt.GoldLit, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             }
             // What they pinned to show first.
@@ -599,10 +600,11 @@ private fun BadgeGallery(earned: List<String>, mine: Boolean) {
         )
         if (all) Panel {
             Badges.ALL.filter { it.name !in earned }.forEach { b ->
+                // One column for the badges and one for how they open, lined up.
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BadgeChip(b.name, lit = false)
+                    Box(Modifier.weight(0.45f), contentAlignment = Alignment.CenterStart) { BadgeChip(b.name, lit = false) }
                     Spacer(Modifier.width(8.dp))
-                    Text(b.hint, color = Felt.Muted, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                    Text(b.hint, color = Felt.Muted, fontSize = 11.sp, modifier = Modifier.weight(0.55f))
                 }
             }
             if (earned.size == total) Text("أخذ كل الشارات 👏", color = Felt.GoldLit, fontSize = 12.sp)
