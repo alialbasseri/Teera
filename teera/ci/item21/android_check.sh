@@ -41,6 +41,17 @@ phone_timeout() {
 helper_on() { adb shell svc power stayon true; adb shell settings put system screen_off_timeout 600000; }
 texts() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1; note "On screen: $(grep -oE 'text="[^"]+"' /tmp/ui.xml | head -12 | tr '\n' ' ')"; }
 
+# A player who has played before keeps their name on the phone: given here, so the check does
+# not wait on the test server's name check (that has its own tests, item 16).
+cat > /tmp/name.sh <<'X'
+mkdir -p shared_prefs
+printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="playerName">علي فحص</string>\n    <boolean name="askedNotifications" value="true" />\n</map>\n' > shared_prefs/dominoes.xml
+cat shared_prefs/dominoes.xml
+X
+adb push /tmp/name.sh /data/local/tmp/name.sh
+adb shell chmod 644 /data/local/tmp/name.sh
+adb shell run-as $PKG sh /data/local/tmp/name.sh | tee -a "$LOG"
+
 # 1. Opened as a game center opens it: the package's launcher entry, not a named screen.
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 35
@@ -48,6 +59,7 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 # To the table the way a new player gets there, whatever shows first: the first-open tour
 # («تخطّى»), the sign-in card («أنا جديد، بعدين»), a first name, then «ويا البوتات» and «متوسط».
 seated=0
+typed=
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
   if grep -q 'text="Gmail"' /tmp/ui.xml; then
@@ -56,7 +68,8 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
   fi
   [ $i -eq 1 ] && { texts; shot item21-1-first-open; }
   if grep -q 'text="شنو اسمك؟"' /tmp/ui.xml; then
-    tap "class:EditText"; sleep 1; adb shell input text "Ci$(date +%H%M%S)"; sleep 4; tap "=يلا"; sleep 4; continue
+    if [ -z "$typed" ]; then tap "class:EditText"; sleep 1; adb shell input text "Ci$(date +%H%M%S)"; typed=1; fi
+    sleep 6; tap "=يلا"; sleep 4; continue
   fi
   if grep -q 'text="متوسط"' /tmp/ui.xml; then tap "متوسط"; sleep 8; seated=1; break; fi
   tap "تخطّى" && { sleep 3; continue; }
