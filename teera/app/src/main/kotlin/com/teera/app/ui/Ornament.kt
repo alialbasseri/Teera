@@ -97,17 +97,20 @@ fun DrawScope.drawWeave(step: Float = 7f) {
 /** A walnut surface with the grain running along it, used for the rails and the tray. */
 @Composable
 fun WalnutSurface(modifier: Modifier = Modifier) {
-    Canvas(modifier.fillMaxSize()) {
-        drawRect(Brush.verticalGradient(listOf(Felt.RailTop, Felt.Rail, Felt.RailFoot)))
-        var y = 3f
-        while (y < size.height) {
-            drawLine(
-                color = Color.Black.copy(alpha = 0.10f),
-                start = Offset(0f, y),
-                end = Offset(size.width, y + 1.5f),
-                strokeWidth = 1f,
-            )
-            y += 6f
-        }
+    Canvas(modifier.fillMaxSize()) { drawWalnut() }
+}
+
+/** The walnut with its grain over this whole canvas (the widget draws it too). */
+fun DrawScope.drawWalnut() {
+    drawRect(Brush.verticalGradient(listOf(Felt.RailTop, Felt.Rail, Felt.RailFoot)))
+    var y = 3f
+    while (y < size.height) {
+        drawLine(
+            color = Color.Black.copy(alpha = 0.10f),
+            start = Offset(0f, y),
+            end = Offset(size.width, y + 1.5f),
+            strokeWidth = 1f,
+        )
+        y += 6f
     }
 }

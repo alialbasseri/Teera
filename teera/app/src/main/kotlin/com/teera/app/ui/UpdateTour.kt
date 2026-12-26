@@ -18,10 +18,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +59,8 @@ object UpdateTourNow {
     var tour by mutableStateOf<UpdateTour?>(null)
     /** [read] is true when the player went through to the last page, false when they skipped. */
     var onDone: (read: Boolean) -> Unit = { tour = null }
+    /** Phones have home-screen widgets (item 28); Windows and the browser do not. */
+    val HAS_WIDGETS: Boolean get() = com.teera.app.AppInfo.PLATFORM == "android" || com.teera.app.AppInfo.PLATFORM == "ios"
 }
 
 /**
@@ -71,8 +78,11 @@ fun UpdateTourScreen(tour: UpdateTour, onDone: (read: Boolean) -> Unit) {
     var listOpen by remember { mutableStateOf(false) }
     val last = page >= pages.lastIndex
     WalnutRoom(Modifier.testTag("update-tour")) {
+      // On a wide screen (a tablet, Windows, the browser) the pages keep a phone's width in the
+      // middle, so the buttons and lines do not stretch across it (item 7 idea 5).
+      Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+            Modifier.fillMaxHeight().widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -121,6 +131,7 @@ fun UpdateTourScreen(tour: UpdateTour, onDone: (read: Boolean) -> Unit) {
                 else GoldButton("التالي", { forward = true; page++ }, Modifier.weight(1f).testTag("tour-next"))
             }
         }
+      }
     }
     if (listOpen) ChangelogDialog(onClose = { listOpen = false })
 }
@@ -183,7 +194,23 @@ private fun TourArt(page: TourPage, modifier: Modifier = Modifier) {
         TourPicture.STICKERS -> Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(Emote.STK_SNOWBALL, Emote.STK_TEA, Emote.STK_SNOWMAN).forEachIndexed { i, e -> Settling(i) { StickerArt(e, Modifier.size(68.dp)) } }
         }
+        TourPicture.WIDGET -> Settling(0, modifier) { WidgetCard() }
         else -> return
+    }
+}
+
+/**
+ * The widget's page picture (item 28): the real widget, drawn by the same code as the one on
+ * the home screen (WidgetCanvas.kt), at the evening's face, in the admin page's look.
+ */
+@Composable
+private fun WidgetCard() {
+    val k = 236f / WidgetSize.MEDIUM.w.value
+    Box(Modifier.size(236.dp, WidgetSize.MEDIUM.h * k), contentAlignment = Alignment.Center) {
+        TeeraWidgetFace(
+            widgetStyleOf(WidgetAskNow.ask?.look ?: com.teera.core.WidgetLooks.CAFE), WidgetSize.MEDIUM, WidgetNews(WidgetMood.EVENING),
+            Modifier.requiredSize(WidgetSize.MEDIUM.w, WidgetSize.MEDIUM.h).graphicsLayer(scaleX = k, scaleY = k),
+        )
     }
 }
 

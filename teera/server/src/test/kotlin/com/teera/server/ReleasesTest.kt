@@ -9,6 +9,9 @@ import com.teera.room.AppSettings
 import com.teera.room.landingPage
 import com.teera.room.LiveCount
 import com.teera.room.versionUrl
+import com.teera.room.updatesPage
+import com.teera.room.siteDate
+import com.teera.room.notesCount
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -74,5 +77,19 @@ class ReleasesTest {
         assertEquals(3, tour.pages.single().lines.size)
         assertEquals("none", tour.pages.single().picture)
         assertEquals(CHANGELOG.first().version, "3.0")
+    }
+
+    @Test
+    fun `the updates page lists every version, newest open, older folded`() {
+        val page = updatesPage("https://teera.techvisi0n.com")
+        File("build/updates-preview.html").writeText(page)
+        CHANGELOG.forEach { assertTrue("نسخة ${it.version}<" in page, it.version) }
+        assertEquals(3, Regex("<article class=\"rel\"").findAll(page).count())
+        assertEquals(CHANGELOG.size - 3, Regex("<details class=\"rel\"").findAll(page).count())
+        assertTrue("الأحدث" in page && "{{" !in page && "<link rel=\"canonical\" href=\"https://teera.techvisi0n.com/updates\">" in page)
+        assertTrue("/updates" in landingPage("https://x", LiveCount(0, 0)))
+        assertEquals("20 كانون الأول 2026", siteDate("2026-12-20"))
+        assertEquals("قريباً", siteDate("قريباً"))
+        assertEquals(listOf("ملاحظة وحدة", "ملاحظتين", "5 ملاحظات", "15 ملاحظة"), listOf(1, 2, 5, 15).map(::notesCount))
     }
 }

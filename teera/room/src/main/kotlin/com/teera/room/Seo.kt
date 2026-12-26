@@ -27,7 +27,7 @@ const val OLD_HOST = "teera-xfvr.onrender.com"
  * downloads, /.well-known and /admin/api stay where old apps expect them.
  */
 internal fun movesToSite(path: String): Boolean =
-    path in setOf("/", "/download", "/ios", "/privacy", "/terms", "/delete-data", "/admin", "/robots.txt", "/sitemap.xml") ||
+    path in setOf("/", "/download", "/ios", "/updates", "/privacy", "/terms", "/delete-data", "/admin", "/robots.txt", "/sitemap.xml") ||
         path.startsWith("/j/") || path == "/play" || path.startsWith("/play/")
 
 /** Only the game's own address is for search engines; the old host and teera-test are not. */
@@ -49,7 +49,7 @@ fun Application.siteAddress() {
     }
 }
 
-private val SITEMAP_PAGES = listOf("/", "/ios", "/privacy", "/terms")
+private val SITEMAP_PAGES = listOf("/", "/ios", "/updates", "/privacy", "/terms")
 
 /** robots.txt and sitemap.xml: the new host is open to search, everywhere else is closed. */
 fun Route.seo() {

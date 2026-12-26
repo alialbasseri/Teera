@@ -17,81 +17,34 @@ import com.teera.core.PlayerView
 import com.teera.core.liveState
 
 /**
- * The home-screen widget (point 13): Teera's mark, the run of days, and two buttons, the
- * game and «ويا ناس». It reads what the app last wrote ([TeeraWidget.news]) and needs no
- * connection of its own.
- */
-class TeeraWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { manager.updateAppWidget(it, views(context)) }
-    }
-
-    companion object {
-        private const val KEY_STREAK = "widgetStreak"
-        private const val KEY_CUPS = "widgetCups"
-        const val EXTRA_ACTION = "teera.action"
-        const val ACTION_PEOPLE = "people"
-
-        private fun prefs(context: Context) = context.getSharedPreferences("dominoes", Context.MODE_PRIVATE)
-
-        /** What the widget shows: the run of days and the cups, written by the app. */
-        fun news(context: Context, streak: Int, cups: Int) {
-            val p = prefs(context)
-            if (p.getInt(KEY_STREAK, -1) == streak && p.getInt(KEY_CUPS, -1) == cups) return
-            p.edit().putInt(KEY_STREAK, streak).putInt(KEY_CUPS, cups).apply()
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = runCatching { manager.getAppWidgetIds(ComponentName(context, TeeraWidget::class.java)) }.getOrNull() ?: return
-            ids.forEach { manager.updateAppWidget(it, views(context)) }
-        }
-
-        private fun open(context: Context, action: String?, code: Int): PendingIntent {
-            val intent = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                if (action != null) putExtra(EXTRA_ACTION, action)
-            }
-            return PendingIntent.getActivity(context, code, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        }
-
-        private fun views(context: Context): RemoteViews {
-            val streak = prefs(context).getInt(KEY_STREAK, 0)
-            val cups = prefs(context).getInt(KEY_CUPS, 0)
-            return RemoteViews(context.packageName, R.layout.widget_teera).apply {
-                setTextViewText(
-                    R.id.widget_streak,
-                    when {
-                        streak > 0 -> "🔥 $streak يوم ورا يوم" + if (cups > 0) " · 🏆 $cups" else ""
-                        else -> "تعال العب، الطاولة تنتظرك"
-                    },
-                )
-                setOnClickPendingIntent(R.id.widget_root, open(context, null, 1))
-                setOnClickPendingIntent(R.id.widget_play, open(context, null, 2))
-                setOnClickPendingIntent(R.id.widget_people, open(context, ACTION_PEOPLE, 3))
-            }
-        }
-    }
-}
-
-/**
- * The season's icon (point 13): the launcher shows the winter Teera through the winter
- * season, and the usual one the rest of the year. Switched only when the app goes out of
- * sight, so the open window is never touched.
+ * The launcher's icon (point 13, item 28): the usual one, a season's (winter, Ramadan) on
+ * the admin page's dates, or the red-felt one while the run of days is at risk when the
+ * admin page turns that on. Switched only when the app goes out of sight, so the open
+ * window is never touched; each is an activity-alias in the manifest.
  */
 object SeasonIcon {
     private const val DEFAULT = "com.teera.app.DefaultIcon"
-    private const val WINTER = "com.teera.app.WinterIcon"
+    private val ICONS = mapOf(
+        "winter" to "com.teera.app.WinterIcon",
+        "ramadan" to "com.teera.app.RamadanIcon",
+        "risk" to "com.teera.app.RiskIcon",
+    )
 
-    fun apply(context: Context, winter: Boolean) {
+    /** [icon]: "winter", "ramadan", "risk" or null for the usual. */
+    fun apply(context: Context, icon: String?) {
         val pm = context.packageManager
-        val want = if (winter) WINTER else DEFAULT
-        val other = if (winter) DEFAULT else WINTER
+        val want = ICONS[icon] ?: DEFAULT
         runCatching {
-            val wanted = ComponentName(context.packageName, want)
-            if (pm.getComponentEnabledSetting(wanted) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return
-            if (!winter && pm.getComponentEnabledSetting(wanted) == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT &&
-                pm.getComponentEnabledSetting(ComponentName(context.packageName, WINTER)) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            ) return
-            pm.setComponentEnabledSetting(wanted, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
-            pm.setComponentEnabledSetting(ComponentName(context.packageName, other), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            fun on(name: String) = pm.getComponentEnabledSetting(ComponentName(context.packageName, name)).let {
+                it == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (name == DEFAULT && it == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+            }
+            val all = listOf(DEFAULT) + ICONS.values
+            if (on(want) && all.none { it != want && on(it) }) return
+            // The wanted one on first, so the launcher never sees the app with no icon at all.
+            pm.setComponentEnabledSetting(ComponentName(context.packageName, want), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+            all.filter { it != want }.forEach {
+                pm.setComponentEnabledSetting(ComponentName(context.packageName, it), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            }
         }
     }
 }

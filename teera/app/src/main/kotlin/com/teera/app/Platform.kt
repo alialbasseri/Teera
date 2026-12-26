@@ -149,8 +149,14 @@ fun rememberPicturePicker(onPicked: (Picture) -> Unit): () -> Unit {
 
 /** The view model's footing on Android: its scope, its settings, its folder. */
 abstract class PlatformViewModel(app: PlatformApp) : AndroidViewModel(app) {
-    /** The home-screen widget's news: the run of days and the cups (PhoneExtras.kt TeeraWidget). */
-    protected fun homeNews(streak: Int, cups: Int) = runCatching { TeeraWidget.news(getApplication(), streak, cups) }.let { }
+    /** The home-screen widget's news (item 28): what it knows of the player, changed by [change]. */
+    protected fun widgetFeed(change: (com.teera.core.WidgetState) -> com.teera.core.WidgetState) { runCatching { WidgetStore.update(getApplication(), change) }.let { } }
+    /** How many of the game's widgets are on the home screens (item 28). */
+    protected fun widgetsOnScreen(): Int = runCatching { HomeWidgets.count(getApplication()) }.getOrDefault(0)
+    /** The launcher's own «add widget» window, where the phone has one. */
+    protected fun askToPinWidget(): Boolean = runCatching { HomeWidgets.askToPin(getApplication()) }.getOrDefault(false)
+    /** Which phone this is for the widget ("android", "ios"), or null where there are no widgets. */
+    protected val widgetPlatform: String? = "android"
 
     protected val scope: CoroutineScope get() = viewModelScope
     protected val prefs: android.content.SharedPreferences = app.getSharedPreferences("dominoes", Context.MODE_PRIVATE)

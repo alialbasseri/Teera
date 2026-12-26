@@ -7,3 +7,4 @@
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
 item22   *LiveCapsuleRender*
+item28  *WidgetRender*
