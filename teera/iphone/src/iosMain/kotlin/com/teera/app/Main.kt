@@ -79,6 +79,15 @@ interface AppleSignInStarter {
     fun start()
 }
 
+/** The Swift app's side of full screen (item 17): it hides or shows the clock strip and the home line. */
+interface FullScreenListener {
+    fun changed(on: Boolean)
+}
+
+/** The Swift app hands itself over at start; the player's last choice comes straight back. */
+@Suppress("unused")
+fun useFullScreen(listener: FullScreenListener) = FullScreen.start(app.prefs, listener)
+
 private var appleStarter: AppleSignInStarter? = null
 
 @Suppress("unused")

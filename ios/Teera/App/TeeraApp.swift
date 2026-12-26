@@ -8,6 +8,8 @@ import TeeraKit
 @main
 struct TeeraApp: App {
     @Environment(\.scenePhase) private var phase
+    /// Full screen as the player chose it in the game (item 17).
+    @StateObject private var fullScreen = FullScreenState.shared
 
     init() {
         // Our sounds mix with the player's own music rather than stopping it.
@@ -15,6 +17,7 @@ struct TeeraApp: App {
         try? AVAudioSession.sharedInstance().setActive(true)
         MainKt.useAppleSignIn(starter: AppleSignIn.shared)
         MainKt.useAds(bridge: Ads.shared)
+        MainKt.useFullScreen(listener: FullScreenState.shared)
     }
 
     var body: some Scene {
@@ -22,6 +25,9 @@ struct TeeraApp: App {
             GameView()
                 .ignoresSafeArea(.all)
                 .preferredColorScheme(.dark)
+                // Full screen (item 17): no clock strip, and the home line hides until a swipe.
+                .statusBarHidden(fullScreen.on)
+                .persistentSystemOverlays(fullScreen.on ? .hidden : .automatic)
                 // A room's link: teera://join/CODE
                 .onOpenURL { url in MainKt.openLink(link: url.absoluteString) }
         }
@@ -38,6 +44,16 @@ struct GameView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+/// The game's full screen choice, for SwiftUI to follow (the game tells it on start and on each change).
+final class FullScreenState: NSObject, ObservableObject, FullScreenListener {
+    static let shared = FullScreenState()
+    @Published var on = false
+
+    func changed(on: Bool) {
+        DispatchQueue.main.async { self.on = on }
+    }
 }
 
 /// Sign in with Apple: Apple's own sheet; its identity token goes to the Kotlin game, which

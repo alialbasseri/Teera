@@ -1,5 +1,7 @@
 package com.teera.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -263,13 +265,44 @@ internal object Pictures {
     }
 }
 
-/** The iPhone's game is always the whole screen; no line for it is offered (item 17). */
+/**
+ * Item 17 on the iPhone: the game over the clock strip and the home line too, as the player
+ * chooses it in the profile or the table's menu; kept for next time. The Swift app hides them
+ * (TeeraApp.swift, through [FullScreenListener]); a swipe from the edge brings the home line
+ * back, and the game keeps clear of the notch and the Dynamic Island as always. Off unless chosen.
+ */
 object FullScreen {
-    const val supported = false
-    const val note = ""
-    val on = false
-    fun toggle() = Unit
+    const val supported = true
+
+    /** Words for the settings line (ProfileScreen). */
+    const val note = "يخفي شريط الساعة وخط الهوم. اسحب من الحافة يرجعون"
+
+    var on by androidx.compose.runtime.mutableStateOf(false)
+        private set
+
+    private var prefs: IosPrefs? = null
+    private var listener: FullScreenListener? = null
+
+    /** At start, from the Swift app: the player's last choice, told to Swift at once. */
+    fun start(prefs: IosPrefs, listener: FullScreenListener) {
+        this.prefs = prefs
+        this.listener = listener
+        on = prefs.getBoolean(KEY, false)
+        listener.changed(on)
+    }
+
+    fun toggle() = set(!on)
+
+    fun set(full: Boolean) {
+        on = full
+        prefs?.edit()?.putBoolean(KEY, full)?.apply()
+        listener?.changed(full)
+    }
+
+    /** A phone has no mouse to watch. */
     fun watchMouse(onMove: (Float) -> Unit): () -> Unit = {}
+
+    private const val KEY = "fullScreen"
 }
 
 /** The screen stays lit while this is shown (the table): a turn can take a while to come round. */
