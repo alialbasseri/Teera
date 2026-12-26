@@ -40,4 +40,6 @@ analytics-1366 1366 1400 1 ?page=analytics
 analytics-390 390 1400 2 ?page=analytics
 updates-1366 1366 1400 1 ?page=updates
 updates-390 390 1400 2 ?page=updates
+texts-1366 1366 1400 1 ?page=texts
+texts-390 390 1400 2 ?page=texts
 LIST
