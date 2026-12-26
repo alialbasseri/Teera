@@ -25,19 +25,25 @@ jobs:
       - name: Pictures
         run: |
           mkdir -p teera/design/combined-webcheck
+          git fetch -q --depth=1 origin 1aba82c671a5f121616af59eeef61a498e2f0c5e
+          mkdir -p /tmp/old && git --work-tree=/tmp/old checkout 1aba82c671a5f121616af59eeef61a498e2f0c5e -- teera/room/src/main/resources/play
+          git checkout HEAD -- teera/room/src/main/resources/play
+          (cd /tmp/old/teera/room/src/main/resources/play && python3 -m http.server 8101 > /dev/null 2>&1 &)
+          (cd teera/room/src/main/resources/play && python3 -m http.server 8102 > /dev/null 2>&1 &)
+          sleep 2
           cat > /tmp/w/shot.mjs <<'JS'
           import { chromium } from 'playwright';
           const out = process.argv[2];
           const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-          for (const [name, w, h, m] of [['phone-390x844', 390, 844, true], ['computer-1366x768', 1366, 768, false]]) {
-            const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: m, hasTouch: m });
+          for (const [name, url] of [['old-local', 'http://localhost:8101/'], ['new-local', 'http://localhost:8102/'], ['teera-test', 'https://teera-test.onrender.com/play/']]) {
+            const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
             const logs = [];
-            p.on('console', c => logs.push(c.type() + ': ' + c.text()));
-            p.on('pageerror', e => logs.push('error: ' + e.message));
-            await p.goto('https://teera-test.onrender.com/play/', { waitUntil: 'load', timeout: 120000 });
+            p.on('console', c => logs.push(c.type() + ': ' + c.text() + ' @' + JSON.stringify(c.location())));
+            p.on('pageerror', e => logs.push('error: ' + e.message + '\n' + (e.stack || '')));
+            await p.goto(url, { waitUntil: 'load', timeout: 120000 });
             await p.waitForTimeout(30000);
             await p.screenshot({ path: `${out}/${name}.png` });
-            console.log(name, '\n' + logs.slice(0, 40).join('\n'));
+            console.log('=== ' + name + '\n' + logs.slice(0, 60).join('\n'));
             await p.close();
           }
           await b.close();
