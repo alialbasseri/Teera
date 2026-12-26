@@ -101,21 +101,25 @@ fun ProfileScreen(
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = Felt.Brass)
                 }
             }
+            // A short phone (Ali's Realme) gets a smaller title and picture, so «سجلّي» stays on the
+            // first page with the name (item 20).
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val short = maxHeight < 700.dp
             PagedColumn(
                 Modifier.fillMaxSize().padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 blocks = listOf<@androidx.compose.runtime.Composable () -> Unit>(
                     {
-                    Text("بروفايلك", color = Felt.Brass, fontSize = 44.sp, style = MaterialTheme.typography.displayLarge)
+                    Text("بروفايلك", color = Felt.Brass, fontSize = if (short) 36.sp else 44.sp, style = MaterialTheme.typography.displayLarge)
                     },
                     {
                     Spacer(Modifier.height(10.dp))
                     },
                     {
                     Box(
-                        Modifier.size(128.dp).clip(CircleShape).border(2.dp, Felt.Brass, CircleShape),
+                        Modifier.size(if (short) 96.dp else 128.dp).clip(CircleShape).border(2.dp, Felt.Brass, CircleShape),
                         contentAlignment = Alignment.Center,
-                    ) { Avatar(avatar, name, 128.dp, photo) }
+                    ) { Avatar(avatar, name, if (short) 96.dp else 128.dp, photo) }
                     },
                     {
                     if (myCode.isNotEmpty()) {
@@ -306,6 +310,7 @@ fun ProfileScreen(
                     },
                 ),
             )
+            }
         }
     }
 }

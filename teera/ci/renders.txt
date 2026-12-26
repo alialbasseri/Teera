@@ -7,5 +7,3 @@
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
 item20-after  *AndroidLayoutRender.app*
-item20-after  *AndroidLayoutRender.wifiRoom*
-item20-after  *AndroidLayoutRender.table*
