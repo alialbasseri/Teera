@@ -196,10 +196,10 @@ internal fun HouseDesignCard(ad: HouseAd, onOpen: () -> Unit, modifier: Modifier
             GoldDisc(if (silencer) Icons.Rounded.NotificationsOff else Icons.Rounded.Language, if (tight) 32.dp else 40.dp)
             Column(Modifier.weight(1f)) {
                 if (silencer) LtrText(words.cardTitle) {
-                    Text(it, color = Felt.Parchment, style = if (tight) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall,
+                    Text(it, color = Felt.Parchment, style = if (tight) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
                         maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                } else TechVisionMark(if (tight) 12 else 15)
-                Text(words.cardLine, color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                } else TechVisionMark(if (tight) 11 else 15)
+                Text(words.cardLine, color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = if (tight) 2 else 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             PosterPill(ad.button.ifEmpty { "افتح" }, lit = true, tag = "house-card-open", tight = tight, onClick = onOpen)
