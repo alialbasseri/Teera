@@ -118,7 +118,7 @@ fun widgetWordsShort(n: WidgetNews): Pair<String, String> = when (n.mood) {
     WidgetMood.FROZEN -> "❄️ التجميد حفظها" to "العب اليوم"
     WidgetMood.LOST -> "انقطعت السلسلة" to "ابدأ من جديد"
     WidgetMood.WON -> "فزت! ملك الطاولة" to "🪙 +${n.dinars}"
-    WidgetMood.FRIENDS -> "${n.friends.joinToString(" و") { it.first }} يلعبون" to "انضم لهم"
+    WidgetMood.FRIENDS -> "أصحابك يلعبون" to n.friends.joinToString(" و") { it.first }
     WidgetMood.GIFT -> "هديتك تنتظرك" to "اليوم ${n.day} · 🪙 ${n.dinars}"
 }
 
