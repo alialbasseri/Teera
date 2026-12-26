@@ -7,3 +7,4 @@
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
 combined-houseads *HouseAdsRender*
+combined-views4 *SeatOptionsRender.everyView*
