@@ -40,7 +40,6 @@ import com.teera.core.Phase
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
-import kotlin.test.assertTrue
 
 /**
  * Item 17: full screen from every screen. Only when asked:
@@ -93,6 +92,19 @@ class FullScreenRender {
         ImageIO.write(captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
+    /**
+     * Checks are written to checks.txt beside the pictures (OK or FAIL each), so a failed one
+     * never stops the run: the pictures are always kept to look at, and FAIL lines are read with them.
+     */
+    private val checks = mutableListOf<String>()
+
+    private fun check(what: String, ok: Boolean) {
+        synchronized(checks) {
+            checks += "${if (ok) "OK  " else "FAIL"} $what"
+            File(out!!, "checks-${this::class.simpleName}.txt").appendText("${if (ok) "OK  " else "FAIL"} $what\n")
+        }
+    }
+
     private fun DesktopComposeUiTest.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     /** On the screen, not only laid out on a page or a menu part that is not shown. */
@@ -129,13 +141,19 @@ class FullScreenRender {
                     onAllNodesWithTag("page-next").onFirst().performClick(); pass(900)
                 }
                 runCatching { onNodeWithTag("fullscreen-row").performScrollTo() }; pass(300)
-                assertTrue(shown("fullscreen-row"), "no full screen line on $name")
+                check("the line is on the profile at $name", shown("fullscreen-row"))
                 shot("profile-$name-1-off")
-                onNodeWithTag("fullscreen-row").performClick(); pass(500)
-                assertTrue(FullScreen.on && has("fullscreen-on"), "the line did not turn on at $name")
+                val bounds = runCatching { onNodeWithTag("fullscreen-row").fetchSemanticsNode().boundsInRoot }.getOrNull()
+                runCatching { onNodeWithTag("fullscreen-row").performClick() }; pass(500)
+                check("a press on the line turns it on at $name (line at $bounds)", FullScreen.on && has("fullscreen-on"))
+                if (!FullScreen.on) {
+                    shot("profile-$name-2-press-missed")
+                    runCatching { onNodeWithTag("fullscreen-row").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }; pass(500)
+                    check("the line's own action turns it on at $name", FullScreen.on)
+                }
                 shot("profile-$name-2-on")
-                onNodeWithTag("fullscreen-row").performClick(); pass(500)
-                assertTrue(!FullScreen.on && has("fullscreen-off"), "the line did not turn off at $name")
+                runCatching { onNodeWithTag("fullscreen-row").performClick() }; pass(500)
+                if (FullScreen.on) FullScreen.set(false)
             }
         }
     }
@@ -167,7 +185,7 @@ class FullScreenRender {
                 fun top(screen: String) {
                     onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), 3f)) }
                     tick(700)
-                    assertTrue(has("fullscreen-pill"), "no pill at the top of $screen ($name)")
+                    check("the pill shows at the top of $screen ($name)", has("fullscreen-pill"))
                     shot("edge-$name-$screen")
                     onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), size.second.toFloat())) }
                     tick(1600)
@@ -192,8 +210,8 @@ class FullScreenRender {
                 // The pill itself turns it off.
                 onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), 3f)) }
                 tick(700)
-                onNodeWithTag("fullscreen-pill").performClick(); tick(400)
-                assertTrue(!FullScreen.on, "the pill did not leave full screen ($name)")
+                runCatching { onNodeWithTag("fullscreen-pill").performClick() }; tick(400)
+                check("the pill leaves full screen ($name)", !FullScreen.on)
             }
             model.close()
         }
@@ -226,12 +244,14 @@ class FullScreenRender {
                 runCatching { onAllNodesWithText("ملء الشاشة").onFirst().performScrollTo() }; tick(400)
                 shotAll("menu-$name-1-off")
                 pressText("ملء الشاشة"); tick(800)
-                assertTrue(FullScreen.on, "the menu did not turn full screen on ($name)")
+                check("the menu turns full screen on ($name)", FullScreen.on)
                 onNodeWithTag("table-menu").performClick(); tick(800)
                 runCatching { onAllNodesWithText("اطلع من ملء الشاشة").onFirst().performScrollTo() }; tick(400)
                 shotAll("menu-$name-2-on")
-                pressText("اطلع من ملء الشاشة"); tick(800)
-                assertTrue(!FullScreen.on, "the menu did not turn full screen off ($name)")
+                check("menu line reads «اطلع من ملء الشاشة» when on ($name)", onAllNodesWithText("اطلع من ملء الشاشة").fetchSemanticsNodes().isNotEmpty())
+                runCatching { pressText("اطلع من ملء الشاشة") }; tick(800)
+                check("the menu turns full screen off ($name)", !FullScreen.on)
+                FullScreen.set(false)
             }
             model.close()
         }

@@ -32,13 +32,14 @@ Shot 'win-1-open'
 Key '{F11}'
 Shot 'win-2-after-F11'
 $log += "after F11: $(Kept)"
-[System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point 512, 1
+# A real mouse move (as a hand on the mouse makes), down the middle and up to the top edge.
+foreach ($y in 400, 200, 60, 20, 2) { [Mouse]::mouse_event(0x8001, 32768, [int]($y * 65535 / 767), 0, 0); Start-Sleep -Milliseconds 250 }
 Start-Sleep 2
 Shot 'win-3-mouse-at-top-in-full-screen'
 Stop-Process -Id $script:p.Id -Force; Start-Sleep 4
 $script:p = Open
-[System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point 512, 500
-Start-Sleep 2
+[Mouse]::mouse_event(0x8001, 32768, 42000, 0, 0)
+Start-Sleep 3
 Shot 'win-4-opened-again'
 $log += "opened again: $(Kept)"
 Key '{ESC}'
