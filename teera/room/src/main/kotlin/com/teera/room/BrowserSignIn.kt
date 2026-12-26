@@ -95,7 +95,7 @@ private fun signInPage(provider: String?, key: String, problem: String?, keys: S
 <button id="fb" class="fb" disabled>ادخل بـ Facebook</button>
 <script>
 window.fbAsyncInit = function () {
-  FB.init({ appId: '${js(keys.facebookAppId)}', cookie: false, xfbml: false, version: 'v19.0' });
+  FB.init({ appId: '${js(keys.facebookAppId)}', cookie: false, xfbml: false, version: 'v25.0' });
   var b = document.getElementById('fb'); b.disabled = false;
   b.onclick = function () {
     FB.login(function (r) {
