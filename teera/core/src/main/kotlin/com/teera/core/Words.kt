@@ -3,7 +3,8 @@ package com.teera.core
 /**
  * The words of the game's notifications, which the admin page can change without an update
  * (store item J). Each has a title and a body; the game's own words stand until the page sets
- * others. In the page's words, {name}, {n}, {tier}, {rank}, {season} and {waiting} are filled in.
+ * others. In the page's words, {name}, {n}, {tier}, {rank}, {season}, {waiting} and
+ * {gift} (the dinars waiting for today's visit, on the run-of-days one) are filled in.
  */
 object Words {
     /** Key → (what it is, the game's own title, the game's own body). */
@@ -14,7 +15,7 @@ object Words {
         "friend" to Triple("صديق صار أونلاين", "{name} هسه أونلاين 🟢", "تعال العبوا سوا"),
         "claim" to Triple("جوائز مهام ما انأخذت", "دنانيرك تنطرك 🪙", "خلصت {n} وما أخذت جائزتها"),
         "rest" to Triple("مهام باقية اليوم", "باقيلك {n}", "خلصتها اليوم وتقرب للصندوق 🎁"),
-        "streak" to Triple("سلسلة الأيام بخطر", "سلسلتك ({n} يوم) بخطر 🔥", "ادخل قبل نص الليل حتى ما تنقطع"),
+        "streak" to Triple("سلسلة الأيام بخطر", "سلسلتك ({n} يوم) بخطر 🔥", "ادخل قبل نص الليل وخذ {gift} 🪙 هدية اليوم"),
         "league" to Triple("نازل من الدوري", "راح تنزل من دوري {tier}", "مركزك {rank}، جيمين ويا ناس يصعدوك"),
         "season" to Triple("الموسم يخلص", "موسم {season} يخلص قريب ⏳", "خذ جوائز الباس قبل ما يخلص"),
         "invitePaid" to Triple("صديقك لعب أول لعبة", "صديقك لعب طيرة!", "صديقك لعب أول لعبة! أخذت {n} دينار 🎉"),

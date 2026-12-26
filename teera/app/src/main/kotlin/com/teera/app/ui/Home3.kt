@@ -224,11 +224,12 @@ internal fun CornerButton(icon: ImageVector, label: String, tag: String, onClick
 }
 
 /**
- * The run of days under the cup (item 8; 2.0 had it there): the fire in the same gold round
- * button, and the days in a gold tag at its foot, like the level on the picture.
+ * The run of days (item 8): the fire in the corner opposite the cup, in the same gold round
+ * button, the days in a gold tag at its foot like the level on the picture, and an orange dot
+ * while something waits on «يومي» to be taken.
  */
 @Composable
-internal fun DayBadge(days: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DayBadge(days: Int?, onClick: () -> Unit, modifier: Modifier = Modifier, ready: Boolean = false) {
     val shown = days != null && days > 0
     Box(modifier.size(44.dp)) {
         Box(
@@ -239,6 +240,14 @@ internal fun DayBadge(days: Int?, onClick: () -> Unit, modifier: Modifier = Modi
             Icon(
                 Icons.Rounded.LocalFireDepartment, contentDescription = "أيامي", tint = Color(0xFFFF9F43),
                 modifier = Modifier.size(22.dp).offset(y = if (shown) (-4).dp else 0.dp),
+            )
+        }
+        // Something to take on the page (a mission done, the chest open): the tab's own orange dot.
+        if (ready) {
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp).size(13.dp)
+                    .clip(CircleShape).background(Color(0xFFC4501C)).border(2.dp, Color(0xFF1E1309), CircleShape)
+                    .testTag("daily-ready"),
             )
         }
         if (shown) {
@@ -521,7 +530,7 @@ internal fun PoweredBy() {
 internal val NAV_HEIGHT = 118.dp
 
 /** The places the bottom menu goes to. */
-enum class HomeTab(val label: String) { QUESTS("المهام"), LEAGUE("الدوري"), HOME("الرئيسية"), SHOP("المتجر"), PROFILE("البروفايل") }
+enum class HomeTab(val label: String) { QUESTS("يومي"), LEAGUE("الدوري"), HOME("الرئيسية"), SHOP("المتجر"), PROFILE("البروفايل") }
 
 /** The floating pill along the bottom, the home raised in the middle as a gold coin. */
 @Composable

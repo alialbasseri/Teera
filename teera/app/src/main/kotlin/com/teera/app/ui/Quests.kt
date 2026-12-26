@@ -149,11 +149,11 @@ private fun Waiting(modifier: Modifier, onRetry: () -> Unit, what: String = "م�
     }
 }
 
-/** المهام: the day's missions, the chest, the ad for dinars, freezes, the road and the pass. */
+/** «يومي» (was المهام): the run of days, the day's missions, the chest, the ad for dinars, freezes, the road and the pass. */
 @Composable
 internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit, onLeague: (() -> Unit)? = null) {
     LaunchedEffect(Unit) { quests.onOpen() }
-    TabPage("المهام", "questsPage", onBack) { m ->
+    TabPage("يومي", "questsPage", onBack) { m ->
         val v = quests.view ?: return@TabPage Waiting(m, quests.onOpen)
         PagedColumn(
             m,

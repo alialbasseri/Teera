@@ -1,6 +1,11 @@
 package com.teera.app.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -81,7 +86,9 @@ fun DailyPage(daily: ServerMessage.Daily, myId: String, onClose: () -> Unit) {
                 )
                 },
                 {
-                StreakBadge(Streaks.level(daily.streak), 112.dp, label = "${daily.streak}")
+                // The cup's day (every seventh day running): a gift box pops up, shakes and opens
+                // on the badge with coins flying out (item 8). Other days: the badge alone.
+                if (daily.newCup) CupDayBox(daily.streak) else StreakBadge(Streaks.level(daily.streak), 112.dp, label = "${daily.streak}")
                 },
                 {
                 // The day's dinars, more each day of the run, and what tomorrow brings.
@@ -143,6 +150,52 @@ fun DailyPage(daily: ServerMessage.Daily, myId: String, onClose: () -> Unit) {
                 },
             ),
         )
+    }
+}
+
+/**
+ * The cup's day (item 8, Ali 26 Dec): the gift box pops in, shakes three times and opens on the
+ * run's badge, coins flying out around it. Played once, as the page opens.
+ */
+@Composable
+private fun CupDayBox(streak: Int) {
+    val pop = remember { androidx.compose.animation.core.Animatable(0f) }
+    val shake = remember { androidx.compose.animation.core.Animatable(0f) }
+    var open by remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 300f))
+        repeat(3) {
+            shake.animateTo(9f, androidx.compose.animation.core.tween(90))
+            shake.animateTo(-9f, androidx.compose.animation.core.tween(90))
+        }
+        shake.animateTo(0f, androidx.compose.animation.core.tween(80))
+        open = true
+    }
+    val burst by androidx.compose.animation.core.animateFloatAsState(
+        if (open) 1f else 0f, androidx.compose.animation.core.tween(900), label = "burst",
+    )
+    Box(Modifier.size(170.dp).testTag("cup-day-box"), contentAlignment = Alignment.Center) {
+        if (open) {
+            // Eight coins out from the middle, fading as they go.
+            repeat(8) { i ->
+                val angle = 2 * PI * i / 8 - PI / 2
+                val reach = 70f * burst
+                CoinText(
+                    "🪙", fontSize = 18.sp,
+                    modifier = Modifier
+                        .offset(x = (reach * cos(angle)).toFloat().dp, y = (reach * sin(angle)).toFloat().dp)
+                        .graphicsLayer { alpha = 1f - 0.65f * burst },
+                )
+            }
+            Box(Modifier.graphicsLayer { val k = 0.6f + 0.4f * burst; scaleX = k; scaleY = k }) {
+                StreakBadge(Streaks.level(streak), 112.dp, label = "$streak")
+            }
+        } else {
+            Text(
+                "🎁", fontSize = 76.sp,
+                modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value; rotationZ = shake.value },
+            )
+        }
     }
 }
 

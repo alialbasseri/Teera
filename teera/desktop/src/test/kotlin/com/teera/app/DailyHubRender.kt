@@ -124,4 +124,44 @@ class DailyHubRender {
             model.close()
         }
     }
+
+    /**
+     * The cup's day (every seventh day running): the day's page as it opens, the gift box
+     * popping in and shaking, then open on the badge with the coins out.
+     * gradlew :desktop:test --tests '*DailyHubRender.cupDay*' -Pteera.screens=<dir>
+     */
+    @Test
+    fun cupDay() {
+        if (out == null) return
+        val daily = ServerMessage.Daily(streak = 7, cups = 1, newCup = true, best = 7, dinars = 100, tomorrow = 100)
+        for ((name, size) in allSizes.filter { (only.isEmpty() || it.first in only) && it.first in setOf("ali-realme", "small-320x568", "iphone-pro-max", "windows-1366x768", "ipad", "realme-big-text") }) {
+            val (w, h, font) = size
+            val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-cup").toFile()))
+            javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+            val field = GameViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST")
+            val flow = field.get(model) as kotlinx.coroutines.flow.MutableStateFlow<UiState>
+            runDesktopComposeUiTest(w * 2, h * 2) {
+                mainClock.autoAdvance = false
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(2f, font)) {
+                        TeeraTheme(dark = true) {
+                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().testTag("screen")) {
+                                TeeraApp(sound = null, viewModel = model)
+                            }
+                        }
+                    }
+                }
+                mainClock.advanceTimeBy(1500)
+                javax.swing.SwingUtilities.invokeAndWait { flow.value = flow.value.copy(dinars = 1250, streak = 7, dayKept = daily, daily = daily) }
+                repeat(5) { mainClock.advanceTimeBy(50); Thread.sleep(10) }
+                shot("cup-$name-1-box")
+                repeat(14) { mainClock.advanceTimeBy(50); Thread.sleep(10) }
+                shot("cup-$name-2-shake")
+                repeat(40) { mainClock.advanceTimeBy(50); Thread.sleep(10) }
+                shot("cup-$name-3-open")
+            }
+            model.close()
+        }
+    }
 }

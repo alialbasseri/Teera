@@ -165,8 +165,9 @@ fun MenuScreen(
                 maxHeight = h,
                 profile = { m ->
                     ProfileStrip(
-                        playerName, title ?: "بطل الشتاء".takeIf { season.won >= 15 }, level, streak, dinars ?: money.dinars,
-                        framed, onProfile, m, onStreak = onDaily,
+                        // No fire here: the run of days has its own button in the corner (item 8).
+                        playerName, title ?: "بطل الشتاء".takeIf { season.won >= 15 }, level, null, dinars ?: money.dinars,
+                        framed, onProfile, m,
                     )
                 },
                 playPeople = { m ->
@@ -218,20 +219,23 @@ fun MenuScreen(
                 },
             )
         }
-        // The trophy and the theme, in the corner (the right, in Arabic); beside the trophy the run
-        // of days again (item 8): a tap opens the missions page, where the day's login sits first
-        // with the rest; with that page off, the day's page itself.
+        // The trophy and the theme, in the corner (the right, in Arabic).
         if (onHome) Column(Modifier.align(Alignment.TopStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CornerButton(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, "الترتيب والبطولات", "ranking", onRanking)
-                if (onDaily != null) {
-                    DayBadge(quests.day?.streak ?: streak, onClick = {
-                        val on = HouseAdsNow.features
-                        if (on.missions || on.road || on.pass) { friendsPage = false; eventPage = false; tabPage = HomeTab.QUESTS } else onDaily()
-                    })
-                }
-            }
+            CornerButton(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, "الترتيب والبطولات", "ranking", onRanking)
             CornerButton(androidx.compose.material.icons.Icons.Rounded.Palette, "غيّر الثيم", "theme", { themeOpen = true })
+        }
+        // The run of days in the other corner (item 8, Ali 26 Dec): a tap opens «يومي», where the
+        // day's login sits first with the rest; with that page off, the day's page itself.
+        if (onHome && onDaily != null) {
+            DayBadge(
+                quests.day?.streak ?: streak,
+                onClick = {
+                    val on = HouseAdsNow.features
+                    if (on.missions || on.road || on.pass) { friendsPage = false; eventPage = false; tabPage = HomeTab.QUESTS } else onDaily()
+                },
+                modifier = Modifier.align(Alignment.TopEnd).padding(14.dp),
+                ready = quests.ready > 0,
+            )
         }
 
         if (friendsPage) {

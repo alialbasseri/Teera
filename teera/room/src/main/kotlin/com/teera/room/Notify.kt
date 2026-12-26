@@ -141,7 +141,15 @@ class SmartNudges(
                 // Came yesterday, not today: the run of days breaks at midnight.
                 seen == yesterday && hour in 19..22 -> {
                     val streak = records.dailyNow(id)?.streak ?: 0
-                    if (streak >= 2) once("streak", "سلسلتك ($streak يوم) بخطر 🔥", if (v.freezes > 0) "عندك تجميد، بس لا تخليه يروح" else "ادخل قبل نص الليل حتى ما تنقطع", mapOf("n" to "$streak"))
+                    // Item 8: with the dinars waiting for today's visit, to come back for.
+                    val gift = dailyDinars(streak + 1, e)
+                    val body = when {
+                        v.freezes > 0 && gift > 0 -> "عندك تجميد، بس ادخل وخذ $gift 🪙 قبل نص الليل"
+                        v.freezes > 0 -> "عندك تجميد، بس لا تخليه يروح"
+                        gift > 0 -> "ادخل قبل نص الليل وخذ $gift 🪙 هدية اليوم"
+                        else -> "ادخل قبل نص الليل حتى ما تنقطع"
+                    }
+                    if (streak >= 2) once("streak", "سلسلتك ($streak يوم) بخطر 🔥", body, mapOf("n" to "$streak", "gift" to "$gift"))
                 }
             }
             // The league's last day: in the bottom places.
