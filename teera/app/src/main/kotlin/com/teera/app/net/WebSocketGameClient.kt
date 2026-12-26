@@ -48,7 +48,7 @@ class WebSocketGameClient(
 
     /** Who this line says hello as; the server's welcome can move it to a new guest (item 25). */
     @com.teera.app.SharedVolatile
-    private var playerId: String = playerId
+    private var helloId: String = playerId
 
     /** The name said on each hello; changed when the player's name changes (NameBook on the server). */
     @com.teera.app.SharedVolatile
@@ -117,7 +117,7 @@ class WebSocketGameClient(
         }
         // The line queues anything sent before it opens, in order. The hello has to be
         // first in that queue: the server refuses everything until it has one.
-        fresh.send(encode(ClientMessage.Hello(playerName, playerId, avatar = avatar, photo = photo, appVersion = com.teera.app.AppInfo.VERSION_CODE, platform = com.teera.app.AppInfo.PLATFORM, device = com.teera.app.deviceName(), region = com.teera.app.regionCode(), key = key)))
+        fresh.send(encode(ClientMessage.Hello(playerName, helloId, avatar = avatar, photo = photo, appVersion = com.teera.app.AppInfo.VERSION_CODE, platform = com.teera.app.AppInfo.PLATFORM, device = com.teera.app.deviceName(), region = com.teera.app.regionCode(), key = key)))
         roomRequest?.let { fresh.send(encode(it)) }
         pending.forEach { fresh.send(it) }
         pending.clear()
@@ -142,8 +142,8 @@ class WebSocketGameClient(
                     is ServerMessage.Welcome -> {
                         everUp = true
                         _link.value = Link.UP
-                        if (message.playerId.isNotBlank() && message.playerId != playerId) {
-                            playerId = message.playerId
+                        if (message.playerId.isNotBlank() && message.playerId != helloId) {
+                            helloId = message.playerId
                             movedTo = message.playerId
                         }
                     }
