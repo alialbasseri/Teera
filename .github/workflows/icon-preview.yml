@@ -69,6 +69,24 @@ jobs:
           done
           ls build/apps
 
+      # The game's own asset catalog, compiled as Xcode compiles it for a real iPhone: the
+      # list of what went in (light and dark icon) goes to teera/design/item19/.
+      - name: Compile the iPhone app's icons as Xcode does
+        run: |
+          mkdir -p build/real shots
+          xcrun actool ios/Teera/Assets.xcassets --compile build/real --platform iphoneos \
+            --minimum-deployment-target 16.0 --app-icon AppIcon --target-device iphone --target-device ipad \
+            --output-partial-info-plist build/real/partial.plist --errors --warnings --notices | tee shots/actool.txt
+          plutil -p build/real/partial.plist | tee -a shots/actool.txt
+          xcrun assetutil --info build/real/Assets.car > build/real/assets.json
+          python3 - <<'PY' | tee -a shots/actool.txt
+          import json
+          for r in json.load(open("build/real/assets.json")):
+              if r.get("Name") == "AppIcon" or "Appearance" in r:
+                  print(r.get("Name"), r.get("Appearance", "light"), r.get("PixelWidth"), r.get("RenditionName"))
+          PY
+          ls -la build/real
+
       - name: Pick the simulators
         run: |
           xcrun simctl list devices available -j > devices.json
@@ -93,6 +111,7 @@ jobs:
           mkdir -p shots
 
       - name: Big iPhone home screen
+        if: "!contains(github.event.head_commit.message, '[assets-only]')"
         timeout-minutes: 18
         continue-on-error: true
         run: |
@@ -110,7 +129,7 @@ jobs:
           xcrun simctl shutdown "$BIG" || true
 
       - name: Small iPhone home screen
-        if: env.SMALL != ''
+        if: "env.SMALL != '' && !contains(github.event.head_commit.message, '[assets-only]')"
         timeout-minutes: 15
         continue-on-error: true
         run: |
@@ -129,8 +148,9 @@ jobs:
         if: always()
         run: |
           mkdir -p teera/design/item19/simulator
-          rm -f teera/design/item19/simulator/*.png
+          ls shots/*.png >/dev/null 2>&1 && rm -f teera/design/item19/simulator/*.png
           cp shots/*.png teera/design/item19/simulator/ 2>/dev/null || true
+          cp shots/actool.txt teera/design/item19/actool-real-catalog.txt 2>/dev/null || true
           for o in ${OPTS//,/ }; do cp "build/opt-$o/Assets.xcassets/AppIcon.appiconset/icon-1024.png" "teera/design/item19/icon-$o-1024.png"; cp "build/opt-$o/Assets.xcassets/AppIcon.appiconset/icon-1024-dark.png" "teera/design/item19/icon-$o-1024-dark.png"; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
