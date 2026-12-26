@@ -120,6 +120,39 @@ class FcmTest {
             assertEquals(listOf("phone-token-2", computer, "apns:" + "c".repeat(64)), splitTokens(saved["sara"]))
             val web = Json.parseToJsonElement(sent.last()).jsonObject["message"]!!.jsonObject["webpush"]!!.jsonObject
             assertEquals(WEB_PAGE, web["fcm_options"]!!.jsonObject["link"]!!.jsonPrimitive.content)
+
+            // Item 22: the table's state goes quietly to Android phones only, never to a browser.
+            val noor = FcmPusher(account, object : TokenStore {
+                override fun save(playerId: String, token: String?) { saved[playerId] = token }
+            }, fcmBase = base)
+            noor.remember("noor", "browser-token-1")
+            noor.remember("noor", "android:phone-token-3")
+            noor.remember("noor", "phone-token-3")
+            noor.remember("noor", "android:phone-token-3")
+            noor.flush()
+            assertEquals(listOf("android:phone-token-3", "browser-token-1"), splitTokens(saved["noor"]), "the same phone once")
+            val beforeLive = sent.size
+            noor.live("noor", com.teera.core.LiveState(com.teera.core.LiveState.MINE, us = 10, them = 4, target = 151, room = "KHAN").toMap())
+            noor.flush()
+            assertEquals(beforeLive + 1, sent.size, "the phone only")
+            val quiet = Json.parseToJsonElement(sent.last()).jsonObject["message"]!!.jsonObject
+            assertEquals("phone-token-3", quiet["token"]!!.jsonPrimitive.content, "Google gets the bare address")
+            assertEquals(null, quiet["notification"], "nothing shown by the push itself")
+            assertEquals("mine", quiet["data"]!!.jsonObject["live"]!!.jsonPrimitive.content)
+            assertEquals("live", quiet["android"]!!.jsonObject["collapse_key"]!!.jsonPrimitive.content)
+            // An ordinary notification still reaches the marked phone, by its bare address.
+            noor.notify("noor", "دورك بطيرة!", "الطاولة تنتظرك", mapOf("code" to "KHAN"))
+            noor.flush()
+            val tokensSent = sent.takeLast(2).map { Json.parseToJsonElement(it).jsonObject["message"]!!.jsonObject["token"]!!.jsonPrimitive.content }
+            assertEquals(setOf("phone-token-3", "browser-token-1"), tokensSent.toSet())
+            // An iPhone's Live Activity address takes no notification.
+            noor.remember("noor", "apnsla:" + "d".repeat(64))
+            noor.flush()
+            assertEquals("apnsla:" + "d".repeat(64), splitTokens(saved["noor"]).last())
+            val beforeIos = sent.size
+            noor.notify("noor", "x", "y")
+            noor.flush()
+            assertEquals(beforeIos + 2, sent.size, "the phone and the browser, not the Live Activity")
         } finally {
             google.stop(0)
         }

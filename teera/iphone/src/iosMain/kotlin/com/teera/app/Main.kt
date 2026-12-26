@@ -24,6 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeUIViewController
 import com.teera.app.net.Link
+import com.teera.core.liveState
+import kotlinx.coroutines.launch
 import com.teera.app.sound.SoundEngine
 import com.teera.app.ui.LobbyScreen
 import com.teera.app.ui.MenuScreen
@@ -59,6 +61,8 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
 @Suppress("unused")
 fun appInBackground(background: Boolean) {
     model.setForeground(!background)
+    // Item 22: the table on the lock screen and in the Dynamic Island while out of sight.
+    if (background) IosLive.watch(model) else IosLive.stop()
     // Out of sight, the mic closes: nobody at the table should overhear the room.
     if (background) model.pauseVoice()
     if (background) sound.table(false) else if (model.state.value.screen == Screen.Table) sound.table(true)
@@ -576,5 +580,70 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                 )
             }
         }
+    }
+}
+
+/**
+ * Item 22: Teera's Live Activity, done by the Swift app (LiveActivities.swift), which hands
+ * itself over at start. Kotlin says what the table looks like; Swift starts, updates and
+ * ends the activity, and answers with its push address for the server.
+ */
+interface LiveActivityBridge {
+    fun enabled(): Boolean
+
+    fun show(kind: String, us: Int, them: Int, target: Int, name: String, endsAt: Double, seated: Int, won: Boolean, room: String)
+
+    fun clear()
+
+    fun openSettings()
+}
+
+@Suppress("unused")
+fun useLiveActivity(bridge: LiveActivityBridge) {
+    IosLive.bridge = bridge
+}
+
+/** The Live Activity's own push address, in hex, for the server ("apnsla:"). */
+@Suppress("unused")
+fun liveActivityTokenArrived(token: String) = onMain { IosPush.liveArrived(token) }
+
+/** While the app is out of sight at a table: its state, for the Live Activity. */
+internal object IosLive {
+    var bridge: LiveActivityBridge? = null
+    private var job: kotlinx.coroutines.Job? = null
+    private var last = ""
+
+    fun watch(model: GameViewModel) {
+        val bridge = bridge ?: return
+        job?.cancel()
+        if (!model.state.value.config.features.liveActivity) return
+        job = kotlinx.coroutines.MainScope().launch {
+            model.state.collect { s ->
+                val view = s.view
+                val room = s.room
+                val state = when {
+                    s.screen == Screen.Table && view != null -> view.liveState()
+                    s.screen == Screen.Lobby && room != null && !room.started -> com.teera.core.LiveState.lobby(room)
+                    else -> null
+                }
+                if (state == null) {
+                    if (last.isNotEmpty()) bridge.clear()
+                    last = ""
+                    return@collect
+                }
+                if (state.sameAs == last) return@collect
+                last = state.sameAs
+                val endsAt = if (state.left > 0) (nowMillis() + state.left) / 1000.0 else 0.0
+                bridge.show(state.kind, state.us, state.them, state.target, state.name, endsAt, state.seated, state.won, state.room)
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+        last = ""
+        // Back in the game: the table is on the screen, so the lock screen's copy goes.
+        bridge?.clear()
     }
 }

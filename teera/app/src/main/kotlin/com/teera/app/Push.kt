@@ -94,5 +94,13 @@ private const val STORE_APP_ID = "1:825571352727:android:d86a8c90710b96e29e49d2"
 class TeeraMessaging : FirebaseMessagingService() {
     override fun onNewToken(token: String) = Push.remember(applicationContext, token)
 
-    override fun onMessageReceived(message: RemoteMessage) = Unit
+    /**
+     * The server's quiet push (item 22): the table's score and turn for a player who left the
+     * app at a table, once Android has put the app to sleep, so the status bar's capsule keeps
+     * up. It carries no notification of its own; any other push is shown by the phone itself.
+     */
+    override fun onMessageReceived(message: RemoteMessage) {
+        val state = com.teera.core.LiveState.fromMap(message.data) ?: return
+        LiveTable.show(applicationContext, state)
+    }
 }

@@ -44,6 +44,8 @@
 			<string>cstr6suwn9.skadnetwork</string>
 		</dict>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>حتى تحچي ويا جماعتك على الطاولة. المايك يشتغل بس لما تشغّله أنت.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -1,5 +1,8 @@
 package com.teera.server
 
+import com.teera.room.ANDROID_PUSH
+import com.teera.room.LIVE_ACTIVITY_PUSH
+
 import com.teera.room.Pusher
 import java.net.URI
 import java.net.URLEncoder
@@ -81,7 +84,15 @@ class FcmPusher(
 
     override fun remember(playerId: String, token: String) {
         val before = tokensOf(playerId)
-        val after = (listOf(token) + before.filter { it != token }).take(MAX_TOKENS)
+        val bare = token.removePrefix(ANDROID_PUSH)
+        val after = if (token.startsWith(LIVE_ACTIVITY_PUSH)) {
+            // A Live Activity's address lasts one match: only the newest is kept, beside the devices.
+            before.filter { !it.startsWith(LIVE_ACTIVITY_PUSH) } + token
+        } else {
+            // The same phone seen before item 22 without the Android mark is the same address, once.
+            val devices = before.filter { !it.startsWith(LIVE_ACTIVITY_PUSH) && it != token && it != bare && it.removePrefix(ANDROID_PUSH) != bare }
+            (listOf(token) + devices).take(MAX_TOKENS) + before.filter { it.startsWith(LIVE_ACTIVITY_PUSH) }
+        }
         if (after != before) {
             tokens[playerId] = after
             sender.execute { runCatching { store.save(playerId, joinTokens(after)) } }
@@ -92,6 +103,8 @@ class FcmPusher(
 
     /** An address this server can use now: an iPhone's needs the Apple key, a computer's the box. */
     private fun reachable(token: String): Boolean = when {
+        // A Live Activity's address takes no notification, only the table's state (live).
+        token.startsWith(LIVE_ACTIVITY_PUSH) -> false
         token.startsWith(APNS) -> apns != null
         token.startsWith(POLL) -> box != null
         else -> true
@@ -142,8 +155,49 @@ class FcmPusher(
         }
     }
 
+    /**
+     * Item 22: the table's state for the status bar of a player who left the app at a table.
+     * Android phones get it as a quiet push (data only, no notification of its own; the app
+     * draws the Live Update); an iPhone's Live Activity straight from Apple. Browsers and
+     * computers get nothing: they have no status bar capsule.
+     */
+    override fun live(playerId: String, data: Map<String, String>) {
+        sender.execute {
+            for (token in tokensOf(playerId)) {
+                val result = try {
+                    when {
+                        token.startsWith(ANDROID_PUSH) -> sendLiveToGoogle(token.removePrefix(ANDROID_PUSH), data)
+                        token.startsWith(LIVE_ACTIVITY_PUSH) -> apns?.sendLive(token.removePrefix(LIVE_ACTIVITY_PUSH), data) ?: continue
+                        else -> continue
+                    }
+                } catch (e: Exception) {
+                    log.warn("could not send the table's state: {}", e.message)
+                    Sent.FAILED
+                }
+                if (result == Sent.GONE) forget(playerId, token)
+            }
+        }
+    }
+
+    private fun sendLiveToGoogle(token: String, data: Map<String, String>): Sent {
+        val message = buildJsonObject {
+            putJsonObject("message") {
+                put("token", token)
+                putJsonObject("data") { data.forEach { (k, v) -> put(k, v) } }
+                putJsonObject("android") {
+                    // Wakes the phone's app for a moment, as a turn should; a newer state replaces an older one waiting.
+                    put("priority", "HIGH")
+                    put("collapse_key", "live")
+                    put("ttl", "300s")
+                }
+            }
+        }
+        return postToGoogle(message.toString())
+    }
+
     /** An Android phone or a browser, through Firebase. */
-    private fun sendToGoogle(token: String, title: String, body: String, data: Map<String, String>): Sent {
+    private fun sendToGoogle(address: String, title: String, body: String, data: Map<String, String>): Sent {
+        val token = address.removePrefix(ANDROID_PUSH)
         val message = buildJsonObject {
             putJsonObject("message") {
                 put("token", token)
@@ -171,12 +225,16 @@ class FcmPusher(
                 }
             }
         }
+        return postToGoogle(message.toString())
+    }
+
+    private fun postToGoogle(message: String): Sent {
         val response = http.send(
             HttpRequest.newBuilder(URI("$fcmBase/v1/projects/$project/messages:send"))
                 .timeout(Duration.ofSeconds(15))
                 .header("Authorization", "Bearer ${accessToken()}")
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(message.toString()))
+                .POST(HttpRequest.BodyPublishers.ofString(message))
                 .build(),
             HttpResponse.BodyHandlers.ofString(),
         )

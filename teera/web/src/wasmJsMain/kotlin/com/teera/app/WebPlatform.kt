@@ -451,3 +451,16 @@ private fun jsReducedMotion(): Boolean = js("!!(window.matchMedia && window.matc
 /** The browser says the person asked for less movement: no falling snow then. */
 @androidx.compose.runtime.Composable
 fun reducedMotion(): Boolean = androidx.compose.runtime.remember { jsReducedMotion() }
+
+
+/** Item 22: no status bar capsule on a computer or in a browser; the profile shows no line for it. */
+object LiveCapsule {
+    const val supported = false
+    const val canOpenSettings = false
+    const val canTry = false
+    fun status(): String = ""
+    fun where(): String = ""
+    fun steps(): List<String> = emptyList()
+    fun openSettings() = Unit
+    fun tryIt() = Unit
+}

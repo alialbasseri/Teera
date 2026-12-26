@@ -7,6 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A10000012900000100000C01 /* TeeraLiveShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000C01 /* TeeraLiveShared.swift */; };
+		A10000012900000100000C02 /* LiveActivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000C02 /* LiveActivities.swift */; };
+		A10000012900000100000C11 /* TeeraLiveShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000C01 /* TeeraLiveShared.swift */; };
+		A10000012900000100000C13 /* TeeraLiveWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000C03 /* TeeraLiveWidget.swift */; };
+		A10000012900000100000C15 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000C05 /* Assets.xcassets */; };
+		A10000012900000100000C16 /* aref_ruqaa_bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000C06 /* aref_ruqaa_bold.ttf */; };
+		A10000012900000100000C17 /* el_messiri_bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000C07 /* el_messiri_bold.ttf */; };
+		A10000012900000100000C18 /* el_messiri_medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000C08 /* el_messiri_medium.ttf */; };
+		A10000012900000100000C20 /* TeeraLive.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000032900000100000C01 /* TeeraLive.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A10000012900000100000001 /* TeeraApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000001 /* TeeraApp.swift */; };
 		A10000012900000100000A01 /* Ads.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000A01 /* Ads.swift */; };
 		A10000012900000100000021 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000022900000100000021 /* Assets.xcassets */; };
@@ -15,7 +24,40 @@
 		A10000012900000100000B02 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A10000192900000100000002 /* GoogleUserMessagingPlatform */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		A10000222900000100000C01 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000132900000100000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000092900000100000C01;
+			remoteInfo = TeeraLive;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A10000202900000100000C01 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000012900000100000C20 /* TeeraLive.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		A10000032900000100000C01 /* TeeraLive.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TeeraLive.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000022900000100000C01 /* TeeraLiveShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeeraLiveShared.swift; sourceTree = "<group>"; };
+		A10000022900000100000C02 /* LiveActivities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivities.swift; sourceTree = "<group>"; };
+		A10000022900000100000C03 /* TeeraLiveWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeeraLiveWidget.swift; sourceTree = "<group>"; };
+		A10000022900000100000C04 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000022900000100000C05 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A10000022900000100000C06 /* aref_ruqaa_bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Teera/GameFiles/Fonts/aref_ruqaa_bold.ttf; sourceTree = SOURCE_ROOT; };
+		A10000022900000100000C07 /* el_messiri_bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Teera/GameFiles/Fonts/el_messiri_bold.ttf; sourceTree = SOURCE_ROOT; };
+		A10000022900000100000C08 /* el_messiri_medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Teera/GameFiles/Fonts/el_messiri_medium.ttf; sourceTree = SOURCE_ROOT; };
 		A10000032900000100000001 /* Teera.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Teera.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000022900000100000001 /* TeeraApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeeraApp.swift; sourceTree = "<group>"; };
 		A10000022900000100000A01 /* Ads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ads.swift; sourceTree = "<group>"; };
@@ -25,6 +67,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		A10000042900000100000C01 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A10000042900000100000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -37,10 +86,32 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A10000082900000100000C01 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A10000022900000100000C01 /* TeeraLiveShared.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A10000082900000100000C02 /* TeeraLive */ = {
+			isa = PBXGroup;
+			children = (
+				A10000022900000100000C03 /* TeeraLiveWidget.swift */,
+				A10000022900000100000C05 /* Assets.xcassets */,
+				A10000022900000100000C04 /* Info.plist */,
+				A10000022900000100000C06 /* aref_ruqaa_bold.ttf */,
+				A10000022900000100000C07 /* el_messiri_bold.ttf */,
+				A10000022900000100000C08 /* el_messiri_medium.ttf */,
+			);
+			path = TeeraLive;
+			sourceTree = "<group>";
+		};
 		A10000052900000100000001 = {
 			isa = PBXGroup;
 			children = (
 				A10000062900000100000001 /* Teera */,
+				A10000082900000100000C02 /* TeeraLive */,
 				A10000072900000100000001 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -49,6 +120,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000082900000100000001 /* App */,
+				A10000082900000100000C01 /* Shared */,
 				A10000022900000100000021 /* Assets.xcassets */,
 				A10000022900000100000022 /* GameFiles */,
 			);
@@ -60,6 +132,7 @@
 			children = (
 				A10000022900000100000001 /* TeeraApp.swift */,
 				A10000022900000100000A01 /* Ads.swift */,
+				A10000022900000100000C02 /* LiveActivities.swift */,
 				A10000022900000100000023 /* Info.plist */,
 			);
 			path = App;
@@ -69,6 +142,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000032900000100000001 /* Teera.app */,
+				A10000032900000100000C01 /* TeeraLive.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -76,6 +150,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A10000092900000100000C01 /* TeeraLive */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000102900000100000C01 /* Build configuration list for PBXNativeTarget "TeeraLive" */;
+			buildPhases = (
+				A10000112900000100000C01 /* Sources */,
+				A10000042900000100000C01 /* Frameworks */,
+				A10000122900000100000C01 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TeeraLive;
+			productName = TeeraLive;
+			productReference = A10000032900000100000C01 /* TeeraLive.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		A10000092900000100000001 /* Teera */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A10000102900000100000001 /* Build configuration list for PBXNativeTarget "Teera" */;
@@ -84,10 +175,12 @@
 				A10000112900000100000001 /* Sources */,
 				A10000042900000100000001 /* Frameworks */,
 				A10000122900000100000001 /* Resources */,
+				A10000202900000100000C01 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A10000212900000100000C01 /* PBXTargetDependency */,
 			);
 			name = Teera;
 			packageProductDependencies = (
@@ -111,6 +204,9 @@
 					A10000092900000100000001 = {
 						CreatedOnToolsVersion = 15.0;
 					};
+					A10000092900000100000C01 = {
+						CreatedOnToolsVersion = 15.0;
+					};
 				};
 			};
 			buildConfigurationList = A10000142900000100000001 /* Build configuration list for PBXProject "Teera" */;
@@ -131,11 +227,23 @@
 			projectRoot = "";
 			targets = (
 				A10000092900000100000001 /* Teera */,
+				A10000092900000100000C01 /* TeeraLive */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A10000122900000100000C01 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000012900000100000C15 /* Assets.xcassets in Resources */,
+				A10000012900000100000C16 /* aref_ruqaa_bold.ttf in Resources */,
+				A10000012900000100000C17 /* el_messiri_bold.ttf in Resources */,
+				A10000012900000100000C18 /* el_messiri_medium.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A10000122900000100000001 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -165,18 +273,87 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A10000112900000100000C01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000012900000100000C11 /* TeeraLiveShared.swift in Sources */,
+				A10000012900000100000C13 /* TeeraLiveWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A10000112900000100000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				A10000012900000100000001 /* TeeraApp.swift in Sources */,
 				A10000012900000100000A01 /* Ads.swift in Sources */,
+				A10000012900000100000C01 /* TeeraLiveShared.swift in Sources */,
+				A10000012900000100000C02 /* LiveActivities.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		A10000212900000100000C01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000092900000100000C01 /* TeeraLive */;
+			targetProxy = A10000222900000100000C01 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		A10000162900000100000C01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TeeraLive/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.teera.ios.live;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A10000162900000100000C02 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TeeraLive/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.teera.ios.live;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		A10000152900000100000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -246,6 +423,8 @@
 					"$(inherited)",
 					"-framework",
 					TeeraKit,
+					"-weak_framework",
+					ActivityKit,
 				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Teera/App/Info.plist;
@@ -282,6 +461,8 @@
 					"$(inherited)",
 					"-framework",
 					TeeraKit,
+					"-weak_framework",
+					ActivityKit,
 				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Teera/App/Info.plist;
@@ -302,6 +483,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A10000102900000100000C01 /* Build configuration list for PBXNativeTarget "TeeraLive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000162900000100000C01 /* Debug */,
+				A10000162900000100000C02 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		A10000142900000100000001 /* Build configuration list for PBXProject "Teera" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

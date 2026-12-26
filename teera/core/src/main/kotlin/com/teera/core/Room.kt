@@ -247,6 +247,15 @@ class Room(
         return !member.connected || playerId in away
     }
 
+    /**
+     * The players in a chair who are not looking at the table (app out of sight, or line
+     * dropped) while a match is on: the server keeps their status bar's capsule up to date (item 22).
+     */
+    fun absentSeated(): List<String> {
+        if (game == null) return emptyList()
+        return members.values.filter { it.seat in 0..3 && (!it.connected || it.playerId in away) }.map { it.playerId }
+    }
+
     fun absentActing(): String? {
         val state = game ?: return null
         if (state.phase == Phase.GAME_OVER || state.phase == Phase.MATCH_OVER) return null

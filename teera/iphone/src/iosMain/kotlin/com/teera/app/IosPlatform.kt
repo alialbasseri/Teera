@@ -349,9 +349,42 @@ object IosPush {
         prefs?.edit()?.putString(KEY, token)?.apply()
         waiting?.invoke(token)
     }
+
+    /** Item 22: a Live Activity's own push address, for the server; kept only for that match. */
+    fun liveArrived(hex: String) {
+        if (hex.isBlank()) return
+        waiting?.invoke("apnsla:" + hex.lowercase())
+    }
 }
 
 /** Done by the Swift app (TeeraApp.swift, PushBridge): Apple's question and registration. */
 interface PushStarter {
     fun register()
+}
+
+/**
+ * Item 22: what the profile says about the iPhone's Live Activity (lock screen and Dynamic
+ * Island): whether it is on for Teera, and the steps to switch it on.
+ */
+object LiveCapsule {
+    const val supported = true
+    const val canOpenSettings = true
+    const val canTry = false
+
+    fun status(): String = if (IosLive.bridge?.enabled() == true) "ready" else "live-off"
+
+    fun where(): String = "تطلع على شاشة القفل وبالـ Dynamic Island"
+
+    fun steps(): List<String> = if (status() == "ready") {
+        listOf(
+            "تطلع لوحدها من تطلع من اللعبة وانت بطاولة",
+            "على آيفون بلا Dynamic Island تطلع على شاشة القفل",
+        )
+    } else {
+        listOf("الإعدادات › طيرة › الأنشطة المباشرة، شغّلها")
+    }
+
+    fun openSettings() { IosLive.bridge?.openSettings() }
+
+    fun tryIt() = Unit
 }

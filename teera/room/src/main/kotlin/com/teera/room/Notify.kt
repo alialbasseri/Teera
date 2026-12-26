@@ -60,6 +60,9 @@ class NotifyGate(
 
     override fun canReach(playerId: String): Boolean = inner.canReach(playerId)
 
+    /** The status bar's table (item 22) is no nudge: no hours or day's cap, and no sound. */
+    override fun live(playerId: String, data: Map<String, String>) = inner.live(playerId, data)
+
     override fun notify(playerId: String, title: String, body: String, data: Map<String, String>) {
         scope.launch {
             val kind = data["kind"].orEmpty()

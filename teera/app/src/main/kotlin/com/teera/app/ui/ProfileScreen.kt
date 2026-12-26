@@ -262,6 +262,13 @@ fun ProfileScreen(
                     if (notifyOpen) NotifyDialog(hours, onNotify, onClose = { notifyOpen = false }, onTest = onTestPush)
                     },
                     {
+                    // Item 22: the table in the status bar (Live Update, Realme's capsule, Live Activity).
+                    if (com.teera.app.LiveCapsule.supported) {
+                        Spacer(Modifier.height(10.dp))
+                        LiveCapsuleSetting()
+                    }
+                    },
+                    {
                     Spacer(Modifier.height(10.dp))
                     },
                     {

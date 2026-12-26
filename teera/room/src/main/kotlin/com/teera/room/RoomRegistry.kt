@@ -72,6 +72,9 @@ class RoomRegistry(
         /** When each player was last called back, so a flickering connection is not a stream of them. */
         val lastCalledAt: MutableMap<String, Long> = ConcurrentHashMap()
 
+        /** What each absent player's status bar was last told about this table (LivePush.kt). */
+        val liveSent: MutableMap<String, String> = ConcurrentHashMap()
+
         /** The match being played here, as the books know it; set when it starts. */
         @Volatile
         var matchId: String? = null

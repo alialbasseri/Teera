@@ -19,6 +19,8 @@ struct TeeraApp: App {
         MainKt.useAppleSignIn(starter: AppleSignIn.shared)
         MainKt.useAds(bridge: Ads.shared)
         MainKt.usePush(starter: PushBridge.shared)
+        // Item 22: the table on the lock screen and in the Dynamic Island (LiveActivities.swift).
+        MainKt.useLiveActivity(bridge: LiveActivities.shared)
     }
 
     var body: some Scene {
@@ -28,6 +30,7 @@ struct TeeraApp: App {
                 .preferredColorScheme(.dark)
                 // A room's link: teera://join/CODE
                 .onOpenURL { url in MainKt.openLink(link: url.absoluteString) }
+                .task { LiveActivities.shared.runChecksIfAsked() }
         }
         .onChange(of: phase) { now in
             MainKt.appInBackground(background: now != .active)

@@ -219,6 +219,8 @@ fun Application.gameServer(
                             mapOf("code" to holder.room.code, "kind" to "turn", "say" to "turn"),
                         )
                     }
+                    // The status bar of whoever left the app at this table (item 22).
+                    livePushes(holder, pusher, admin.settings.app.features.liveActivity)
                 } finally {
                     holder.lock.unlock()
                 }
@@ -654,7 +656,7 @@ fun Application.gameServer(
                             }
                             trySend(ServerMessage.InviteSent(message.playerId, delivered = target != null, pushed = pushed))
                         }
-                        is ClientMessage.PushToken -> if (message.token.length in 20..4096) pusher.remember(me!!, message.token)
+                        is ClientMessage.PushToken -> if (message.token.length in 20..4096) pusher.remember(me!!, pushAddress(message.token, platform))
                         is ClientMessage.Reminders -> records.setReminders(me!!, message.on)
                         // The in-game ad: one row per step, counted per player on the ads page.
                         is ClientMessage.Unlock -> launch { unlockWithDinars(message, me!!, records, admin.settings.app, registry) }

@@ -14,6 +14,12 @@ interface Pusher {
 
     fun notify(playerId: String, title: String, body: String, data: Map<String, String> = emptyMap()) {}
 
+    /**
+     * The table's state for a player's status bar (item 22): a quiet push to their Android
+     * phones and their iPhone's Live Activity, never a notification of its own.
+     */
+    fun live(playerId: String, data: Map<String, String>) {}
+
     companion object {
         val NONE = object : Pusher {}
     }

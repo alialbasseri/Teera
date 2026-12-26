@@ -1,0 +1,37 @@
+#!/bin/sh
+# Item 22 on an Android emulator: the table in the status bar (Live Update) for each state,
+# seen from the home screen: the status bar's chip, then the notifications pulled down.
+# Android 16 (API 36) shows Live Updates; API 34 is a phone before them (an ongoing notification).
+set -x
+OUT=${OUT:-android-shots}; mkdir -p "$OUT"
+API=${API:-36}
+PKG=com.teera.app.debug
+sleep 60
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+adb install -r app/build/outputs/apk/debug/*.apk
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+adb shell dumpsys package $PKG | grep -iE "POST_PROMOTED|POST_NOTIFICATIONS" > "$OUT/api$API-permissions.txt" || true
+adb shell am start -n $PKG/com.teera.app.MainActivity
+sleep 35
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+# The first-open sign-in card: «أنا جديد، بعدين».
+adb shell input tap 540 1712
+sleep 4
+for kind in mine wait lobby over; do
+  adb shell am start -n $PKG/com.teera.app.MainActivity --es teeraLive $kind
+  sleep 4
+  adb shell input keyevent KEYCODE_HOME
+  sleep 4
+  adb exec-out screencap -p > "$OUT/api$API-$kind-1-home.png"
+  adb shell cmd statusbar expand-notifications
+  sleep 3
+  adb exec-out screencap -p > "$OUT/api$API-$kind-2-shade.png"
+  adb shell dumpsys notification --noredact | grep -A40 "pkg=$PKG" | grep -iE "flags=|promot|shortCritical|ProgressStyle|template|when=|chronometer|android.title|android.text" | head -40 > "$OUT/api$API-$kind-notification.txt" || true
+  adb shell cmd statusbar collapse
+  sleep 2
+  # Back in the app: it must go.
+  adb shell am start -n $PKG/com.teera.app.MainActivity
+  sleep 4
+  adb shell dumpsys notification --noredact | grep -c "id=4242" > "$OUT/api$API-$kind-3-in-app-count.txt" || true
+done
+ls -la "$OUT"

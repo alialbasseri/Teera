@@ -86,6 +86,51 @@ class ApnsSender(
         return verdict(status, reason)
     }
 
+    /**
+     * Item 22: the iPhone's Live Activity (lock screen and Dynamic Island) told the table's
+     * state, through the activity's own push address. "end" for a match that is over: it stays
+     * on the lock screen ten minutes with the result, then goes. Keys as TeeraLive.swift reads them.
+     */
+    fun sendLive(activity: String, data: Map<String, String>): Sent {
+        val state = com.teera.core.LiveState.fromMap(data) ?: return Sent.FAILED
+        val now = clock() / 1000
+        val over = state.kind == com.teera.core.LiveState.OVER
+        val payload = buildJsonObject {
+            putJsonObject("aps") {
+                put("timestamp", now)
+                put("event", if (over) "end" else "update")
+                putJsonObject("content-state") {
+                    put("kind", state.kind)
+                    put("us", state.us)
+                    put("them", state.them)
+                    put("target", state.target)
+                    put("name", state.name)
+                    put("endsAt", if (state.left > 0) (clock() + state.left) / 1000.0 else 0.0)
+                    put("seated", state.seated)
+                    put("won", state.won)
+                }
+                put("stale-date", now + 15 * 60)
+                if (over) put("dismissal-date", now + 10 * 60)
+            }
+        }.toString()
+        // Apple lets few loud ones through: this player's turn and the result, at once; the rest when it suits.
+        val urgent = state.kind == com.teera.core.LiveState.MINE || over
+        val type = "liveactivity"
+        val liveTopic = "$topic.push-type.liveactivity"
+        val first = if (activity in onSandbox) sandbox else live
+        val (status, reason) = post(first, activity, payload, type, liveTopic, if (urgent) "10" else "5")
+        if (status in 200..299) return Sent.OK
+        if (first == live && reason == "BadDeviceToken") {
+            val (again, why) = post(sandbox, activity, payload, type, liveTopic, if (urgent) "10" else "5")
+            if (again in 200..299) {
+                onSandbox += activity
+                return Sent.OK
+            }
+            return verdict(again, why)
+        }
+        return verdict(status, reason)
+    }
+
     private fun verdict(status: Int, reason: String): Sent = when {
         // The app was removed, or notifications for it switched off for good.
         status == 410 || reason == "Unregistered" || reason == "BadDeviceToken" -> Sent.GONE
@@ -95,14 +140,17 @@ class ApnsSender(
         }
     }
 
-    private fun post(base: String, device: String, payload: String): Pair<Int, String> {
+    private fun post(
+        base: String, device: String, payload: String,
+        type: String = "alert", pushTopic: String = topic, priority: String = "10",
+    ): Pair<Int, String> {
         val response = http.send(
             HttpRequest.newBuilder(URI("$base/3/device/$device"))
                 .timeout(Duration.ofSeconds(15))
                 .header("authorization", "bearer ${token()}")
-                .header("apns-topic", topic)
-                .header("apns-push-type", "alert")
-                .header("apns-priority", "10")
+                .header("apns-topic", pushTopic)
+                .header("apns-push-type", type)
+                .header("apns-priority", priority)
                 .POST(HttpRequest.BodyPublishers.ofString(payload))
                 .build(),
             HttpResponse.BodyHandlers.ofString(),

@@ -343,3 +343,23 @@ fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteA
 /** Windows has no ask for less movement that Java can read; the pictures render still for tests. */
 @androidx.compose.runtime.Composable
 fun reducedMotion(): Boolean = System.getProperty("teera.stillMotion") == "true"
+
+
+/**
+ * Item 22: no status bar capsule on a computer; the profile shows no line for it. The render
+ * checks set [preview] to draw the line and its card as a given phone shows them.
+ */
+object LiveCapsule {
+    /** A phone to look like, for the render checks only: its status, where it shows, the steps. */
+    data class Preview(val status: String, val where: String, val steps: List<String>, val canTry: Boolean = true)
+
+    var preview: Preview? = null
+    val supported: Boolean get() = preview != null
+    val canOpenSettings: Boolean get() = preview != null
+    val canTry: Boolean get() = preview?.canTry == true
+    fun status(): String = preview?.status.orEmpty()
+    fun where(): String = preview?.where.orEmpty()
+    fun steps(): List<String> = preview?.steps.orEmpty()
+    fun openSettings() = Unit
+    fun tryIt() = Unit
+}

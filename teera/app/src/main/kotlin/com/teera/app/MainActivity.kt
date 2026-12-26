@@ -70,6 +70,9 @@ class MainActivity : ComponentActivity() {
         Push.start(applicationContext)
         // Full screen over the phone's bars, if the player chose it (item 17).
         FullScreen.start(applicationContext)
+        // The table in the status bar: what the profile says about it (item 22).
+        LiveCapsule.start(applicationContext)
+        if (BuildConfig.DEBUG) intent?.getStringExtra("teeraLive")?.let { LiveTable.pendingCheck = it }
         setContent {
             androidx.compose.runtime.LaunchedEffect(FullScreen.on) { FullScreen.apply(window) }
             TeeraTheme(dark = true) {
@@ -83,6 +86,7 @@ class MainActivity : ComponentActivity() {
     /** Already open, and a room's link is tapped in the chat: this activity is reused. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (BuildConfig.DEBUG) intent.getStringExtra("teeraLive")?.let { LiveTable.pendingCheck = it }
         setIntent(intent)
         followLink(intent)
     }
@@ -127,6 +131,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         // Back in the app: the table needs no notification of its own (PhoneExtras.kt LiveTable).
+        LiveTable.appVisible = true
         LiveTable.clear(this)
         liveWatch?.cancel()
         screenshots.start(this)
@@ -141,13 +146,26 @@ class MainActivity : ComponentActivity() {
         val features = model.state.value.config.features
         // The season's icon changes only now, with the window out of sight.
         SeasonIcon.apply(this, features.seasonIcon && WinterSeason.on(System.currentTimeMillis()))
-        if (features.liveActivity) {
+        LiveTable.appVisible = false
+        // Kept for the server's quiet pushes, which can wake the app with no screen (Push.kt).
+        LiveTable.remember(applicationContext, features.liveActivity)
+        val check = LiveTable.pendingCheck
+        if (check != null) {
+            // The emulator checks (debug builds): a set state, not the table's.
+            LiveTable.pendingCheck = null
+            LiveTable.showCheck(applicationContext, check)
+        } else if (features.liveActivity) {
             liveWatch?.cancel()
             liveWatch = lifecycleScope.launch {
                 model.state.collect { s ->
                     val view = s.view
-                    if (s.screen == Screen.Table && view != null && !view.spectating) LiveTable.show(applicationContext, view)
-                    else LiveTable.clear(applicationContext)
+                    val room = s.room
+                    when {
+                        s.screen == Screen.Table && view != null && !view.spectating -> LiveTable.show(applicationContext, view)
+                        // Waiting for the table to fill (item 22): the chairs taken and the time so far.
+                        s.screen == Screen.Lobby && room != null && !room.started -> LiveTable.show(applicationContext, com.teera.core.LiveState.lobby(room))
+                        else -> LiveTable.clear(applicationContext)
+                    }
                 }
             }
         }
