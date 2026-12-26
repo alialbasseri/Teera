@@ -19,6 +19,8 @@ data class AdMemory(
     val gamesThisSitting: Int = 0,
     /** Ads closed the moment they could be, lately (0 to 5): the more, the rarer the next. */
     val quickCloses: Int = 0,
+    /** The design of each campaign shown last ([HouseAd.group] to its id), so its designs take turns (item 26). */
+    val lastOf: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -72,10 +74,11 @@ object AdPlanner {
         else -> random.nextInt(100) < rules.googleShare
     }
 
-    fun shown(m: AdMemory, id: String, now: Long): AdMemory = m.copy(
+    fun shown(m: AdMemory, id: String, now: Long, group: String = ""): AdMemory = m.copy(
         shownToday = m.shownToday + 1,
         seenToday = m.seenToday + (id to (m.seenToday[id] ?: 0) + 1),
         lastShownAt = now, lastId = id, gamesSince = 0,
+        lastOf = if (group.isEmpty()) m.lastOf else (m.lastOf + (group to id)).entries.toList().takeLast(12).associate { it.key to it.value },
     )
 
     /** The player closed it as soon as they could ([quick]), or watched it to its end. */
@@ -84,14 +87,35 @@ object AdPlanner {
 
     /**
      * One of the game's own ads for [spot], picked by weight among those live for this platform
-     * and under their own day's limit; the one shown last weighs half, so they take turns.
+     * and under their own day's limit. They take turns two ways (item 26): the campaign shown
+     * last weighs less, so Silencer and TechVision alternate, and inside a campaign the design
+     * shown last weighs half, so its designs rotate rather than one showing every time.
      */
     fun pick(ads: List<HouseAd>, platform: String, spot: String, now: Long, m: AdMemory, random: Random = Random): HouseAd? {
         val live = ads.filter { it.liveAt(now, platform, spot) && (it.perDay == 0 || (m.seenToday[it.id] ?: 0) < it.perDay) }
         if (live.isEmpty()) return null
-        val weights = live.map { ad -> if (ad.id == m.lastId && live.size > 1) ad.weight / 2.0 else ad.weight.toDouble() }
+        val lastGroup = ads.firstOrNull { it.id == m.lastId }?.group
+        val groups = live.map { it.group }.toSet()
+        val weights = live.map { ad ->
+            var w = ad.weight.toDouble()
+            if (ad.id == m.lastId && live.size > 1) w /= 2.0
+            if (groups.size > 1 && ad.group == lastGroup) w *= 0.6
+            val designs = live.count { it.group == ad.group }
+            if (designs > 1 && m.lastOf[ad.group] == ad.id) w /= 2.0
+            w
+        }
         var roll = random.nextDouble() * weights.sum()
         live.forEachIndexed { i, ad -> roll -= weights[i]; if (roll <= 0) return ad }
         return live.last()
+    }
+
+    /**
+     * The video for «شوف إعلان» (dinars) when Google's has none: one of the game's own videos
+     * live on this platform, wherever it is placed; null when there is none for it.
+     */
+    fun pickVideo(ads: List<HouseAd>, platform: String, now: Long, m: AdMemory, random: Random = Random): HouseAd? {
+        val videos = ads.filter { HouseKinds.isVideo(it.kind) }
+            .map { if (it.spots.contains(AdSpot.BETWEEN)) it else it.copy(spots = it.spots + AdSpot.BETWEEN) }
+        return pick(videos, platform, AdSpot.BETWEEN, now, m.copy(seenToday = emptyMap()), random)
     }
 }

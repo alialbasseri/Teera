@@ -162,6 +162,11 @@ input[type=range]{accent-color:var(--gold)}
 .sum-tips div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-top:6px}
 .sum-tips div:before{content:"💡 "}
 .had-list{display:flex;flex-direction:column;gap:10px}
+.camp{border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px;background:rgba(0,0,0,.08)}
+.camp-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.camp-head .t{font-weight:700}
+.camp-plats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.camp-plats label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
 .had{display:grid;grid-template-columns:120px 1fr;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px}
 .had.off{opacity:.55}
 .had .pic{width:120px;height:120px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;color:var(--muted);font-size:12px;text-align:center}
@@ -1737,28 +1742,78 @@ input[type=range]{accent-color:var(--gold)}
     return "انشاف " + n(seen) + " · ضغطوا " + n(click) + (seen ? " (" + (click * 100 / seen).toFixed(1) + "%)" : "") + " · سكّروه " + n(c("close"));
   }
   function day(ms) { return ms ? new Date(ms).toISOString().slice(0, 10) : ""; }
+  // Item 26: the ads grouped by what they advertise, each with its devices and its designs.
+  var CAMPAIGNS = [
+    ["silencer", "Messenger Silencer", "تطبيق أندرويد: مقفول على أندرويد من البداية. التصاميم تتناوب."],
+    ["techvision", "TechVision · المتجر", "لكل الأجهزة. التصاميم تتناوب؛ الفيديو والصور تطلع بعد ما ترفعها."],
+    ["invite", "دعوة الأصدقاء", "كارت اللعبة نفسها لدعوة صديق."],
+    ["", "إعلانات ثانية", "اللي تضيفها أنت بـ«+ إعلان»."]
+  ];
+  var KIND_NAMES = {
+    "builtin:silencer": "🎬<br>فيديو Silencer<br><small>داخل اللعبة</small>",
+    "builtin:silencer-poster": "🖼️<br>لوحة Silencer<br><small>تصميم اللعبة</small>",
+    "builtin:silencer-card": "🃏<br>كارت Silencer<br><small>تصميم اللعبة</small>",
+    "builtin:techvision-poster": "🖼️<br>لوحة TechVision<br><small>تصميم اللعبة</small>",
+    "builtin:techvision-card": "🃏<br>كارت TechVision<br><small>تصميم اللعبة</small>",
+    "builtin:invite": "🎁<br>دعوة صديق"
+  };
+  function campOf(a) { var c = a.campaign || ""; return CAMPAIGNS.some(function (x) { return x[0] === c; }) ? c : ""; }
+  function picBox(a, i) {
+    if (KIND_NAMES[a.kind]) return "<span>" + KIND_NAMES[a.kind] + "</span>";
+    if (a.kind === "video") {
+      return a.media ? '<span>🎬 فيديو مرفوع<br><small>' + (a.media > 0 ? day(a.media) : "") + "</small><br><small>اضغط حتى تبدّله</small></span>"
+        : '<span>🎬<br>اضغط حتى ترفع فيديو<br><small>MP4 عمودي 9:16، يطلع بعد الرفع</small></span>';
+    }
+    // The size the pack made for this place, so the right picture goes up.
+    var hint = a.ratio >= 4 ? "320×50" : (a.ratio >= 1 && a.ratio <= 1.5 ? "300×250" : "");
+    return '<img src="/admin/api/housead/' + encodeURIComponent(a.id) + '/picture?t=' + (a._t || a.media || 0) + '" onerror="this.remove()" alt="">' +
+      "<span>" + (a.media === 0 ? "اضغط حتى ترفع صورة" + (hint ? "<br><small dir=ltr>" + hint + "</small>" : "") + "<br><small>ما يطلع لحد ما ترفعها</small>" : "اضغط حتى ترفع صورة") + "</span>";
+  }
+  function designRow(a, i) {
+    return '<div class="had' + (a.on === false ? " off" : "") + '" data-i="' + i + '">' +
+      '<div class="pic" data-pick="' + i + '">' + picBox(a, i) + "</div>" +
+      '<div style="display:flex;flex-direction:column;gap:6px;min-width:0">' +
+        '<div class="row"><input class="field" data-f="name" value="' + esc(a.name) + '" placeholder="اسم الإعلان" style="flex:1;min-width:140px">' +
+        '<label class="switch"><input type="checkbox" data-f="on"' + (a.on === false ? "" : " checked") + "><span></span></label>" +
+        '<button class="btn red" data-del="' + i + '">احذف</button></div>' +
+        '<div class="row"><input class="field" data-f="link" value="' + esc(a.link) + '" placeholder="https://… (وين يودي)" dir="ltr" style="flex:2;min-width:180px">' +
+        '<input class="field" data-f="button" value="' + esc(a.button) + '" placeholder="الزر" style="width:110px">' +
+        '<label>الوزن <input class="field" data-f="weight" type="number" min="0" max="100" value="' + (a.weight == null ? 1 : a.weight) + '" style="width:64px"></label>' +
+        '<label>باليوم للاعب <input class="field" data-f="perDay" type="number" min="0" max="50" value="' + (a.perDay || 0) + '" style="width:64px"></label></div>' +
+        '<div class="row">' + SPOTS.map(function (s) { return '<label><input type="checkbox" data-spot="' + s[0] + '"' + ((a.spots || []).indexOf(s[0]) >= 0 ? " checked" : "") + ">" + s[1] + "</label>"; }).join("") +
+        '<span class="note">·</span>' + PLATS.map(function (p) { return '<label><input type="checkbox" data-plat="' + p[0] + '"' + ((a.platforms || []).indexOf(p[0]) >= 0 ? " checked" : "") + ">" + p[1] + "</label>"; }).join("") +
+        '<span class="note">(ولا جهاز = كلهن)</span></div>' +
+        '<div class="row"><label>من <input class="field" type="date" data-f="startsAt" value="' + day(a.startsAt) + '"></label><label>لـ <input class="field" type="date" data-f="endsAt" value="' + day(a.endsAt) + '"></label>' +
+        '<span class="stat">' + adStats(a.id) + "</span></div>" +
+      "</div></div>";
+  }
+  function campPlats(list) {
+    // The devices the whole campaign shows on: a device is ticked when every design has it (empty = all).
+    return PLATS.map(function (p) {
+      var all = list.every(function (x) { var a = x[0]; return !(a.platforms || []).length || a.platforms.indexOf(p[0]) >= 0; });
+      var some = list.some(function (x) { var a = x[0]; return !(a.platforms || []).length || a.platforms.indexOf(p[0]) >= 0; });
+      return '<label' + (some && !all ? ' title="بعض التصاميم بس"' : "") + '><input type="checkbox" data-cplat="' + p[0] + '"' + (all ? " checked" : "") + ">" + p[1] + (some && !all ? " <small>(بعضها)</small>" : "") + "</label>";
+    }).join("");
+  }
   function drawHouse() {
     if (!house) return;
-    $("hadList").innerHTML = house.length ? house.map(function (a, i) {
-      var builtin = a.kind.indexOf("builtin:") === 0;
-      return '<div class="had' + (a.on === false ? " off" : "") + '" data-i="' + i + '">' +
-        '<div class="pic" data-pick="' + i + '">' + (builtin ? (a.kind === "builtin:invite" ? "🎁<br>دعوة صديق" : "🎬<br>فيديو Silencer") :
-          '<img src="/admin/api/housead/' + encodeURIComponent(a.id) + '/picture?t=' + (a._t || 0) + '" onerror="this.remove()" alt=""><span>اضغط حتى ترفع صورة</span>') + "</div>" +
-        '<div style="display:flex;flex-direction:column;gap:6px;min-width:0">' +
-          '<div class="row"><input class="field" data-f="name" value="' + esc(a.name) + '" placeholder="اسم الإعلان" style="flex:1;min-width:140px">' +
-          '<label class="switch"><input type="checkbox" data-f="on"' + (a.on === false ? "" : " checked") + "><span></span></label>" +
-          '<button class="btn red" data-del="' + i + '">احذف</button></div>' +
-          '<div class="row"><input class="field" data-f="link" value="' + esc(a.link) + '" placeholder="https://… (وين يودي)" dir="ltr" style="flex:2;min-width:180px">' +
-          '<input class="field" data-f="button" value="' + esc(a.button) + '" placeholder="الزر" style="width:110px">' +
-          '<label>الوزن <input class="field" data-f="weight" type="number" min="0" max="100" value="' + (a.weight == null ? 1 : a.weight) + '" style="width:64px"></label>' +
-          '<label>باليوم للاعب <input class="field" data-f="perDay" type="number" min="0" max="50" value="' + (a.perDay || 0) + '" style="width:64px"></label></div>' +
-          '<div class="row">' + SPOTS.map(function (s) { return '<label><input type="checkbox" data-spot="' + s[0] + '"' + ((a.spots || []).indexOf(s[0]) >= 0 ? " checked" : "") + ">" + s[1] + "</label>"; }).join("") +
-          '<span class="note">·</span>' + PLATS.map(function (p) { return '<label><input type="checkbox" data-plat="' + p[0] + '"' + ((a.platforms || []).indexOf(p[0]) >= 0 ? " checked" : "") + ">" + p[1] + "</label>"; }).join("") +
-          '<span class="note">(ولا منصة = كلهن)</span></div>' +
-          '<div class="row"><label>من <input class="field" type="date" data-f="startsAt" value="' + day(a.startsAt) + '"></label><label>لـ <input class="field" type="date" data-f="endsAt" value="' + day(a.endsAt) + '"></label>' +
-          '<span class="stat">' + adStats(a.id) + "</span></div>" +
-        "</div></div>";
-    }).join("") : '<div class="empty">ماكو إعلانات. «+ إعلان» يضيف واحد.</div>';
+    if (!house.length) { $("hadList").innerHTML = '<div class="empty">ماكو إعلانات. «+ إعلان» يضيف واحد.</div>'; return; }
+    $("hadList").innerHTML = CAMPAIGNS.map(function (c) {
+      var list = house.map(function (a, i) { return [a, i]; }).filter(function (x) { return campOf(x[0]) === c[0]; });
+      if (!list.length) return "";
+      var on = list.filter(function (x) { return x[0].on !== false; }).length;
+      var seen = 0, click = 0;
+      list.forEach(function (x) {
+        tallies.forEach(function (t) { if (t.name === "tap" && t.dim === "house:" + x[0].id + "|seen") seen += t.times; if (t.name === "tap" && t.dim === "house:" + x[0].id + "|click") click += t.times; });
+      });
+      return '<div class="camp" data-camp="' + c[0] + '">' +
+        '<div class="camp-head"><div style="flex:1;min-width:180px"><div class="t"><bdi>' + esc(c[1]) + '</bdi> <span class="note"> · <bdi>' + on + " من " + list.length + " تصاميم شغالة</bdi></span></div>" +
+          '<div class="note">' + c[2] + " · انشاف " + n(seen) + " · ضغطوا " + n(click) + "</div></div>" +
+          (c[0] === "invite" ? "" : '<div class="row camp-plats"><span class="note">الأجهزة:</span>' + campPlats(list) + "</div>") +
+          (c[0] === "silencer" || c[0] === "techvision" ? '<button class="btn" data-addimg="' + c[0] + '">+ صورة</button><button class="btn" data-addvid="' + c[0] + '">+ فيديو</button>' : "") +
+        "</div>" +
+        '<div class="had-list">' + list.map(function (x) { return designRow(x[0], x[1]); }).join("") + "</div></div>";
+    }).join("");
     $("hadNote").textContent = houseDirty ? "عندك تغييرات ما انحفظت" : "";
   }
   function readHouse() {
@@ -1776,38 +1831,131 @@ input[type=range]{accent-color:var(--gold)}
     });
   }
   $("hadList").addEventListener("input", function () { houseDirty = true; $("hadNote").textContent = "عندك تغييرات ما انحفظت"; });
-  $("hadList").addEventListener("change", function () { houseDirty = true; $("hadNote").textContent = "عندك تغييرات ما انحفظت"; });
+  $("hadList").addEventListener("change", function (e) {
+    houseDirty = true; $("hadNote").textContent = "عندك تغييرات ما انحفظت";
+    // A campaign's device: set on every one of its designs at once.
+    var cp = e.target.closest("[data-cplat]");
+    if (cp) {
+      readHouse();
+      var camp = cp.closest("[data-camp]").dataset.camp, plat = cp.dataset.cplat;
+      var designs = house.filter(function (a) { return campOf(a) === camp; });
+      designs.forEach(function (a) {
+        var now = (a.platforms && a.platforms.length) ? a.platforms.slice() : PLATS.map(function (p) { return p[0]; });
+        now = now.filter(function (x) { return x !== plat; });
+        if (cp.checked) now.push(plat);
+        a.platforms = now.length === PLATS.length ? [] : now;
+      });
+      drawHouse();
+    }
+  });
+  function newDesign(camp, kind) {
+    readHouse();
+    var id = (camp === "techvision" ? "tv" : camp || "ad") + "-" + Date.now().toString(36);
+    var like = house.filter(function (a) { return campOf(a) === camp; })[0] || {};
+    var d = { id: id, name: "", kind: kind, link: like.link || "", button: like.button || "افتح", weight: 1,
+      spots: kind === "video" ? ["between"] : ["between"], platforms: (like.platforms || []).slice(), perDay: 0, startsAt: 0, endsAt: 0,
+      on: true, ratio: kind === "video" ? 0.5625 : 1.2, campaign: camp, media: 0 };
+    var at = house.indexOf(like); house.splice(at < 0 ? 0 : at, 0, d);
+    houseDirty = true; drawHouse();
+    return d;
+  }
+  // A video file becomes its frames here in the browser, packed as the game plays the Silencer video
+  // ("TEAD", frames a second, count, then each JPEG after its length), small enough for any phone.
+  function videoToPack(file, done) {
+    var v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(file);
+    v.onerror = function () { done(null, "المتصفح ما كدر يقرا الفيديو. جرّب MP4."); };
+    v.onloadedmetadata = function () {
+      var W = v.videoWidth, H = v.videoHeight;
+      if (!W || !H) return done(null, "الفيديو بلا صورة");
+      var tries = [[960, 8, 0.62], [854, 8, 0.52], [768, 7, 0.45], [640, 6, 0.42]];
+      var length = Math.min(v.duration || 0, 20);
+      function attempt(k) {
+        var t = tries[k], scale = Math.min(1, t[0] / Math.max(W, H));
+        var c = document.createElement("canvas"); c.width = Math.round(W * scale / 2) * 2; c.height = Math.round(H * scale / 2) * 2;
+        var g = c.getContext("2d"), fps = t[1], count = Math.max(1, Math.floor(length * fps)), frames = [], total = 0, at = 0;
+        function next() {
+          if (at >= count) return finish();
+          v.currentTime = Math.min(at / fps, Math.max(0, v.duration - 0.05));
+        }
+        v.onseeked = function () {
+          g.drawImage(v, 0, 0, c.width, c.height);
+          c.toBlob(function (b) {
+            b.arrayBuffer().then(function (buf) {
+              frames.push(new Uint8Array(buf)); total += buf.byteLength + 4; at++;
+              $("hadNote").textContent = "يحوّل الفيديو… " + Math.round(at * 100 / count) + "%";
+              if (total > 3000000) return k + 1 < tries.length ? attempt(k + 1) : done(null, "الفيديو كبير. قصّه لـ 15 ثانية وجرّب.");
+              next();
+            });
+          }, "image/jpeg", t[2]);
+        };
+        function finish() {
+          var out = new Uint8Array(10 + total), dv = new DataView(out.buffer), p = 10;
+          out.set([84, 69, 65, 68]); dv.setUint16(4, fps); dv.setUint16(6, frames.length);
+          frames.forEach(function (f) { dv.setUint32(p, f.length); p += 4; out.set(f, p); p += f.length; });
+          var bin = ""; for (var i = 0; i < out.length; i += 32768) bin += String.fromCharCode.apply(null, out.subarray(i, i + 32768));
+          done({ base64: btoa(bin), ratio: +(c.width / c.height).toFixed(3), frames: frames.length, seconds: Math.round(frames.length / fps), kb: Math.round(out.length / 1024) });
+        }
+        next();
+      }
+      attempt(0);
+    };
+  }
+  function pickVideo(a) {
+    var input = document.createElement("input"); input.type = "file"; input.accept = "video/mp4,video/webm,video/quicktime";
+    input.onchange = function () {
+      var file = input.files[0]; if (!file) return;
+      toast("يحوّل الفيديو لإطارات… لا تسكّر الصفحة");
+      videoToPack(file, function (pack, why) {
+        if (!pack) { $("hadNote").textContent = ""; return toast(why || "ما تحوّل"); }
+        readHouse();
+        api("/housead/" + encodeURIComponent(a.id) + "/video", { video: pack.base64 }).then(function (r) {
+          if (!r.ok) return toast("الفيديو ما انرفع");
+          a.ratio = pack.ratio; a.media = Date.now(); houseDirty = true; drawHouse();
+          toast("انرفع: " + pack.seconds + " ثانية، " + pack.kb + " كيلو. احفظ الإعلانات حتى يوصل للاعبين");
+        }).catch(function () { toast("الفيديو ما انرفع"); });
+      });
+    };
+    input.click();
+  }
+  function pickPicture(a) {
+    var input = document.createElement("input"); input.type = "file"; input.accept = "image/jpeg,image/png,image/webp";
+    input.onchange = function () {
+      var file = input.files[0]; if (!file) return;
+      if (file.size > 440 * 1024) return toast("الصورة أكبر من 440 كيلو، صغّرها");
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          readHouse(); a.ratio = +(img.width / img.height).toFixed(3); houseDirty = true;
+          api("/housead/" + encodeURIComponent(a.id) + "/picture", { picture: String(reader.result) }).then(function (r) {
+            if (!r.ok) return toast("الصورة ما انرفعت");
+            a.media = Date.now(); a._t = a.media; drawHouse(); toast("انرفعت. احفظ الإعلانات حتى يوصل للاعبين");
+          });
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
   $("hadList").addEventListener("click", function (e) {
     var del = e.target.closest("[data-del]"), pick = e.target.closest("[data-pick]");
+    var addImg = e.target.closest("[data-addimg]"), addVid = e.target.closest("[data-addvid]");
+    if (addImg) return pickPicture(newDesign(addImg.dataset.addimg, "image"));
+    if (addVid) return pickVideo(newDesign(addVid.dataset.addvid, "video"));
     if (del && confirm("تحذف هالإعلان؟")) { readHouse(); house.splice(+del.dataset.del, 1); houseDirty = true; drawHouse(); }
     if (pick) {
-      var a = house[+pick.dataset.pick]; if (a.kind !== "image") return;
-      var input = document.createElement("input"); input.type = "file"; input.accept = "image/jpeg,image/png,image/webp";
-      input.onchange = function () {
-        var file = input.files[0]; if (!file) return;
-        if (file.size > 440 * 1024) return toast("الصورة أكبر من 440 كيلو، صغّرها");
-        var reader = new FileReader();
-        reader.onload = function () {
-          var img = new Image();
-          img.onload = function () {
-            readHouse(); a.ratio = +(img.width / img.height).toFixed(3); houseDirty = true;
-            api("/housead/" + encodeURIComponent(a.id) + "/picture", { picture: String(reader.result) }).then(function (r) {
-              if (!r.ok) return toast("الصورة ما انرفعت");
-              a._t = Date.now(); drawHouse(); toast("انرفعت. احفظ الإعلانات حتى يتحدث شكلها");
-            });
-          };
-          img.src = String(reader.result);
-        };
-        reader.readAsDataURL(file);
-      };
-      input.click();
+      var a = house[+pick.dataset.pick];
+      if (a.kind === "image") pickPicture(a);
+      else if (a.kind === "video") pickVideo(a);
     }
   });
   $("hadNew").addEventListener("click", function () {
     if (!house) return;
     readHouse();
     var id = "ad" + Date.now().toString(36);
-    house.unshift({ id: id, name: "", kind: "image", link: "", button: "افتح", weight: 1, spots: ["between"], platforms: [], perDay: 0, startsAt: 0, endsAt: 0, on: true, ratio: 0.5625 });
+    house.unshift({ id: id, name: "", kind: "image", link: "", button: "افتح", weight: 1, spots: ["between"], platforms: [], perDay: 0, startsAt: 0, endsAt: 0, on: true, ratio: 0.5625, campaign: "", media: 0 });
     houseDirty = true; drawHouse();
   });
   $("hadSave").addEventListener("click", function () {

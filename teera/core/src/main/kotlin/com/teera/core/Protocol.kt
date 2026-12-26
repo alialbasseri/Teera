@@ -1210,6 +1210,8 @@ data class AppConfig(
     val storeMove: StoreMove = StoreMove(),
     /** The game's own ads and how all ads are placed (points 15 to 17). */
     val houseAds: List<HouseAd> = DEFAULT_HOUSE_ADS,
+    /** Which of the game's own designs [houseAds] already has ([HOUSE_ADS_VERSION]); 0 on lists saved before item 26. */
+    val houseAdsVersion: Int = 0,
     val adRules: AdRules = AdRules(),
     /** This version's additions, each of which the page can switch off. */
     val features: Features = Features(),

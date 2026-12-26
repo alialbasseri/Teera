@@ -748,11 +748,7 @@ fun Application.gameServer(
                                 if (message is ClientMessage.BuyFrame) records.wallet(me!!)?.let { (dinars, opened) -> trySend(ServerMessage.Wallet(dinars, opened)) }
                             }
                         }
-                        is ClientMessage.AskHouseAd -> launch {
-                            val id = HouseAds.cleanId(message.id)
-                            val picture = if (id.isEmpty()) null else records.loadBlob(HouseAds.pictureKey(id))
-                            trySend(ServerMessage.HouseAdPicture(id, picture.orEmpty()))
-                        }
+                        is ClientMessage.AskHouseAd -> launch { trySend(HouseAds.media(records, message.id)) }
 
                         is ClientMessage.SaveAccount -> {
                             val email = Accounts.cleanEmail(message.email)

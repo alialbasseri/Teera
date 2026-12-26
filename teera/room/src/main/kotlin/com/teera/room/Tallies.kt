@@ -2,6 +2,7 @@ package com.teera.room
 
 import com.teera.core.AdSpot
 import com.teera.core.HouseAd
+import com.teera.core.HouseKinds
 
 /*
  * The developer's own numbers, kept by the game's server and nobody else's (store rules): what
@@ -47,6 +48,37 @@ object HouseAds {
 
     fun pictureKey(id: String) = "hadimg:$id"
 
+    /** The biggest video the page may upload: its frames packed ("TEAD"), as base64 characters (about 3 MB). */
+    const val MAX_VIDEO = 4_200_000
+
+    fun videoKey(id: String) = "hadvid:$id"
+
+    /** What an app gets when it asks for an ad's picture or video by id: its video's frames if it has one, else its picture. */
+    suspend fun media(records: Records, askedId: String): com.teera.core.ServerMessage.HouseAdPicture {
+        val id = cleanId(askedId)
+        val saved = if (id.isEmpty()) null else records.loadBlob(videoKey(id)) ?: records.loadBlob(pictureKey(id))
+        return com.teera.core.ServerMessage.HouseAdPicture(id, saved.orEmpty())
+    }
+
+    /** A packed video as AdOverlay plays it: "TEAD", frames a second, the count, then each JPEG after its length. */
+    fun isVideoPack(bytes: ByteArray): Boolean {
+        if (bytes.size < 14 || String(bytes, 0, 4, Charsets.US_ASCII) != "TEAD") return false
+        val fps = ((bytes[4].toInt() and 0xFF) shl 8) or (bytes[5].toInt() and 0xFF)
+        val count = ((bytes[6].toInt() and 0xFF) shl 8) or (bytes[7].toInt() and 0xFF)
+        if (fps !in 1..30 || count !in 1..900) return false
+        var at = 10
+        repeat(count) {
+            if (at + 4 > bytes.size) return false
+            val length = ((bytes[at].toInt() and 0xFF) shl 24) or ((bytes[at + 1].toInt() and 0xFF) shl 16) or
+                ((bytes[at + 2].toInt() and 0xFF) shl 8) or (bytes[at + 3].toInt() and 0xFF)
+            at += 4
+            if (length <= 0 || at + length > bytes.size) return false
+            if (bytes[at] != 0xFF.toByte() || bytes[at + 1] != 0xD8.toByte()) return false
+            at += length
+        }
+        return at == bytes.size
+    }
+
     fun cleanId(id: String): String = id.filter { it in 'a'..'z' || it in '0'..'9' || it == '-' }.take(24)
 
     fun clean(ads: List<HouseAd>): List<HouseAd> = ads.mapNotNull { ad ->
@@ -54,16 +86,18 @@ object HouseAds {
         ad.copy(
             id = id,
             name = ad.name.trim().take(60),
-            kind = ad.kind.takeIf { it == "image" || it.startsWith("builtin:") }?.take(24) ?: "image",
+            kind = ad.kind.takeIf { it == HouseKinds.IMAGE || it == HouseKinds.VIDEO || it in HouseKinds.BUILTIN } ?: HouseKinds.IMAGE,
             link = ad.link.trim().takeIf { it.isEmpty() || it.startsWith("https://") || it.startsWith("http://") }?.take(300).orEmpty(),
             button = ad.button.trim().take(20).ifEmpty { "افتح" },
             weight = ad.weight.coerceIn(0, 100),
             spots = ad.spots.filter { it in AdSpot.ALL }.toSet().ifEmpty { setOf(AdSpot.BETWEEN) },
             platforms = ad.platforms.filter { it in setOf("android", "ios", "windows", "web") }.toSet(),
             perDay = ad.perDay.coerceIn(0, 50),
-            ratio = ad.ratio.coerceIn(0.3f, 4f),
+            ratio = ad.ratio.coerceIn(0.3f, 8f),
+            campaign = cleanId(ad.campaign).take(20),
+            media = ad.media.coerceAtLeast(-1),
         )
-    }.distinctBy { it.id }.take(40)
+    }.distinctBy { it.id }.take(60)
 }
 
 /** Players' photos kept with them (point 9): by id, in the books; a hash in memory saves rewriting the same one. */

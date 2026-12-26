@@ -72,15 +72,22 @@ object AdSpot {
 }
 
 /**
- * One of the game's own ads, run from the admin page (points 15 to 17): a picture uploaded
- * there (fetched over the game's line by [id]), where a tap goes, how often it is picked
- * against the others ([weight]), where it shows, for whom and between which days.
+ * One of the game's own ads, run from the admin page (points 15 to 17): a picture or a video
+ * uploaded there (fetched over the game's line by [id]) or one of the game's own designs, where
+ * a tap goes, how often it is picked against the others ([weight]), where it shows, for whom
+ * and between which days. Item 26: each thing advertised ([campaign]) has several designs that
+ * take turns, and its devices are set from the page.
  */
 @Serializable
 data class HouseAd(
     val id: String,
     val name: String = "",
-    /** "builtin:silencer" plays the Silencer video; "builtin:invite" the invite-a-friend card; else an uploaded picture. */
+    /**
+     * "builtin:silencer" plays the Silencer video; "builtin:invite" the invite-a-friend card;
+     * "builtin:silencer-poster", "builtin:silencer-card", "builtin:techvision-poster" and
+     * "builtin:techvision-card" are the game's own designs for them ([HouseKinds]);
+     * "video" an uploaded video (its frames); else an uploaded picture.
+     */
     val kind: String = "image",
     val link: String = "",
     val button: String = "افتح",
@@ -95,16 +102,91 @@ data class HouseAd(
     val on: Boolean = true,
     /** The picture's shape, width over height, so the app keeps room for it before it loads. */
     val ratio: Float = 0.5625f,
+    /** What it advertises ("silencer", "techvision", "invite"; empty: its own): designs of one take turns. */
+    val campaign: String = "",
+    /**
+     * An uploaded picture or video: when it was uploaded (a new time makes the apps fetch it
+     * again); 0: nothing uploaded yet, so it never shows; -1: an ad from before item 26, taken
+     * as uploaded.
+     */
+    val media: Long = -1,
 ) {
+    /** Needs a picture or a video from the page before it can show. */
+    val uploaded: Boolean get() = kind == HouseKinds.IMAGE || kind == HouseKinds.VIDEO
+
+    /** The group its designs are counted in: the campaign, or the ad alone. */
+    val group: String get() = campaign.ifEmpty { id }
+
     fun liveAt(now: Long, platform: String, spot: String): Boolean =
         on && weight > 0 && spot in spots && (platforms.isEmpty() || platform in platforms) &&
+            (!uploaded || media != 0L) &&
             (startsAt == 0L || now >= startsAt) && (endsAt == 0L || now < endsAt)
 }
 
+/** The kinds of the game's own ads. */
+object HouseKinds {
+    const val IMAGE = "image"
+    const val VIDEO = "video"
+    const val SILENCER_VIDEO = "builtin:silencer"
+    const val SILENCER_POSTER = "builtin:silencer-poster"
+    const val SILENCER_CARD = "builtin:silencer-card"
+    const val TECHVISION_POSTER = "builtin:techvision-poster"
+    const val TECHVISION_CARD = "builtin:techvision-card"
+    const val INVITE = "builtin:invite"
+    val BUILTIN = listOf(SILENCER_VIDEO, SILENCER_POSTER, SILENCER_CARD, TECHVISION_POSTER, TECHVISION_CARD, INVITE)
+    /** A video that can pay dinars (the «شوف إعلان» reward): the Silencer one or an uploaded one. */
+    fun isVideo(kind: String) = kind == SILENCER_VIDEO || kind == VIDEO
+}
+
+/** Where the TechVision ads go: the store of websites and apps that made Teera. */
+const val TECHVISION_URL = "https://store.techvisi0n.com"
+const val SILENCER_URL = "https://silencer.techvisi0n.com"
+
+/** Bumped when the game adds designs of its own; a server's saved list gets the new ones once. */
+const val HOUSE_ADS_VERSION = 2
+
 val DEFAULT_HOUSE_ADS: List<HouseAd> = listOf(
-    HouseAd("silencer", "Messenger Silencer", kind = "builtin:silencer", link = "https://silencer.techvisi0n.com", button = "نزّله هسه", weight = 1),
-    HouseAd("invite", "اعزم صديق", kind = "builtin:invite", weight = 1),
+    // Messenger Silencer is an Android app: Android only, unless the page says otherwise (Ali, 20 Dec).
+    HouseAd("silencer", "Silencer · فيديو", kind = HouseKinds.SILENCER_VIDEO, link = SILENCER_URL, button = "نزّله هسه",
+        weight = 1, platforms = setOf("android"), campaign = "silencer"),
+    HouseAd("silencer-poster", "Silencer · لوحة", kind = HouseKinds.SILENCER_POSTER, link = SILENCER_URL, button = "نزّله هسه",
+        weight = 1, platforms = setOf("android"), campaign = "silencer"),
+    HouseAd("silencer-card", "Silencer · كارت", kind = HouseKinds.SILENCER_CARD, link = SILENCER_URL, button = "نزّله",
+        weight = 1, spots = setOf(AdSpot.HOME, AdSpot.AFTER), platforms = setOf("android"), campaign = "silencer"),
+    // TechVision's store, on every device (Ali, 20 Dec): two of the game's own designs, and three
+    // places for the ad pack's video and pictures, which show once they are uploaded.
+    HouseAd("tv-poster", "TechVision · لوحة", kind = HouseKinds.TECHVISION_POSTER, link = TECHVISION_URL, button = "شوف المتجر",
+        weight = 1, campaign = "techvision"),
+    HouseAd("tv-card", "TechVision · كارت", kind = HouseKinds.TECHVISION_CARD, link = TECHVISION_URL, button = "شوف",
+        weight = 1, spots = setOf(AdSpot.HOME, AdSpot.AFTER), campaign = "techvision"),
+    HouseAd("tv-video", "TechVision · فيديو", kind = HouseKinds.VIDEO, link = TECHVISION_URL, button = "شوف المتجر",
+        weight = 2, campaign = "techvision", media = 0),
+    HouseAd("tv-square", "TechVision · صورة", kind = HouseKinds.IMAGE, link = TECHVISION_URL, button = "شوف المتجر",
+        weight = 1, spots = setOf(AdSpot.BETWEEN, AdSpot.AFTER), campaign = "techvision", media = 0, ratio = 1.2f),
+    HouseAd("tv-banner", "TechVision · شريط", kind = HouseKinds.IMAGE, link = TECHVISION_URL, button = "شوف",
+        weight = 1, spots = setOf(AdSpot.HOME), campaign = "techvision", media = 0, ratio = 6.4f),
+    HouseAd("invite", "اعزم صديق", kind = HouseKinds.INVITE, weight = 1, campaign = "invite"),
 )
+
+/**
+ * A server's saved list from before [HOUSE_ADS_VERSION]: the designs it lacks are added once,
+ * and the Silencer video, if it was left as it came (every device), becomes Android only.
+ * Anything the developer changed stays as it is.
+ */
+fun upgradeHouseAds(saved: List<HouseAd>, version: Int): List<HouseAd> {
+    if (version >= HOUSE_ADS_VERSION) return saved
+    val have = saved.map { it.id }.toSet()
+    val kept = saved.map { ad ->
+        when {
+            ad.id == "silencer" && ad.kind == HouseKinds.SILENCER_VIDEO && ad.platforms.isEmpty() ->
+                ad.copy(platforms = setOf("android"), campaign = "silencer", name = ad.name.ifEmpty { "Messenger Silencer" })
+            ad.id == "silencer" -> ad.copy(campaign = ad.campaign.ifEmpty { "silencer" })
+            ad.id == "invite" -> ad.copy(campaign = ad.campaign.ifEmpty { "invite" })
+            else -> ad
+        }
+    }
+    return kept + DEFAULT_HOUSE_ADS.filter { it.id !in have }
+}
 
 /**
  * How ads are placed (point 16): never in the middle of a game, a new player's first games
