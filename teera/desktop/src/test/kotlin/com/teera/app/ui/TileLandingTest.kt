@@ -40,8 +40,9 @@ class TileLandingTest {
         return every
     }
 
-    private enum class View(val units: Float, val camera: Boolean = false, val straight: Boolean = false) {
-        B_ROW(SNAKE_UNITS_ACROSS), A_EDGES(10.5f), C_CAMERA(10.5f, camera = true), D_OLD(10.5f, straight = true)
+    private enum class View(val units: Float, val camera: Boolean = false, val straight: Boolean = false, val bend: Float = 0f) {
+        B_ROW(SNAKE_UNITS_ACROSS), A_EDGES(10.5f), C_CAMERA(10.5f, camera = true),
+        D_OLD(10.5f, straight = true), D_OLD_BENDS(10.5f, straight = true, bend = 18f)
     }
 
     /** The felt left for the bones (dp), from the small phone to the computer, phones held upright and Fold open. */
@@ -53,8 +54,7 @@ class TileLandingTest {
         for (view in View.entries) for (seed in 0 until 60) for (board in games(seed)) for ((wd, hd) in felts) for (seat in 0..3) {
             val w = wd * 2f
             val h = hd * 2f
-            val (across, down) = if (view.straight) Float.MAX_VALUE to Float.MAX_VALUE else snakeReach(w, h, view.units)
-            val (rx, ry) = if (seat % 2 == 0) across to down else down to across
+            val (rx, ry) = reachFor(board, w, h, seat, view.straight, view.bend, view.units)
             val untouched = BoardLayout.compute(board, rx, ry)
             val layout = untouched.turned(seat)
             val frame = if (view.camera) cameraFrameFor(layout, w, h, minUnit = minOf(w, h) / view.units) else frameFor(layout, w, h)
@@ -86,5 +86,52 @@ class TileLandingTest {
             checked++
         }
         assertTrue(checked > 100_000, "only $checked tables")
+    }
+
+    @Test
+    fun `the old table runs straight until its bones would get too small, then bends`() {
+        val w = 380f * 2
+        val h = 520f * 2
+        var bent = 0
+        for (seed in 0 until 60) {
+            var wasBent = false
+            for (board in games(seed)) {
+                val (rx, _) = reachFor(board, w, h, 0, straight = true, bendBelowUnits = 18f, unitsAcross = 10.5f)
+                val bends = rx != Float.MAX_VALUE
+                val straightUnit = frameFor(BoardLayout.compute(board), w, h).unit
+                if (!bends) assertTrue(straightUnit >= minOf(w, h) / 18f - 0.01f, "seed $seed: straight with bones smaller than the limit")
+                else {
+                    assertTrue(straightUnit < minOf(w, h) / 18f, "seed $seed: bent while straight bones were big enough")
+                    // Once bent, the bones are kept at the limit or close to it, not shrunk away.
+                    val unit = frameFor(BoardLayout.compute(board, rx, reachFor(board, w, h, 0, true, 18f, 10.5f).second), w, h).unit
+                    assertTrue(unit >= straightUnit - 0.01f, "seed $seed: bending made the bones smaller")
+                }
+                // A game only grows, so once the table bends it stays bent: no jumping back and forth.
+                assertTrue(!wasBent || bends, "seed $seed: straightened again after bending")
+                wasBent = bends
+            }
+            if (wasBent) bent++
+        }
+        assertTrue(bent > 0, "no game was long enough to bend")
+        // 0: the old table exactly as it was, never bending.
+        val longest = games(0).last()
+        assertTrue(reachFor(longest, w, h, 0, straight = true, bendBelowUnits = 0f, unitsAcross = 10.5f).first == Float.MAX_VALUE)
+    }
+
+    @Test
+    fun `a pinched table glides to a bone that lands out of sight`() {
+        val w = 800f
+        val h = 1000f
+        val zoom = 2f
+        // Pinched into the top left: a bone landing at the bottom right is out of sight.
+        val goal = glideTo(androidx.compose.ui.geometry.Offset(700f, 900f), zoom, androidx.compose.ui.geometry.Offset.Zero, w, h, 60f)
+        assertTrue(goal != null)
+        val seenX = goal!!.x + 700f * zoom
+        val seenY = goal.y + 900f * zoom
+        assertTrue(seenX in 0f..w && seenY in 0f..h, "still out of sight at $seenX,$seenY")
+        // The table still fills the screen.
+        assertTrue(goal.x in w * (1 - zoom)..0f && goal.y in h * (1 - zoom)..0f)
+        // A bone that lands in sight moves nothing.
+        assertTrue(glideTo(androidx.compose.ui.geometry.Offset(100f, 100f), zoom, androidx.compose.ui.geometry.Offset.Zero, w, h, 60f) == null)
     }
 }

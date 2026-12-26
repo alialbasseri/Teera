@@ -103,7 +103,7 @@ object Audit {
         "economy" to "الدنانير والمهام والدوري", "testers" to "دعوة المختبرين", "storeMove" to "الانتقال لنسخة المتجر",
         "houseAds" to "إعلانات اللعبة نفسها", "adRules" to "متى يطلع الإعلان", "features" to "مفاتيح المزايا",
         "minBuilds" to "أقل نسخة تلعب", "gifts" to "الهدايا بين اللاعبين", "weeklyCup" to "بطولة الأسبوع",
-        "tableView" to "عرض الطاولة الافتراضي", "words" to "كلام الإشعارات", "store" to "المتجر",
+        "tableView" to "عرض الطاولة الافتراضي", "tableViewBig" to "عرض الطاولة للآيباد والكمبيوتر", "oldBendUnits" to "متى تلف الطاولة القديمة", "words" to "كلام الإشعارات", "store" to "المتجر",
         "names" to "الأسماء", "notifyDefault" to "أوقات الإشعارات الافتراضية",
     )
 

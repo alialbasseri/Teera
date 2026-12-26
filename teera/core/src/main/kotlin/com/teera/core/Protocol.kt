@@ -1221,6 +1221,17 @@ data class AppConfig(
     val weeklyCup: WeeklyCup = WeeklyCup(),
     /** How the table shows the players and the bones until a player picks their own (TableViews). */
     val tableView: String = TableViews.ROW,
+    /**
+     * The view a tablet or a computer starts with (a screen 600 dp or more on its short side);
+     * empty: the same as [tableView]. A player's own pick still wins (item 23).
+     */
+    val tableViewBig: String = "",
+    /**
+     * The old table (D) runs straight until a bone would be smaller than the table's short side
+     * over this many, then its rows bend round as in the other views, so a long game stays
+     * readable on a phone. 0: it never bends, the old table exactly as it was (item 23).
+     */
+    val oldBendUnits: Int = TableViews.OLD_BEND_UNITS,
     /** The words of the notifications and calls, by key (Words.kt); missing keys keep the game's own. */
     val words: Map<String, String> = emptyMap(),
     /** The hours and the day's cap for players who have not set their own (Engagement.kt). */
