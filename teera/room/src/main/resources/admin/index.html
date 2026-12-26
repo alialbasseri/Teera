@@ -741,7 +741,10 @@ input[type=range]{accent-color:var(--gold)}
       <div class="card" id="featureList"></div>
       <div class="card" style="margin-top:14px"><h3>طريقة عرض الطاولة 🀄</h3>
         <div class="note">اللي يبدي بيها كل لاعب. اللاعب يكدر يغيّرها من قائمة ⋮ بالطاولة، واختياره يبقى عنده.</div>
-        <div class="toolbar"><label class="mini" style="flex:1">العرض الافتراضي<select class="field" id="tableView"><option value="row">اللاعبين بصف فوق (B)</option><option value="edges">اللاعبين على الحافات (A)</option><option value="camera">كاميرا تقرّب على الأطراف (C)</option><option value="old">الطاولة القديمة (D)</option></select></label></div>
+        <div class="toolbar"><label class="mini" style="flex:1">العرض الافتراضي<select class="field" id="tableView"><option value="row">اللاعبين بصف فوق (B)</option><option value="edges">اللاعبين على الحافات (A)</option><option value="camera">كاميرا تقرّب على الأطراف (C)</option><option value="old">الطاولة القديمة (D)</option></select></label>
+          <label class="mini" style="flex:1">للآيباد والكمبيوتر<select class="field" id="tableViewBig"><option value="">نفس الموبايل</option><option value="row">اللاعبين بصف فوق (B)</option><option value="edges">اللاعبين على الحافات (A)</option><option value="camera">كاميرا تقرّب على الأطراف (C)</option><option value="old">الطاولة القديمة (D)</option></select></label></div>
+        <div class="toolbar"><label class="mini" style="flex:1">الطاولة القديمة (D) تلف الخط لما يصير عرض الطاولة أكثر من هالعدد أحجار (0 = تبقى مستقيمة دائماً)<input class="field" id="oldBendUnits" type="number" min="0" max="40" dir="ltr"></label></div>
+        <div class="note">الآيباد والكمبيوتر = شاشة جانبها الصغير 600 أو أكثر. كل ما يكبر الرقم، الأحجار تصغر أكثر قبل ما يلف الخط.</div>
       </div>
       <div class="card" style="margin-top:14px"><h3>الهدايا بين اللاعبين 🎁</h3>
         <div class="toolbar"><label class="mini" style="flex:1">المبالغ (فاريزة)<input class="field" id="giftChoices" dir="ltr"></label><label class="mini" style="width:200px">أكثر شي يهدي باليوم<input class="field" id="giftDay" type="number" min="0"></label></div>
@@ -2145,6 +2148,8 @@ input[type=range]{accent-color:var(--gold)}
         '</div><label class="switch"><input type="checkbox" data-feature="' + x[0] + '"' + (f[x[0]] === false ? "" : " checked") + "><span></span></label></div>";
     }).join("");
     $("tableView").value = a.tableView || "row";
+    $("tableViewBig").value = a.tableViewBig || "";
+    $("oldBendUnits").value = a.oldBendUnits == null ? 18 : a.oldBendUnits;
     var g = a.gifts || {};
     $("giftChoices").value = (g.choices || [50, 100, 250, 500]).join(", "); $("giftDay").value = g.perDay == null ? 1000 : g.perDay;
     var c = a.weeklyCup || {};
@@ -2153,13 +2158,15 @@ input[type=range]{accent-color:var(--gold)}
     $("cupWin").value = c.winnerDinars == null ? 500 : c.winnerDinars; $("cupSecond").value = c.runnerUpDinars == null ? 200 : c.runnerUpDinars;
   }
   $("featureList").addEventListener("change", function () { featureDirty = true; });
-  ["giftChoices", "giftDay", "tableView", "cupDay", "cupHour", "cupOpens", "cupTeams", "cupWin", "cupSecond"].forEach(function (id) { $(id).addEventListener("input", function () { featureDirty = true; }); });
+  ["giftChoices", "giftDay", "tableView", "tableViewBig", "oldBendUnits", "cupDay", "cupHour", "cupOpens", "cupTeams", "cupWin", "cupSecond"].forEach(function (id) { $(id).addEventListener("input", function () { featureDirty = true; }); });
   $("featureSave").addEventListener("click", function () {
     saveApp(function (app) {
       var f = Object.assign({}, app.features || {});
       document.querySelectorAll("[data-feature]").forEach(function (x) { f[x.dataset.feature] = x.checked; });
       app.features = f;
       app.tableView = $("tableView").value;
+      app.tableViewBig = $("tableViewBig").value;
+      app.oldBendUnits = Math.min(40, int("oldBendUnits"));
       app.gifts = { choices: $("giftChoices").value.split(/[,،\s]+/).filter(Boolean).map(function (v) { return Math.max(1, parseInt(v, 10) || 0); }), perDay: int("giftDay") };
       app.weeklyCup = {
         day: parseInt($("cupDay").value, 10) || 5, hour: Math.min(23, int("cupHour")), opensHours: Math.max(1, int("cupOpens")),

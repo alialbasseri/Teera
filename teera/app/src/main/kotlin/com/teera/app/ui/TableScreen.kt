@@ -310,7 +310,10 @@ fun TableScreen(
     val standingIn = !view.spectating && view.seatInfo(view.yourSeat)?.standIn != null
 
     val look = TableLook.current()
-    Box(Modifier.fillMaxSize().background(Brush.radialGradient(look.screen, radius = 1400f))) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.radialGradient(look.screen, radius = 1400f))) {
+    // A tablet or a computer can start with its own view, set on the admin page.
+    val bigScreen = minOf(maxWidth, maxHeight) >= TableViewNow.BIG_SCREEN_DP.dp
+    androidx.compose.runtime.SideEffect { TableViewNow.bigScreen = bigScreen }
     Column(Modifier.fillMaxSize()) {
 
         // Watchers choose whose shoulder to look over, or take a dropped player's chair;
@@ -362,7 +365,7 @@ fun TableScreen(
             },
             onProposeTarget?.takeIf { !view.spectating && !over && view.targetVote == null && view.targetChoices().isNotEmpty() }
                 ?.let { MenuOption("غيّر النقاط (هسه ${view.rules.target})") { askTarget = true } },
-            MenuOption("طريقة عرض الطاولة: ${com.teera.core.TableViews.nameOf(TableViewNow.current)}") { pickingView = true },
+            MenuOption("طريقة عرض الطاولة: ${com.teera.core.TableViews.nameOf(TableViewNow.currentFor(bigScreen))}") { pickingView = true },
             onFeedback?.let { MenuOption("بلّغ عن مشكلة أو اقترح") { feedbackOpen = true } },
             if (com.teera.app.FullScreen.supported) {
                 MenuOption(
@@ -382,7 +385,7 @@ fun TableScreen(
         val speaking = talk?.speaking.orEmpty()
         fun seatAt(offset: Int) = (view.yourSeat + offset) % 4
         // The player's own pick of how the table looks (⋮ menu), else the admin page's.
-        val tableView = TableViewNow.current
+        val tableView = TableViewNow.currentFor(bigScreen)
         val inRow = tableView == com.teera.core.TableViews.ROW
         val camera = tableView == com.teera.core.TableViews.CAMERA
         // The table as it was before the three views (D): bigger players at the edges and the
@@ -462,6 +465,7 @@ fun TableScreen(
                 },
                 focusEnds = camera,
                 straight = old,
+                bendBelowUnits = TableViewNow.oldBendUnits.toFloat(),
                 liveArms = selected?.let { armsFor(view, it).toSet() } ?: emptySet(),
                 onArmTapped = tapArm,
                 arrival = arrivalOf(view, inRow),
@@ -589,18 +593,7 @@ fun TableScreen(
 
     if (pickingView) {
         Dialog(onDismissRequest = { pickingView = false }) {
-            Plaque {
-                Text("طريقة عرض الطاولة", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
-                Text("بالعروض الثلاثة الأولى الأحجار تبقى كبيرة والخط ينلف بحافة الطاولة؛ بالطاولة القديمة الخط يمشي مستقيم ويصغر حتى يبين كله.", color = Felt.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                com.teera.core.TableViews.ALL.forEach { v ->
-                    val on = v == TableViewNow.current
-                    OutlinedButton(
-                        onClick = { TableViewNow.pick(v); pickingView = false },
-                        modifier = Modifier.fillMaxWidth().testTag("table-view-$v"),
-                        border = androidx.compose.foundation.BorderStroke(if (on) 2.dp else 1.dp, if (on) Felt.Brass else Felt.Muted),
-                    ) { Text((if (on) "✓ " else "") + com.teera.core.TableViews.nameOf(v), color = Felt.Parchment) }
-                }
-            }
+            TableViewPicker(current = TableViewNow.currentFor(bigScreen), onPick = { TableViewNow.pick(it); pickingView = false })
         }
     }
 

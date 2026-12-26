@@ -94,6 +94,11 @@ fun BoardView(
      * the whole cross shrinks to fit, as the table was before the three views.
      */
     straight: Boolean = false,
+    /**
+     * With [straight]: once a bone would be smaller than the table's short side over this many,
+     * the rows bend round as in the other views (0: never), so a long game stays readable.
+     */
+    bendBelowUnits: Float = 0f,
 ) {
     // Worked out once the table's size is known (below): rows bend round at its edges.
     var untouched = BoardLayout.compute(board)
@@ -184,8 +189,9 @@ fun BoardView(
         val heightPx = with(density) { maxHeight.toPx() }
         // The bones keep a good size: each row runs as far as the felt allows at that size,
         // then bends round (a snake), so a long game no longer shrinks the whole cross.
-        val (reachAcross, reachDown) = if (straight) Float.MAX_VALUE to Float.MAX_VALUE else snakeReach(widthPx, heightPx, unitsAcross)
-        val (reachX, reachY) = if (quarterTurns % 2 == 0) reachAcross to reachDown else reachDown to reachAcross
+        val (reachX, reachY) = remember(board, widthPx, heightPx, quarterTurns, straight, bendBelowUnits, unitsAcross) {
+            reachFor(board, widthPx, heightPx, quarterTurns, straight, bendBelowUnits, unitsAcross)
+        }
         untouched = remember(board, reachX, reachY) { BoardLayout.compute(board, reachX, reachY) }
         layout = remember(untouched, quarterTurns) { untouched.turned(quarterTurns) }
         val target = if (focusEnds) cameraFrameFor(layout, widthPx, heightPx, minUnit = minOf(widthPx, heightPx) / unitsAcross)
@@ -198,6 +204,21 @@ fun BoardView(
         val originX by androidx.compose.animation.core.animateFloatAsState(target.originX, glide, label = "x")
         val originY by androidx.compose.animation.core.animateFloatAsState(target.originY, glide, label = "y")
         val frame = Frame(unit, originX, originY, target.turned)
+
+        // A table pinched close: a bone laid out of sight brings the view gliding to it, so the
+        // player sees where it landed (item 23), then the pinch stays as it was.
+        val arrivedAt = arrival?.let { a -> layout.placements.firstOrNull { it.domino == a.domino } }
+        LaunchedEffect(arrival, board.size) {
+            val landed = arrivedAt ?: return@LaunchedEffect
+            if (zoom <= 1.01f) return@LaunchedEffect
+            val at = target.pointOf(landed.centreX, landed.centreY)
+            val margin = BoardLayout.TILE_LENGTH * target.unit * zoom
+            val goal = glideTo(at, zoom, pan, widthPx, heightPx, margin) ?: return@LaunchedEffect
+            val from = pan
+            androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(460, easing = FastOutSlowInEasing)) { k, _ ->
+                pan = Offset(from.x + (goal.x - from.x) * k, from.y + (goal.y - from.y) * k)
+            }
+        }
 
         Box(
             Modifier
@@ -440,6 +461,24 @@ private fun TableMap(layout: BoardLayout.Layout, frame: Frame, width: Float, hei
     }
 }
 
+/**
+ * How far rows may run before they bend, as reachX to reachY for this table: the view's own
+ * snake, or for the old table (straight) no bend at all, until a straight cross would make a
+ * bone smaller than the short side over [bendBelowUnits]; from then on it bends at that size.
+ */
+internal fun reachFor(
+    board: Board, width: Float, height: Float, quarterTurns: Int,
+    straight: Boolean, bendBelowUnits: Float, unitsAcross: Float,
+): Pair<Float, Float> {
+    fun turn(p: Pair<Float, Float>) = if (quarterTurns % 2 == 0) p else p.second to p.first
+    if (!straight) return turn(snakeReach(width, height, unitsAcross))
+    if (bendBelowUnits <= 0f) return Float.MAX_VALUE to Float.MAX_VALUE
+    val whole = BoardLayout.compute(board).turned(quarterTurns)
+    val unit = frameFor(whole, width, height).unit
+    return if (unit >= minOf(width, height) / bendBelowUnits) Float.MAX_VALUE to Float.MAX_VALUE
+    else turn(snakeReach(width, height, bendBelowUnits))
+}
+
 /** Bones across the narrower side of the table before a row bends round, by default. */
 const val SNAKE_UNITS_ACROSS = 14f
 
@@ -452,6 +491,26 @@ internal fun snakeReach(width: Float, height: Float, unitsAcross: Float): Pair<F
     if (unit <= 0f) return Float.MAX_VALUE to Float.MAX_VALUE
     // Room is left for the round target beyond each end.
     return (width / unit / 2f - TARGET_REACH) to (height / unit / 2f - TARGET_REACH)
+}
+
+/**
+ * Where a pinched table's pan must go so the point [at] (on the unzoomed table) is on screen
+ * with [margin] round it, the table still filling the screen; null when it is already in view.
+ */
+internal fun glideTo(at: Offset, zoom: Float, pan: Offset, width: Float, height: Float, margin: Float): Offset? {
+    val seen = Offset(pan.x + at.x * zoom, pan.y + at.y * zoom)
+    val m = minOf(margin, width / 2f, height / 2f)
+    if (seen.x in m..(width - m) && seen.y in m..(height - m)) return null
+    fun axis(p: Float, room: Float, now: Float): Float {
+        val shown = now + p * zoom
+        val want = when {
+            shown < m -> now + (m - shown)
+            shown > room - m -> now - (shown - (room - m))
+            else -> now
+        }
+        return want.coerceIn(room * (1f - zoom), 0f)
+    }
+    return Offset(axis(at.x, width, pan.x), axis(at.y, height, pan.y))
 }
 
 /** How close two fingers may bring the table. */
