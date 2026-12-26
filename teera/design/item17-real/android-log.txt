@@ -1,27 +1,27 @@
-        InsetsSource id=d2f90001 type=navigationBars frame=[0,2337][1080,2400] visible=false flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
-        InsetsSource id=49140000 type=statusBars frame=[0,0][1080,136] visible=false flags= insetsRoundedCornerFrame=false
-        InsetsSourceControl: {d2f90001 mType=navigationBars mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}}
-        InsetsSourceControl: {49140000 mType=statusBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=136, right=0, bottom=0}}
-        mSource=InsetsSource id=49140000 type=statusBars frame=[0,0][1080,136] visible=false flags= insetsRoundedCornerFrame=false
-        mControl=InsetsSourceControl mId=49140000 mType=statusBars mLeash=Surface(name=Surface(name=73068 StatusBar)/@0x4d7cccd - animation-leash of insets_animation)/@0x87d7a53 mInitiallyVisible=false mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=136, right=0, bottom=0} mSkipAnimationOnce=false
-        mSource=InsetsSource id=d2f90001 type=navigationBars frame=[0,2337][1080,2400] visible=false flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
-        mControl=InsetsSourceControl mId=d2f90001 mType=navigationBars mLeash=Surface(name=Surface(name=1a15a13 NavigationBar0)/@0xb29a9e3 - animation-leash of insets_animation)/@0x96f3089 mInitiallyVisible=false mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63} mSkipAnimationOnce=false
+        InsetsSource id=d75e0001 type=navigationBars frame=[0,2337][1080,2400] visible=false flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
+        InsetsSource id=1ad20000 type=statusBars frame=[0,0][1080,136] visible=false flags= insetsRoundedCornerFrame=false
+        InsetsSourceControl: {d75e0001 mType=navigationBars mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}}
+        InsetsSourceControl: {1ad20000 mType=statusBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=136, right=0, bottom=0}}
+        mSource=InsetsSource id=1ad20000 type=statusBars frame=[0,0][1080,136] visible=false flags= insetsRoundedCornerFrame=false
+        mControl=InsetsSourceControl mId=1ad20000 mType=statusBars mLeash=Surface(name=Surface(name=f72625f StatusBar)/@0x1f068f3 - animation-leash of insets_animation)/@0x7c31ae0 mInitiallyVisible=false mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=136, right=0, bottom=0} mSkipAnimationOnce=false
+        mSource=InsetsSource id=d75e0001 type=navigationBars frame=[0,2337][1080,2400] visible=false flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
+        mControl=InsetsSourceControl mId=d75e0001 mType=navigationBars mLeash=Surface(name=Surface(name=b007a1a NavigationBar0)/@0xed703be - animation-leash of insets_animation)/@0x2ccdc5e mInitiallyVisible=false mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63} mSkipAnimationOnce=false
     isVisible=true
     isVisible=true
     isVisible=false
     isVisible=false
-        InsetsFrameProvider: {id=#d2f90001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-            InsetsFrameProvider: {id=#d2f90001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-            InsetsFrameProvider: {id=#d2f90001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-            InsetsFrameProvider: {id=#d2f90001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-            InsetsFrameProvider: {id=#d2f90001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+        InsetsFrameProvider: {id=#d75e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+            InsetsFrameProvider: {id=#d75e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+            InsetsFrameProvider: {id=#d75e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+            InsetsFrameProvider: {id=#d75e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+            InsetsFrameProvider: {id=#d75e0001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
     isVisible=false
     isVisible=false
-        InsetsFrameProvider: {id=#49140000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
-            InsetsFrameProvider: {id=#49140000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=136, right=0, bottom=0}}
-            InsetsFrameProvider: {id=#49140000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
-            InsetsFrameProvider: {id=#49140000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
-            InsetsFrameProvider: {id=#49140000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+        InsetsFrameProvider: {id=#1ad20000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#1ad20000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=136, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#1ad20000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#1ad20000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#1ad20000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
     isVisible=false
     isVisible=false
     isVisible=false
