@@ -46,7 +46,8 @@ internal fun CoinText(
         Text(text, modifier, color = color, fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, maxLines = maxLines, overflow = overflow, style = style)
         return
     }
-    val parts = text.split(COIN)
+    // In the player's language first, then the coins put in (item 24).
+    val parts = tr(text).split(COIN)
     val words = buildAnnotatedString {
         parts.forEachIndexed { i, part ->
             append(part)

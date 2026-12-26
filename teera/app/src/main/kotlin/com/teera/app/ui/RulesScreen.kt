@@ -209,7 +209,8 @@ private fun Point(text: String, indent: Boolean = false, muted: Boolean = false)
 
 /** Turns **this** into gold, bold text; the rules are easier to skim with the key words lit. */
 private fun emphasised(text: String) = androidx.compose.ui.text.buildAnnotatedString {
-    val parts = text.split("**")
+    // Translated whole, with its ** marks, before the bold is cut out (item 24).
+    val parts = tr(text).split("**")
     parts.forEachIndexed { index, part ->
         if (index % 2 == 1) {
             pushStyle(

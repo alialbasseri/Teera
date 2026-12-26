@@ -92,7 +92,7 @@ object Words {
         memo[text]?.let { return it }
         val table = tables.getOrPut(language) { load(language) }
         val out = translate(text, table, language, 0)
-        missed?.let { if (hasArabic(out)) it += text }
+        missed?.let { if (if (language == Language.EN) hasArabic(out) else out == text) it += text }
         if (memo.size > 4000) memo.clear()
         memo[text] = out
         return out
@@ -118,6 +118,12 @@ object Words {
                 }
             }
         }
+        // Parts joined in code with « · » or new lines: each part on its own.
+        if (depth < 3) for (sep in SEPARATORS) if (text.contains(sep)) {
+            val parts = text.split(sep)
+            val done = parts.map { translate(it, table, language, depth + 1) }
+            if (done != parts) return done.joinToString(sep)
+        }
         // Pieces: a line put together in code ("5 " + "دنانير"); each Arabic run on its own.
         var changed = false
         val pieced = PIECE.replace(text) { r ->
@@ -126,6 +132,8 @@ object Words {
         }
         return if (changed) pieced else text
     }
+
+    private val SEPARATORS = listOf("\n", " · ", " — ")
 
     /** Runs of Arabic words, letters, marks and the spaces between them. */
     private val PIECE = Regex("[\\u0600-\\u06FF][\\u0600-\\u06FF\\u200c\\u200d ]*[\\u0600-\\u06FF]|[\\u0600-\\u06FF]")

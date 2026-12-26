@@ -54,13 +54,10 @@ fun LanguagePicker(first: Boolean) {
                     if (!short) RosetteMedallion(if (tall < 760.dp) 96.dp else 124.dp)
                     GoldLogo(if (short) 40.sp else 52.sp)
                     // "Choose your language" in all four, Arabic first: the player may read only one.
-                    androidx.compose.material3.Text(
-                        "اختار لغتك  ·  زمانەکەت هەڵبژێرە  ·  Choose your language",
-                        color = Home3.Cream,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(bottom = if (short) 2.dp else 6.dp),
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = if (short) 2.dp else 6.dp)) {
+                        androidx.compose.material3.Text("اختار لغتك  ·  زمانەکەت هەڵبژێرە", color = Home3.Cream, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                        androidx.compose.material3.Text("Choose your language", color = Home3.Cream, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                    }
                     Language.entries.forEach { language ->
                         LanguageRow(language, selected = language == Lang.current, height = if (short) 52.dp else 58.dp) { Lang.set(language) }
                     }
