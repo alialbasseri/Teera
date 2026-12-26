@@ -70,16 +70,22 @@ class SocialRender {
             // Set again here: a config from the test server would otherwise put the shipped (hidden) card back.
             javax.swing.SwingUtilities.invokeAndWait { SocialNow.social = s; model.showProfile() }
             mainClock.advanceTimeBy(900)
-            // The profile is paged sideways: go on until the page with the card.
+            // The profile is paged sideways; the pager also lays out the next page off screen, so go
+            // on until the card is inside the screen itself, letting each page come to rest first.
+            val screenW = onNodeWithTag("screen").fetchSemanticsNode().boundsInRoot.width
+            fun cardOnScreen() = onAllNodesWithTag("social").fetchSemanticsNodes().any {
+                it.boundsInRoot.left >= -1f && it.boundsInRoot.right <= screenW + 1f
+            }
             var page = 1
-            while (onAllNodesWithTag("social").fetchSemanticsNodes().isEmpty() && page < 10) {
+            while (!cardOnScreen() && page < 10) {
                 if (onAllNodesWithTag("page-next").fetchSemanticsNodes().isEmpty()) break
                 SocialNow.social = s
-                onNodeWithTag("page-next").performClick(); mainClock.advanceTimeBy(900); page++
+                onNodeWithTag("page-next").performClick()
+                repeat(4) { SocialNow.social = s; mainClock.advanceTimeBy(500) }
+                page++
             }
-            // Let the sideways page come fully to rest before the picture (it was caught mid-swipe).
-            repeat(6) { SocialNow.social = s; mainClock.advanceTimeBy(500) }
-            if (onAllNodesWithTag("social").fetchSemanticsNodes().isNotEmpty()) {
+            repeat(2) { SocialNow.social = s; mainClock.advanceTimeBy(500) }
+            if (cardOnScreen()) {
                 shot("screen", "social-$name")
                 shot("social", "card-$name")
             } else {
