@@ -1,0 +1,78 @@
+OK   realme-a16: the line is on the profile at ali-realme
+OK   realme-a16: the line says ready at ali-realme
+OK   realme-a16: the card opens at ali-realme
+OK   realme-a16: the line is on the profile at realme-1080x2400
+OK   realme-a16: the line says ready at realme-1080x2400
+OK   realme-a16: the card opens at realme-1080x2400
+OK   realme-a16: the line is on the profile at samsung-s24
+OK   realme-a16: the line says ready at samsung-s24
+OK   realme-a16: the card opens at samsung-s24
+OK   realme-a16: the line is on the profile at xiaomi-redmi
+OK   realme-a16: the line says ready at xiaomi-redmi
+OK   realme-a16: the card opens at xiaomi-redmi
+OK   realme-a16: the line is on the profile at fold-folded
+OK   realme-a16: the line says ready at fold-folded
+OK   realme-a16: the card opens at fold-folded
+OK   realme-a16: the line is on the profile at fold-unfolded
+OK   realme-a16: the line says ready at fold-unfolded
+OK   realme-a16: the card opens at fold-unfolded
+OK   realme-a16: the line is on the profile at iphone-se
+OK   realme-a16: the line says ready at iphone-se
+OK   realme-a16: the card opens at iphone-se
+OK   realme-a16: the line is on the profile at iphone-15
+OK   realme-a16: the line says ready at iphone-15
+OK   realme-a16: the card opens at iphone-15
+OK   realme-a16: the line is on the profile at iphone-pro-max
+OK   realme-a16: the line says ready at iphone-pro-max
+OK   realme-a16: the card opens at iphone-pro-max
+OK   realme-a16: the line is on the profile at ipad
+OK   realme-a16: the line says ready at ipad
+OK   realme-a16: the card opens at ipad
+OK   realme-a16: the line is on the profile at small-320x568
+OK   realme-a16: the line says ready at small-320x568
+OK   realme-a16: the card opens at small-320x568
+OK   realme-a15: the line is on the profile at ali-realme
+OK   realme-a15: the line says notify at ali-realme
+OK   realme-a15: the card opens at ali-realme
+OK   realme-a15: the line is on the profile at iphone-15
+OK   realme-a15: the line says notify at iphone-15
+OK   realme-a15: the card opens at iphone-15
+OK   realme-a15: the line is on the profile at small-320x568
+OK   realme-a15: the line says notify at small-320x568
+OK   realme-a15: the card opens at small-320x568
+OK   samsung-a16: the line is on the profile at ali-realme
+OK   samsung-a16: the line says ready at ali-realme
+OK   samsung-a16: the card opens at ali-realme
+OK   samsung-a16: the line is on the profile at iphone-15
+OK   samsung-a16: the line says ready at iphone-15
+OK   samsung-a16: the card opens at iphone-15
+OK   samsung-a16: the line is on the profile at small-320x568
+OK   samsung-a16: the line says ready at small-320x568
+OK   samsung-a16: the card opens at small-320x568
+OK   pixel-off: the line is on the profile at ali-realme
+OK   pixel-off: the line says live-off at ali-realme
+OK   pixel-off: the card opens at ali-realme
+OK   pixel-off: the line is on the profile at iphone-15
+OK   pixel-off: the line says live-off at iphone-15
+OK   pixel-off: the card opens at iphone-15
+OK   pixel-off: the line is on the profile at small-320x568
+OK   pixel-off: the line says live-off at small-320x568
+OK   pixel-off: the card opens at small-320x568
+OK   notifications-off: the line is on the profile at ali-realme
+OK   notifications-off: the line says notify-off at ali-realme
+OK   notifications-off: the card opens at ali-realme
+OK   notifications-off: the line is on the profile at iphone-15
+OK   notifications-off: the line says notify-off at iphone-15
+OK   notifications-off: the card opens at iphone-15
+OK   notifications-off: the line is on the profile at small-320x568
+OK   notifications-off: the line says notify-off at small-320x568
+OK   notifications-off: the card opens at small-320x568
+OK   iphone: the line is on the profile at ali-realme
+OK   iphone: the line says ready at ali-realme
+OK   iphone: the card opens at ali-realme
+OK   iphone: the line is on the profile at iphone-15
+OK   iphone: the line says ready at iphone-15
+OK   iphone: the card opens at iphone-15
+OK   iphone: the line is on the profile at small-320x568
+OK   iphone: the line says ready at small-320x568
+OK   iphone: the card opens at small-320x568
