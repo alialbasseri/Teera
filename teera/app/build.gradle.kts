@@ -6,6 +6,25 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+/**
+ * The app's main icon (item 21, Ali's pick 2). Game centers such as Realme's Game Space draw the
+ * app's main icon, which no app can change once installed; only an update can. So a build made
+ * in the winter season carries the winter Teera as its main icon, and a build made after it the
+ * usual one. The home screen still switches by itself (PhoneExtras.kt SeasonIcon).
+ * -Pteera.mainIcon=winter or =default overrides the date.
+ */
+fun mainIconIsWinter(): Boolean {
+    when (project.findProperty("teera.mainIcon")?.toString()) {
+        "winter" -> return true
+        "default" -> return false
+    }
+    // Built from 15 December to 10 January (Baghdad): in players' hands by the season
+    // (20 December to 20 January), after a few days in the stores' review.
+    val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Baghdad"))
+    return (today.monthValue == 12 && today.dayOfMonth >= 15) || (today.monthValue == 1 && today.dayOfMonth <= 10)
+}
+val MAIN_ICON_WINTER = mainIconIsWinter()
+
 /** Google's test AdMob app, and Ali's real one (the same as core RealAds.ANDROID_APP; AdsIdsTest checks). */
 val ADMOB_TEST_APP = "ca-app-pub-3940256099942544~3347511713"
 val ADMOB_REAL_APP = "ca-app-pub-8409808508228842~9043856588"
@@ -28,6 +47,8 @@ android {
         // test app in debug builds (teera-test, the download page); the store build (release,
         // below) carries the real one by itself. -Pteera.admobApp=... overrides either.
         manifestPlaceholders["admobAppId"] = project.findProperty("teera.admobApp") ?: ADMOB_TEST_APP
+        manifestPlaceholders["appIcon"] = if (MAIN_ICON_WINTER) "@mipmap/ic_launcher_winter" else "@mipmap/ic_launcher"
+        manifestPlaceholders["appRoundIcon"] = if (MAIN_ICON_WINTER) "@mipmap/ic_launcher_winter" else "@mipmap/ic_launcher_round"
         buildConfigField(
             "String", "SERVER_URL",
             "\"${rootProject.extra["teeraAppServer"]}\"",

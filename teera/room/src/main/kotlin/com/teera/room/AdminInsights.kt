@@ -60,6 +60,12 @@ object Summary {
             if (avgSitting > 0) add("القعدة الوحدة بالمعدل $avgSitting دقيقة")
             if (houseSeen > 0) add("إعلانات اللعبة: انشافت $houseSeen مرة وانضغطت $houseClicks (${pct(houseClicks, houseSeen)}%)")
             if (testerSeen > 0) add("دعوة الاختبار: شافوها $testerSeen، وضغطوا انضم $testerClicks")
+            // Item 21: opened from a phone's game center, and the one most of them use.
+            val centers = tallies.filter { it.name == Tallies.TAP && it.dim.startsWith("gamecenter:") }
+            if (centers.isNotEmpty()) {
+                val most = centers.groupBy { it.dim.substringAfter(':').substringBefore('|') }.maxByOrNull { (_, t) -> t.sumOf { it.times } }?.key.orEmpty()
+                add("فتحوا طيرة من مركز الألعاب ${centers.sumOf { it.times }} مرة (${centers.sumOf { it.people }} لاعب)، أكثرها ${Analytics.gameCenterName(most)}")
+            }
         }
         val tips = buildList {
             val app = settings.app

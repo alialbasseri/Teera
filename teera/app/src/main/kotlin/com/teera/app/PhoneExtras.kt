@@ -221,3 +221,48 @@ object GameAwake {
         }
     }
 }
+
+/**
+ * Which game center opened Teera (item 21, Ali's pick 1), for the developer's numbers: the
+ * page counts how many open the game from Realme's Game Space, Samsung's Game Launcher,
+ * Xiaomi's Game Turbo and the rest. Only the maker's name is sent, nothing about the player.
+ */
+object GameCenters {
+    /** The packages known to be a game center, whatever their name says. */
+    private val KNOWN = mapOf(
+        "com.miui.securitycenter" to "xiaomi", // Game Turbo lives in Xiaomi's security app.
+        "com.samsung.android.game.gamehome" to "samsung",
+        "com.samsung.android.game.gametools" to "samsung",
+        "com.samsung.android.game.gos" to "samsung",
+        "com.google.android.play.games" to "google",
+    )
+
+    /**
+     * The game center's maker for the app that opened Teera ([referrer], a package name), or
+     * null when it was not a game center (the home screen, a link, a notification). [maker]
+     * is the phone's maker, which tells Realme, Oppo and OnePlus apart: they share one game center.
+     */
+    fun brandOf(referrer: String?, maker: String): String? {
+        val p = referrer?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
+        if (p.startsWith("com.teera")) return null
+        KNOWN[p]?.let { return it }
+        if (!p.contains("game")) return null
+        val shared = maker.trim().lowercase().filter { it.isLetterOrDigit() }.take(12)
+        return when {
+            p.startsWith("com.oplus") || p.startsWith("com.coloros") || p.startsWith("com.heytap") ||
+                p.startsWith("com.oneplus") || p.startsWith("com.realme") ->
+                shared.takeIf { it in setOf("realme", "oppo", "oneplus") } ?: "oppo"
+            p.startsWith("com.samsung") || p.startsWith("com.sec.") -> "samsung"
+            p.startsWith("com.miui") || p.startsWith("com.xiaomi") -> "xiaomi"
+            p.startsWith("com.huawei") -> "huawei"
+            p.startsWith("com.hihonor") -> "honor"
+            p.startsWith("com.vivo") || p.startsWith("com.iqoo") -> "vivo"
+            p.startsWith("com.transsion") || p.startsWith("com.infinix") || p.startsWith("com.tecno") -> "transsion"
+            p.startsWith("com.asus") -> "asus"
+            p.startsWith("cn.nubia") || p.startsWith("com.nubia") || p.startsWith("com.zte") -> "redmagic"
+            p.startsWith("com.motorola") -> "motorola"
+            p.startsWith("com.google") -> "google"
+            else -> "other"
+        }
+    }
+}

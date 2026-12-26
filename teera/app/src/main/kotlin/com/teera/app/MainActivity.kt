@@ -77,7 +77,10 @@ class MainActivity : ComponentActivity() {
             }
         }
         // Opened from a room's link: but not again when the activity is merely recreated.
-        if (savedInstanceState == null) followLink(intent)
+        if (savedInstanceState == null) {
+            followLink(intent)
+            openedFrom = GameCenters.brandOf(referrer?.host, android.os.Build.MANUFACTURER.orEmpty())
+        }
         // The screen stays lit while a game is on, also when a game center opened the app (item 21).
         lifecycleScope.launch {
             model.state.collect { s ->
@@ -92,6 +95,9 @@ class MainActivity : ComponentActivity() {
         SeasonIcon.repair(applicationContext)
     }
 
+    /** The game center that opened the app this time, counted once it is in sight (PhoneExtras.kt GameCenters). */
+    private var openedFrom: String? = null
+
     /** What the screen is showing, as far as staying lit goes (PhoneExtras.kt GameAwake). */
     private var awake = GameAwake.Kind.NONE
 
@@ -100,6 +106,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         followLink(intent)
+        openedFrom = GameCenters.brandOf(referrer?.host, android.os.Build.MANUFACTURER.orEmpty())
     }
 
     private fun followLink(intent: Intent?) {
@@ -126,6 +133,9 @@ class MainActivity : ComponentActivity() {
         FullScreen.apply(window)
         // And the screen kept lit again if a game is on: a game center may have touched the window.
         GameAwake.apply(this, awake)
+        // Opened from a game center: counted for the developer's page, once.
+        openedFrom?.let { model.tap("gamecenter:$it", "open") }
+        openedFrom = null
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

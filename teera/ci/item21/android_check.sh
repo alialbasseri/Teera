@@ -128,6 +128,12 @@ note "On the home page, untouched for 35 s..."
 sleep 35
 note "Screen after 35 s on the home page: $(awake)  (Asleep or Dozing = went off as it should)"
 wake
+# The app's main icon, as Android's settings (and game centers) draw it.
+helper_on
+wake
+adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:$PKG
+sleep 6
+shot item21-7-app-info-main-icon
 note "Crashes, if any:"
 adb logcat -d -b crash | tail -40 | tee -a "$LOG"
 ls -la "$OUT"

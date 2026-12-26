@@ -1658,7 +1658,7 @@ input[type=range]{accent-color:var(--gold)}
       return '<div class="bar-row"><span>' + esc(r[0]) + '</span><span class="track"><i style="width:' + (r[1] * 100 / max) + '%"></i></span><span class="v">' + n(r[1]) + "</span></div>";
     }).join("") : '<div class="empty">بعد ماكو</div>';
   }
-  var TAP_NAMES = { tester: "دعوة الاختبار", store: "الانتقال للمتجر", share: "مشاركة", widget: "الويدجت", notify: "إشعار", frame: "إطار", gift: "هدية", like: "لايك" };
+  var TAP_NAMES = { gamecenter: "مركز الألعاب", tester: "دعوة الاختبار", store: "الانتقال للمتجر", share: "مشاركة", widget: "الويدجت", notify: "إشعار", frame: "إطار", gift: "هدية", like: "لايك" };
   var STEP_NAMES = { seen: "شافوها", click: "ضغطوا", close: "سكّروا", full: "كاملة", done: "خلصت", open: "فتحوا", share: "شاركوا", skip: "تخطّوا", join: "انضموا" };
   function tapName(dim) {
     var parts = dim.split("|"), what = parts[0], step = STEP_NAMES[parts[1]] || parts[1];

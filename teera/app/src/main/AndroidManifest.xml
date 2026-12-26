@@ -18,10 +18,12 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
+    <!-- The main icon: the winter one in a build made in the winter season (app/build.gradle.kts
+         MAIN_ICON_WINTER), since game centers draw this one; the launcher's entries below keep their own. -->
     <application
         android:allowBackup="true"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="${appIcon}"
+        android:roundIcon="${appRoundIcon}"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:appCategory="game"

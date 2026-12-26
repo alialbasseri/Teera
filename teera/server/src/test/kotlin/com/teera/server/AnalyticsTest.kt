@@ -186,11 +186,16 @@ class AnalyticsTest {
             records.track(Tallies.OPEN, p, id, 3); records.track(Tallies.MINUTES, p, id, 48); records.track(Tallies.REGION, "IQ", id)
             records.track(Tallies.EARNED, "all", id, 640); records.track(Tallies.SPENT, "all", id, 250); records.track(Tallies.EMOTE, "FEEMA_BAAD", id, 7)
         }
+        // Item 21: opened from a phone's game center.
+        records.track(Tallies.TAP, "gamecenter:realme|open", a, 5); records.track(Tallies.TAP, "gamecenter:samsung|open", b, 2)
         records.flush()
         val today = GameClock.day(System.currentTimeMillis())
         val from = java.time.LocalDate.parse(today).minusDays(29).toString()
         val raw = assertNotNull(runBlocking { records.analyticsRaw(Analytics.previous(from, today).first, today) })
         val report = Analytics.report(raw, AnalyticsFilter(from, today))
+        val centers = report.actions.filter { it.group == "مراكز الألعاب" }
+        assertEquals(setOf("فتحوا طيرة من مركز الألعاب · ريلمي (Game Space)", "فتحوا طيرة من مركز الألعاب · سامسونگ (Game Launcher)"), centers.map { it.title }.toSet())
+        assertEquals(5L, centers.first { "ريلمي" in it.title }.times)
         val (insight, counts) = runBlocking { Insights.reportOf(records, a) }
         val player = PlayerAnalytics(report.players.firstOrNull { it.id == a }, listOf(listOf(today, "3", "48", "12", "0", "640", "250")), report.actions, listOf(listOf("$today 21:40", "6", "فاز", "سارة")), insight, counts, true)
         val json = Protocol.json
@@ -208,6 +213,12 @@ class AnalyticsTest {
                 return Promise.resolve(new Response("{}", { headers: { "Content-Type": "application/json" } }));
               };
               if (location.hash === "#player") document.addEventListener("DOMContentLoaded", function () { setTimeout(function () { window.teeraAnalytics.openPlayer("a-1"); }, 400); });
+              // Item 21: the game centers' rows, brought to the top of the page for the picture.
+              if (location.hash === "#centers") document.addEventListener("DOMContentLoaded", function () { setTimeout(function () {
+                var sel = document.getElementById("anActGroup"); sel.value = "مراكز الألعاب"; sel.dispatchEvent(new Event("change"));
+                var card = document.getElementById("anActions").closest(".card"), page = document.getElementById("page-analytics");
+                var head = card.previousElementSibling; page.insertBefore(card, page.firstChild); page.insertBefore(head, card);
+              }, 1500); });
               if (location.hash === "#drill") document.addEventListener("DOMContentLoaded", function () { setTimeout(function () { var k = document.querySelector('.an-kpi[data-k="games"]'); if (k) k.click(); }, 1200); });
             })();
             </script>"""

@@ -99,4 +99,22 @@ class GameCenterTest {
         SeasonIcon.repair(context)
         assertTrue(on(winter)); assertFalse(on(default))
     }
+
+    @Test
+    fun whichGameCenterOpenedTeera() {
+        assertEquals("realme", GameCenters.brandOf("com.oplus.games", "realme"))
+        assertEquals("oppo", GameCenters.brandOf("com.coloros.gamespaceui", "OPPO"))
+        assertEquals("oneplus", GameCenters.brandOf("com.oplus.games", "OnePlus"))
+        assertEquals("samsung", GameCenters.brandOf("com.samsung.android.game.gamehome", "samsung"))
+        assertEquals("xiaomi", GameCenters.brandOf("com.miui.securitycenter", "Xiaomi"))
+        assertEquals("huawei", GameCenters.brandOf("com.huawei.gameassistant", "HUAWEI"))
+        assertEquals("other", GameCenters.brandOf("com.example.gamebooster", "Nokia"))
+        // The home screen, a link or Teera itself is not a game center.
+        assertEquals(null, GameCenters.brandOf("com.google.android.apps.nexuslauncher", "Google"))
+        assertEquals(null, GameCenters.brandOf("com.sec.android.app.launcher", "samsung"))
+        assertEquals(null, GameCenters.brandOf("com.teera.app.debug", "realme"))
+        assertEquals(null, GameCenters.brandOf(null, "realme"))
+        // What the page accepts as a tap's name: letters, then a short word.
+        listOf("realme", "transsion", "redmagic", "other").forEach { assertTrue(Regex("[a-z]{2,12}(:[A-Za-z0-9_-]{1,24})?").matches("gamecenter:$it")) }
+    }
 }

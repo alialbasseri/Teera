@@ -167,7 +167,8 @@ object Analytics {
         Tallies.BUILD -> "النسخة $dim"
         Tallies.REGION -> "الدولة $dim"
         Tallies.MINUTES -> "دقايق اللعب · ${PLATFORM[dim] ?: dim}"
-        Tallies.TAP -> "ضغطة: " + dim.replace("|", " · ")
+        Tallies.TAP -> if (dim.startsWith("gamecenter:")) "فتحوا طيرة من مركز الألعاب · " + gameCenterName(dim.substringAfter(':').substringBefore('|'))
+            else "ضغطة: " + dim.replace("|", " · ")
         Tallies.PUSHED -> "إشعار مرسول: $dim"
         Tallies.EARNED -> "دنانير ربحوها: $dim"
         Tallies.SPENT -> "دنانير صرفوها: $dim"
@@ -175,6 +176,16 @@ object Analytics {
         Tallies.EMOTE -> "صوت/ملصق: ${EMOTE_WORDS[dim] ?: dim}"
         else -> "$what · $dim"
     }
+
+    /** The maker of a game center the app reported (item 21), as the page says it. */
+    fun gameCenterName(brand: String): String = GAME_CENTERS[brand] ?: brand
+
+    val GAME_CENTERS = mapOf(
+        "realme" to "ريلمي (Game Space)", "oppo" to "أوبو (Game Space)", "oneplus" to "ون بلس (Game Space)",
+        "samsung" to "سامسونگ (Game Launcher)", "xiaomi" to "شاومي (Game Turbo)", "huawei" to "هواوي (Game Center)",
+        "honor" to "هونر (Game Center)", "vivo" to "ڤيڤو (Game Cube)", "transsion" to "إنفينكس / تكنو", "asus" to "أسوس (Game Genie)",
+        "redmagic" to "ريد ماجك", "motorola" to "موتورولا (Moto Gametime)", "google" to "Google Play Games", "other" to "مركز ألعاب ثاني",
+    )
 
     /** A tally kept for everyone at once has no second word. */
     private fun titleAll(what: String): String = when (what) {
@@ -335,6 +346,7 @@ object Analytics {
                 key.startsWith("g:") -> "اللعب"
                 key.startsWith("t:${Tallies.EMOTE}|") -> "الأصوات والملصقات"
                 key.startsWith("t:${Tallies.EARNED}|") || key.startsWith("t:${Tallies.SPENT}|") -> "الدنانير"
+                key.startsWith("t:${Tallies.TAP}|gamecenter:") -> "مراكز الألعاب"
                 key.startsWith("t:${Tallies.TAP}|") -> "الضغطات"
                 else -> "التطبيق"
             }
