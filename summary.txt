@@ -1,0 +1,41 @@
+﻿start 2026-12-26T00:09:41.2141946+03:00
+part i7.p00 883913f2fbd560ec 6600
+part i7.p01 6ae844f5d116e944 6600
+part i7.p02 cdd63ef05f0d3ef9 6600
+part i7.p03 e0f148942a25dc38 6600
+part i7.p04 92ea6fb1b15ef17c 6508
+patch sha256 64c83e800fa0bd39abbbe5c877bdb4d44545616f5e66b9b15ea61890d8804a61
+Applying: Item 7: one release list for game and website, 3.0 notes, update tour after each update
+d2 sha256 5476ee0eb323a68436a9a68afa7063160c4c364e3dfe528862902ec750dfc1d0
+Applying: Item 7: tour id falls back to the cleaned version; no Γï« or ≡ƒÇä (not in the game's font); dots centred; quick test clock for pictures
+head 68c6410f on 1aba82c6
+lock taken 2026-12-26T01:47:57.3155868+03:00
+build exit 0
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+UpdateTourTest[jvm] > the tour shows once to a build at least as new as what it tells of()[jvm] PASSED
+BUILD SUCCESSFUL in 1h 28m 50s
+lock released 2026-12-26T03:16:48.4990468+03:00
+remote: 
+remote: Create a pull request for 'item7-whats-new' on GitHub by visiting:        
+remote:      https://github.com/alialbasseri/Teera/pull/new/item7-whats-new        
+remote: 
+pushed branch item7-whats-new 68c6410f
+shot D:\Teera\i7out\r2-shots\web\site-1920.png True
+shot D:\Teera\i7out\r2-shots\web\site-1366.png True
+shot D:\Teera\i7out\r2-shots\web\site-820.png True
+shot D:\Teera\i7out\r2-shots\web\site-412.png True
+shot D:\Teera\i7out\r2-shots\web\site-360.png True
+shot D:\Teera\i7out\r2-shots\web\site-320.png True
+shot D:\Teera\i7out\r2-shots\web\admin-updates-1920.png True
+shot D:\Teera\i7out\r2-shots\web\admin-updates-1366.png True
+shot D:\Teera\i7out\r2-shots\web\admin-updates-820.png True
+shot D:\Teera\i7out\r2-shots\web\admin-updates-412.png True
+shot D:\Teera\i7out\r2-shots\web\admin-updates-360.png True
+shot D:\Teera\i7out\r2-shots\web\admin-updates-320.png True
+shot D:\Teera\i7out\r2-shots\web\admin-updates-light-1366.png True
+shot D:\Teera\i7out\r2-shots\web\admin-updates-light-412.png True
+drive copied
+Preparing worktree (new branch 'item7-pics')
