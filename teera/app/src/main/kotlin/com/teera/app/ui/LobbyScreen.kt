@@ -465,7 +465,7 @@ private fun SeatChair(
 }
 
 /**
- * Lays out its content at full size, then shrinks it (from the middle) to fit the height
+ * Lays out its content at full size, then shrinks it (from its top edge, centred) to fit the height
  * it is given. Taps land where they look, since the shrinking is a drawing layer.
  */
 @Composable
@@ -477,10 +477,15 @@ private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> 
         val width = constraints.maxWidth
         val height = if (constraints.hasBoundedHeight) constraints.maxHeight else placeable.height
         val k = if (placeable.height > height && placeable.height > 0) height.toFloat() / placeable.height else 1f
+        // Shrunk from its top edge and placed by its shrunk height, so what is drawn is exactly
+        // the box it is given: placing the full-size content above the box and shrinking it
+        // about its middle let the chairs' words hang below, onto the rule (item 18).
+        val drawn = (placeable.height * k).toInt()
         layout(width, height) {
-            placeable.placeWithLayer((width - placeable.width) / 2, (height - placeable.height) / 2) {
+            placeable.placeWithLayer((width - placeable.width) / 2, ((height - drawn) / 2).coerceAtLeast(0)) {
                 scaleX = k
                 scaleY = k
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
             }
         }
     }
