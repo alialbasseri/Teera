@@ -12,7 +12,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 SRC = os.path.join(HERE, 'translations.tsv')
-OUT = os.path.join(ROOT, 'app/src/main/kotlin/com/teera/app/ui/Translations.kt')
+OUT = os.path.join(ROOT, 'core/src/main/kotlin/com/teera/core/Translations.kt')
 LANGS = ['en', 'ckb', 'bdn']
 SEP = '\u001e'  # between entries
 
@@ -61,7 +61,7 @@ def main():
             rows.append((key, vals))
     keys = [k for k, _ in rows]
     body = ['// Made by tools/i18n/build.py from tools/i18n/translations.tsv: change the .tsv, not this file.',
-            'package com.teera.app.ui', '',
+            'package com.teera.core', '',
             '/** The translations of the game\'s Arabic words, in the order of [keys]. */',
             'internal object Translations {',
             f'    private const val SEP = \'\\u001e\'',

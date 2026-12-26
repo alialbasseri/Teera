@@ -353,6 +353,8 @@ data class NotifyPrefs(
     val cap: Int = 3,
     /** The player set the hours and the cap themselves; until then the page's default holds ([NotifyDefault]). */
     val chosen: Boolean = false,
+    /** The language the player's app is in ([I18n.CODES]); the server writes their notifications in it. */
+    val lang: String = "ar",
 ) {
     fun allows(kind: String): Boolean = kind !in off
 

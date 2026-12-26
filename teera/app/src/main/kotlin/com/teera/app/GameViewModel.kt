@@ -264,6 +264,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val kept = com.teera.app.ui.Language.of(prefs.getString(KEY_LANGUAGE, null))
         if (kept != null) com.teera.app.ui.Lang.load(kept) else if (!testMode()) com.teera.app.ui.Lang.chosen = false
         com.teera.app.ui.Lang.save = { prefs.edit().putString(KEY_LANGUAGE, it.code).apply() }
+        // The server writes this player's notifications in the language picked here.
+        com.teera.app.ui.Lang.tell = { setNotify(_state.value.notify) }
     }
 
     // Read from the microphone's thread as well as the main one.
@@ -1258,7 +1260,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         _state.update { it.copy(update = null) }
     }
 
-    fun setNotify(choice: com.teera.core.NotifyPrefs) {
+    fun setNotify(picked: com.teera.core.NotifyPrefs) {
+        val choice = picked.copy(lang = com.teera.app.ui.Lang.current.code)
         prefs.edit().putString(KEY_NOTIFY, com.teera.core.Protocol.json.encodeToString(com.teera.core.NotifyPrefs.serializer(), choice)).apply()
         _state.update { it.copy(notify = choice) }
         presence?.send(ClientMessage.SetNotify(choice))
@@ -2009,7 +2012,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         pushToken { token -> presence?.send(ClientMessage.PushToken(token)) }
         // The server keeps this player's choice about reminders; say it on every connection.
         link.send(ClientMessage.Reminders(_state.value.reminders))
-        link.send(ClientMessage.SetNotify(_state.value.notify))
+        link.send(ClientMessage.SetNotify(_state.value.notify.copy(lang = com.teera.app.ui.Lang.current.code)))
         // Back from the browser with the connection made afresh: wait on the sign-in again.
         browserKey?.let { link.send(ClientMessage.SignInWith("browser", it)) }
         if (_state.value.offline && client != null) link.send(ClientMessage.PlayingSolo(true, keeps = true))

@@ -19,9 +19,11 @@ SCOPE = [
 # server files whose words are shown on the player's screen (notices, cups, wallet)
 ROOM_FILES = ['GameServer.kt', 'Wallet.kt', 'WeeklyCup.kt', 'Progress.kt', 'Matchmaker.kt', 'Tournaments.kt',
               'Records.kt', 'NameBook.kt', 'Accounts.kt', 'RoomRegistry.kt', 'Insights.kt', 'SoloRuns.kt',
-              'RealPlayers.kt', 'Identities.kt']
+              'RealPlayers.kt', 'Identities.kt', 'Notify.kt']
+# the server's own reminders (sent in each player's language, review item 24)
+SERVER_FILES = ['server/src/main/kotlin/com/teera/server/Reminders.kt']
 # files that only the admin or the server reads
-SKIP = re.compile(r'(Translations\.kt|Lang\.kt|Admin|Analytics|TextIdeas|TextLists|Seo|Landing|Xlsx|Push\.kt|Notify\.kt)')
+SKIP = re.compile(r'(Translations\.kt|Lang\.kt|Admin|Analytics|TextIdeas|TextLists|Seo|Landing|Xlsx|Push\.kt)')
 AR = re.compile(r'[\u0600-\u06FF]')
 
 
@@ -92,7 +94,12 @@ def key_of(parts):
         if isinstance(p, tuple):
             out.append('{%d}' % k); k += 1
         else:
-            out.append(p.replace('{', '{{').replace('}', '}}'))
+            # {name}, {n} ... in the notifications' words are filled in later: slots too
+            for i, bit in enumerate(re.split(r'(\{[a-z]+\})', p)):
+                if i % 2:
+                    out.append('{%d}' % k); k += 1
+                else:
+                    out.append(bit.replace('{', '{{').replace('}', '}}'))
     return ''.join(out)
 
 
@@ -106,6 +113,8 @@ def files():
         p = os.path.join(ROOT, 'room/src/main/kotlin/com/teera/room', f)
         if os.path.exists(p):
             yield p
+    for f in SERVER_FILES:
+        yield os.path.join(ROOT, f)
 
 
 def main():

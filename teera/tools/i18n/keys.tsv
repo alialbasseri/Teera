@@ -216,7 +216,7 @@
 انرسلت	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:275	1
 اعزم	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:275	1
 اللي مو فاتح اللعبة توصله العزيمة إشعار بتليفونه	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:280	1
-{0} يعزمك على طاولته	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:303	2
+{0} يعزمك على طاولته	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:303	3
 ادخل	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:304	4
 بعدين	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:306	2
 نسخة جديدة!	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:329	1
@@ -262,7 +262,7 @@
 ابلع!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	2
 خذ!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	2
 شيل!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	2
-سبلوش!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	2
+سبلوش!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	3
 خاتلة!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:96	2
 عفية!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:97	2
 طبول…	app/src/main/kotlin/com/teera/app/ui/Insight.kt:98	2
@@ -818,7 +818,7 @@
 احظر	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:651	1
 غيّر النقاط	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:663	1
 هسه اللعبة لـ {0}. تتغير إذا وافق كل اللي بالطاولة.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:665	1
-ناخذ خاوة؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:690	1
+ناخذ خاوة؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:690	2
 على {0}. الطاولة تصوّت، وتنقبل إذا وافق أكثر من النص.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:692	1
 إي، ناخذها	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:697	1
 لا، خليها	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:698	1
@@ -963,7 +963,7 @@
 الچفت الفاتح ينلعب عليه من أربع جهات.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:67	1
 لازم تنسد الجهات الأربع قبل أي لعب ثاني: الثاني والثالث والرابع كل واحد جهة، والفاتح يسد الرابعة.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:68	1
 تلعب بول يركب على طرف: نفس الرقم.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:69	1
-گلّيت؟	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:74	1
+گلّيت؟	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:74	2
 إذا إجه دورك وما عندك بول يركب، اللاعب اللي قبلك (وهو خصمك) يختار:	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:76	1
 ينطيك بول من بولاته، أو يلعب بدالك من بولاته.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:77	1
 إذا انطاك بول يركب، تلعبه إنت. وإذا ما يركب، أو لعب بدالك، يروح دورك. وإذا هو هم ما عنده بول يركب، لازم ينطيك.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:78	1
@@ -1009,7 +1009,7 @@
 طاخ!	app/src/main/kotlin/com/teera/app/ui/Winter.kt:266	1
 ملك الطاولة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:267	2
 طارت!	app/src/main/kotlin/com/teera/app/ui/Winter.kt:268	1
-حبيبي	app/src/main/kotlin/com/teera/app/ui/Winter.kt:269	2
+حبيبي	app/src/main/kotlin/com/teera/app/ui/Winter.kt:269	3
 هسّ!	app/src/main/kotlin/com/teera/app/ui/Winter.kt:270	1
 دنانير	app/src/main/kotlin/com/teera/app/ui/Winter.kt:271	2
 كعك السيد	app/src/main/kotlin/com/teera/app/ui/Winter.kt:272	2
@@ -1138,17 +1138,17 @@
 ذهب	core/src/main/kotlin/com/teera/core/Engagement.kt:257	2
 ياقوت	core/src/main/kotlin/com/teera/core/Engagement.kt:257	2
 ألماس	core/src/main/kotlin/com/teera/core/Engagement.kt:257	1
-دورك باللعب	core/src/main/kotlin/com/teera/core/Engagement.kt:391	1
-عزايم الأصدقاء	core/src/main/kotlin/com/teera/core/Engagement.kt:392	1
-«تعال العب» من ناس يدورون رابع	core/src/main/kotlin/com/teera/core/Engagement.kt:393	1
-المهام والسلسلة والدوري	core/src/main/kotlin/com/teera/core/Engagement.kt:394	1
-صديقك صار أونلاين	core/src/main/kotlin/com/teera/core/Engagement.kt:395	1
-تذكير «يلا نلعب»	core/src/main/kotlin/com/teera/core/Engagement.kt:396	1
-الصبح 6–12	core/src/main/kotlin/com/teera/core/Engagement.kt:406	1
-الظهر 12–4	core/src/main/kotlin/com/teera/core/Engagement.kt:407	1
-العصر 4–8	core/src/main/kotlin/com/teera/core/Engagement.kt:408	1
-الليل 8–12	core/src/main/kotlin/com/teera/core/Engagement.kt:409	1
-بعد نص الليل	core/src/main/kotlin/com/teera/core/Engagement.kt:410	1
+دورك باللعب	core/src/main/kotlin/com/teera/core/Engagement.kt:393	1
+عزايم الأصدقاء	core/src/main/kotlin/com/teera/core/Engagement.kt:394	1
+«تعال العب» من ناس يدورون رابع	core/src/main/kotlin/com/teera/core/Engagement.kt:395	1
+المهام والسلسلة والدوري	core/src/main/kotlin/com/teera/core/Engagement.kt:396	1
+صديقك صار أونلاين	core/src/main/kotlin/com/teera/core/Engagement.kt:397	1
+تذكير «يلا نلعب»	core/src/main/kotlin/com/teera/core/Engagement.kt:398	1
+الصبح 6–12	core/src/main/kotlin/com/teera/core/Engagement.kt:408	1
+الظهر 12–4	core/src/main/kotlin/com/teera/core/Engagement.kt:409	1
+العصر 4–8	core/src/main/kotlin/com/teera/core/Engagement.kt:410	1
+الليل 8–12	core/src/main/kotlin/com/teera/core/Engagement.kt:411	1
+بعد نص الليل	core/src/main/kotlin/com/teera/core/Engagement.kt:412	1
 السدّاد	core/src/main/kotlin/com/teera/core/Insight.kt:157	1
 العب الحجر اللي يقفل على اللي بعدك، حتى ينحبس ويحتاجك	core/src/main/kotlin/com/teera/core/Insight.kt:157	1
 الحذِر	core/src/main/kotlin/com/teera/core/Insight.kt:158	1
@@ -1463,36 +1463,36 @@ title:ملك الطيرة	core/src/main/kotlin/com/teera/core/Profiles.kt:55	1
 الطاولة تنتظرك، ارجع العب	core/src/main/kotlin/com/teera/core/Words.kt:11	2
 عزيمة على طاولة	core/src/main/kotlin/com/teera/core/Words.kt:12	1
 عزيمة على طيرة	core/src/main/kotlin/com/teera/core/Words.kt:12	2
-{{name}} يعزمك على طاولته	core/src/main/kotlin/com/teera/core/Words.kt:12	1
+{{name}} يعزمك على طاولته	core/src/main/kotlin/com/teera/core/Words.kt:12	0
 ناس يدورون رابع	core/src/main/kotlin/com/teera/core/Words.kt:13	1
 تعال العب طيرة!	core/src/main/kotlin/com/teera/core/Words.kt:13	2
-اكو {{waiting}} ينتظرون رابع، تعال كمّل الطاولة	core/src/main/kotlin/com/teera/core/Words.kt:13	1
+اكو {{waiting}} ينتظرون رابع، تعال كمّل الطاولة	core/src/main/kotlin/com/teera/core/Words.kt:13	0
 صديق صار أونلاين	core/src/main/kotlin/com/teera/core/Words.kt:14	1
-{{name}} هسه أونلاين 🟢	core/src/main/kotlin/com/teera/core/Words.kt:14	1
-تعال العبوا سوا	core/src/main/kotlin/com/teera/core/Words.kt:14	1
+{{name}} هسه أونلاين 🟢	core/src/main/kotlin/com/teera/core/Words.kt:14	0
+تعال العبوا سوا	core/src/main/kotlin/com/teera/core/Words.kt:14	2
 جوائز مهام ما انأخذت	core/src/main/kotlin/com/teera/core/Words.kt:15	1
-دنانيرك تنطرك 🪙	core/src/main/kotlin/com/teera/core/Words.kt:15	1
-خلصت {{n}} وما أخذت جائزتها	core/src/main/kotlin/com/teera/core/Words.kt:15	1
+دنانيرك تنطرك 🪙	core/src/main/kotlin/com/teera/core/Words.kt:15	2
+خلصت {{n}} وما أخذت جائزتها	core/src/main/kotlin/com/teera/core/Words.kt:15	0
 مهام باقية اليوم	core/src/main/kotlin/com/teera/core/Words.kt:16	1
-باقيلك {{n}}	core/src/main/kotlin/com/teera/core/Words.kt:16	1
-خلصتها اليوم وتقرب للصندوق 🎁	core/src/main/kotlin/com/teera/core/Words.kt:16	1
+باقيلك {{n}}	core/src/main/kotlin/com/teera/core/Words.kt:16	0
+خلصتها اليوم وتقرب للصندوق 🎁	core/src/main/kotlin/com/teera/core/Words.kt:16	2
 سلسلة الأيام بخطر	core/src/main/kotlin/com/teera/core/Words.kt:17	1
-سلسلتك ({{n}} يوم) بخطر 🔥	core/src/main/kotlin/com/teera/core/Words.kt:17	1
-ادخل قبل نص الليل حتى ما تنقطع	core/src/main/kotlin/com/teera/core/Words.kt:17	1
+سلسلتك ({{n}} يوم) بخطر 🔥	core/src/main/kotlin/com/teera/core/Words.kt:17	0
+ادخل قبل نص الليل حتى ما تنقطع	core/src/main/kotlin/com/teera/core/Words.kt:17	2
 نازل من الدوري	core/src/main/kotlin/com/teera/core/Words.kt:18	1
-راح تنزل من دوري {{tier}}	core/src/main/kotlin/com/teera/core/Words.kt:18	1
-مركزك {{rank}}، جيمين ويا ناس يصعدوك	core/src/main/kotlin/com/teera/core/Words.kt:18	1
+راح تنزل من دوري {{tier}}	core/src/main/kotlin/com/teera/core/Words.kt:18	0
+مركزك {{rank}}، جيمين ويا ناس يصعدوك	core/src/main/kotlin/com/teera/core/Words.kt:18	0
 الموسم يخلص	core/src/main/kotlin/com/teera/core/Words.kt:19	1
-موسم {{season}} يخلص قريب ⏳	core/src/main/kotlin/com/teera/core/Words.kt:19	1
-خذ جوائز التذكرة قبل ما تخلص	core/src/main/kotlin/com/teera/core/Words.kt:19	1
+موسم {{season}} يخلص قريب ⏳	core/src/main/kotlin/com/teera/core/Words.kt:19	0
+خذ جوائز التذكرة قبل ما تخلص	core/src/main/kotlin/com/teera/core/Words.kt:19	2
 صديقك لعب أول لعبة	core/src/main/kotlin/com/teera/core/Words.kt:20	1
 صديقك لعب طيرة!	core/src/main/kotlin/com/teera/core/Words.kt:20	2
-صديقك لعب أول لعبة! أخذت {{n}} دينار 🎉	core/src/main/kotlin/com/teera/core/Words.kt:20	1
+صديقك لعب أول لعبة! أخذت {{n}} دينار 🎉	core/src/main/kotlin/com/teera/core/Words.kt:20	0
 هدية من لاعب	core/src/main/kotlin/com/teera/core/Words.kt:21	1
-{{name}} دزلك هدية 🎁	core/src/main/kotlin/com/teera/core/Words.kt:21	1
-وصلتك {{n}} دينار	core/src/main/kotlin/com/teera/core/Words.kt:21	1
+{{name}} دزلك هدية 🎁	core/src/main/kotlin/com/teera/core/Words.kt:21	0
+وصلتك {{n}} دينار	core/src/main/kotlin/com/teera/core/Words.kt:21	0
 لايك على البروفايل	core/src/main/kotlin/com/teera/core/Words.kt:22	2
-{{name}} عجبه بروفايلك ❤️	core/src/main/kotlin/com/teera/core/Words.kt:22	1
+{{name}} عجبه بروفايلك ❤️	core/src/main/kotlin/com/teera/core/Words.kt:22	0
 شوف منو زار بروفايلك	core/src/main/kotlin/com/teera/core/Words.kt:22	1
 اختار صورة	desktop/src/main/kotlin/com/teera/app/DesktopPlatform.kt:158	1
 انحفظت الصورة بمجلد الصور، والكلام انسخ. الصقه وياها	desktop/src/main/kotlin/com/teera/app/DesktopPlatform.kt:211	1
@@ -1523,9 +1523,9 @@ title:ملك الطيرة	core/src/main/kotlin/com/teera/core/Profiles.kt:55	1
 اشتريت تجميد ❄️ يحفظ سلسلتك يوم	room/src/main/kotlin/com/teera/room/GameServer.kt:682	1
 ما تكدر هسه: دنانيرك ما تكفي أو عندك الحد	room/src/main/kotlin/com/teera/room/GameServer.kt:682	1
 وصلتك: {0} 🎉	room/src/main/kotlin/com/teera/room/GameServer.kt:687	1
-{0} عجبه بروفايلك ❤️	room/src/main/kotlin/com/teera/room/GameServer.kt:722	1
-{0} دزلك هدية 🎁	room/src/main/kotlin/com/teera/room/GameServer.kt:734	2
-وصلتك {0} دينار	room/src/main/kotlin/com/teera/room/GameServer.kt:734	2
+{0} عجبه بروفايلك ❤️	core/src/main/kotlin/com/teera/core/Words.kt:22	2
+{0} دزلك هدية 🎁	core/src/main/kotlin/com/teera/core/Words.kt:21	3
+وصلتك {0} دينار	core/src/main/kotlin/com/teera/core/Words.kt:21	3
 الإيميل مو مضبوط	room/src/main/kotlin/com/teera/room/GameServer.kt:761	1
 حفظ حساب	room/src/main/kotlin/com/teera/room/GameServer.kt:766	1
 هذا الإيميل مستعمل لحساب ثاني	room/src/main/kotlin/com/teera/room/GameServer.kt:769	1
@@ -1540,7 +1540,7 @@ title:ملك الطيرة	core/src/main/kotlin/com/teera/core/Profiles.kt:55	1
 دفعت {0} دينار للعبة ويا ناس	room/src/main/kotlin/com/teera/room/GameServer.kt:1273	1
 تضاعف ربحك: +{0} دينار 🪙	room/src/main/kotlin/com/teera/room/GameServer.kt:1449	1
 فات وقت المضاعفة	room/src/main/kotlin/com/teera/room/GameServer.kt:1449	1
-اكو {0} ينتظرون رابع، تعال كمّل الطاولة	room/src/main/kotlin/com/teera/room/Matchmaker.kt:99	1
+اكو {0} ينتظرون رابع، تعال كمّل الطاولة	core/src/main/kotlin/com/teera/core/Words.kt:13	2
 هذا الاسم مأخوذ	room/src/main/kotlin/com/teera/room/NameBook.kt:128	1
 طيار	room/src/main/kotlin/com/teera/room/NameBook.kt:133	1
  وأخذت {0} دينار	room/src/main/kotlin/com/teera/room/Progress.kt:220	1
@@ -1557,7 +1557,7 @@ title:ملك الطيرة	core/src/main/kotlin/com/teera/core/Profiles.kt:55	1
 دنانيرك ما تكفي	room/src/main/kotlin/com/teera/room/Wallet.kt:170	1
 ما نكدر نفتحه هسه، جرّب بعدين	room/src/main/kotlin/com/teera/room/Wallet.kt:171	1
 ما كدرنا نتأكد من الشراء، ما انسحب منك شي إذا ما وصل	room/src/main/kotlin/com/teera/room/Wallet.kt:172	1
-صديقك لعب أول لعبة! أخذت {0} دينار 🎉	room/src/main/kotlin/com/teera/room/Wallet.kt:173	1
+صديقك لعب أول لعبة! أخذت {0} دينار 🎉	core/src/main/kotlin/com/teera/core/Words.kt:20	2
 صار عندك «{0}» 🎉	room/src/main/kotlin/com/teera/room/Wallet.kt:174	1
 تذكرتك جاهزة 🎟️ العب ويا ناس بلا حدود لنص الليل	room/src/main/kotlin/com/teera/room/Wallet.kt:175	1
 كملت مجموعة «{0}» 🏆 وصلتك {1} دينار	room/src/main/kotlin/com/teera/room/Wallet.kt:176	1
@@ -1591,8 +1591,234 @@ title:ملك الطيرة	core/src/main/kotlin/com/teera/core/Profiles.kt:55	1
 طلعتوا ثانيين بـ{0} 🥈 وصلك {1} دينار	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:309	1
 نزلت الصورة، والكلام انسخ. الصقه وياها	web/src/wasmJsMain/kotlin/com/teera/app/WebPlatform.kt:253	1
 متصفح	web/src/wasmJsMain/kotlin/com/teera/app/WebPlatform.kt:335	1
-اختار لغتك  ·  زمانەکەت هەڵبژێرە  ·  Choose your language	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:57	1
-گەڕانەوە	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:69	1
-زڤڕین	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:69	1
-اللغة 🌐	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:119	1
-غيّرها ‹	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:122	1
+اختار لغتك  ·  زمانەکەت هەڵبژێرە  ·  Choose your language	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:57	0
+گەڕانەوە	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:67	1
+زڤڕین	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:67	1
+اللغة 🌐	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:117	1
+غيّرها ‹	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:120	1
+اختار لغتك  ·  زمانەکەت هەڵبژێرە	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:58	1
+{0} هسه أونلاين 🟢	core/src/main/kotlin/com/teera/core/Words.kt:14	2
+خلصت {0} وما أخذت جائزتها	core/src/main/kotlin/com/teera/core/Words.kt:15	2
+باقيلك {0}	core/src/main/kotlin/com/teera/core/Words.kt:16	2
+سلسلتك ({0} يوم) بخطر 🔥	core/src/main/kotlin/com/teera/core/Words.kt:17	2
+راح تنزل من دوري {0}	core/src/main/kotlin/com/teera/core/Words.kt:18	2
+مركزك {0}، جيمين ويا ناس يصعدوك	core/src/main/kotlin/com/teera/core/Words.kt:18	2
+موسم {0} يخلص قريب ⏳	core/src/main/kotlin/com/teera/core/Words.kt:19	2
+مهمة	room/src/main/kotlin/com/teera/room/Notify.kt:162	1
+{0} مهام	room/src/main/kotlin/com/teera/room/Notify.kt:162	2
+مهمة وحدة	room/src/main/kotlin/com/teera/room/Notify.kt:164	1
+عندك تجميد، بس لا تخليه يروح	room/src/main/kotlin/com/teera/room/Notify.kt:168	1
+جرّبت قبل شوية، انطر دقيقة وجرّب مرة ثانية	room/src/main/kotlin/com/teera/room/Notify.kt:224	1
+إشعار تجربة 🔔	room/src/main/kotlin/com/teera/room/Notify.kt:229	1
+الإشعارات توصلك، كلشي تمام	room/src/main/kotlin/com/teera/room/Notify.kt:229	1
+سدّ طيرة هسه، يوصلك إشعار تجربة بعد ١٠ ثواني	room/src/main/kotlin/com/teera/room/Notify.kt:231	1
+ما وصلنا عنوان هذا الجهاز للإشعارات بعد. الإشعارات هسه توصل لتطبيق أندرويد بس: افتحه وانطيه إذن الإشعارات	room/src/main/kotlin/com/teera/room/Notify.kt:255	1
+تذكيرات «يلا نلعب»	server/src/main/kotlin/com/teera/server/Reminders.kt:116	1
+التذكير العادي للي ما فتح اللعبة. كل لاعب يمشي بيها بترتيبه.	server/src/main/kotlin/com/teera/server/Reminders.kt:116	1
+تذكير صاحب اللقب	server/src/main/kotlin/com/teera/server/Reminders.kt:118	1
+للي عنده لقب: يحافظ عليه.	server/src/main/kotlin/com/teera/server/Reminders.kt:118	1
+تذكير العشرة الأوائل	server/src/main/kotlin/com/teera/server/Reminders.kt:120	1
+للي بالعشرة الأوائل: مركزه.	server/src/main/kotlin/com/teera/server/Reminders.kt:120	1
+تذكير اللعب الماشي	server/src/main/kotlin/com/teera/server/Reminders.kt:122	1
+من أكو لعبات ماشية يتفرج عليها.	server/src/main/kotlin/com/teera/server/Reminders.kt:122	1
+يلا نلعب 🎲	server/src/main/kotlin/com/teera/server/Reminders.kt:160	1
+الطاولة فاضية والچاي حاضر، تعال	server/src/main/kotlin/com/teera/server/Reminders.kt:160	1
+وين الزلم؟	server/src/main/kotlin/com/teera/server/Reminders.kt:161	1
+جماعتك يدورون رابع، لا تخليهم ينطرون	server/src/main/kotlin/com/teera/server/Reminders.kt:161	1
+{0}، وينك؟	server/src/main/kotlin/com/teera/server/Reminders.kt:162	1
+صارلنا مدة ما شفناك على الطاولة	server/src/main/kotlin/com/teera/server/Reminders.kt:162	1
+الچاي برد ☕	server/src/main/kotlin/com/teera/server/Reminders.kt:163	1
+وإنت بعدك ما فتحت غرفة	server/src/main/kotlin/com/teera/server/Reminders.kt:163	1
+گيم واحد بس	server/src/main/kotlin/com/teera/server/Reminders.kt:164	1
+وبعدين نامي، وعد	server/src/main/kotlin/com/teera/server/Reminders.kt:164	1
+الطيرة تنادي	server/src/main/kotlin/com/teera/server/Reminders.kt:165	1
+البولات مشتاقتلك	server/src/main/kotlin/com/teera/server/Reminders.kt:165	1
+مسا الخير 🌙	server/src/main/kotlin/com/teera/server/Reminders.kt:166	1
+أحلى وكت للطيرة هسه	server/src/main/kotlin/com/teera/server/Reminders.kt:166	1
+عندك چفت الستات؟	server/src/main/kotlin/com/teera/server/Reminders.kt:167	1
+تعال افتح بيه الگيم	server/src/main/kotlin/com/teera/server/Reminders.kt:167	1
+جماعتك فاضين	server/src/main/kotlin/com/teera/server/Reminders.kt:168	1
+هسه وكتها، دزّلهم اللنك	server/src/main/kotlin/com/teera/server/Reminders.kt:168	1
+تعبان من الشغل؟	server/src/main/kotlin/com/teera/server/Reminders.kt:169	1
+گيم طيرة يرد الروح	server/src/main/kotlin/com/teera/server/Reminders.kt:169	1
+الطاولة تنطرك	server/src/main/kotlin/com/teera/server/Reminders.kt:170	1
+لا تخليها باردة	server/src/main/kotlin/com/teera/server/Reminders.kt:170	1
+صوت البولات	server/src/main/kotlin/com/teera/server/Reminders.kt:171	1
+طق طق… اشتاقيت له؟	server/src/main/kotlin/com/teera/server/Reminders.kt:171	1
+يا بطل	server/src/main/kotlin/com/teera/server/Reminders.kt:172	1
+ورّينا شطارتك اليوم	server/src/main/kotlin/com/teera/server/Reminders.kt:172	1
+خلي نسولف	server/src/main/kotlin/com/teera/server/Reminders.kt:173	1
+افتح غرفة وشغّل المايك	server/src/main/kotlin/com/teera/server/Reminders.kt:173	1
+الليلة ليلتك	server/src/main/kotlin/com/teera/server/Reminders.kt:174	1
+حاس إنك راح تاخذ اكس	server/src/main/kotlin/com/teera/server/Reminders.kt:174	1
+اشتقنا للخاوات	server/src/main/kotlin/com/teera/server/Reminders.kt:175	1
+منو اليوم راح ياكلها؟	server/src/main/kotlin/com/teera/server/Reminders.kt:175	1
+الكل يسأل عليك	server/src/main/kotlin/com/teera/server/Reminders.kt:176	1
+201 تنطرك	server/src/main/kotlin/com/teera/server/Reminders.kt:177	1
+بس لا توصلها 😄	server/src/main/kotlin/com/teera/server/Reminders.kt:177	1
+الگعدة ما تكمل بدونك	server/src/main/kotlin/com/teera/server/Reminders.kt:178	1
+تعال عدّل الطاولة	server/src/main/kotlin/com/teera/server/Reminders.kt:178	1
+يلا خلي نسمعها منك اليوم	server/src/main/kotlin/com/teera/server/Reminders.kt:179	1
+شريكك ينطرك	server/src/main/kotlin/com/teera/server/Reminders.kt:180	1
+لا تخليه يلعب ويا بوت	server/src/main/kotlin/com/teera/server/Reminders.kt:180	1
+ساعة طيرة؟	server/src/main/kotlin/com/teera/server/Reminders.kt:181	1
+أحسن من ساعة سكرول	server/src/main/kotlin/com/teera/server/Reminders.kt:181	1
+البوتات زهگت	server/src/main/kotlin/com/teera/server/Reminders.kt:182	1
+تريد واحد حقيقي يلعب وياها	server/src/main/kotlin/com/teera/server/Reminders.kt:182	1
+منو يتحدّاك؟	server/src/main/kotlin/com/teera/server/Reminders.kt:183	1
+افتح غرفة وشوف	server/src/main/kotlin/com/teera/server/Reminders.kt:183	1
+الدومنة مصفوفة	server/src/main/kotlin/com/teera/server/Reminders.kt:184	1
+بس ناقصتك انت، يلا رجّعوا الطاولة تحمى	server/src/main/kotlin/com/teera/server/Reminders.kt:184	1
+بالله ما طيغ	server/src/main/kotlin/com/teera/server/Reminders.kt:185	1
+إلا تجي تلعب	server/src/main/kotlin/com/teera/server/Reminders.kt:185	1
+خوش وكت	server/src/main/kotlin/com/teera/server/Reminders.kt:186	1
+الجو حلو للطيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:186	1
+{0}، نشتاق	server/src/main/kotlin/com/teera/server/Reminders.kt:187	1
+الطاولة ما الها طعم بدونك	server/src/main/kotlin/com/teera/server/Reminders.kt:187	1
+هسه وكت الطيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:188	1
+بعد العصر أحلى گيم	server/src/main/kotlin/com/teera/server/Reminders.kt:188	1
+دقيقة من وقتك	server/src/main/kotlin/com/teera/server/Reminders.kt:189	1
+گيم سريع ضد البوتات؟	server/src/main/kotlin/com/teera/server/Reminders.kt:189	1
+عدّل مزاجك	server/src/main/kotlin/com/teera/server/Reminders.kt:190	1
+طيرة وچاي، شتريد بعد	server/src/main/kotlin/com/teera/server/Reminders.kt:190	1
+الستات تنادي	server/src/main/kotlin/com/teera/server/Reminders.kt:191	1
+6|6 بإيدك؟ افتح	server/src/main/kotlin/com/teera/server/Reminders.kt:191	1
+جماعة الكروب	server/src/main/kotlin/com/teera/server/Reminders.kt:192	1
+منو فاتح؟ ادخل وعزمهم	server/src/main/kotlin/com/teera/server/Reminders.kt:192	1
+ترتيبك ينطرك	server/src/main/kotlin/com/teera/server/Reminders.kt:193	1
+كل مباراة ترفعك	server/src/main/kotlin/com/teera/server/Reminders.kt:193	1
+اكس ولا طيرة؟	server/src/main/kotlin/com/teera/server/Reminders.kt:194	1
+اليوم إنت تختار	server/src/main/kotlin/com/teera/server/Reminders.kt:194	1
+الليل طويل	server/src/main/kotlin/com/teera/server/Reminders.kt:195	1
+خلي نقصّره بطيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:195	1
+تعال اتحدى الصعب	server/src/main/kotlin/com/teera/server/Reminders.kt:196	1
+البوت الصعب ينطرك	server/src/main/kotlin/com/teera/server/Reminders.kt:196	1
+شوكت آخر مرة فزت؟	server/src/main/kotlin/com/teera/server/Reminders.kt:197	1
+اليوم يوم الثأر	server/src/main/kotlin/com/teera/server/Reminders.kt:197	1
+الطاولة مشتهيتك	server/src/main/kotlin/com/teera/server/Reminders.kt:198	1
+لا تكسر خاطرها	server/src/main/kotlin/com/teera/server/Reminders.kt:198	1
+روح القعدة	server/src/main/kotlin/com/teera/server/Reminders.kt:199	1
+إنت روح القعدة، وين رحت؟	server/src/main/kotlin/com/teera/server/Reminders.kt:199	1
+يلا شباب	server/src/main/kotlin/com/teera/server/Reminders.kt:200	1
+خلي نسولف ونلعب	server/src/main/kotlin/com/teera/server/Reminders.kt:200	1
+حظك اليوم	server/src/main/kotlin/com/teera/server/Reminders.kt:201	1
+يگولون حظك عالي، جرّب	server/src/main/kotlin/com/teera/server/Reminders.kt:201	1
+لا تهتم، تعال العب	server/src/main/kotlin/com/teera/server/Reminders.kt:202	1
+منو الأقوى؟	server/src/main/kotlin/com/teera/server/Reminders.kt:203	1
+الترتيب يگول غير شي، تعال صلّحه	server/src/main/kotlin/com/teera/server/Reminders.kt:203	1
+بطولة؟	server/src/main/kotlin/com/teera/server/Reminders.kt:204	1
+سوّي بطولة لجماعتك الليلة	server/src/main/kotlin/com/teera/server/Reminders.kt:204	1
+خاوة على الخصم	server/src/main/kotlin/com/teera/server/Reminders.kt:205	1
+بس إذا لعبت	server/src/main/kotlin/com/teera/server/Reminders.kt:205	1
+صاير طيّار؟	server/src/main/kotlin/com/teera/server/Reminders.kt:206	1
+ورّينا	server/src/main/kotlin/com/teera/server/Reminders.kt:206	1
+الگيم الجاي إلك	server/src/main/kotlin/com/teera/server/Reminders.kt:207	1
+حاس بيها	server/src/main/kotlin/com/teera/server/Reminders.kt:207	1
+طرت بصفر؟	server/src/main/kotlin/com/teera/server/Reminders.kt:208	1
+جرّبها اليوم	server/src/main/kotlin/com/teera/server/Reminders.kt:208	2
+ماكو أطيب من الطيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:209	1
+يلا افتح	server/src/main/kotlin/com/teera/server/Reminders.kt:209	1
+تعال نكسر الملل	server/src/main/kotlin/com/teera/server/Reminders.kt:210	1
+گيمين وبس	server/src/main/kotlin/com/teera/server/Reminders.kt:210	1
+وين أيام زمان؟	server/src/main/kotlin/com/teera/server/Reminders.kt:211	1
+الگعدة رجعت، بس بتليفونك	server/src/main/kotlin/com/teera/server/Reminders.kt:211	1
+{0} الأسطورة	server/src/main/kotlin/com/teera/server/Reminders.kt:212	1
+الأساطير ما تغيب هلگد	server/src/main/kotlin/com/teera/server/Reminders.kt:212	1
+الطاولة جاهزة	server/src/main/kotlin/com/teera/server/Reminders.kt:213	1
+بس ناقصها إنت	server/src/main/kotlin/com/teera/server/Reminders.kt:213	1
+الدومنة عراقية	server/src/main/kotlin/com/teera/server/Reminders.kt:214	1
+والطيرة أحلاها، تعال	server/src/main/kotlin/com/teera/server/Reminders.kt:214	1
+شغّل المايك	server/src/main/kotlin/com/teera/server/Reminders.kt:215	1
+واسمعهم شيگولون عليك 😄	server/src/main/kotlin/com/teera/server/Reminders.kt:215	1
+الشاي مخدّر	server/src/main/kotlin/com/teera/server/Reminders.kt:216	1
+والبولات مخلوطة	server/src/main/kotlin/com/teera/server/Reminders.kt:216	1
+شنو رأيك بگيم؟	server/src/main/kotlin/com/teera/server/Reminders.kt:217	1
+ما راح ياخذ وكت	server/src/main/kotlin/com/teera/server/Reminders.kt:217	1
+خلّصت شغلك؟	server/src/main/kotlin/com/teera/server/Reminders.kt:218	1
+مكافأتك گيم طيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:218	1
+الربع يدورون عليك	server/src/main/kotlin/com/teera/server/Reminders.kt:219	1
+ادخل وشوف منو فاتح	server/src/main/kotlin/com/teera/server/Reminders.kt:219	1
+لعبة الليلة	server/src/main/kotlin/com/teera/server/Reminders.kt:220	1
+طيرة، وبس	server/src/main/kotlin/com/teera/server/Reminders.kt:220	1
+على الغايب 😄	server/src/main/kotlin/com/teera/server/Reminders.kt:221	1
+تعال فز	server/src/main/kotlin/com/teera/server/Reminders.kt:222	1
+النقاط الگليلة أحسن	server/src/main/kotlin/com/teera/server/Reminders.kt:222	1
+تمرين صغير	server/src/main/kotlin/com/teera/server/Reminders.kt:223	1
+گيم ضد البوت السهل يحمّيك	server/src/main/kotlin/com/teera/server/Reminders.kt:223	1
+شكو ماكو؟	server/src/main/kotlin/com/teera/server/Reminders.kt:224	1
+تعال گلّنا وإنت تلعب	server/src/main/kotlin/com/teera/server/Reminders.kt:224	1
+سهرة طيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:225	1
+أحلى سهرة	server/src/main/kotlin/com/teera/server/Reminders.kt:225	1
+جيب جماعتك	server/src/main/kotlin/com/teera/server/Reminders.kt:226	1
+وتعال نلعب أربعة	server/src/main/kotlin/com/teera/server/Reminders.kt:226	1
+{0}، الطاولة تسأل	server/src/main/kotlin/com/teera/server/Reminders.kt:227	1
+ليش ما إجيت اليوم؟	server/src/main/kotlin/com/teera/server/Reminders.kt:227	1
+البول الأخير	server/src/main/kotlin/com/teera/server/Reminders.kt:228	1
+ينطر واحد يخلّصه، إنت؟	server/src/main/kotlin/com/teera/server/Reminders.kt:228	1
+اكسك ينطرك	server/src/main/kotlin/com/teera/server/Reminders.kt:229	1
+-25 حلوة، تعال خذها	server/src/main/kotlin/com/teera/server/Reminders.kt:229	1
+إذا ملّيت	server/src/main/kotlin/com/teera/server/Reminders.kt:230	1
+الطيرة دواها	server/src/main/kotlin/com/teera/server/Reminders.kt:230	1
+يلا هسه	server/src/main/kotlin/com/teera/server/Reminders.kt:231	1
+قبل لا ينامون جماعتك	server/src/main/kotlin/com/teera/server/Reminders.kt:231	1
+آخر الليل	server/src/main/kotlin/com/teera/server/Reminders.kt:232	1
+گيم أخير قبل النوم؟	server/src/main/kotlin/com/teera/server/Reminders.kt:232	1
+تحدّي الليلة	server/src/main/kotlin/com/teera/server/Reminders.kt:233	1
+فوز بلا ولا خاوة	server/src/main/kotlin/com/teera/server/Reminders.kt:233	1
+الكأس 🏆	server/src/main/kotlin/com/teera/server/Reminders.kt:234	1
+شوف منو صاير الأول	server/src/main/kotlin/com/teera/server/Reminders.kt:234	1
+الربع اتجمعوا؟	server/src/main/kotlin/com/teera/server/Reminders.kt:235	1
+شوف اللعبات الماشية	server/src/main/kotlin/com/teera/server/Reminders.kt:235	1
+تفرّج على الأقل	server/src/main/kotlin/com/teera/server/Reminders.kt:236	1
+أكو ناس دا يلعبون هسه	server/src/main/kotlin/com/teera/server/Reminders.kt:236	1
+الطاولة الخضرة	server/src/main/kotlin/com/teera/server/Reminders.kt:237	1
+تشتاق لإيدك	server/src/main/kotlin/com/teera/server/Reminders.kt:237	1
+مو وكت نوم	server/src/main/kotlin/com/teera/server/Reminders.kt:238	1
+وكت طيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:238	1
+قافلها؟	server/src/main/kotlin/com/teera/server/Reminders.kt:239	1
+لا تقفلها، العبها	server/src/main/kotlin/com/teera/server/Reminders.kt:239	1
+يلا ارجع	server/src/main/kotlin/com/teera/server/Reminders.kt:240	1
+الكل راجع إلا إنت	server/src/main/kotlin/com/teera/server/Reminders.kt:240	1
+طيرة طيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:241	1
+يلا نسمعها	server/src/main/kotlin/com/teera/server/Reminders.kt:241	1
+إيدك حلوة	server/src/main/kotlin/com/teera/server/Reminders.kt:242	1
+مزاج طيرة	server/src/main/kotlin/com/teera/server/Reminders.kt:243	1
+مزاجك يگول العب	server/src/main/kotlin/com/teera/server/Reminders.kt:243	1
+خمس دقايق	server/src/main/kotlin/com/teera/server/Reminders.kt:244	1
+تكفي لگيم	server/src/main/kotlin/com/teera/server/Reminders.kt:244	1
+فرصة اليوم	server/src/main/kotlin/com/teera/server/Reminders.kt:245	1
+تصعد بالترتيب	server/src/main/kotlin/com/teera/server/Reminders.kt:245	1
+ديربي الليلة	server/src/main/kotlin/com/teera/server/Reminders.kt:246	1
+إنت وشريكك ضد الكل	server/src/main/kotlin/com/teera/server/Reminders.kt:246	1
+لا تخليها	server/src/main/kotlin/com/teera/server/Reminders.kt:247	1
+الطيرة ما تنترك	server/src/main/kotlin/com/teera/server/Reminders.kt:247	1
+سلام عليكم	server/src/main/kotlin/com/teera/server/Reminders.kt:248	1
+الطاولة ترد السلام، تعال	server/src/main/kotlin/com/teera/server/Reminders.kt:248	1
+إشتاقينا	server/src/main/kotlin/com/teera/server/Reminders.kt:249	1
+البولات والچاي والسوالف	server/src/main/kotlin/com/teera/server/Reminders.kt:249	1
+حافظ على لقبك، أكو ناس يلحگونك	server/src/main/kotlin/com/teera/server/Reminders.kt:254	1
+لقبك بخطر	server/src/main/kotlin/com/teera/server/Reminders.kt:255	1
+{0}، {1} لازم يدافع عن لقبه	server/src/main/kotlin/com/teera/server/Reminders.kt:255	1
+{0} وين؟	server/src/main/kotlin/com/teera/server/Reminders.kt:256	1
+الكل يحاول ياخذ مكانك	server/src/main/kotlin/com/teera/server/Reminders.kt:256	1
+لا تنامي عليها	server/src/main/kotlin/com/teera/server/Reminders.kt:257	1
+اللقب يروح إذا ما تلعب	server/src/main/kotlin/com/teera/server/Reminders.kt:257	1
+ملك بلا طاولة؟	server/src/main/kotlin/com/teera/server/Reminders.kt:258	1
+تعال ثبّت لقبك	server/src/main/kotlin/com/teera/server/Reminders.kt:258	1
+ورّيهم ليش إنت صاحب اللقب	server/src/main/kotlin/com/teera/server/Reminders.kt:259	1
+شوف إنت شكو	server/src/main/kotlin/com/teera/server/Reminders.kt:264	1
+إنت بالمركز {0}، تگدر تصعد؟	server/src/main/kotlin/com/teera/server/Reminders.kt:264	1
+المركز {0}	server/src/main/kotlin/com/teera/server/Reminders.kt:265	1
+{0}، واحد ورا ثاني يلحگك	server/src/main/kotlin/com/teera/server/Reminders.kt:265	1
+الترتيب تغيّر؟	server/src/main/kotlin/com/teera/server/Reminders.kt:266	1
+إنت {0}، تعال ثبّت مكانك	server/src/main/kotlin/com/teera/server/Reminders.kt:266	1
+قريب من القمة	server/src/main/kotlin/com/teera/server/Reminders.kt:267	1
+المركز {0}… گيمين ويصعد	server/src/main/kotlin/com/teera/server/Reminders.kt:267	1
+لا تنزل	server/src/main/kotlin/com/teera/server/Reminders.kt:268	1
+مركزك {0} يحتاجك تلعب	server/src/main/kotlin/com/teera/server/Reminders.kt:268	1
+أكو لعب هسه	server/src/main/kotlin/com/teera/server/Reminders.kt:273	1
+{0} لعبة ماشية، تعال تفرّج	server/src/main/kotlin/com/teera/server/Reminders.kt:273	1
+الطاولات شغالة	server/src/main/kotlin/com/teera/server/Reminders.kt:274	1
+{0} لعبة دا تنلعب هسه	server/src/main/kotlin/com/teera/server/Reminders.kt:274	1
+تفرّج وسولف	server/src/main/kotlin/com/teera/server/Reminders.kt:275	1
+أكو {0} لعبة ماشية، ادخل	server/src/main/kotlin/com/teera/server/Reminders.kt:275	1

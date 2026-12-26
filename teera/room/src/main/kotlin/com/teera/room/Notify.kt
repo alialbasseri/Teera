@@ -33,6 +33,7 @@ object NotifyRules {
     }
 
     fun clean(p: NotifyPrefs): NotifyPrefs = p.copy(
+        lang = p.lang.takeIf { it in com.teera.core.I18n.CODES } ?: "ar",
         off = p.off.filter { o -> NotifyKind.CHOICES.any { it.first == o } }.toSet(),
         blocks = p.blocks.filter { b -> DayBlock.ALL.any { it.first == b } }.toSet(),
         cap = p.cap.coerceIn(0, 10),
@@ -70,7 +71,8 @@ class NotifyGate(
             if (!NotifyRules.mayGo(hoursOf(playerId), kind, hour, today)) return@launch
             if (kind in NotifyKind.NUDGES) sent[playerId] = day to today + 1
             val (t, b) = say(title, body, data)
-            inner.notify(playerId, t, b, data)
+            val (lt, lb) = inLanguage(prefsOf(playerId).lang, t, b)
+            inner.notify(playerId, lt, lb, data)
         }
     }
 
@@ -93,6 +95,17 @@ class NotifyGate(
         val set = words()
         val t = set["$key.title"]?.let { com.teera.core.Words.fill(it, values) } ?: title
         val b = set["$key.body"]?.let { com.teera.core.Words.fill(it, values) } ?: body
+        return t to b
+    }
+
+    /**
+     * Review item 24: the words in the language the player's app is in. A line the game does
+     * not know whole (one the admin page wrote) goes in Arabic, title and body together.
+     */
+    fun inLanguage(lang: String, title: String, body: String): Pair<String, String> {
+        if (lang == "ar") return title to body
+        val t = com.teera.core.I18n.known(title, lang) ?: return title to body
+        val b = com.teera.core.I18n.known(body, lang) ?: return title to body
         return t to b
     }
 
