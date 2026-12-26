@@ -6,5 +6,4 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-item7   *SitePreviewRender*
-item7   *TourRender.extras*
+item28  *WidgetRender*

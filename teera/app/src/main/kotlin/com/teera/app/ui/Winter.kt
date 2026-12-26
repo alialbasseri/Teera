@@ -284,18 +284,7 @@ fun StickerArt(emote: Emote, modifier: Modifier = Modifier) {
                     drawLine(Winter.IceLit, a, b, 3 * s, StrokeCap.Round)
                 }
             }
-            Emote.STK_TEA -> {
-                drawOval(Color(0xFFE8C06A), p(20f, 66f), Size(40 * s, 8 * s))
-                val glass = Path().apply { moveTo(28 * s, 30 * s); lineTo(52 * s, 30 * s); lineTo(49 * s, 64 * s); lineTo(31 * s, 64 * s); close() }
-                drawPath(glass, Color(0x66FFFFFF))
-                val tea = Path().apply { moveTo(29.5f * s, 38 * s); lineTo(50.5f * s, 38 * s); lineTo(48 * s, 64 * s); lineTo(32 * s, 64 * s); close() }
-                drawPath(tea, Color(0xFFB3471A))
-                drawPath(glass, Color(0xFFE8F3FF), style = Stroke(1.5f * s))
-                listOf(34f, 40f, 46f).forEach { x ->
-                    val steam = Path().apply { moveTo(x * s, 24 * s); quadraticBezierTo((x - 4) * s, 18 * s, x * s, 12 * s) }
-                    drawPath(steam, Winter.Snow.copy(alpha = 0.9f), style = Stroke(2.2f * s, cap = StrokeCap.Round))
-                }
-            }
+            Emote.STK_TEA -> drawTeaGlass(s, steam = true)
             Emote.STK_COLD -> {
                 drawCircle(Winter.Ice, 24 * s, p(40f, 42f))
                 drawCircle(Winter.Night, 3.5f * s, p(31f, 38f))
@@ -649,4 +638,22 @@ private fun RoadStop(stop: RewardStop, number: Int, now: Boolean, modifier: Modi
 fun seasonBanner(now: Long): String {
     val (d, h, _) = WinterSeason.countdown(now)
     return if (now < WinterSeason.NEW_YEAR) if (d > 0) "راس السنة بعد $d يوم" else "راس السنة بعد $h ساعة" else "الجوائز لحد 20 كانون الثاني"
+}
+
+/**
+ * The «چاي حار» sticker's glass of tea on its saucer. [steam] off is the same glass gone
+ * quiet: the widget's tea that has been left standing (item 28).
+ */
+internal fun DrawScope.drawTeaGlass(s: Float, steam: Boolean) {
+    fun p(x: Float, y: Float) = Offset(x * s, y * s)
+    drawOval(Color(0xFFE8C06A), p(20f, 66f), Size(40 * s, 8 * s))
+    val glass = Path().apply { moveTo(28 * s, 30 * s); lineTo(52 * s, 30 * s); lineTo(49 * s, 64 * s); lineTo(31 * s, 64 * s); close() }
+    drawPath(glass, Color(0x66FFFFFF))
+    val tea = Path().apply { moveTo(29.5f * s, 38 * s); lineTo(50.5f * s, 38 * s); lineTo(48 * s, 64 * s); lineTo(32 * s, 64 * s); close() }
+    drawPath(tea, Color(0xFFB3471A))
+    drawPath(glass, Color(0xFFE8F3FF), style = Stroke(1.5f * s))
+    if (steam) listOf(34f, 40f, 46f).forEach { x ->
+        val wisp = Path().apply { moveTo(x * s, 24 * s); quadraticBezierTo((x - 4) * s, 18 * s, x * s, 12 * s) }
+        drawPath(wisp, Winter.Snow.copy(alpha = 0.9f), style = Stroke(2.2f * s, cap = StrokeCap.Round))
+    }
 }

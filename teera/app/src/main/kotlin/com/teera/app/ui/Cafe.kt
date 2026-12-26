@@ -122,7 +122,7 @@ private val LYING = listOf(
  * An istikan from above: the saucer with its gold rim and blue band, the small glass on
  * it full of dark tea, and a spoon resting beside.
  */
-private fun DrawScope.istikan(centre: Offset, radius: Float, spoonAngle: Float) {
+internal fun DrawScope.istikan(centre: Offset, radius: Float, spoonAngle: Float) {
     // Shadow, then the saucer.
     drawCircle(Color(0x55000000), radius * 1.05f, centre + Offset(radius * 0.08f, radius * 0.12f))
     drawCircle(
