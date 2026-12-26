@@ -109,6 +109,19 @@ fun widgetWords(n: WidgetNews): Triple<String, String, String> = when (n.mood) {
     WidgetMood.GIFT -> Triple("هديتك اليومية تنتظرك", "اليوم ${n.day} · 🪙 ${n.dinars}", "استلمها")
 }
 
+/** Shorter heading and line for the small widget, so nothing is cut. */
+fun widgetWordsShort(n: WidgetNews): Pair<String, String> = when (n.mood) {
+    WidgetMood.READY -> "الطاولة جاهزة" to "🔥 ${n.streak} يوم"
+    WidgetMood.PLAYED -> "سلسلتك محفوظة" to "🔥 ${n.streak} يوم"
+    WidgetMood.EVENING -> "سلسلتك بخطر 🔥" to "باقي ${hours(n.hoursLeft)}"
+    WidgetMood.LAST_HOUR -> "آخر ساعة!" to "باقي ${n.minutesLeft} دقيقة"
+    WidgetMood.FROZEN -> "❄️ التجميد حفظها" to "العب اليوم"
+    WidgetMood.LOST -> "انقطعت السلسلة" to "ابدأ من جديد"
+    WidgetMood.WON -> "فزت! ملك الطاولة" to "🪙 +${n.dinars}"
+    WidgetMood.FRIENDS -> "${n.friends.joinToString(" و") { it.first }} يلعبون" to "انضم لهم"
+    WidgetMood.GIFT -> "هديتك تنتظرك" to "اليوم ${n.day} · 🪙 ${n.dinars}"
+}
+
 /** The colour that carries the mood: gold when all is well, amber, then the game's red. */
 fun widgetAccent(mood: WidgetMood): Color = when (mood) {
     WidgetMood.READY, WidgetMood.PLAYED, WidgetMood.GIFT -> Felt.GoldLit
@@ -152,7 +165,7 @@ fun WidgetMoodArt(news: WidgetNews, size: Dp, modifier: Modifier = Modifier) {
                             PresetAvatar(picture, Modifier.fillMaxSize())
                         }
                         Box(
-                            Modifier.align(Alignment.BottomStart).size(d * 0.26f).clip(CircleShape)
+                            Modifier.align(if (i == 0) Alignment.BottomEnd else Alignment.BottomStart).size(d * 0.26f).clip(CircleShape)
                                 .background(Home3.Online).border(2.dp, Color(0xFF150D06), CircleShape),
                         )
                     }
@@ -304,6 +317,7 @@ private fun RingedMedallion(news: WidgetNews, size: Dp) {
 @Composable
 fun TeeraWidgetFace(style: WidgetStyle, size: WidgetSize, news: WidgetNews, modifier: Modifier = Modifier) {
     val (title, line, main) = widgetWords(news)
+    val (short, shortLine) = widgetWordsShort(news)
     val accent = widgetAccent(news.mood)
     Box(modifier.size(size.w, size.h)) {
         when (style) {
@@ -328,8 +342,8 @@ fun TeeraWidgetFace(style: WidgetStyle, size: WidgetSize, news: WidgetNews, modi
                             SmallName()
                         }
                         Spacer(Modifier.weight(1f))
-                        WText(title, 14.sp, accent, bold = true, lines = 2)
-                        WText(line, 12.sp, Home3.Cream)
+                        WText(short, 15.sp, accent, bold = true)
+                        WText(shortLine, 13.sp, Home3.Cream)
                     }
                 }
             }
@@ -352,8 +366,9 @@ fun TeeraWidgetFace(style: WidgetStyle, size: WidgetSize, news: WidgetNews, modi
                     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp)) {
                         SmallName()
                         Spacer(Modifier.weight(1f))
-                        WText(title, 14.sp, accent, bold = true, lines = 2)
-                        Spacer(Modifier.height(6.dp))
+                        WText(short, 15.sp, accent, bold = true)
+                        WText(shortLine, 13.sp, Felt.Parchment.copy(alpha = 0.9f))
+                        Spacer(Modifier.height(8.dp))
                         WeekChain(news.copy(week = news.week.drop(3)), 26.dp)
                     }
                 }
@@ -361,7 +376,7 @@ fun TeeraWidgetFace(style: WidgetStyle, size: WidgetSize, news: WidgetNews, modi
             WidgetStyle.MEDALLION -> MedallionGround {
                 if (size == WidgetSize.MEDIUM) {
                     Row(Modifier.fillMaxSize().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RingedMedallion(news, 112.dp)
+                        RingedMedallion(news, 100.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             SmallName()
@@ -373,9 +388,10 @@ fun TeeraWidgetFace(style: WidgetStyle, size: WidgetSize, news: WidgetNews, modi
                     }
                 } else {
                     Column(Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        RingedMedallion(news, 84.dp)
+                        RingedMedallion(news, 78.dp)
                         Spacer(Modifier.weight(1f))
-                        WText(title, 13.sp, accent, bold = true, lines = 2)
+                        WText(short, 15.sp, accent, bold = true)
+                        WText(shortLine, 13.sp, Home3.Cream)
                     }
                 }
             }
@@ -403,7 +419,7 @@ fun WidgetAskSheet(style: WidgetStyle, reward: Int, iphone: Boolean, modifier: M
         Box(Modifier.size(44.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF6B5333)))
         Spacer(Modifier.height(14.dp))
         WText("حط طيرة على شاشتك", 22.sp, Felt.Parchment, bold = true)
-        WText("سلسلتك وأصحابك ودورك، بلمحة من غير ما تفتح اللعبة", 14.sp, Home3.Cream, lines = 2)
+        WText("سلسلتك وأصحابك ودورك، بلمحة", 14.sp, Home3.Cream, lines = 2)
         Spacer(Modifier.height(14.dp))
         // The real widget, made to fit the sheet's width on the smallest phones.
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
