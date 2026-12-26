@@ -30,6 +30,7 @@ from vector_skia import draw_vector  # noqa: E402
 ROOT = HERE.parents[1]            # teera/
 REPO = ROOT.parent
 
+# Ali chose option 2 (26 Dec 2026): it is what ios/ and apple-touch-icon.png now carry.
 # Each option: how big the rosette and tile are (1.0 = the launcher art as it is), the
 # gilt ring's radius in the 108 viewport (None = no ring), and how much of the 108 canvas
 # the square shows (108 = all of it; about 78 = what an Android launcher shows).
@@ -126,7 +127,11 @@ def catalog(opt, out):
 def write(opt):
     big = draw(1024, opt)
     save(big, REPO / "ios/Teera/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
-    print("wrote the iPhone icon, option", opt)
+    # Safari's "Add to Home Screen" on the iPhone: opaque, or iOS fills the corners black.
+    touch = draw(180, opt)
+    for d in (ROOT / "room/src/main/resources/site", ROOT / "room/src/main/resources/play"):
+        save(touch, d / "apple-touch-icon.png")
+    print("wrote the iPhone icon and the web home-screen icon, option", opt)
 
 
 if __name__ == "__main__":

@@ -66,6 +66,7 @@ tasks.named<ProcessResources>("wasmJsProcessResources") {
     from(rootProject.file("../ios/Teera/GameFiles/Sounds")) { into("sounds") }
     from(rootProject.file("../ios/Teera/GameFiles/Ad")) { into("ad") }
     from(rootProject.file("room/src/main/resources/site/icon.png"))
+    from(rootProject.file("room/src/main/resources/site/apple-touch-icon.png"))
 }
 
 /** The built game, into the server's resources, which hand it out at /play. */
