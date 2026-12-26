@@ -110,12 +110,18 @@ class ProfileRender {
         shot("$name-$case-a")
         if (case == "5-failed") return
         // The card slides on a small phone: its middle and its end too.
-        onNodeWithTag("profile-card").performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 700f) }
+        slide { it.maxValue / 2 }
         mainClock.advanceTimeBy(400)
         shot("$name-$case-b")
-        onNodeWithTag("profile-card").performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 5000f) }
+        slide { it.maxValue }
         mainClock.advanceTimeBy(400)
         shot("$name-$case-c")
+    }
+
+    /** Slides the card to where [to] says, straight on its scroll state. */
+    private fun slide(to: (androidx.compose.foundation.ScrollState) -> Int) {
+        val scroll = ProfileNow.scroller ?: return
+        javax.swing.SwingUtilities.invokeAndWait { kotlinx.coroutines.runBlocking { scroll.scrollTo(to(scroll)) } }
     }
 
     private fun sweep(prefix: String, list: List<Pair<String, Pair<Int, Int>>>, fontScale: Float) {

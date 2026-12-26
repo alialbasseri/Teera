@@ -148,6 +148,9 @@ object ProfileNow {
         failed = ""
     }
 
+    /** The card's slide, for the pictures of the whole card (ProfileRender). */
+    var scroller: androidx.compose.foundation.ScrollState? = null
+
     /** How long the profile may take before the layer says it did not come. */
     const val WAIT_MS = 9_000L
 }
@@ -290,6 +293,8 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
     val profile = ProfileNow.profile?.takeIf { it.playerId == opened.playerId }
     // The share card's picture is drawn with the app's own fonts.
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val scroll = rememberScrollState()
+    ProfileNow.scroller = scroll
     com.teera.app.BackPress(true) { ProfileNow.close() }
     Box(
         modifier
@@ -316,7 +321,7 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
                 // merging, so each line of it reads on its own to a screen reader.
                 .pointerInput(Unit) { detectTapGestures {} }
                 // More numbers than a small phone holds: the card slides.
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -519,7 +524,21 @@ private fun RecentForm(results: List<Boolean>) {
                 Modifier.size(18.dp).clip(CircleShape).background((if (won) Felt.Playable else Felt.Danger).copy(alpha = 0.22f))
                     .border(1.dp, if (won) Felt.Playable else Felt.Danger, CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { Text(if (won) "✓" else "✗", color = if (won) Felt.Playable else Felt.Danger, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+            ) {
+                // Drawn, not typed: a font's tick sits low in so small a ring.
+                val c = if (won) Felt.Playable else Felt.Danger
+                Canvas(Modifier.size(9.dp)) {
+                    val w = size.width
+                    val stroke = w * 0.2f
+                    if (won) {
+                        drawLine(c, Offset(w * 0.05f, w * 0.55f), Offset(w * 0.38f, w * 0.88f), stroke, androidx.compose.ui.graphics.StrokeCap.Round)
+                        drawLine(c, Offset(w * 0.38f, w * 0.88f), Offset(w * 0.95f, w * 0.15f), stroke, androidx.compose.ui.graphics.StrokeCap.Round)
+                    } else {
+                        drawLine(c, Offset(w * 0.12f, w * 0.12f), Offset(w * 0.88f, w * 0.88f), stroke, androidx.compose.ui.graphics.StrokeCap.Round)
+                        drawLine(c, Offset(w * 0.88f, w * 0.12f), Offset(w * 0.12f, w * 0.88f), stroke, androidx.compose.ui.graphics.StrokeCap.Round)
+                    }
+                }
+            }
         }
     }
 }
