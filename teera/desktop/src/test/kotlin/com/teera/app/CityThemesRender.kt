@@ -47,19 +47,52 @@ class CityThemesRender {
     private fun DesktopComposeUiTest.lift() =
         onNodeWithTag("screen").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
 
-    @Test
-    fun soon() {
-        if (out == null) return
+    private fun languages(): List<Language> {
         val only = System.getProperty("teera.lang")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
-        val languages = Language.entries.filter { only.isEmpty() || it.code in only }
-        // One app a size, the language switched inside it (a fresh app per picture took too long).
-        // Ali's Realme again with the phone's text at 130 %.
+        return Language.entries.filter { only.isEmpty() || it.code in only }
+    }
+
+    /**
+     * The theme picker on its own (as it opens, and slid to its last card), over the walnut, on
+     * every size and in every language; Ali's Realme again with the phone's text at 130 %.
+     */
+    @Test
+    fun picker() {
+        if (out == null) return
         val cases = sizes.map { it to 1f } + listOf(("ali-realme-text130" to (356 to 690)) to 1.3f)
-        for ((sized, fontScale) in cases) {
+        for ((sized, fontScale) in cases) for (language in languages()) {
+            if (fontScale != 1f && language != Language.AR && language != Language.EN) continue
             val (name, size) = sized
+            Lang.set(language)
+            runDesktopComposeUiTest(size.first * 2, size.second * 2) {
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(2f, fontScale)) {
+                        TeeraTheme(dark = true) {
+                            Box(Modifier.fillMaxSize().testTag("screen")) {
+                                com.teera.app.ui.WalnutSurface(Modifier.fillMaxSize())
+                                com.teera.app.ui.ThemePicker(onPick = {}, onClose = {}, config = com.teera.core.AppConfig(), dinars = 1250, onEarn = {})
+                            }
+                        }
+                    }
+                }
+                waitForIdle()
+                val tag = "${language.code}-$name"
+                shot("$tag-1-picker")
+                onNodeWithTag("themes").performScrollToNode(hasTestTag("theme-cities-soon"))
+                waitForIdle()
+                shot("$tag-2-picker-end")
+            }
+        }
+        Lang.set(Language.AR)
+    }
+
+    /** The store's themes, as StoreRender opens the store: one app a size, the language switched inside it. */
+    @Test
+    fun store() {
+        if (out == null) return
+        for ((name, size) in sizes) {
             Lang.set(Language.AR)
             val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-cities").toFile()))
-            Lang.set(Language.AR)
             javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
             val field = GameViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
             @Suppress("UNCHECKED_CAST")
@@ -68,36 +101,22 @@ class CityThemesRender {
             runDesktopComposeUiTest(size.first * 2, size.second * 2) {
                 mainClock.autoAdvance = false
                 setContent {
-                    CompositionLocalProvider(LocalDensity provides Density(2f, fontScale)) {
+                    CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
                         TeeraTheme(dark = true) {
                             Box(Modifier.fillMaxSize().testTag("screen")) { TeeraApp(sound = null, viewModel = model) }
                         }
                     }
                 }
                 mainClock.advanceTimeBy(1500)
-                for (language in languages) {
-                    if (fontScale != 1f && language != Language.AR && language != Language.EN) continue
+                onNodeWithTag("tab:SHOP").performClick()
+                lift()
+                mainClock.advanceTimeBy(700)
+                onNodeWithTag("store-section-${com.teera.core.StoreSection.THEMES}").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                mainClock.advanceTimeBy(900)
+                for (language in languages()) {
                     Lang.set(language)
-                    mainClock.advanceTimeBy(600)
-                    val tag = "${language.code}-$name"
-                    runCatching { onNodeWithTag("tab:HOME").performClick() }
-                    lift()
-                    mainClock.advanceTimeBy(700)
-                    onNodeWithTag("theme").performClick()
-                    lift()
-                    mainClock.advanceTimeBy(800)
-                    shot("$tag-1-picker")
-                    onNodeWithTag("themes").performScrollToNode(hasTestTag("theme-cities-soon"))
-                    mainClock.advanceTimeBy(800)
-                    shot("$tag-2-picker-end")
-                    onNodeWithTag("themeClose").performClick()
-                    mainClock.advanceTimeBy(600)
-                    onNodeWithTag("tab:SHOP").performClick()
-                    lift()
-                    mainClock.advanceTimeBy(700)
-                    onNodeWithTag("store-section-${com.teera.core.StoreSection.THEMES}").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
                     mainClock.advanceTimeBy(900)
-                    shot("$tag-3-store-themes")
+                    shot("${language.code}-$name-3-store-themes")
                 }
             }
             model.close()

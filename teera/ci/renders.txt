@@ -7,4 +7,5 @@
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
 item31-samples  *CitySamplesRender*
-item31  *CityThemesRender*
+item31-store  *CityThemesRender.store*
+item31  *CityThemesRender.picker*
