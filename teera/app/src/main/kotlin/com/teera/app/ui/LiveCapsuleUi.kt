@@ -96,7 +96,10 @@ internal fun LiveCapsuleCard(status: String, onClose: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
         Column(
             // Scrolls only on the shortest screens (320 x 568), where it no longer fits whole.
-            Modifier.fillMaxWidth().testTag("liveCapsuleCard").goldCard(RoundedCornerShape(22.dp))
+            // A solid backing under the card's own dark gold, so nothing of the profile shows through it.
+            Modifier.fillMaxWidth().testTag("liveCapsuleCard")
+                .clip(RoundedCornerShape(22.dp)).background(Color(0xFF150D06))
+                .goldCard(RoundedCornerShape(22.dp))
                 .verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -147,7 +150,7 @@ internal fun LiveCapsuleCard(status: String, onClose: () -> Unit) {
 }
 
 private fun statusLine(status: String) = when (status) {
-    "ready" -> "✓ شغّالة بتلفونك"
+    "ready" -> "✓ مسموحة لطيرة بتلفونك"
     "notify-off" -> "إشعارات طيرة طافية، شغّلها حتى تطلع"
     "live-off" -> "التحديثات المباشرة طافية لطيرة"
     "notify" -> "بتلفونك تطلع إشعار ثابت"
@@ -162,14 +165,12 @@ private fun statusLine(status: String) = when (status) {
 object LiveWords {
     private fun bbk(maker: String) = maker.lowercase() in setOf("realme", "oppo", "oneplus")
     private fun samsung(maker: String) = maker.lowercase() == "samsung"
-    private fun xiaomi(maker: String) = maker.lowercase() in setOf("xiaomi", "redmi", "poco")
 
     fun where(maker: String, sdk: Int): String = when {
-        sdk < 36 -> "تطلع إشعار ثابت بشريط الإشعارات"
-        bbk(maker) -> "تطلع بكبسولة التنبيهات الحية فوق الشاشة"
-        samsung(maker) -> "تطلع بالـ Now Bar وبشريط الحالة"
-        xiaomi(maker) -> "تطلع بشريط الحالة، وبالجزيرة إذا تلفونك يدعمها"
-        else -> "تطلع بشريط الحالة وعلى شاشة القفل"
+        sdk < 36 -> "إشعار ثابت فيه النتيجة ودورك"
+        bbk(maker) -> "بكبسولة التنبيهات الحية"
+        samsung(maker) -> "بالـ Now Bar وشريط الحالة"
+        else -> "بشريط الحالة وشاشة القفل"
     }
 
     fun steps(maker: String, sdk: Int, notificationsOff: Boolean): List<String> = buildList {
@@ -184,12 +185,12 @@ object LiveWords {
                 add("على أندرويد 16 تصير تحديث مباشر بشريط الحالة")
             }
             bbk(maker) -> {
-                add("الإعدادات › الإشعارات وشريط الحالة › التنبيهات الحية")
+                add("الإعدادات ‹ الإشعارات وشريط الحالة ‹ التنبيهات الحية")
                 add("من «تنبيهات التطبيقات» شغّل طيرة")
                 add("أو بإشعارات طيرة شغّل «التحديثات المباشرة بالتنبيهات الحية»")
             }
             samsung(maker) -> {
-                add("الإعدادات › الإشعارات › الإشعارات الحية")
+                add("الإعدادات ‹ الإشعارات ‹ الإشعارات الحية")
                 add("شغّل طيرة حتى تطلع بالـ Now Bar")
             }
             else -> add("بإشعارات طيرة خلي «التحديثات المباشرة» شغّالة")

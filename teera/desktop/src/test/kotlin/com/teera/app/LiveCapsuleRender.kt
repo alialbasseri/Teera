@@ -50,7 +50,7 @@ class LiveCapsuleRender {
         "pixel-off" to LiveCapsule.Preview("live-off", LiveWords.where("Google", 36), LiveWords.steps("Google", 36, false)),
         "notifications-off" to LiveCapsule.Preview("notify-off", LiveWords.where("realme", 36), LiveWords.steps("realme", 36, true)),
         "iphone" to LiveCapsule.Preview(
-            "ready", "تطلع على شاشة القفل وبالـ Dynamic Island",
+            "ready", "على شاشة القفل والـ Dynamic Island",
             listOf("تطلع لوحدها من تطلع من اللعبة وانت بطاولة", "على آيفون بلا Dynamic Island تطلع على شاشة القفل"), canTry = false,
         ),
     )

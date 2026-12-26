@@ -373,7 +373,7 @@ object LiveCapsule {
 
     fun status(): String = if (IosLive.bridge?.enabled() == true) "ready" else "live-off"
 
-    fun where(): String = "تطلع على شاشة القفل وبالـ Dynamic Island"
+    fun where(): String = "على شاشة القفل والـ Dynamic Island"
 
     fun steps(): List<String> = if (status() == "ready") {
         listOf(
@@ -381,7 +381,7 @@ object LiveCapsule {
             "على آيفون بلا Dynamic Island تطلع على شاشة القفل",
         )
     } else {
-        listOf("الإعدادات › طيرة › الأنشطة المباشرة، شغّلها")
+        listOf("الإعدادات ‹ طيرة ‹ الأنشطة المباشرة، شغّلها")
     }
 
     fun openSettings() { IosLive.bridge?.openSettings() }
