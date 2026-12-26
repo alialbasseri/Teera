@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -91,7 +93,7 @@ private fun ViewChoice(view: String, on: Boolean, board: Board, onPick: (String)
             letterOf(view) + "  " + TableViews.nameOf(view),
             color = if (on) Felt.Brass else Felt.Parchment,
             style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -104,54 +106,76 @@ private fun letterOf(view: String) = when (view) {
     else -> "B"
 }
 
-/** One view drawn small: the felt, where the three others sit, and the same bones laid as that view lays them. */
+/**
+ * One view drawn small: the felt, where the three others sit, and the same bones laid as that
+ * view lays them. Laid out at a phone's table size and then shrunk as a whole, so the gold frame,
+ * the cards and the bones keep the proportions they have at the table and nothing overlaps.
+ */
 @Composable
 private fun MiniTable(view: String, board: Board, modifier: Modifier) {
     val rowView = view == TableViews.ROW
     val old = view == TableViews.OLD
-    val sideFace = if (old) 13.dp else 9.dp
-    val sideColumn = if (old) 18.dp else 13.dp
-    Box(modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(10.dp))) {
-        FeltBed(Modifier.fillMaxSize())
-        BoardView(
-            board = board,
-            bare = true,
-            modifier = Modifier.fillMaxSize().padding(
-                top = if (rowView) 26.dp else 22.dp,
-                bottom = 8.dp,
-                start = if (rowView) 4.dp else sideColumn + 5.dp,
-                end = if (rowView) 4.dp else sideColumn + 5.dp,
-            ),
-            unitsAcross = if (rowView) SNAKE_UNITS_ACROSS else 10.5f,
-            focusEnds = view == TableViews.CAMERA,
-            straight = old,
-            bendBelowUnits = TableViewNow.oldBendUnits.toFloat(),
-        )
-        if (rowView) {
-            Row(
-                Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 5.dp, vertical = 5.dp),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-            ) { repeat(3) { MiniSeat(Modifier.weight(1f).height(17.dp), face = 8.dp, across = true) } }
-        } else {
-            MiniSeat(Modifier.align(Alignment.TopCenter).padding(top = 5.dp).width(46.dp).height(13.dp), face = if (old) 11.dp else 8.dp, across = true)
-            MiniSeat(Modifier.align(Alignment.CenterStart).padding(start = 4.dp).width(sideColumn).height(46.dp), face = sideFace, across = false)
-            MiniSeat(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).width(sideColumn).height(46.dp), face = sideFace, across = false)
+    val sideColumn = if (old) 64.dp else 48.dp
+    val sideFace = if (old) 40.dp else 28.dp
+    val clear = 14.dp
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(10.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        val shrink = minOf(maxWidth / MINI_W, maxHeight / MINI_H)
+        Box(
+            Modifier
+                .requiredSize(MINI_W, MINI_H)
+                .graphicsLayer { scaleX = shrink; scaleY = shrink },
+        ) {
+            FeltBed(Modifier.fillMaxSize())
+            BoardView(
+                board = board,
+                bare = true,
+                modifier = Modifier.fillMaxSize().padding(
+                    top = if (rowView) 94.dp else 68.dp,
+                    bottom = 24.dp,
+                    start = if (rowView) clear else clear + sideColumn + 4.dp,
+                    end = if (rowView) clear else clear + sideColumn + 4.dp,
+                ),
+                unitsAcross = if (rowView) SNAKE_UNITS_ACROSS else 10.5f,
+                focusEnds = view == TableViews.CAMERA,
+                straight = old,
+                bendBelowUnits = TableViewNow.oldBendUnits.toFloat(),
+            )
+            if (rowView) {
+                Row(
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(start = clear, end = clear, top = clear + 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) { repeat(3) { MiniSeat(Modifier.weight(1f).height(72.dp), face = 26.dp, across = false) } }
+            } else {
+                MiniSeat(Modifier.align(Alignment.TopCenter).padding(top = clear).width(150.dp).height(48.dp), face = if (old) 40.dp else 28.dp, across = true)
+                MiniSeat(Modifier.align(Alignment.CenterStart).padding(start = clear).width(sideColumn).height(if (old) 150.dp else 136.dp), face = sideFace, across = false)
+                MiniSeat(Modifier.align(Alignment.CenterEnd).padding(end = clear).width(sideColumn).height(if (old) 150.dp else 136.dp), face = sideFace, across = false)
+            }
         }
     }
 }
 
-/** A seat drawn small: the dark card with the gold ring of the picture on it. */
+/** The size the little tables are laid out at before they are shrunk: a phone's felt. */
+private val MINI_W = 320.dp
+private val MINI_H = 410.dp
+
+/** A seat drawn small: the dark card with the gold ring of the picture set in it, as at the table. */
 @Composable
 private fun MiniSeat(modifier: Modifier, face: Dp, across: Boolean) {
-    val card = RoundedCornerShape(4.dp)
-    Box(
-        modifier.clip(card).background(Color(0xF0150D06)).border(0.5.dp, Felt.Brass.copy(alpha = 0.5f), card),
-        contentAlignment = if (across) Alignment.CenterStart else Alignment.TopCenter,
-    ) {
-        Box(
-            Modifier.padding(if (across) 2.dp else 0.dp).padding(top = if (across) 0.dp else 3.dp)
-                .size(face).clip(CircleShape).background(Felt.Lapis).border(1.dp, Felt.Brass, CircleShape),
-        )
+    val card = RoundedCornerShape(12.dp)
+    val look = Modifier.clip(card).background(Color(0xF0150D06)).border(1.dp, Felt.Brass.copy(alpha = 0.45f), card)
+    if (across) {
+        Box(modifier.then(look).padding(horizontal = 5.dp), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.size(face).clip(CircleShape).background(Felt.Lapis).border(2.dp, Felt.Brass, CircleShape))
+        }
+    } else {
+        // The picture set into the card's top edge, as the side and row cards have it.
+        Box(modifier, contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.padding(top = face / 2).fillMaxSize().then(look))
+            Box(Modifier.size(face).clip(CircleShape).background(Felt.Lapis).border(2.dp, Felt.Brass, CircleShape))
+        }
     }
 }
 
