@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.teera.app.LiveCapsule
+import com.teera.app.ui.theme.Felt
 
 /**
  * Item 22: the profile's line for the table in the status bar (Android's Live Update and
