@@ -1,40 +1,31 @@
+        InsetsSource id=9a670000 type=statusBars frame=[0,0][1080,136] visible=false flags= insetsRoundedCornerFrame=false
+        InsetsSource id=ecc00001 type=navigationBars frame=[0,2337][1080,2400] visible=false flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
+        InsetsSourceControl: {9a670000 mType=statusBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=136, right=0, bottom=0}}
+        InsetsSourceControl: {ecc00001 mType=navigationBars mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}}
+        mSource=InsetsSource id=ecc00001 type=navigationBars frame=[0,2337][1080,2400] visible=false flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
+        mControl=InsetsSourceControl mId=ecc00001 mType=navigationBars mLeash=Surface(name=Surface(name=8c02d8 NavigationBar0)/@0x62a7484 - animation-leash of insets_animation)/@0xd54773b mInitiallyVisible=false mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63} mSkipAnimationOnce=false
+        mSource=InsetsSource id=9a670000 type=statusBars frame=[0,0][1080,136] visible=false flags= insetsRoundedCornerFrame=false
+        mControl=InsetsSourceControl mId=9a670000 mType=statusBars mLeash=Surface(name=Surface(name=d9af8dc StatusBar)/@0xaef9347 - animation-leash of insets_animation)/@0xbecee58 mInitiallyVisible=false mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=136, right=0, bottom=0} mSkipAnimationOnce=false
     isVisible=true
     isVisible=true
     isVisible=false
     isVisible=false
-        InsetsFrameProvider: {id=#20d70001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-            InsetsFrameProvider: {id=#20d70001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-            InsetsFrameProvider: {id=#20d70001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-            InsetsFrameProvider: {id=#20d70001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-            InsetsFrameProvider: {id=#20d70001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
-    isVisible=true
-    isVisible=false
-        InsetsFrameProvider: {id=#d44a0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
-            InsetsFrameProvider: {id=#d44a0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
-            InsetsFrameProvider: {id=#d44a0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
-            InsetsFrameProvider: {id=#d44a0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
-            InsetsFrameProvider: {id=#d44a0000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
-    isVisible=true
+        InsetsFrameProvider: {id=#ecc00001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+            InsetsFrameProvider: {id=#ecc00001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+            InsetsFrameProvider: {id=#ecc00001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+            InsetsFrameProvider: {id=#ecc00001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
+            InsetsFrameProvider: {id=#ecc00001, index=0, type=navigationBars, source=FRAME, flags=[SUPPRESS_SCRIM], insetsSize=Insets{left=0, top=0, right=0, bottom=63}, insetsSizeOverrides=[TypedInsetsSize: {windowType=INPUT_METHOD, insetsSize=null}]}
     isVisible=false
     isVisible=false
+        InsetsFrameProvider: {id=#9a670000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#9a670000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=136, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#9a670000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#9a670000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+            InsetsFrameProvider: {id=#9a670000, index=0, type=statusBars, source=FRAME, flags=[], insetsSize=Insets{left=0, top=63, right=0, bottom=0}}
+    isVisible=false
+    isVisible=false
+    isVisible=false
     isVisible=true
-    isVisible=true
-        InsetsSource id=d44a0000 type=statusBars frame=[0,0][1080,63] visible=true flags= insetsRoundedCornerFrame=false
-        InsetsSource id=20d70001 type=navigationBars frame=[0,2337][1080,2400] visible=true flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
-        InsetsSourceControl: {d44a0000 mType=statusBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=63, right=0, bottom=0}}
-        InsetsSourceControl: {20d70001 mType=navigationBars mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}}
-        mSource=InsetsSource id=20d70001 type=navigationBars frame=[0,2337][1080,2400] visible=true flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
-        mControl=InsetsSourceControl mId=20d70001 mType=navigationBars mLeash=Surface(name=Surface(name=80c3ae2 NavigationBar0)/@0xbbcf648 - animation-leash of insets_animation)/@0xf8eaf28 mInitiallyVisible=false mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63} mSkipAnimationOnce=false
-        mSource=InsetsSource id=d44a0000 type=statusBars frame=[0,0][1080,63] visible=true flags= insetsRoundedCornerFrame=false
-        mControl=InsetsSourceControl mId=d44a0000 mType=statusBars mLeash=Surface(name=Surface(name=92df1ba StatusBar)/@0xf8b1fe0 - animation-leash of insets_animation)/@0x415937d mInitiallyVisible=false mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=63, right=0, bottom=0} mSkipAnimationOnce=false
-        InsetsSource id=d44a0000 type=statusBars frame=[0,0][1080,136] visible=false flags= insetsRoundedCornerFrame=false
-        InsetsSource id=20d70001 type=navigationBars frame=[0,2337][1080,2400] visible=false flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
-        InsetsSourceControl: {d44a0000 mType=statusBars mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=136, right=0, bottom=0}}
-        InsetsSourceControl: {20d70001 mType=navigationBars mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63}}
-        mSource=InsetsSource id=20d70001 type=navigationBars frame=[0,2337][1080,2400] visible=false flags=SUPPRESS_SCRIM insetsRoundedCornerFrame=false
-        mControl=InsetsSourceControl mId=20d70001 mType=navigationBars mLeash=Surface(name=Surface(name=80c3ae2 NavigationBar0)/@0xbbcf648 - animation-leash of insets_animation)/@0xef602a4 mInitiallyVisible=false mSurfacePosition=Point(0, 2274) mInsetsHint=Insets{left=0, top=0, right=0, bottom=63} mSkipAnimationOnce=false
-        mSource=InsetsSource id=d44a0000 type=statusBars frame=[0,0][1080,136] visible=false flags= insetsRoundedCornerFrame=false
-        mControl=InsetsSourceControl mId=d44a0000 mType=statusBars mLeash=Surface(name=Surface(name=92df1ba StatusBar)/@0xf8b1fe0 - animation-leash of insets_animation)/@0x821d3c2 mInitiallyVisible=false mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=136, right=0, bottom=0} mSkipAnimationOnce=false
-    isVisible=true
-    isVisible=true
+    isVisible=false
+    isVisible=false
     isVisible=false
