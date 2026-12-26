@@ -21,6 +21,8 @@ struct TeeraApp: App {
         MainKt.usePush(starter: PushBridge.shared)
         // Item 22: the table on the lock screen and in the Dynamic Island (LiveActivities.swift).
         MainKt.useLiveActivity(bridge: LiveActivities.shared)
+        // Item 28: the home-screen widget's pictures (WidgetKitBridge.swift).
+        IosWidgetsKt.useWidgetKit(bridge: TeeraWidgets.shared)
     }
 
     var body: some Scene {
@@ -30,10 +32,14 @@ struct TeeraApp: App {
                 .preferredColorScheme(.dark)
                 // A room's link: teera://join/CODE
                 .onOpenURL { url in MainKt.openLink(link: url.absoluteString) }
-                .task { LiveActivities.shared.runChecksIfAsked() }
+                .task {
+                    LiveActivities.shared.runChecksIfAsked()
+                    TeeraWidgets.shared.runChecksIfAsked()
+                }
         }
         .onChange(of: phase) { now in
             MainKt.appInBackground(background: now != .active)
+            if now == .active { TeeraWidgets.shared.count() }
         }
     }
 }

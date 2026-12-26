@@ -182,6 +182,33 @@ jobs:
           for i in 1 2 3 4 5; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
           exit 1
 
+      # Item 28: the home-screen widget's pictures as the game draws them on the iPhone itself
+      # (an unsigned build has no app group, so the app draws them into its Documents).
+      - name: Widget pictures (item 28)
+        if: always() && startsWith(github.ref, 'refs/heads/item28')
+        continue-on-error: true
+        run: |
+          mkdir -p widget-check
+          UDID=$(xcrun simctl list devices booted -j | python3 -c "import sys,json; d=json.load(sys.stdin)['devices']; c=[x['udid'] for v in d.values() for x in v]; print(c[0] if c else '')")
+          if [ -z "$UDID" ]; then echo "No simulator running"; exit 0; fi
+          APP=build/sim/Build/Products/Release-iphonesimulator/Teera.app
+          ls "$APP/PlugIns" > widget-check/plugins.txt 2>&1 || true
+          xcrun simctl terminate "$UDID" com.teera.ios || true
+          xcrun simctl launch "$UDID" com.teera.ios -teeraWidgetCheck
+          sleep 45
+          DATA=$(xcrun simctl get_app_container "$UDID" com.teera.ios data)
+          cp "$DATA"/Documents/widget-check/* widget-check/ 2>/dev/null || echo "no widget pictures"
+          xcrun simctl io "$UDID" screenshot widget-check/app.png
+          ls -la widget-check
+          rm -rf teera/design/item28-ios && mkdir -p teera/design/item28-ios
+          cp widget-check/* teera/design/item28-ios/
+          git config user.name teera-ci
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add teera/design/item28-ios
+          git commit -m "Item 28 iPhone widget pictures (from ${GITHUB_SHA::8})" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
+          exit 1
+
       - name: Attach the picture to the release
         if: always() && github.ref == 'refs/heads/claude/android-domino-multiplayer-0drvhg'
         env:

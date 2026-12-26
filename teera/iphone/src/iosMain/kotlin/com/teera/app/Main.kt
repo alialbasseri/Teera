@@ -42,7 +42,7 @@ import platform.UIKit.popoverPresentationController
 
 /** One app, one view model, for as long as the app is open. */
 private val app by lazy { IosApp() }
-private val model by lazy { GameViewModel(app) }
+internal val model by lazy { GameViewModel(app) }
 private val sound by lazy { SoundEngine(app.prefs) }
 
 /**
@@ -63,6 +63,8 @@ fun appInBackground(background: Boolean) {
     model.setForeground(!background)
     // Item 22: the table on the lock screen and in the Dynamic Island while out of sight.
     if (background) IosLive.watch(model) else IosLive.stop()
+    // Item 28: the widget's faces drawn again from now on, the hours having moved.
+    if (background) IosWidgets.refresh()
     // Out of sight, the mic closes: nobody at the table should overhear the room.
     if (background) model.pauseVoice()
     if (background) sound.table(false) else if (model.state.value.screen == Screen.Table) sound.table(true)
@@ -71,6 +73,12 @@ fun appInBackground(background: Boolean) {
 /** Opened from a room's link (teera://join/CODE or https://.../j/CODE). */
 @Suppress("unused")
 fun openLink(link: String) {
+    // Item 28: the widget, its buttons and the friend's widget (teera://widget/FACE, teera://people, teera://friend/ID).
+    when {
+        link.startsWith("teera://people") -> { model.tap("widget", "click"); model.playPeople(); return }
+        link.startsWith("teera://friend") -> { model.tap("widget:friend", "click"); model.showFriends(); return }
+        link.startsWith("teera://widget") -> { model.tap("widget:" + link.substringAfter("teera://widget/").take(12), "open"); return }
+    }
     codeFromLink(link)?.let(model::openLink)
 }
 

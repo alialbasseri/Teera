@@ -8,6 +8,12 @@ import WidgetKit
 struct TeeraLiveBundle: WidgetBundle {
     var body: some Widget {
         TeeraLiveActivity()
+        // Item 28: the home and lock screen widgets (TeeraHomeWidget.swift).
+        TeeraHomeCafe()
+        TeeraHomeFelt()
+        TeeraHomeMedallion()
+        TeeraFriendWidget()
+        TeeraLockWidget()
     }
 }
 
