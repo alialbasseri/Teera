@@ -36,7 +36,7 @@ class SitePreviewRender {
         if (landing.exists()) {
             // Only the «شنو الجديد» box and what is around it: the rest of the page did not change.
             val html = landing.readText().replace("</body>",
-                "<style>body>*:not(section:has(.news)):not(script):not(style){display:none!important}*{animation:none!important;transition:none!important}</style></body>")
+                "<style>body>*:not(main):not(script):not(style),main>section:not(:has(.news)){display:none!important}*{animation:none!important;transition:none!important}</style></body>")
             val page = File(dir, "landing-news.html").apply { writeText(html) }
             for ((w, h) in listOf(1920 to 1000, 1366 to 1100, 820 to 1700, 412 to 2000, 360 to 2200, 320 to 2400)) shoot(browser, page, File(dir, "site-news-$w.png"), w, h)
             page.delete()
