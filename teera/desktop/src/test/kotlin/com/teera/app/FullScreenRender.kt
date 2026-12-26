@@ -28,6 +28,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -93,6 +95,18 @@ class FullScreenRender {
 
     private fun DesktopComposeUiTest.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
+    /** On the screen, not only laid out on a page or a menu part that is not shown. */
+    private fun DesktopComposeUiTest.shown(tag: String) =
+        runCatching { onAllNodesWithTag(tag).onFirst().assertIsDisplayed() }.isSuccess
+
+    /** A menu's line far down: scrolled to first, then pressed. */
+    private fun DesktopComposeUiTest.pressText(text: String) {
+        val node = onAllNodesWithText(text).onFirst()
+        runCatching { node.performScrollTo() }
+        tick(300)
+        node.performClick()
+    }
+
     @Test
     fun profileLine() {
         if (out == null) return
@@ -110,12 +124,12 @@ class FullScreenRender {
                 }
                 pass(800)
                 // Turn the profile's pages until the line is there (it sits under the notifications).
-                repeat(8) {
-                    if (has("fullscreen-row")) return@repeat
-                    if (!has("page-next")) return@repeat
+                for (turn in 0 until 8) {
+                    if (shown("fullscreen-row") || !has("page-next")) break
                     onAllNodesWithTag("page-next").onFirst().performClick(); pass(900)
                 }
-                assertTrue(has("fullscreen-row"), "no full screen line on $name")
+                runCatching { onNodeWithTag("fullscreen-row").performScrollTo() }; pass(300)
+                assertTrue(shown("fullscreen-row"), "no full screen line on $name")
                 shot("profile-$name-1-off")
                 onNodeWithTag("fullscreen-row").performClick(); pass(500)
                 assertTrue(FullScreen.on && has("fullscreen-on"), "the line did not turn on at $name")
@@ -209,12 +223,14 @@ class FullScreenRender {
                 botsUntilPlayed(model)
                 tick(1200)
                 onNodeWithTag("table-menu").performClick(); tick(800)
+                runCatching { onAllNodesWithText("ملء الشاشة").onFirst().performScrollTo() }; tick(400)
                 shotAll("menu-$name-1-off")
-                onAllNodesWithText("ملء الشاشة").onFirst().performClick(); tick(800)
+                pressText("ملء الشاشة"); tick(800)
                 assertTrue(FullScreen.on, "the menu did not turn full screen on ($name)")
                 onNodeWithTag("table-menu").performClick(); tick(800)
+                runCatching { onAllNodesWithText("اطلع من ملء الشاشة").onFirst().performScrollTo() }; tick(400)
                 shotAll("menu-$name-2-on")
-                onAllNodesWithText("اطلع من ملء الشاشة").onFirst().performClick(); tick(800)
+                pressText("اطلع من ملء الشاشة"); tick(800)
                 assertTrue(!FullScreen.on, "the menu did not turn full screen off ($name)")
             }
             model.close()

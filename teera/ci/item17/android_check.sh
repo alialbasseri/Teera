@@ -4,12 +4,21 @@
 set -x
 OUT=${OUT:-android-shots}; mkdir -p "$OUT"
 PKG=com.teera.app.debug
+# Let the emulator settle (its launcher is slow to wake), so no system notice sits over the game.
+sleep 60
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 adb install -r app/build/outputs/apk/debug/*.apk
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+# Android's own one-time "Viewing full screen" notice, seen once on a real phone: marked as seen here.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell cmd overlay enable com.android.internal.display.cutout.emulation.hole || true
-adb shell settings put global window_animation_scale 0
 sleep 5
 adb shell am start -n $PKG/com.teera.app.MainActivity
 sleep 35
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+# The first-open sign-in card: «أنا جديد، بعدين».
+adb shell input tap 540 1712
+sleep 5
 adb exec-out screencap -p > "$OUT/android-1-full-screen-off.png"
 adb shell am force-stop $PKG
 cat > /tmp/on.sh <<'X'

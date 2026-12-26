@@ -15,12 +15,19 @@ function Shot($name) {
   $bmp.Save((Join-Path $out "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   $g.Dispose(); $bmp.Dispose()
 }
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class Mouse { [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, int e); }
+"@
+function Click($x, $y) { [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point $x, $y; Start-Sleep 1; [Mouse]::mouse_event(2,0,0,0,0); [Mouse]::mouse_event(4,0,0,0,0); Start-Sleep 3 }
 function Kept { if (Test-Path $settings) { (Get-Content $settings | Select-String 'fullScreen=') -join '' } else { 'no settings file' } }
 function Open { $p = Start-Process $exe -PassThru; Start-Sleep 30; try { [Microsoft.VisualBasic.Interaction]::AppActivate($p.Id) } catch {}; Start-Sleep 2; $p }
 function Key($k) { try { [Microsoft.VisualBasic.Interaction]::AppActivate($script:p.Id) } catch {}; Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep 4 }
 
 $log += "screen: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
 $script:p = Open
+# The first-open sign-in card: «أنا جديد، بعدين».
+Click 512 545
 Shot 'win-1-open'
 Key '{F11}'
 Shot 'win-2-after-F11'

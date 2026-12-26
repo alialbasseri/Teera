@@ -7,19 +7,24 @@ const out = process.env.OUT || 'web-shots';
 fs.mkdirSync(out, { recursive: true });
 const lines = [];
 const log = (s) => { console.log(s); lines.push(s); };
-const browser = await chromium.launch({ headless: false, args: ['--window-size=1280,800'] });
+// WebGL through SwiftShader: the game draws on a WebGL canvas, and the machine has no graphics card.
+const browser = await chromium.launch({ headless: true, args: ['--window-size=1280,800', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const full = () => page.evaluate(() => !!document.fullscreenElement);
 const kept = () => page.evaluate(() => localStorage.getItem('teera.fullScreen'));
 const ready = async () => {
   await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 120000 });
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(8000);
+  // The first-open sign-in card: «أنا جديد، بعدين» sits under the three buttons.
 };
 let ok = true;
 const expect = (what, cond) => { log(`${cond ? 'OK  ' : 'FAIL'} ${what}`); if (!cond) ok = false; };
 
 await page.goto('http://localhost:8080/index.html');
 await ready();
+await page.screenshot({ path: `${out}/web-0-first-open.png` });
+// The first-open sign-in card: «أنا جديد، بعدين».
+await page.mouse.click(640, 534); await page.waitForTimeout(1500);
 expect('the browser offers full screen', await page.evaluate(() => document.fullscreenEnabled));
 await page.screenshot({ path: `${out}/web-1-open.png` });
 
