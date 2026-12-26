@@ -6,7 +6,5 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-combined-widget *WidgetRender*
-combined-cups *CeremonyRender*
-combined-social *SocialRender*
-combined-tour2 *TourRender.extras*
+combined-android *AndroidLayoutRender.app*
+combined-languages2 *LanguageRender*
