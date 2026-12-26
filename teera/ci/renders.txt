@@ -9,10 +9,4 @@
 combined/screens   *ScreensRender*
 combined/store     *StoreRender*
 combined/missions  *QuestsRender*
-combined/reminders *NotifyRender*
-combined/names     *NamesRender*
-combined/adreward  *AdRewardRender*
-combined/double    *DoubleWinRender*
-combined/seats     *SeatOptionsRender*
-combined/online4   *OnlineFourRender*
-combined/cups      *CupRender*
+combined/dailyhub  *DailyHubRender*

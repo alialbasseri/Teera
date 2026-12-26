@@ -235,6 +235,24 @@ interface Records {
     /** Matches won against the bots, by level (EASY, NORMAL, HARD). */
     suspend fun trainingWins(playerId: String): Map<String, Int> = emptyMap()
 
+    /**
+     * «التحليلات» and «تحليل لعبك»: the finished games since [since] (epoch ms) with who sat
+     * where, all of them or only [playerId]'s; newest last.
+     */
+    suspend fun insightGames(since: Long, playerId: String? = null): List<InsightGame> = emptyList()
+
+    /** What the phone counted at one match against the bots (kept once by [startedAt]), on its [day]. */
+    fun saveSoloInsight(playerId: String, startedAt: Long, day: String, counts: com.teera.core.InsightCounts) {}
+
+    /** The phones' counts since [sinceDay], summed by player (all, or only [playerId]). */
+    suspend fun soloInsights(sinceDay: String, playerId: String? = null): Map<String, com.teera.core.InsightCounts> = emptyMap()
+
+    /** One player's tallies since [sinceDay], every row (for their page and their sounds). */
+    suspend fun playerTallies(playerId: String, sinceDay: String): List<RawTally> = emptyList()
+
+    /** Everything the analytics page reads for a period, in one go; null where there are no books. */
+    suspend fun analyticsRaw(fromDay: String, toDay: String): AnalyticsRaw? = null
+
     suspend fun loadBlob(key: String): String? = null
 
     fun saveBlob(key: String, value: String) {}

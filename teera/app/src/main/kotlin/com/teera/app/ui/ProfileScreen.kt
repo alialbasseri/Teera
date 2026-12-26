@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -160,6 +161,32 @@ fun ProfileScreen(
                     },
                     {
                     RecordCard(record, recordLoading, recordKept, onOpenMatch = onOpenMatch, onRanking = onRanking)
+                    },
+                    {
+                    // «تحليل لعبك» (opened with dinars) and «شهرك بطيرة» (free), from the admin's switches.
+                    if (myCode.isNotEmpty() && (HouseAdsNow.features.insight || HouseAdsNow.features.monthCard)) {
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .border(1.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                                .clickable { InsightNow.show() }
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .testTag("open-insight"),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(if (HouseAdsNow.features.insight) "تحليل لعبك" else "شهرك بطيرة", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    if (HouseAdsNow.features.insight) if (HouseAdsNow.features.monthCard) "مهاراتك وأسلوبك، وبطاقة شهرك" else "مهاراتك، أسلوبك، وشلون تتحسن"
+                                    else "بطاقة شهرك تشاركها",
+                                    color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Text("افتح ‹", color = Felt.Brass, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
                     },
                     {
                     Spacer(Modifier.height(18.dp))

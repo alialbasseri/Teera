@@ -59,7 +59,8 @@ object AppSettings {
         // Looks are bought with dinars, never opened by one ad (Ali, 19 Dec): the dinars come from
         // ads. Said for every look, so apps from before this rule (whose default was "ad") hear it.
         unlock = UNLOCKABLE.associateWith { UnlockMode.DINAR },
-        price = c.price.filterKeys { it in UNLOCKABLE }.mapValues { (_, v) -> v.coerceIn(1, 100_000) },
+        // «تحليل لعبك» keeps its own price beside the looks' (set from «التحليلات»).
+        price = c.price.filterKeys { it in UNLOCKABLE || it == com.teera.core.INSIGHT_ITEM }.mapValues { (k, v) -> if (k == com.teera.core.INSIGHT_ITEM) v.coerceIn(0, 1_000_000) else v.coerceIn(1, 100_000) },
         reviewEvery = c.reviewEvery.coerceIn(0, 50),
         // The default hours: known blocks only, the cap as a player may set it.
         notifyDefault = c.notifyDefault.copy(
@@ -178,6 +179,11 @@ internal suspend fun WebSocketSession.unlockWithDinars(message: ClientMessage.Un
     if (item == Store.DAY_TICKET) return buyDayTicket(me, records, rules, now)
     val stock = Store.item(item)
     val price = when {
+        // «تحليل لعبك» has its own price, set from «التحليلات» (item 2).
+        item == com.teera.core.INSIGHT_ITEM -> {
+            if (!config.features.insight) return
+            Insights.priceOf(config)
+        }
         item in UNLOCKABLE -> {
             if (config.unlockOf(item) != UnlockMode.DINAR) return
             val full = rules.prices[item] ?: config.priceOf(item)

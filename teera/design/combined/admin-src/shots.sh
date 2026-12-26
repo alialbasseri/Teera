@@ -36,4 +36,6 @@ guide-1366 1366 900 1 ?page=shop&q=متجر
 guide-390 390 844 2 ?page=shop&q=متجر
 stores-1366 1366 1200 1 ?page=stores
 dash-1366 1366 1200 1 ?page=dash
+analytics-1366 1366 1400 1 ?page=analytics
+analytics-390 390 1400 2 ?page=analytics
 LIST

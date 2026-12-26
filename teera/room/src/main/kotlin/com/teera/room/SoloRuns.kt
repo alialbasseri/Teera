@@ -30,6 +30,8 @@ data class SoloRun(
     val target: Int = 0,
     /** When the server heard of it: well after [endedAt], it was played with no internet. */
     val sentAt: Long = 0,
+    /** What the phone counted at the match («تحليل لعبك»), kept with it once (Insights.sane). */
+    val insight: com.teera.core.InsightCounts? = null,
 ) {
     val minutes: Int get() = ((endedAt - startedAt) / 60_000).toInt()
 }
