@@ -1,0 +1,6 @@
+      android.permission.POST_NOTIFICATIONS
+      android.permission.POST_PROMOTED_NOTIFICATIONS
+      android.permission.POST_PROMOTED_NOTIFICATIONS: granted=true
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+16
+36.1
