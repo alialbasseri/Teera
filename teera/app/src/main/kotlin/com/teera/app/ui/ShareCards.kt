@@ -86,7 +86,8 @@ fun profilePicture(profile: PublicProfile, photo: ImageBitmap?, measurer: TextMe
         ?: record?.rank?.let { "المرتبة $it" }
     if (under != null) y = words(measurer, under, style(36f), top = y, colour = Felt.GoldLit)
     if (record != null) {
-        val line = "${record.wins} فوز من ${record.matches} مباراة" + if (record.teeras > 0) " · ${record.teeras} طيرة" else ""
+        val rate = if (record.matches > 0) " (${(record.wins * 100 + record.matches / 2) / record.matches}%)" else ""
+        val line = "${record.wins} فوز من ${record.matches} مباراة$rate" + if (record.teeras > 0) " · ${record.teeras} طيرة" else ""
         y = words(measurer, line, style(46f, bold = true), top = y + 8f, colour = RailGold)
     }
 

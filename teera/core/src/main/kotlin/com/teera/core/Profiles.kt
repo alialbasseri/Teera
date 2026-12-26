@@ -76,6 +76,14 @@ object Frames {
 
     fun byId(id: String): FrameDef? = ALL.firstOrNull { it.id == id }
 
+    /**
+     * Under the store's locks (review item 12) a newcomer starts with these two of the five free
+     * frames; the other three are bought in the store at [FREE_PRICES]. The players from before
+     * the locks keep all five. The admin page's store table can change both, frame by frame.
+     */
+    val STARTER: Set<String> = setOf("wood", "brass")
+    val FREE_PRICES: Map<String, Int> = mapOf("wood" to 150, "brass" to 150, "ivory" to 250, "lapis" to 300, "olive" to 300)
+
     /** The item name a frame is kept under among the things opened ("frame:gold"). */
     fun item(id: String) = "frame:$id"
 
@@ -85,7 +93,8 @@ object Frames {
     fun opens(frame: FrameDef, facts: FrameFacts): Boolean {
         val how = frame.how
         return when {
-            how == "free" -> true
+            // Free for all with the locks off; under them as the store decides (Store.owns).
+            how == "free" -> Store.owns(item(frame.id), facts.opened, facts.rules)
             how == "dinar" || how == "item" -> item(frame.id) in facts.opened
             how.startsWith("title:") -> how.removePrefix("title:") in facts.titles || item(frame.id) in facts.opened
             how.startsWith("streak:") -> facts.bestStreak >= (how.removePrefix("streak:").toIntOrNull() ?: Int.MAX_VALUE)
@@ -106,6 +115,8 @@ data class FrameFacts(
     val wins: Int = 0,
     val teeras: Int = 0,
     val rank: Int = 0,
+    /** The store's rules, for the free frames under the locks. */
+    val rules: StoreRules = StoreRules(),
 )
 
 /** Training against the bots (point 18): points by how hard the bots were, and the cups they make. */
@@ -122,6 +133,9 @@ object Training {
     const val PER_CUP = 10
     val POINTS = mapOf("EASY" to 1, "NORMAL" to 2, "HARD" to 4)
     val NAMES = mapOf("EASY" to "برونز", "NORMAL" to "فضة", "HARD" to "ذهب")
+
+    /** Wins still needed at [level] for the next cup. */
+    fun toNextCup(training: TrainingCups, level: String): Int = PER_CUP - (training.wins[level] ?: 0) % PER_CUP
 
     fun of(wins: Map<String, Int>): TrainingCups = TrainingCups(
         wins = wins.filterKeys { it in POINTS },
@@ -153,4 +167,8 @@ data class PublicProfile(
     val frames: List<String> = emptyList(),
     /** This is the asker's own profile. */
     val mine: Boolean = false,
+    /** The longest run of days they ever had (review item 12: every stat on the public profile). */
+    val bestStreak: Int = 0,
+    /** Stars of the road (طريق النجوم), won by playing. */
+    val stars: Int = 0,
 )

@@ -1093,6 +1093,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun askProfile(playerId: String) {
         com.teera.app.ui.ProfileNow.myId = _state.value.myId
         com.teera.app.ui.ProfileNow.dinars = _state.value.dinars
+        // No link to the server: say so at once rather than wait (review item 12).
+        if (presence == null && !(onInternet && client != null)) {
+            com.teera.app.ui.ProfileNow.failed = "offline"
+            return
+        }
         toPresence(ClientMessage.AskProfile(playerId))
     }
 

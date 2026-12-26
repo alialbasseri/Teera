@@ -29,11 +29,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,7 +66,9 @@ import androidx.compose.ui.unit.sp
 import com.teera.app.ui.theme.Felt
 import com.teera.core.FrameDef
 import com.teera.core.Frames
+import com.teera.core.LEAGUE_TIERS
 import com.teera.core.PublicProfile
+import com.teera.core.Store
 import com.teera.core.Training
 import kotlin.math.PI
 import kotlin.math.cos
@@ -101,6 +108,22 @@ object ProfileNow {
 
     data class Opened(val playerId: String, val name: String, val avatar: String)
 
+    /**
+     * Why the profile did not come (review item 12: on Android a tap «loaded and showed nothing»):
+     * "offline" when there is no link to the server, "late" when it did not answer in time.
+     */
+    var failed by mutableStateOf("")
+    /** Bumped by «جرّب مرة ثانية», so the wait starts over. */
+    var attempt by mutableStateOf(0)
+
+    /** Asks again for the profile that is open. */
+    fun retry() {
+        val opened = open ?: return
+        failed = ""
+        attempt++
+        ask(if (opened.playerId == myId) "" else opened.playerId)
+    }
+
     /** Opens [playerId]'s profile; empty for one's own. Bots have none. */
     fun show(playerId: String, name: String = "", avatar: String = "") {
         if (!HouseAdsNow.features.likes && !HouseAdsNow.features.gifts && !HouseAdsNow.features.frames) return
@@ -109,6 +132,8 @@ object ProfileNow {
         open = Opened(id, name, avatar)
         profile = null
         note = ""
+        failed = ""
+        attempt++
         ask(if (id == myId) "" else id)
         HouseAdsNow.tap("profile", "seen")
     }
@@ -117,7 +142,11 @@ object ProfileNow {
         open = null
         profile = null
         note = ""
+        failed = ""
     }
+
+    /** How long the profile may take before the layer says it did not come. */
+    const val WAIT_MS = 9_000L
 }
 
 private fun Long.colour() = Color(this.toInt())
@@ -276,7 +305,10 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
                 .clip(RoundedCornerShape(26.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF3A2616), Color(0xFF1E1309))))
                 .border(1.5.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(26.dp))
+                .testTag("profile-card")
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                // More numbers than a small phone holds: the card slides.
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -286,14 +318,30 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
             FramedPicture(profile?.frame.orEmpty(), 104.dp) { s -> Avatar(avatar, name, s, ProfileNow.photos[opened.playerId]) }
             Text(name, color = Felt.Parchment, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (profile == null) {
-                Text("لحظة…", color = Felt.Muted, style = MaterialTheme.typography.bodyMedium)
+                // Never a wait without an end: after a while it says why, with a way to ask again.
+                LaunchedEffect(opened.playerId, ProfileNow.attempt) {
+                    if (ProfileNow.failed.isEmpty()) {
+                        kotlinx.coroutines.delay(ProfileNow.WAIT_MS)
+                        if (ProfileNow.profile?.playerId != opened.playerId && ProfileNow.failed.isEmpty()) ProfileNow.failed = "late"
+                    }
+                }
+                if (ProfileNow.failed.isEmpty()) {
+                    Text("لحظة…", color = Felt.Muted, style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text("ما وصل البروفايل", color = Felt.GoldLit, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (ProfileNow.failed == "offline") "البروفايل يحتاج إنترنت. اتصل وجرّب مرة ثانية"
+                        else "السيرفر ما رد هسه. جرّب مرة ثانية بعد شوية",
+                        color = Felt.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+                    )
+                    Pill("جرّب مرة ثانية", enabled = true, tag = "profile-retry", modifier = Modifier.fillMaxWidth()) { ProfileNow.retry() }
+                }
                 return@Column
             }
             val record = profile.record
             Text(
                 listOfNotNull(
                     "رمزه ${profile.code}".takeIf { profile.code.isNotBlank() },
-                    record?.rank?.let { "المرتبة $it" },
                     Frames.byId(profile.frame)?.name,
                 ).joinToString(" · "),
                 color = Felt.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
@@ -301,21 +349,41 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
             record?.titles?.takeIf { it.isNotEmpty() }?.let { titles ->
                 Text(titles.joinToString(" · ") { "👑 $it" }, color = Felt.GoldLit, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Figure("${record?.matches ?: 0}", "مباراة")
-                Figure("${record?.wins ?: 0}", "فوز")
-                Figure("${record?.teeras ?: 0}", "طيرة")
-                Figure("${profile.likes}", "لايك")
+            // Where they stand: the ranking, the week's league, and since when they play.
+            StandingLine(profile)
+            // Every number of their record, as on one's own record card, and the win rate.
+            Panel {
+                val matches = record?.matches ?: 0
+                val wins = record?.wins ?: 0
+                Row(Modifier.fillMaxWidth()) {
+                    Figure("$matches", "مباراة", Modifier.weight(1f))
+                    Figure("$wins", "فوز", Modifier.weight(1f), Felt.Playable)
+                    Figure("${record?.losses ?: 0}", "خسارة", Modifier.weight(1f), Felt.Danger)
+                    Figure(if (matches > 0) "${(wins * 100 + matches / 2) / matches}%" else "—", "نسبة الفوز", Modifier.weight(1f), Felt.GoldLit)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth()) {
+                    Figure("${record?.games ?: 0}", "گيم", Modifier.weight(1f))
+                    Figure("${record?.finishes ?: 0}", "خلّص", Modifier.weight(1f))
+                    Figure("${record?.teeras ?: 0}", "طيرة", Modifier.weight(1f))
+                    Figure("${profile.likes}", "لايك", Modifier.weight(1f))
+                }
+                RecentForm(record?.recent.orEmpty().mapNotNull { it.won }.take(5))
             }
+            record?.badges?.takeIf { it.isNotEmpty() }?.let { BadgeRow(it) }
+            DayCups(profile)
             if (HouseAdsNow.features.trainingCups) TrainingShelf(profile)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Figure("🏆 ${profile.cups}", "كاس الأيام")
-                Figure("🔥 ${profile.streak}", "يوم ورا يوم")
-                Figure("🎁 ${profile.gifts}", "دينار هدايا")
+            if (profile.gifts > 0 && HouseAdsNow.features.gifts) {
+                Text("🎁 وصلته ${profile.gifts} دينار هدايا من اللاعبين", color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
             }
             if (ProfileNow.note.isNotBlank()) Text(ProfileNow.note, color = Felt.Playable, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             if (profile.mine) {
                 if (HouseAdsNow.features.frames) FramePicker(profile)
+                // Where everybody else's profile is: Ali could not find it (review item 12).
+                Text(
+                    "تريد تشوف بروفايل غيرك؟ دوس على صورته بالطاولة، أو على اسمه بالترتيب أو بأصدقائك",
+                    color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.testTag("profile-where"),
+                )
             } else {
                 var gifting by remember(profile.playerId) { mutableStateOf(false) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -342,7 +410,7 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
                 }
             }
             if (HouseAdsNow.features.shareCard) {
-                Pill("مشاركة البروفايل", enabled = true, tag = "profile-share", modifier = Modifier.fillMaxWidth()) {
+                Pill(if (profile.mine) "📤 شارك بروفايلك بصورة" else "📤 شارك بروفايله بصورة", enabled = true, tag = "profile-share", modifier = Modifier.fillMaxWidth()) {
                     // The card as a picture, with the same words under it; the words alone if it cannot be drawn.
                     val words = shareCard(profile)
                     val card = profilePicture(profile, ProfileNow.photos[profile.playerId], measurer)
@@ -359,7 +427,7 @@ fun shareCard(profile: PublicProfile): String {
     val record = profile.record
     val lines = buildList {
         add("🁫 ${profile.name} بطيرة")
-        record?.let { add("${it.wins} فوز من ${it.matches} مباراة · ${it.teeras} طيرة") }
+        record?.let { add("${it.wins} فوز من ${it.matches} مباراة" + (if (it.matches > 0) " (${(it.wins * 100 + it.matches / 2) / it.matches}%)" else "") + " · ${it.teeras} طيرة") }
         record?.titles?.takeIf { it.isNotEmpty() }?.let { add(it.joinToString(" · ") { t -> "👑 $t" }) }
         val cups = profile.training.cups
         if (cups.isNotEmpty()) add("كؤوس التدريب: " + cups.entries.joinToString(" ") { (level, n) -> "${Training.NAMES[level]} ×$n" })
@@ -370,39 +438,160 @@ fun shareCard(profile: PublicProfile): String {
 }
 
 @Composable
-private fun Figure(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(label, color = Felt.Muted, fontSize = 11.sp)
+private fun Figure(value: String, label: String, modifier: Modifier = Modifier, colour: Color = Felt.Parchment) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, color = colour, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(label, color = Felt.Muted, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
-/** Training cups against the bots: bronze, silver and gold, with the points behind them (point 18). */
+/** The profile's boxes, in the card's own dark wood with a thin brass line. */
 @Composable
-private fun TrainingShelf(profile: PublicProfile) {
-    val training = profile.training
+private fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0x66120B05))
             .border(1.dp, Felt.Brass.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+    ) { content() }
+}
+
+/** The ranking's place and points, the week's league, and the month they started. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StandingLine(profile: PublicProfile) {
+    val record = profile.record
+    val parts = listOfNotNull(
+        record?.rank?.let { rank -> "🏅 المرتبة $rank" + (record.rating?.let { " · $it نقطة" } ?: "") },
+        LEAGUE_TIERS.getOrNull(profile.leagueTier)?.takeIf { HouseAdsNow.features.league }?.let { "دوري $it" },
+        "⭐ ${profile.stars} نجمة".takeIf { profile.stars > 0 },
+        record?.firstSeenEpochMs?.let { "يلعب من ${monthYear(it)}" },
+    )
+    if (parts.isEmpty()) return
+    FlowRow(
+        Modifier.fillMaxWidth().testTag("profile-standing"),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("كؤوس التدريب ويا البوتات · ${training.points} نقطة", color = Felt.GoldLit, fontSize = 12.sp)
+        parts.forEach { part ->
+            Text(
+                part, color = Felt.GoldLit, fontSize = 12.sp, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, Felt.Brass.copy(alpha = 0.45f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp),
+            )
+        }
+    }
+}
+
+/** The month and year of [ms] in Baghdad, as "12/2026". */
+internal fun monthYear(ms: Long): String {
+    val z = (ms + 3 * 3_600_000L).floorDiv(86_400_000L) + 719_468
+    val era = z.floorDiv(146_097L)
+    val doe = z - era * 146_097
+    val yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365
+    val doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    val mp = (5 * doy + 2) / 153
+    val month = if (mp < 10) mp + 3 else mp - 9
+    val year = yoe + era * 400 + if (month <= 2) 1 else 0
+    return "$month/$year"
+}
+
+/** Their last matches with people, newest on the right as one reads: a green tick won, a red cross lost. */
+@Composable
+private fun RecentForm(results: List<Boolean>) {
+    if (results.isEmpty()) return
+    Spacer(Modifier.height(8.dp))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.testTag("profile-form")) {
+        Text("آخر المباريات", color = Felt.Muted, fontSize = 11.sp)
+        Spacer(Modifier.width(2.dp))
+        results.forEach { won ->
+            Box(
+                Modifier.size(18.dp).clip(CircleShape).background((if (won) Felt.Playable else Felt.Danger).copy(alpha = 0.22f))
+                    .border(1.dp, if (won) Felt.Playable else Felt.Danger, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Text(if (won) "✓" else "✗", color = if (won) Felt.Playable else Felt.Danger, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+/** The badges of their record (أول فوز، 5 طيرات…). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BadgeRow(badges: List<String>) {
+    FlowRow(
+        Modifier.fillMaxWidth().testTag("profile-badges"),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        badges.forEach { badge ->
+            Text(
+                badge, color = Felt.Parchment, fontSize = 11.sp, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x55120B05)).border(1.dp, Felt.Brass.copy(alpha = 0.3f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
+            )
+        }
+    }
+}
+
+/**
+ * «كاس الأيام» explained (review item 12: «cups unexplained»): a cup for every seven days running
+ * the game was opened, the run going now and the longest one.
+ */
+@Composable
+private fun DayCups(profile: PublicProfile) {
+    Panel(Modifier.testTag("profile-day-cups")) {
+        Text("كاس الأيام", color = Felt.GoldLit, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            listOf("EASY" to Color(0xFFCD8B4E), "NORMAL" to Color(0xFFC9CED6), "HARD" to Color(0xFFF0D79A)).forEach { (level, colour) ->
+        Row(Modifier.fillMaxWidth()) {
+            Figure("🏆 ${profile.cups}", "كاس", Modifier.weight(1f))
+            Figure("🔥 ${profile.streak}", "يوم ورا يوم هسه", Modifier.weight(1f))
+            Figure("${profile.bestStreak}", "أطول سلسلة", Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(6.dp))
+        val left = DAYS_FOR_A_CUP - profile.streak % DAYS_FOR_A_CUP
+        Text(
+            "كل 7 أيام ورا بعض يفتح بيها اللعبة ياخذ كاس" + if (profile.mine) "، باقيلك $left ${if (left == 1) "يوم" else "أيام"} للكاس الجاي" else "",
+            color = Felt.Muted, fontSize = 11.sp, textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Days running for one cup of the days, as the server counts them (Database.DAYS_FOR_A_CUP). */
+private const val DAYS_FOR_A_CUP = 7
+
+/**
+ * Training cups against the bots (point 18), explained (review item 12): a cup for every ten wins
+ * at one level (easy bronze, middle silver, hard gold), the wins still needed under each, and
+ * the points, which never count in the real ranking.
+ */
+@Composable
+private fun TrainingShelf(profile: PublicProfile) {
+    val training = profile.training
+    Panel(Modifier.testTag("profile-training")) {
+        Text("كؤوس التدريب ويا البوتات · ${training.points} نقطة", color = Felt.GoldLit, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth()) {
+            listOf(
+                Triple("EASY", Color(0xFFCD8B4E), "سهل"),
+                Triple("NORMAL", Color(0xFFC9CED6), "متوسط"),
+                Triple("HARD", Color(0xFFF0D79A), "صعب"),
+            ).forEach { (level, colour, words) ->
                 val cups = training.cups[level] ?: 0
-                val wins = training.wins[level] ?: 0
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.testTag("cup-$level")) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).testTag("cup-$level")) {
                     Cup(colour, lit = cups > 0, size = 30.dp)
-                    Text("${Training.NAMES[level]} ×$cups", color = if (cups > 0) colour else Felt.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text("${wins % Training.PER_CUP}/${Training.PER_CUP}", color = Felt.Muted, fontSize = 10.sp)
+                    Text("${Training.NAMES[level]} ×$cups", color = if (cups > 0) colour else Felt.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("بوت $words", color = Felt.Parchment, fontSize = 11.sp, maxLines = 1)
+                    val left = Training.toNextCup(training, level)
+                    Text("باقي $left فوز", color = Felt.Muted, fontSize = 10.sp, maxLines = 1)
                 }
             }
         }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "كل ${Training.PER_CUP} فوزات على نفس الصعوبة = كاس. النقاط: سهل ${Training.POINTS["EASY"]}، متوسط ${Training.POINTS["NORMAL"]}، صعب ${Training.POINTS["HARD"]} لكل فوز، وما تدخل بالترتيب الحقيقي",
+            color = Felt.Muted, fontSize = 11.sp, textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -427,28 +616,39 @@ private fun FramePicker(profile: PublicProfile) {
     val owned = profile.frames.toSet()
     val shown = Frames.byId(chosen)
     Text(
-        shown?.let { "${it.name} · " + if (it.id in owned) "عندك" else it.hint } ?: "اختار إطار لصورتك",
-        color = Felt.GoldLit, style = MaterialTheme.typography.bodyMedium,
+        shown?.let { "${it.name} · " + if (it.id in owned) "عندك" else howToOpen(it) } ?: "اختار إطار لصورتك",
+        color = Felt.GoldLit, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
     )
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 4.dp), modifier = Modifier.fillMaxWidth().testTag("frames")) {
         item {
             FrameTile(null, selected = chosen.isEmpty(), owned = true) { chosen = "" }
         }
         items(Frames.ALL, key = { it.id }) { def ->
-            FrameTile(def, selected = chosen == def.id, owned = def.id in owned) { chosen = def.id }
+            FrameTile(def, selected = chosen == def.id, owned = def.id in owned, buyable = frameForSale(def) != null) { chosen = def.id }
         }
     }
     val def = Frames.byId(chosen)
     when {
         chosen == profile.frame -> Unit
         def == null || def.id in owned -> Pill(if (def == null) "شيل الإطار" else "لبّس ${def.name}", enabled = true, tag = "frame-wear", modifier = Modifier.fillMaxWidth()) { ProfileNow.wear(chosen) }
-        def.how == "dinar" -> Pill("اشتري بـ ${def.price} دينار", enabled = (ProfileNow.dinars ?: 0) >= def.price, tag = "frame-buy", modifier = Modifier.fillMaxWidth()) { ProfileNow.buy(def.id) }
-        else -> Text("ينفتح: ${def.hint}", color = Felt.Muted, style = MaterialTheme.typography.bodySmall)
+        frameForSale(def) != null -> {
+            val price = Shelf.priceOf(frameForSale(def)!!)
+            Pill("اشتري بـ $price دينار", enabled = (ProfileNow.dinars ?: 0) >= price, tag = "frame-buy", modifier = Modifier.fillMaxWidth()) { ProfileNow.buy(def.id) }
+        }
+        else -> Text("ينفتح: ${howToOpen(def)}", color = Felt.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
     }
 }
 
+/** The store's item for [def] when it can be bought now: a dinar frame, or a free one locked for a newcomer. */
+private fun frameForSale(def: FrameDef) =
+    Store.item(Frames.item(def.id))?.takeIf { (def.how == "dinar" || def.how == "free") && Store.forSale(it, Shelf.rules, Shelf.now()) }
+
+/** How a frame one lacks is opened, in words: its price today, or how it is won. */
+private fun howToOpen(def: FrameDef): String = frameForSale(def)?.let { "${Shelf.priceOf(it)} دينار من المتجر" }
+    ?: def.hint.takeIf { def.how != "free" } ?: "مو متوفر هسه"
+
 @Composable
-private fun FrameTile(def: FrameDef?, selected: Boolean, owned: Boolean, onClick: () -> Unit) {
+private fun FrameTile(def: FrameDef?, selected: Boolean, owned: Boolean, buyable: Boolean = false, onClick: () -> Unit) {
     Box(
         Modifier
             .size(62.dp)
@@ -461,7 +661,7 @@ private fun FrameTile(def: FrameDef?, selected: Boolean, owned: Boolean, onClick
     ) {
         Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF55371F)))
         if (def != null) FrameRing(def.id, 52.dp) else Text("—", color = Felt.Muted)
-        if (!owned) CoinText(if (def?.how == "dinar") "🪙" else "🔒", fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp))
+        if (!owned) CoinText(if (buyable) "🪙" else "🔒", fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp))
     }
 }
 

@@ -107,7 +107,8 @@ object Shelf {
         val item = Store.item(id) ?: return true
         if (item.section == StoreSection.FRAMES) {
             val frame = id.removePrefix("frame:")
-            return frame in myFrames || Frames.byId(frame)?.how == "free"
+            // The free frames go by the locks (review item 12): a newcomer has the starters only.
+            return frame in myFrames || (Frames.byId(frame)?.how == "free" && Store.owns(id, opened, rules))
         }
         if (item.section == StoreSection.THEMES) return id in opened || com.teera.app.ui.theme.Skin.entries.any { it.name == id && it in Looks.opened }
         return Store.owns(id, opened, rules)

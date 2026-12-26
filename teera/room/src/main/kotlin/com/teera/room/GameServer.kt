@@ -110,7 +110,7 @@ fun Application.gameServer(
     }
     // Missions, chest, freezes, league, road and pass (Progress.kt).
     val progress = ProgressBook(records)
-    val profiles = ProfileDesk(records)
+    val profiles = ProfileDesk(records, rules = { admin.settings.app.store }, progressOf = { progress.peek(it) })
     /** One name, one player (review item 16), once the admin page switches it on. */
     val names = NameBook(records, clock) { admin.settings.app.names }
     registry.storeRules = { admin.settings.app.store }
