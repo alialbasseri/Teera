@@ -7,5 +7,4 @@
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
 combined-seats     *SeatOptionsRender*
-combined-online4   *OnlineFourRender*
 combined-cups      *CupRender*
