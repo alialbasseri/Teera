@@ -98,7 +98,8 @@ internal fun WeeklyCupBanner(card: CupCard, modifier: Modifier = Modifier) {
                 append("بطولة الأسبوع")
                 pop()
                 append(if (running) (if (SocialNow.social.liveUrl() != null) " · 🔴 مباشر" else " · تلعب هسه") else " · ${cupStartWords(v.startsAt)}")
-                if (v.winnerDinars > 0) append(" · 🏆 ${grouped(v.winnerDinars)}")
+                // While it plays the prize is known; the room goes to «🔴 مباشر» (item 30).
+                if (v.winnerDinars > 0 && !(running && SocialNow.social.liveUrl() != null)) append(" · 🏆 ${grouped(v.winnerDinars)}")
             },
             color = Home3.Cream,
             fontSize = 13.sp,

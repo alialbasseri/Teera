@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import com.teera.core.Social
 
 /**
@@ -82,6 +83,7 @@ class SocialCupRender {
                 onNodeWithTag("weekly-cup").performClick(); pass(400)
                 shotLast("cup-live-$name-1-details")
                 // Not in the cup, while it plays: «🔴 مباشر» and the gold button «البث».
+                onNodeWithText("سكّر").performClick(); pass(300)
                 view = running
                 pass(400)
                 shot("cup-live-$name-2-running")
