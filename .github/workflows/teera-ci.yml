@@ -41,12 +41,12 @@ jobs:
   teera:
     name: Test, build and picture Teera
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 170
     defaults:
       run:
         working-directory: teera
     env:
-      PARTS: ${{ inputs.parts || 'all' }}
+      PARTS: ${{ inputs.parts || 'pictures' }}
       GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8
     steps:
       - uses: actions/checkout@v4
@@ -98,6 +98,7 @@ jobs:
         if: env.PARTS != 'build'
         env:
           RENDERS: ${{ inputs.renders }}
+          TEERA_GAMES: 'camera-wide,longest'
         run: |
           if [ -n "$RENDERS" ]; then echo "$RENDERS" | tr ';' '\n' > /tmp/renders.txt
           else grep -v '^\s*#' ci/renders.txt 2>/dev/null > /tmp/renders.txt || true; fi

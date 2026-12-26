@@ -6,3 +6,4 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
+item23-a *SeatOptionsRender.doublesView*
