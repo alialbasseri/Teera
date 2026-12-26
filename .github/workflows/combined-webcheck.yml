@@ -1,0 +1,52 @@
+name: "Combined test - web game on teera-test, a picture"
+
+# Opens teera-test's web game in Chromium (software graphics), waits, and commits a picture of
+# what shows, at a phone size and a computer size. Reads only; changes nothing on the server.
+
+on:
+  push:
+    branches: ['combined-release-dec26']
+    paths: ['.github/workflows/combined-webcheck.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chromium
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji > /dev/null
+          mkdir -p /tmp/w && cd /tmp/w && npm init -y > /dev/null && npm i -s playwright@1.49.1 && npx playwright install --with-deps chromium > /dev/null
+      - name: Pictures
+        run: |
+          mkdir -p teera/design/combined-webcheck
+          cat > /tmp/w/shot.mjs <<'JS'
+          import { chromium } from 'playwright';
+          const out = process.argv[2];
+          const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+          for (const [name, w, h, m] of [['phone-390x844', 390, 844, true], ['computer-1366x768', 1366, 768, false]]) {
+            const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: m, hasTouch: m });
+            const logs = [];
+            p.on('console', c => logs.push(c.type() + ': ' + c.text()));
+            p.on('pageerror', e => logs.push('error: ' + e.message));
+            await p.goto('https://teera-test.onrender.com/play/', { waitUntil: 'load', timeout: 120000 });
+            await p.waitForTimeout(30000);
+            await p.screenshot({ path: `${out}/${name}.png` });
+            console.log(name, '\n' + logs.slice(0, 40).join('\n'));
+            await p.close();
+          }
+          await b.close();
+          JS
+          cd /tmp/w && node shot.mjs "$GITHUB_WORKSPACE/teera/design/combined-webcheck" | tee "$GITHUB_WORKSPACE/teera/design/combined-webcheck/console.txt"
+      - name: Commit
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add teera/design/combined-webcheck
+          git commit -q -m "CI pictures: teera-test web game" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+          exit 1
