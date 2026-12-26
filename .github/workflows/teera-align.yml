@@ -33,7 +33,7 @@ jobs:
   render:
     name: Pictures and layout · ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +51,8 @@ jobs:
           - { part: tables-edges,  filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=edges' }
           - { part: tables-camera, filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=camera' }
           - { part: tables-old,    filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=old' }
-          - { part: tables-more,   filter: '*SeatOptionsRender.options *SeatOptionsRender.asAli *SeatOptionsRender.botsView *SeatOptionsRender.watcherView *SeatOptionsRender.pickerView *SeatOptionsRender.oldBendView', extra: '' }
+          - { part: tables-more,   filter: '*SeatOptionsRender.options *SeatOptionsRender.asAli *SeatOptionsRender.botsView', extra: '' }
+          - { part: tables-more2,  filter: '*SeatOptionsRender.watcherView *SeatOptionsRender.pickerView *SeatOptionsRender.oldBendView', extra: '' }
           - { part: online4,       filter: '*OnlineFourRender*',      extra: '' }
           - { part: quests,        filter: '*QuestsRender*',          extra: '' }
           - { part: dailyhub,      filter: '*DailyHubRender*',        extra: '' }

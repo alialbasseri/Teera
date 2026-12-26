@@ -92,7 +92,8 @@ internal object LayoutDump {
         if (cached != null) return asList(cached.invoke(info))?.filterIsInstance<LayoutInfo>()
         if (childMethod.containsKey(cls)) return null
         val all = (cls.methods + cls.declaredMethods).filter { it.parameterCount == 0 }
-        for (prefix in listOf("getChildren", "getZSortedChildren", "getFoldedChildren")) {
+        // Drawing order first (zIndex counts), so a later node is one drawn over an earlier one.
+        for (prefix in listOf("getZSortedChildren", "getChildren", "getFoldedChildren")) {
             for (m in all.filter { it.name.startsWith(prefix) }) {
                 val list = runCatching { m.isAccessible = true; asList(m.invoke(info)) }.getOrNull() ?: continue
                 childMethod[cls] = m

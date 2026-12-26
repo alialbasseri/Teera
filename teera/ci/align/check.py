@@ -161,6 +161,29 @@ def analyse_root(root, shot, img=None):
 
     by_sem = {n["s"]: n for n in layout if n.get("s", -1) >= 0}
 
+    # Boxes with a background, in drawing order (a later one is drawn over an earlier one).
+    covers = []
+    for n in layout:
+        if n["_alpha"] < 0.05: continue
+        for m in n.get("m", []):
+            if "Background" in m[0] and m[1] and not empty(m[1]):
+                covers.append((n["id"], m[1], n["_anc"]))
+                break
+        else:
+            # A layer over the whole screen that takes the taps (a picker or dialog with a
+            # see-through backdrop): what lies under it is not in play.
+            if area(n["r"]) >= 0.8 * screen_area and any(("Clickable" in m[0] or "Draw" in m[0]) for m in n.get("m", [])):
+                covers.append((n["id"], n["r"], n["_anc"]))
+
+    def hidden_under(node, rect):
+        """Covered by a box drawn after it (a dialog, its dimmed backdrop, a sheet): what is
+        under it is not part of the screen the eye sees."""
+        if node is None: return False
+        for cid, cr, canc in covers:
+            if cid <= node["id"] or cid in node["_anc"] or node["id"] in canc: continue
+            if contains(cr, rect, 0.5): return True
+        return False
+
     def sem_anc(s):
         a, seen = set(), 0
         while s and s.get("p", -1) in sem_by_id and seen < 200:
@@ -228,6 +251,7 @@ def analyse_root(root, shot, img=None):
         if not lines: continue
         allr = union([l["r"] for l in lines])
         if visible(n, allr) is None: continue
+        if hidden_under(n, allr): continue
         # A text that is in the tree but not drawn (a page behind another, faded out): the
         # picture is one flat colour where its letters would be.
         if root["i"] == 0 and drawn(img, union([l["ink"] for l in lines])) is False: continue
@@ -240,6 +264,7 @@ def analyse_root(root, shot, img=None):
         for m in mods:
             cls, mr = m[0], m[1]
             if not mr or empty(mr): continue
+            if hidden_under(n, mr): continue
             if "Painter" in cls:
                 v = visible(n, mr)
                 if v is not None: pictures.append({"n": n, "r": mr, "v": v, "label": "img:" + (near_label(n) or cls).replace("img:", "")})
@@ -254,9 +279,11 @@ def analyse_root(root, shot, img=None):
         n = by_sem.get(s["id"])
         if n is None: continue
         v = visible(n, s["r"])
-        if v is None: continue
+        if v is None or hidden_under(n, s["r"]): continue
+        # What the eye sees of a button is its drawn box, not its touch area.
+        box = next((m[1] for m in n.get("m", []) if ("Background" in m[0] or "Border" in m[0]) and m[1]), None)
         txt = " ".join(t["s"].get("text", "") for t in texts if s["id"] in t["anc"])
-        buttons.append({"s": s, "n": n, "r": s["r"], "v": v, "label": "button:" + (short(txt) or label_of(s) or "?"), "anc": sem_anc(s)})
+        buttons.append({"s": s, "n": n, "r": s["r"], "v": v, "box": box, "label": "button:" + (short(txt) or label_of(s) or "?"), "anc": sem_anc(s)})
 
     def add(check, a, b, rects, amount, msg=""):
         out.append({"shot": shot, "root": root["i"], "check": check, "a": a, "b": b,
@@ -302,8 +329,14 @@ def analyse_root(root, shot, img=None):
     # ----- words over pictures and drawings -----
     for T in texts:
         tn = T["n"]
+        field = None
+        for a_id in T["anc"]:
+            if sem_by_id.get(a_id, {}).get("edit") is not None and a_id in by_sem:
+                field = by_sem[a_id]; break
         for P in pictures + drawings:
             if lay_anc(tn, P["n"]) or backdrop(tn, P["n"]): continue
+            # A text field's floating label sits on the field's own outline by design.
+            if field is not None and (field["id"] in P["n"]["_anc"] or field["id"] == P["n"]["id"]): continue
             for l in T["lines"]:
                 x = inter(l["ink"], P["v"])
                 if empty(x) or x[2] - x[0] <= dp(OVERLAP_MIN) or x[3] - x[1] <= dp(OVERLAP_MIN): continue
@@ -338,10 +371,11 @@ def analyse_root(root, shot, img=None):
         for j in range(i + 1, len(buttons)):
             A, B = buttons[i], buttons[j]
             if A["s"]["id"] in B["anc"] or B["s"]["id"] in A["anc"]: continue
-            if contains(A["r"], B["r"], dp(1)) or contains(B["r"], A["r"], dp(1)): continue
-            x = inter(A["v"], B["v"])
+            if A["box"] is None or B["box"] is None: continue
+            if contains(A["box"], B["box"], dp(1)) or contains(B["box"], A["box"], dp(1)): continue
+            x = inter(inter(A["box"], A["n"]["_clip"]), inter(B["box"], B["n"]["_clip"]))
             if empty(x) or x[2] - x[0] <= dp(6) or x[3] - x[1] <= dp(6): continue
-            add("overlap-buttons", A["label"], B["label"], [A["r"], B["r"]], min(x[2] - x[0], x[3] - x[1]))
+            add("overlap-buttons", A["label"], B["label"], [A["box"], B["box"]], min(x[2] - x[0], x[3] - x[1]))
 
     # ----- cut text -----
     for T in texts:
@@ -542,7 +576,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--allow", default=os.path.join(os.path.dirname(__file__), "allow.txt"))
     ap.add_argument("--jpeg-scale", type=float, default=0.75)
-    ap.add_argument("--max-marked", type=int, default=40, help="red-marked pictures kept per part")
+    ap.add_argument("--max-marked", type=int, default=25, help="red-marked pictures kept per part")
     ap.add_argument("--max-marks", type=int, default=40, help="marks drawn on one picture")
     ap.add_argument("--samples", type=int, default=4, help="layouts and pictures kept as samples per part")
     a = ap.parse_args()
