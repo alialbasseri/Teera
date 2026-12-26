@@ -186,6 +186,7 @@ textarea{min-height:90px;resize:vertical}
 .tx-row.one{grid-template-columns:44px minmax(0,1fr) 76px 30px}
 .tx-row.off{opacity:.5}
 .tx-row .field{padding:6px 9px}
+.tx textarea.field{min-height:0;resize:none;overflow:hidden;line-height:1.5;display:block}
 .tx-row .field[readonly]{background:transparent;border-color:transparent;padding-inline:2px}
 .tx-row .src{text-align:center}
 .tx-x{border:0;background:none;color:var(--red);cursor:pointer;font-size:16px;padding:0;width:30px;height:30px;border-radius:8px}
@@ -1798,7 +1799,7 @@ textarea{min-height:90px;resize:vertical}
     return '<div class="tx-row' + (two ? "" : " one") + (on ? "" : " off") + '" data-k="' + key + '">' +
       '<label class="switch sw"><input type="checkbox" data-act="on"' + (on ? " checked" : "") + '><span></span></label>' +
       (two ? '<input class="field t" data-f="title" maxlength="' + l.def.titleMax + '" value="' + esc(line.title) + '"' + ro + ' placeholder="العنوان">' : "") +
-      '<input class="field b" data-f="body" maxlength="' + l.def.bodyMax + '" value="' + esc(line.body) + '"' + ro + ' placeholder="الكلام">' +
+      '<textarea class="field b" rows="1" data-f="body" maxlength="' + l.def.bodyMax + '"' + ro + ' placeholder="الكلام">' + esc(line.body) + "</textarea>" +
       '<span class="src">' + tag(isGame ? "game" : line.from) + "</span>" +
       (isGame ? "<span></span>" : '<button class="tx-x" data-act="del" title="امسح">✕</button>') +
       "</div>";
@@ -1848,24 +1849,28 @@ textarea{min-height:90px;resize:vertical}
     var after = d.keeps ? "" : '<button class="btn x" data-act="use" data-i="' + i + '">' + (USE[d.id] ? "حطه بالصفحة" : "انسخ") + "</button>";
     return '<div class="tx-idea' + (d.twoParts ? "" : " one") + '" data-i="' + i + '">' + (use || '<span class="c">✨</span>') +
       (d.twoParts ? '<input class="field t" data-x="title" value="' + esc(x.title) + '">' : "") +
-      '<input class="field b" data-x="body" value="' + esc(x.body) + '">' + after + "</div>";
+      '<textarea class="field b" rows="1" data-x="body">' + esc(x.body) + "</textarea>" + after + "</div>";
   }
 
   function draw() {
     if (!data) return;
     var shown = data.lists.filter(matches);
     $("txLists").innerHTML = shown.length ? shown.map(card).join("") : '<div class="card empty">ماكو شي بهالاسم</div>';
+    fit();
   }
+  // Long lines wrap in full, so nothing is hidden at the edge of a phone.
+  function fit(root) { (root || $("txLists")).querySelectorAll("textarea.field").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }); }
+  window.addEventListener("resize", function () { fit(); });
   function redraw(id) {
     var el = document.querySelector('.tx[data-id="' + id + '"]'), l = data.lists.filter(function (x) { return x.def.id === id; })[0];
     if (!el || !l) return draw();
-    var tmp = document.createElement("div"); tmp.innerHTML = card(l); el.replaceWith(tmp.firstChild);
+    var tmp = document.createElement("div"); tmp.innerHTML = card(l); var fresh = tmp.firstChild; el.replaceWith(fresh); fit(fresh);
   }
   function listOf(el) { var c = el.closest(".tx"); return c && data.lists.filter(function (l) { return l.def.id === c.dataset.id; })[0]; }
 
   // ---- what the page does -----------------------------------------------------------
   var lastField = null;
-  $("txLists").addEventListener("focusin", function (e) { if (e.target.matches("input.field")) lastField = e.target; });
+  $("txLists").addEventListener("focusin", function (e) { if (e.target.matches(".field")) lastField = e.target; });
   $("txLists").addEventListener("click", function (e) {
     var b = e.target.closest("[data-act],[data-tok]"); if (!b) return;
     var l = listOf(b); if (!l) return;
@@ -1916,6 +1921,7 @@ textarea{min-height:90px;resize:vertical}
   });
   $("txLists").addEventListener("input", function (e) {
     var f = e.target, l = listOf(f); if (!l) return;
+    if (f.tagName === "TEXTAREA") fit(f.parentNode);
     var r = f.closest(".tx-row"), x = f.closest(".tx-idea");
     if (r && r.dataset.k[0] === "o" && f.dataset.f) { work[l.def.id].own[+r.dataset.k.slice(1)][f.dataset.f] = f.value; markDirty(l); }
     if (x && f.dataset.x && ideas[l.def.id]) ideas[l.def.id].lines[+x.dataset.i][f.dataset.x] = f.value;
