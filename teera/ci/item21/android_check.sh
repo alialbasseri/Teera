@@ -60,7 +60,8 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 # («تخطّى»), the sign-in card («أنا جديد، بعدين»), the day's gift, a first name, then «ويا البوتات» and «متوسط».
 seated=0
 typed=
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+gifted=
+for i in $(seq 1 20); do
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
   if grep -q 'text="Gmail"' /tmp/ui.xml; then
     note "Teera not on screen (step $i): opened again the game center's way"
@@ -76,7 +77,7 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
   tap "أنا جديد، بعدين" && { sleep 3; continue; }
   tap "ويا البوتات" && { sleep 3; continue; }
   # The day's gift page (daily login) on a first open: take the gift, or close the page.
-  tap "هدية اليوم" && { sleep 4; continue; }
+  if [ -z "$gifted" ] && tap "هدية اليوم"; then gifted=1; sleep 4; continue; fi
   adb shell input keyevent KEYCODE_BACK
   sleep 3
 done
