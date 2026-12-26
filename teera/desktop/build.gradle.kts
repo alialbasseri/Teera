@@ -88,6 +88,7 @@ tasks.test {
     systemProperty("teera.audit", project.findProperty("teera.audit")?.toString() ?: "")
     systemProperty("teera.fontScale", project.findProperty("teera.fontScale")?.toString() ?: "")
     systemProperty("teera.sizes", project.findProperty("teera.sizes")?.toString() ?: "")
+    systemProperty("teera.views", project.findProperty("teera.views")?.toString() ?: "")
     systemProperty("teera.res", rootProject.file("app/src/main/res").absolutePath)
     systemProperty("teera.shots", layout.buildDirectory.dir("shots").get().asFile.absolutePath)
     testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }

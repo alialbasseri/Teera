@@ -43,7 +43,7 @@ def main():
     errors, notes, unused = [], set(), set()
     for d, s in parts:
         part = s.get("part") or os.path.basename(d)
-        for sub in ("marked", "clean", "layout"):
+        for sub in ("marked", "clean", "sample"):
             if os.path.isdir(os.path.join(d, sub)):
                 shutil.copytree(os.path.join(d, sub), os.path.join(a.out, part, sub))
         n = s["problems"]; total += n; allowed += s["allowed"]; pictures += s["pictures"]; checked += s["checked"]
@@ -72,9 +72,10 @@ def main():
                "parts": {p[0]: {"checked": p[1], "pictures": p[2], "problems": p[3]} for p in per_part}}
     with open(os.path.join(a.out, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=1)
-    with open(os.path.join(a.out, "problems.json"), "w", encoding="utf-8") as f:
+    import gzip
+    with gzip.open(os.path.join(a.out, "problems.json.gz"), "wt", encoding="utf-8") as f:
         json.dump([{"check": k[0], "part": k[1], "screen": k[2], "a": k[3], "b": k[4], **v} for k, v in
-                   sorted(distinct.items(), key=lambda kv: (-kv[1]["count"], kv[0]))], f, ensure_ascii=False, indent=1)
+                   sorted(distinct.items(), key=lambda kv: (-kv[1]["count"], kv[0]))[:20000]], f, ensure_ascii=False)
 
     L = []
     L.append(f"# Teera alignment check")
@@ -113,7 +114,7 @@ def main():
         what = f"«{aa}»" + (f" ↔ «{bb}»" if bb else "")
         pic = f" · [picture]({v['pic']})" if v["pic"] else ""
         L.append(f"{i}. `{part}` `{key}` · {CHECK_WORDS.get(check, check)}: {what} · up to {v['worst']} dp · on {v['count']}{pic}")
-    if len(distinct) > 600: L.append(f"\n… and {len(distinct) - 600} more in problems.json")
+    if len(distinct) > 600: L.append(f"\n… and {len(distinct) - 600} more in problems.json.gz")
     if errors:
         L.append("")
         L.append("## Pictures the check could not read")

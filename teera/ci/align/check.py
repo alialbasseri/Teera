@@ -353,7 +353,7 @@ def analyse_root(root, shot):
     # ----- line-up of siblings -----
     content = {}  # layout id -> content rect (words' ink for text nodes)
     for T in texts:
-        if T["n"] is not None: content[T["n"]["id"]] = (union([l["ink"] for l in T["lines"]]), T["label"])
+        if T["n"] is not None: content[T["n"]["id"]] = (union([l["ink"] for l in T["lines"]]), T["label"], T["s"]["tl"].get("fs", 0))
     has_content = set()
     for T in texts:
         if T["n"] is not None: has_content |= set(T["n"]["_anc"]) | {T["n"]["id"]}
@@ -368,16 +368,21 @@ def analyse_root(root, shot):
         items = []
         for c in cs:
             if c["_alpha"] < 0.05: continue
-            r, lab = content.get(c["id"], (c["r"], None))
+            r, lab, fs = content.get(c["id"], (c["r"], None, None))
             if empty(r) or empty(inter(r, R)) or empty(inter(r, c["_clip"])): continue
             if lab is None:
                 lab = next((t["label"] for t in texts if t["n"] is not None and c["id"] in t["n"]["_anc"]), "") or near_label(c) or "item"
-            items.append((r, lab))
+            items.append((r, lab, fs))
         for i in range(len(items)):
             for j in range(i + 1, len(items)):
-                (a, la), (b, lb) = items[i], items[j]
+                (a, la, fa), (b, lb, fb) = items[i], items[j]
                 ha, hb = a[3] - a[1], b[3] - b[1]
                 wa, wb = a[2] - a[0], b[2] - b[0]
+                # Only like with like: words of one size, or boxes of near one size. Items of
+                # different sizes are placed by design, not by mistake.
+                if (fa is None) != (fb is None): continue
+                if fa is not None and abs(fa - fb) > 0.5: continue
+                if fa is None and (max(ha, hb) > 1.15 * min(ha, hb) or max(wa, wb) > 1.6 * min(wa, wb)): continue
                 vo = min(a[3], b[3]) - max(a[1], b[1])
                 ho = min(a[2], b[2]) - max(a[0], b[0])
                 if ho <= 0 and vo >= 0.5 * min(ha, hb):  # side by side: a row
@@ -441,7 +446,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--allow", default=os.path.join(os.path.dirname(__file__), "allow.txt"))
     ap.add_argument("--jpeg-scale", type=float, default=0.75)
-    ap.add_argument("--keep-dumps", action="store_true", default=True)
+    ap.add_argument("--max-marked", type=int, default=40, help="red-marked pictures kept per part")
+    ap.add_argument("--max-marks", type=int, default=40, help="marks drawn on one picture")
+    ap.add_argument("--samples", type=int, default=4, help="layouts and pictures kept as samples per part")
     a = ap.parse_args()
     rules = load_allow(a.allow)
     os.makedirs(a.out, exist_ok=True)
@@ -456,7 +463,13 @@ def main():
     pngs = 0
     for dp_, dirs, files in os.walk(a.shots):
         pngs += sum(1 for f in files if f.endswith(".png"))
-    for path in sorted(dumps):
+    dumps = sorted(dumps)
+    step = max(1, len(dumps) // max(1, a.samples))
+    sample_idx = set(range(0, len(dumps), step)) if a.samples else set()
+    marked_count = [0]
+    from collections import Counter
+    by_check, pairs = Counter(), {}
+    for idx, path in enumerate(dumps):
         try:
             dump, findings, notes = analyse(path)
         except Exception as e:
@@ -471,7 +484,8 @@ def main():
         rel = os.path.relpath(os.path.dirname(path), a.shots)
         sub = "" if rel == "." else rel.replace(os.sep, "_") + "_"
         pic = None
-        if kept and mark(png, dump, kept, os.path.join(a.out, "marked", sub + shot + ".jpg"), a.jpeg_scale):
+        if kept and marked_count[0] < a.max_marked and mark(png, dump, kept[:a.max_marks], os.path.join(a.out, "marked", sub + shot + ".jpg"), a.jpeg_scale):
+            marked_count[0] += 1
             pic = "marked/" + sub + shot + ".jpg"
             # a clean copy too, so the marks can be drawn again after the rules change
             if Image is not None:
@@ -479,10 +493,18 @@ def main():
                 im = im.resize((max(1, int(im.width * a.jpeg_scale)), max(1, int(im.height * a.jpeg_scale))))
                 os.makedirs(os.path.join(a.out, "clean"), exist_ok=True)
                 im.save(os.path.join(a.out, "clean", sub + shot + ".jpg"), "JPEG", quality=75)
-        if a.keep_dumps:
-            os.makedirs(os.path.join(a.out, "layout"), exist_ok=True)
-            with open(path, "rb") as src, open(os.path.join(a.out, "layout", sub + os.path.basename(path)), "wb") as dst:
+        if idx in sample_idx:
+            os.makedirs(os.path.join(a.out, "sample"), exist_ok=True)
+            with open(path, "rb") as src, open(os.path.join(a.out, "sample", sub + os.path.basename(path)), "wb") as dst:
                 dst.write(src.read())
+            if Image is not None and os.path.exists(png):
+                im = Image.open(png).convert("RGB")
+                im.save(os.path.join(a.out, "sample", sub + shot + ".jpg"), "JPEG", quality=80)
+        for f in kept:
+            by_check[f["check"]] += 1
+            pair = (f["check"], f["a"], f["b"])
+            if pair not in pairs: pairs[pair] = [0, shot]
+            pairs[pair][0] += 1
         results.append({"shot": shot, "file": sub + shot, "key": screen_key(shot), "problems": kept,
                         "allowed": allowed_, "picture": pic})
     summary = {
@@ -497,6 +519,9 @@ def main():
         json.dump(summary, f, ensure_ascii=False, indent=1)
     print(f"{a.part}: {len(results)} pictures checked of {pngs}, {summary['problems']} problems, {summary['allowed']} allowed, {len(errors)} errors")
     for n in sorted(all_notes): print("  note:", n)
+    for c, k in by_check.most_common(): print(f"  {c}: {k}")
+    for (c, x, y), (k, ex) in sorted(pairs.items(), key=lambda kv: -kv[1][0])[:12]:
+        print(f"  top {k}x {c}: «{x}» ↔ «{y}»  e.g. {ex}")
 
 
 if __name__ == "__main__":
