@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.AnnotatedString
@@ -140,9 +141,9 @@ fun finishShotPicture(board: Board, quarterTurns: Int, winnerLine: String, score
 }
 
 /** Draws [draw] on a new picture of the share's size; null if anything on the way failed. */
-private fun picture(draw: DrawScope.() -> Unit): ImageBitmap? = runCatching {
-    val bitmap = ImageBitmap(SHARE_WIDTH, SHARE_HEIGHT)
-    CanvasDrawScope().draw(PictureDensity, Lang.current.direction, Canvas(bitmap), Size(SHARE_WIDTH.toFloat(), SHARE_HEIGHT.toFloat()), draw)
+private fun picture(width: Int = SHARE_WIDTH, height: Int = SHARE_HEIGHT, draw: DrawScope.() -> Unit): ImageBitmap? = runCatching {
+    val bitmap = ImageBitmap(width, height)
+    CanvasDrawScope().draw(PictureDensity, Lang.current.direction, Canvas(bitmap), Size(width.toFloat(), height.toFloat()), draw)
     bitmap
 }.getOrNull()
 
@@ -334,4 +335,100 @@ fun monthPicture(card: com.teera.core.MonthCard, measurer: TextMeasurer): ImageB
     y = words(measurer, "${card.matches} مباراة · ${card.xs} اكس", style(44f, bold = true), top = y, colour = RailGold)
     InsightNow.emoteWords(card.favouriteEmote).takeIf { it.isNotBlank() }?.let { y = words(measurer, "أكثر شي گلته: «$it»", style(40f), top = y + 10f, colour = Felt.Parchment) }
     words(measurer, ProfileNow.link, style(30f), top = y + 24f, colour = Felt.Muted)
+}
+
+/**
+ * Item 29: a cup won, for the group. The game's mark, the cup in its metal under the lamp,
+ * its name in Ruq'ah, what it was for, and who won it (with their partner). Null if it could
+ * not be drawn. [cupStoryPicture] is the same, story-sized (1080 by 1920) for WhatsApp's status.
+ */
+fun cupPicture(award: CupAward, playerName: String, measurer: TextMeasurer): ImageBitmap? = picture {
+    cupCard(award, playerName, measurer, t = CEREMONY_SECONDS, markTop = 50f, cupGap = 300f, cupSize = 440f)
+}
+
+const val STORY_WIDTH = 1080
+const val STORY_HEIGHT = 1920
+
+fun cupStoryPicture(award: CupAward, playerName: String, measurer: TextMeasurer, t: Float = CEREMONY_SECONDS): ImageBitmap? =
+    picture(STORY_WIDTH, STORY_HEIGHT) { cupCard(award, playerName, measurer, t, markTop = 250f, cupGap = 470f, cupSize = 580f) }
+
+/**
+ * The moving picture (extra 4): the story card played over [CEREMONY_SECONDS], the cup rising,
+ * gold leaf flying, the words coming in, as a GIF a third of the story's size that WhatsApp
+ * plays like a short video. Null if it could not be made.
+ */
+fun cupMotionGif(award: CupAward, playerName: String, measurer: TextMeasurer): ByteArray? = runCatching {
+    val step = 3
+    val w = STORY_WIDTH / step
+    val h = STORY_HEIGHT / step
+    val frames = ArrayList<IntArray>()
+    var i = 0
+    while (i * 0.1f <= CEREMONY_SECONDS + 0.001f) {
+        // Drawn at the story's size onto a canvas a third as big: nine times fewer pixels to draw.
+        val bitmap = ImageBitmap(w, h)
+        val canvas = Canvas(bitmap)
+        canvas.scale(1f / step, 1f / step)
+        val t = i * 0.1f
+        CanvasDrawScope().draw(PictureDensity, Lang.current.direction, canvas, Size(STORY_WIDTH.toFloat(), STORY_HEIGHT.toFloat())) {
+            cupCard(award, playerName, measurer, t, markTop = 250f, cupGap = 470f, cupSize = 580f)
+        }
+        val pixels = IntArray(w * h)
+        bitmap.readPixels(pixels)
+        frames += pixels
+        i++
+    }
+    Gif.encode(frames, w, h, delays = List(frames.size) { if (it == frames.lastIndex) 250 else 10 })
+}.getOrNull()
+
+/** The cup's card at [t] seconds into its ceremony: the same layout still or moving. */
+private fun DrawScope.cupCard(award: CupAward, playerName: String, measurer: TextMeasurer, t: Float, markTop: Float, cupGap: Float, cupSize: Float) {
+    tableGround()
+    val markBottom = teeraMark(measurer, top = markTop)
+    val c = Offset(size.width / 2f, markBottom + cupGap)
+    val glow = ((t - 0.3f) / 0.8f).coerceIn(0f, 1f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x66FFC46B), Color(0x14FFC46B), Color.Transparent), center = c, radius = cupSize * 0.82f), cupSize * 0.82f, c, alpha = glow)
+    drawRosette(c, radius = cupSize * 0.68f, alpha = 0.12f * glow)
+    val rise = ((t - 0.1f) / 0.9f).coerceIn(0f, 1f).let { x -> val k = 1.9f; val y = x - 1f; 1f + (k + 1f) * y * y * y + k * y * y }
+    val y0 = c.y + (1f - rise) * size.height * 0.35f
+    val s = 0.45f + 0.55f * rise
+    drawOval(Color.Black.copy(alpha = 0.3f * glow), Offset(c.x - cupSize * 0.3f, c.y + cupSize * 0.47f), Size(cupSize * 0.6f, cupSize * 0.08f))
+    scale(s, s, Offset(c.x, y0)) { drawCup(award.metal, Offset(c.x, y0), cupSize, shine = ((t - 1.0f) / 0.8f).coerceIn(0f, 1f)) }
+    cardLeaf(t - 0.9f, Offset(c.x, c.y - cupSize * 0.1f), award.title.hashCode())
+    // The words come in once the cup has landed.
+    val a = ((t - 1.1f) / 0.5f).coerceIn(0f, 1f)
+    if (a <= 0f) return
+    var y = c.y + cupSize * 0.6f
+    val title = style(if (size.height > 1500f) 120f else 104f, bold = true, family = Ruqaa)
+    words(measurer, award.title, title, top = y + 5f, colour = Color(0xFF2A0A0F).copy(alpha = a))
+    y = words(
+        measurer, award.title, title, top = y, colour = RailGold,
+        brush = Brush.verticalGradient(listOf(award.metal.lit.copy(alpha = a), award.metal.mid.copy(alpha = a), award.metal.deep.copy(alpha = a)), startY = y + 20f, endY = y + 160f),
+    )
+    y = words(measurer, award.line, style(44f, bold = true), top = y + 30f, colour = Felt.Parchment.copy(alpha = a))
+    if (award.count > 1 && CupKinds.family(award.kind) in setOf(CupKinds.TRAINING, CupKinds.DAYS)) {
+        y = words(measurer, "صار عنده ${award.count}", style(38f, bold = true), top = y + 6f, colour = Felt.GoldLit.copy(alpha = a))
+    }
+    val who = listOf(playerName.ifBlank { "لاعب" }, award.partner).filter { it.isNotBlank() }.joinToString(" و ")
+    y = words(measurer, who, style(42f), top = y + 14f, colour = Felt.GoldLit.copy(alpha = a))
+    words(measurer, ProfileNow.link, style(30f), top = y + 12f, colour = Felt.Muted.copy(alpha = a))
+}
+
+/** Gold leaf on the card, as on the ceremony's page. */
+private fun DrawScope.cardLeaf(t: Float, origin: Offset, seed: Int) {
+    if (t <= 0f || t >= 1.8f) return
+    val p = t / 1.8f
+    val rng = kotlin.random.Random(seed * 7919 + 11)
+    val reach = size.minDimension * 0.62f
+    repeat(60) {
+        val angle = rng.nextFloat() * 360f
+        val speed = 0.35f + rng.nextFloat() * 0.65f
+        val shade = rng.nextFloat()
+        val r = angle * kotlin.math.PI.toFloat() / 180f
+        val d = reach * speed * (1f - (1f - p) * (1f - p))
+        val at = Offset(origin.x + kotlin.math.cos(r) * d, origin.y + kotlin.math.sin(r) * d * 0.75f + size.height * 0.2f * p * p)
+        val sz = 7f + shade * 10f
+        rotate(angle + p * 540f * (shade - 0.5f), at) {
+            drawRect((if (shade > 0.5f) Felt.GoldLit else Felt.Brass).copy(alpha = (1f - p).coerceIn(0f, 1f)), Offset(at.x - sz, at.y - sz / 2f), Size(sz * 2f, sz))
+        }
+    }
 }

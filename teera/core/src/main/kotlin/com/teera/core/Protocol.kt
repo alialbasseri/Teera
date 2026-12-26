@@ -1042,7 +1042,7 @@ sealed interface ServerMessage {
      * [note] is said once: why a sign-up did not go, the cup cancelled, a prize won.
      */
     @Serializable @SerialName("cup")
-    data class Cup(val cup: CupView?, val note: String = "") : ServerMessage
+    data class Cup(val cup: CupView?, val note: String = "", val place: Int = 0, val dinars: Int = 0) : ServerMessage
 }
 
 /** What the server's books say about one player. */
@@ -1225,6 +1225,8 @@ data class AppConfig(
     val gifts: GiftRules = GiftRules(),
     /** «بطولة الأسبوع»: its day, hour, size and prizes (Remote.kt); on and off is [Features.weeklyCup]. */
     val weeklyCup: WeeklyCup = WeeklyCup(),
+    /** The cup ceremony after a match (item 29). */
+    val celebration: Celebration = Celebration(),
     /** How the table shows the players and the bones until a player picks their own (TableViews). */
     val tableView: String = TableViews.ROW,
     /**

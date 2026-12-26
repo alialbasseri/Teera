@@ -250,7 +250,10 @@ abstract class PlatformViewModel(app: PlatformApp) {
      * Gives "" once the sheet is up; after a download, the line to show while the caller
      * copies [caption] to the clipboard; null if neither worked (the caller shares the words).
      */
-    fun sharePicture(png: ByteArray, caption: String): String? = when (jsSharePicture(base64(png), caption, "teera-${jsNow().toLong()}.png")) {
+    fun sharePicture(png: ByteArray, caption: String): String? = shareFile(png, caption, "image/png", "png")
+
+    /** Any file ([bytes], of [mime], ending [ext]) as [sharePicture] does a PNG (the cup's GIF, item 29). */
+    fun shareFile(bytes: ByteArray, caption: String, mime: String, ext: String): String? = when (jsSharePicture(base64(bytes), caption, "teera-${jsNow().toLong()}.$ext", mime)) {
         "shared" -> ""
         "saved" -> "نزلت الصورة، والكلام انسخ. الصقه وياها"
         else -> null
@@ -258,8 +261,8 @@ abstract class PlatformViewModel(app: PlatformApp) {
 }
 
 /** "shared" if the share sheet took the picture, "saved" if it was downloaded instead, "" if neither. */
-private fun jsSharePicture(data: String, caption: String, name: String): String = js(
-    "(() => { try { const raw = atob(data); const bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i); const blob = new Blob([bytes], { type: 'image/png' }); const file = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: caption }).catch(() => {}); return 'shared'; } const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); return 'saved'; } catch (e) { return ''; } })()",
+private fun jsSharePicture(data: String, caption: String, name: String, mime: String): String = js(
+    "(() => { try { const raw = atob(data); const bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i); const blob = new Blob([bytes], { type: mime }); const file = new File([blob], name, { type: mime }); if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: caption }).catch(() => {}); return 'shared'; } const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); return 'saved'; } catch (e) { return ''; } })()",
 )
 
 internal object Pictures {

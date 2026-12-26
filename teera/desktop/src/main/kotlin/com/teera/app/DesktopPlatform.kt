@@ -191,13 +191,16 @@ abstract class PlatformViewModel(app: PlatformApp) {
      * WhatsApp. Gives the line to show while the caller copies [caption] to the clipboard,
      * or null if it could not be saved (the caller then shares the words alone).
      */
+    fun sharePicture(png: ByteArray, caption: String): String? = shareFile(png, caption, "image/png", "png")
+
+    /** Any file ([bytes], ending [ext]) saved and shown as [sharePicture] does a PNG (the cup's GIF, item 29). */
     @Suppress("UNUSED_PARAMETER")
-    fun sharePicture(png: ByteArray, caption: String): String? = runCatching {
+    fun shareFile(bytes: ByteArray, caption: String, mime: String, ext: String): String? = runCatching {
         val home = File(System.getProperty("user.home"))
         val folder = File(home, "Pictures").takeIf { it.isDirectory } ?: home
         val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH-mm-ss", java.util.Locale.ROOT).format(java.util.Date())
-        val file = File(folder, "Teera $stamp.png")
-        file.writeBytes(png)
+        val file = File(folder, "Teera $stamp.$ext")
+        file.writeBytes(bytes)
         // Opening a folder can take a moment on Windows: not on the window's own thread.
         Thread {
             runCatching {

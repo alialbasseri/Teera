@@ -312,7 +312,8 @@ class CupDesk(
                     records.track(Tallies.EARNED, "cup", who, dinars.toLong())
                     records.wallet(who)?.let { (have, opened) -> tell(who, ServerMessage.Wallet(have, opened)) }
                 }
-                tell(who, ServerMessage.Cup(view(state, who), words))
+                // The place (1 or 2) lets the app hold the cup's ceremony for the match's end (item 29).
+                tell(who, ServerMessage.Cup(view(state, who), words, place = if (pair === winners) 1 else 2, dinars = dinars))
                 push(who, "بطولة الأسبوع", words)
             }
         }

@@ -235,6 +235,21 @@ abstract class PlatformViewModel(app: PlatformApp) {
         top.presentViewController(sheet, animated = true, completion = null)
         return ""
     }
+
+    /** Any file ([bytes], ending [ext]) through the share sheet as a file, so a GIF stays moving (item 29). */
+    @Suppress("UNUSED_PARAMETER")
+    fun shareFile(bytes: ByteArray, caption: String, mime: String, ext: String): String? {
+        if (ext == "png") return sharePicture(bytes, caption)
+        if (bytes.isEmpty()) return null
+        val path = "${platform.Foundation.NSTemporaryDirectory()}teera-share.$ext"
+        if (!bytes.toNSData().writeToFile(path, atomically = true)) return null
+        val url = platform.Foundation.NSURL.fileURLWithPath(path)
+        val top = topController() ?: return null
+        val sheet = UIActivityViewController(activityItems = listOf(url, caption), applicationActivities = null)
+        sheet.popoverPresentationController?.sourceView = top.view
+        top.presentViewController(sheet, animated = true, completion = null)
+        return ""
+    }
 }
 
 internal object Pictures {
