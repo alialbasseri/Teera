@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -123,9 +125,8 @@ fun main() {
                         },
                     )
                     Box(Modifier.weight(1f)) {
-                        TeeraApp(sound, model)
                         // In full screen there is no bar: the mouse at the top edge shows the way out.
-                        if (full) com.teera.app.ui.FullScreenEdge(Modifier.matchParentSize())
+                        com.teera.app.ui.FullScreenEdge(enabled = full) { TeeraApp(sound, model) }
                     }
                 }
             }
@@ -187,7 +188,7 @@ internal fun TitleButtons(
     onMaximize: () -> Unit,
     onClose: () -> Unit,
 ) {
-    TitleButton("", Color(0x33FFFFFF), onFullScreen, icon = androidx.compose.material.icons.Icons.Rounded.Fullscreen, tag = "title-fullscreen")
+    TitleButton("", Color(0x33FFFFFF), onFullScreen, icon = Icons.Rounded.Fullscreen, tag = "title-fullscreen")
     TitleButton("—", Color(0x33FFFFFF), onMinimize)
     TitleButton(if (maximized) "❐" else "☐", Color(0x33FFFFFF), onMaximize)
     TitleButton("✕", Color(0xFFC42B1C), onClose)
