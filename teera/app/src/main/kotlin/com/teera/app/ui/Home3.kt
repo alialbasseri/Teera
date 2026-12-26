@@ -445,7 +445,9 @@ internal fun EventBanner(title: String, line: String, progress: String?, onClick
             buildAnnotated(title, line),
             color = Color(0xFFEAF2FF),
             fontSize = 13.sp,
-            maxLines = 1,
+            // Two lines where one is too short (an open Fold folded, big text) rather than «…» (item 20).
+            lineHeight = 16.sp,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -850,13 +852,18 @@ internal fun Home3Body(
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.15f)),
     ) {
+    // Item 20: the name «طيرة» always shows. Where the card under the tiles would leave it no room
+    // (Ali's Realme), the card gives way for this sitting; the name comes before the card.
+    var cardGivesWay by androidx.compose.runtime.remember(maxHeight) { androidx.compose.runtime.mutableStateOf(false) }
+    val showBanner = banner != null && roomy && !cardGivesWay
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             val room = this.maxHeight
+            if (room < LOGO_ROOM && showBanner) androidx.compose.runtime.SideEffect { cardGivesWay = true }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 val medal = (room - 120.dp).coerceIn(0.dp, 156.dp)
                 if (medal >= 64.dp) RosetteMedallion(medal)
-                if (room >= 70.dp) GoldLogo(if (room >= 200.dp) 62.sp else if (room >= 120.dp) 50.sp else 36.sp)
+                if (room >= 44.dp) GoldLogo(if (room >= 200.dp) 62.sp else if (room >= 120.dp) 50.sp else if (room >= 70.dp) 36.sp else 28.sp)
                 if (room >= 150.dp) Text("دومينا عراقية · أربعة · فريقين", color = Home3.Cream, fontSize = 14.sp, maxLines = 1)
             }
         }
@@ -865,9 +872,9 @@ internal fun Home3Body(
         playPeople(Modifier.fillMaxWidth().height(if (roomy) 64.dp else 56.dp))
         Spacer(Modifier.height(if (tall) 18.dp else 10.dp))
         tiles(Modifier.fillMaxWidth(), if (tall) 100.dp else if (roomy) 88.dp else 76.dp)
-        if (banner != null && roomy) {
+        if (showBanner) {
             Spacer(Modifier.height(if (tall) 14.dp else 10.dp))
-            banner(Modifier)
+            banner!!(Modifier)
         }
         Spacer(Modifier.height(if (tall) 14.dp else 8.dp))
         footer(!tall)
@@ -876,6 +883,9 @@ internal fun Home3Body(
     }
     }
 }
+
+/** The least room the name «طيرة» needs at its 36 sp size, with its shadow. */
+private val LOGO_ROOM = 70.dp
 
 /** The tile row's three buttons; RTL puts friends on the right as in the mockup. */
 @Composable
