@@ -371,6 +371,10 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
             viewModel.linkFor("")?.substringBefore("/j/")?.let { com.teera.app.ui.ProfileNow.link = "$it/download" }
             com.teera.app.ui.ProfileLayer(Modifier.zIndex(5f))
             com.teera.app.ui.InsightLayer(Modifier.zIndex(5f))
+            // The cup ceremony after a match (item 29), over everything but the language picker.
+            com.teera.app.ui.CelebrationNow.cue = { name -> runCatching { sound?.play(com.teera.app.sound.Cue.valueOf(name)) } }
+            com.teera.app.ui.CelebrationNow.shareFile = { bytes, t, mime, name -> val ext = name.substringAfterLast('.', "gif"); when (val said = viewModel.shareFile(bytes, t, mime, ext)) { null -> copy(t); else -> copy(t, said = said) } }
+            com.teera.app.ui.CelebrationLayer(Modifier.zIndex(7f))
             // The language picker (item 24): on the very first open, and from the profile page.
             com.teera.app.ui.LanguageLayer(Modifier.zIndex(8f))
             // The store's buy card, over everything, from wherever a locked thing was tapped.

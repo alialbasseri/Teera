@@ -247,6 +247,48 @@ data class Features(
     val monthCard: Boolean = true,
 )
 
+/**
+ * Item 29: the cup ceremony after a whole match (never mid-game), set from the admin page.
+ * [look] is "cafe" (Ali's pick, 26 Dec), "felt" or "spin". Each kind of cup can be taken back
+ * on its own; a player sees a kind's full ceremony [fullTimes] times, then a short one.
+ */
+@Serializable
+data class Celebration(
+    val on: Boolean = true,
+    val look: String = "cafe",
+    /** «حصيلة المباراة»: dinars, stars and missions the match brought, before the cups. */
+    val summary: Boolean = true,
+    val training: Boolean = true,
+    val weekly: Boolean = true,
+    val days: Boolean = true,
+    /** Firsts and bests: first win, first teera, longest run of wins, a league up. */
+    val records: Boolean = true,
+    /** A tap on the cup turns it round to the name engraved on its back. */
+    val spinTap: Boolean = true,
+    val share: Boolean = true,
+    /** The moving picture (GIF) beside the still one. */
+    val shareMotion: Boolean = true,
+    /** The story-sized (1080×1920) picture in place of the upright one. */
+    val story: Boolean = true,
+    val fullTimes: Int = 3,
+    val sound: Boolean = true,
+    val buzz: Boolean = true,
+    /** The cups shelf on the player's own profile. */
+    val shelf: Boolean = true,
+    /** How many wins in a row first count as a record. */
+    val streakFrom: Int = 3,
+) {
+    fun clean(): Celebration = copy(
+        look = look.takeIf { it in LOOKS } ?: "cafe",
+        fullTimes = fullTimes.coerceIn(0, 50),
+        streakFrom = streakFrom.coerceIn(2, 50),
+    )
+
+    companion object {
+        val LOOKS = listOf("cafe", "felt", "spin")
+    }
+}
+
 /** The oldest build of each platform that may still sit at a table (0: no limit from the page). */
 @Serializable
 data class MinBuilds(val android: Int = 0, val ios: Int = 0, val windows: Int = 0)
@@ -435,5 +477,11 @@ val DEFAULT_TOUR_PAGES = listOf(
         "موسم الشتاء",
         listOf("طاولة ثلج وستيكرات بصوت.", "العب ليلة راس السنة وخذ إطارها."),
         TourPicture.STICKERS,
+    ),
+    // Item 28: shown only on phones (pagesFor), the widget that reacts to the player.
+    TourPage(
+        "طيرة على شاشتك",
+        listOf("ودجت يعرفك: سلسلتك وأصحابك ودورك بلمحة، والچاي يبرد من تتأخر.", "ضيفه وخذ دنانير مرة وحدة، واختار شكله."),
+        TourPicture.WIDGET,
     ),
 )

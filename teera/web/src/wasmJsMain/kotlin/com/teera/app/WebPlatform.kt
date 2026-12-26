@@ -225,8 +225,14 @@ fun rememberPicturePicker(onPicked: (Picture) -> Unit): () -> Unit {
 
 /** The view model's footing in a browser: storage is the browser's own. */
 abstract class PlatformViewModel(app: PlatformApp) {
-    /** A browser has no home-screen widget. */
-    protected fun homeNews(streak: Int, cups: Int) {}
+    /** The home-screen widget's news (item 28): what it knows of the player, changed by [change]. */
+    protected fun widgetFeed(change: (com.teera.core.WidgetState) -> com.teera.core.WidgetState) { Unit }
+    /** How many of the game's widgets are on the home screens (item 28). */
+    protected fun widgetsOnScreen(): Int = 0
+    /** The launcher's own «add widget» window, where the phone has one. */
+    protected fun askToPinWidget(): Boolean = false
+    /** Which phone this is for the widget ("android", "ios"), or null where there are no widgets. */
+    protected val widgetPlatform: String? = null
 
     protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     protected val prefs: WebPrefs = app.prefs
@@ -250,7 +256,10 @@ abstract class PlatformViewModel(app: PlatformApp) {
      * Gives "" once the sheet is up; after a download, the line to show while the caller
      * copies [caption] to the clipboard; null if neither worked (the caller shares the words).
      */
-    fun sharePicture(png: ByteArray, caption: String): String? = when (jsSharePicture(base64(png), caption, "teera-${jsNow().toLong()}.png")) {
+    fun sharePicture(png: ByteArray, caption: String): String? = shareFile(png, caption, "image/png", "png")
+
+    /** Any file ([bytes], of [mime], ending [ext]) as [sharePicture] does a PNG (the cup's GIF, item 29). */
+    fun shareFile(bytes: ByteArray, caption: String, mime: String, ext: String): String? = when (jsSharePicture(base64(bytes), caption, "teera-${jsNow().toLong()}.$ext", mime)) {
         "shared" -> ""
         "saved" -> "نزلت الصورة، والكلام انسخ. الصقه وياها"
         else -> null
@@ -258,8 +267,8 @@ abstract class PlatformViewModel(app: PlatformApp) {
 }
 
 /** "shared" if the share sheet took the picture, "saved" if it was downloaded instead, "" if neither. */
-private fun jsSharePicture(data: String, caption: String, name: String): String = js(
-    "(() => { try { const raw = atob(data); const bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i); const blob = new Blob([bytes], { type: 'image/png' }); const file = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: caption }).catch(() => {}); return 'shared'; } const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); return 'saved'; } catch (e) { return ''; } })()",
+private fun jsSharePicture(data: String, caption: String, name: String, mime: String): String = js(
+    "(() => { try { const raw = atob(data); const bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i); const blob = new Blob([bytes], { type: mime }); const file = new File([blob], name, { type: mime }); if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: caption }).catch(() => {}); return 'shared'; } const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); return 'saved'; } catch (e) { return ''; } })()",
 )
 
 internal object Pictures {

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -66,17 +67,18 @@ internal fun CoinText(
 /** A gold coin: a warm face, a darker rim and a ring pressed into it. */
 @Composable
 internal fun DinarCoin(modifier: Modifier = Modifier) {
-    Canvas(modifier.padding(1.dp)) {
-        val r = size.minDimension / 2
-        val c = center
-        drawCircle(
-            Brush.radialGradient(
-                listOf(Color(0xFFFFEDB0), Color(0xFFF2C14E), Color(0xFFB8861E)),
-                center = c + Offset(-r * 0.35f, -r * 0.35f), radius = r * 1.5f,
-            ),
-            r, c,
-        )
-        drawCircle(Color(0xFF8A5A12), r - r * 0.06f, c, style = Stroke(r * 0.12f))
-        drawCircle(Color(0xFFA97418).copy(alpha = 0.85f), r * 0.62f, c, style = Stroke(r * 0.1f))
-    }
+    Canvas(modifier.padding(1.dp)) { drawDinarCoin() }
+}
+
+/** The coin filling this canvas's square (the widget's lines draw it in place of 🪙). */
+internal fun DrawScope.drawDinarCoin(c: Offset = center, r: Float = size.minDimension / 2) {
+    drawCircle(
+        Brush.radialGradient(
+            listOf(Color(0xFFFFEDB0), Color(0xFFF2C14E), Color(0xFFB8861E)),
+            center = c + Offset(-r * 0.35f, -r * 0.35f), radius = r * 1.5f,
+        ),
+        r, c,
+    )
+    drawCircle(Color(0xFF8A5A12), r - r * 0.06f, c, style = Stroke(r * 0.12f))
+    drawCircle(Color(0xFFA97418).copy(alpha = 0.85f), r * 0.62f, c, style = Stroke(r * 0.1f))
 }

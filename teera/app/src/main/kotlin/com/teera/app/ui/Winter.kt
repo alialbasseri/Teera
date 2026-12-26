@@ -281,66 +281,57 @@ fun Emote.stickerName(): String = when (this) {
 /** A winter sticker, drawn (gen5.py): no picture files to download. */
 @Composable
 fun StickerArt(emote: Emote, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val s = size.minDimension / 80f
-        fun p(x: Float, y: Float) = Offset(x * s, y * s)
-        when (emote) {
-            Emote.STK_SNOWBALL -> {
-                drawCircle(Winter.Snow, 18 * s, p(34f, 44f))
-                drawArc(Winter.Ice, 180f, 70f, false, p(20f, 30f), Size(28 * s, 28 * s), style = Stroke(3 * s, cap = StrokeCap.Round))
-                listOf(p(54f, 30f) to p(68f, 22f), p(56f, 40f) to p(72f, 40f), p(54f, 50f) to p(68f, 58f)).forEach { (a, b) ->
-                    drawLine(Winter.IceLit, a, b, 3 * s, StrokeCap.Round)
-                }
+    Canvas(modifier) { drawSticker(emote, size.minDimension / 80f) }
+}
+
+/** A sticker drawn on its 80 by 80 square scaled by [s], for a canvas of one's own (the widget). */
+internal fun DrawScope.drawSticker(emote: Emote, s: Float) {
+    fun p(x: Float, y: Float) = Offset(x * s, y * s)
+    when (emote) {
+        Emote.STK_SNOWBALL -> {
+            drawCircle(Winter.Snow, 18 * s, p(34f, 44f))
+            drawArc(Winter.Ice, 180f, 70f, false, p(20f, 30f), Size(28 * s, 28 * s), style = Stroke(3 * s, cap = StrokeCap.Round))
+            listOf(p(54f, 30f) to p(68f, 22f), p(56f, 40f) to p(72f, 40f), p(54f, 50f) to p(68f, 58f)).forEach { (a, b) ->
+                drawLine(Winter.IceLit, a, b, 3 * s, StrokeCap.Round)
             }
-            Emote.STK_TEA -> {
-                drawOval(Color(0xFFE8C06A), p(20f, 66f), Size(40 * s, 8 * s))
-                val glass = Path().apply { moveTo(28 * s, 30 * s); lineTo(52 * s, 30 * s); lineTo(49 * s, 64 * s); lineTo(31 * s, 64 * s); close() }
-                drawPath(glass, Color(0x66FFFFFF))
-                val tea = Path().apply { moveTo(29.5f * s, 38 * s); lineTo(50.5f * s, 38 * s); lineTo(48 * s, 64 * s); lineTo(32 * s, 64 * s); close() }
-                drawPath(tea, Color(0xFFB3471A))
-                drawPath(glass, Color(0xFFE8F3FF), style = Stroke(1.5f * s))
-                listOf(34f, 40f, 46f).forEach { x ->
-                    val steam = Path().apply { moveTo(x * s, 24 * s); quadraticBezierTo((x - 4) * s, 18 * s, x * s, 12 * s) }
-                    drawPath(steam, Winter.Snow.copy(alpha = 0.9f), style = Stroke(2.2f * s, cap = StrokeCap.Round))
-                }
-            }
-            Emote.STK_COLD -> {
-                drawCircle(Winter.Ice, 24 * s, p(40f, 42f))
-                drawCircle(Winter.Night, 3.5f * s, p(31f, 38f))
-                drawCircle(Winter.Night, 3.5f * s, p(49f, 38f))
-                drawLine(Winter.Night, p(28f, 52f), p(52f, 52f), 3 * s, StrokeCap.Round)
-                for (x in 30..50 step 5) drawRect(Winter.Snow, p(x.toFloat(), 49f), Size(3 * s, 6 * s))
-                drawArc(Winter.Snow, 200f, 140f, false, p(18f, 8f), Size(44 * s, 30 * s), style = Stroke(6 * s, cap = StrokeCap.Round))
-            }
-            Emote.STK_FIREWORKS -> {
-                listOf(Triple(30f, 30f, 18f) to Color(0xFFFFD36B), Triple(54f, 46f, 14f) to Color(0xFFFF7FB0), Triple(28f, 60f, 10f) to Color(0xFF6FD3FF)).forEach { (c, colour) ->
-                    repeat(12) { i ->
-                        val a = i * PI.toFloat() / 6f
-                        drawLine(colour, p(c.first, c.second), p(c.first + c.third * cos(a), c.second + c.third * sin(a)), 2.4f * s, StrokeCap.Round)
-                    }
-                }
-            }
-            Emote.STK_SNOWMAN -> {
-                drawCircle(Winter.Snow, 20 * s, p(40f, 54f))
-                drawCircle(Winter.Snow, 14 * s, p(40f, 28f))
-                val hat = Path().apply { moveTo(28 * s, 18 * s); lineTo(52 * s, 18 * s); lineTo(49 * s, 6 * s); lineTo(31 * s, 6 * s); close() }
-                drawPath(hat, Color(0xFF2E1C0C))
-                drawRect(Color(0xFFC0302A), p(26f, 16f), Size(28 * s, 4 * s))
-                drawCircle(Color(0xFF222222), 1.8f * s, p(35f, 27f))
-                drawCircle(Color(0xFF222222), 1.8f * s, p(45f, 27f))
-                val nose = Path().apply { moveTo(40 * s, 31 * s); lineTo(48 * s, 33 * s); lineTo(40 * s, 35 * s); close() }
-                drawPath(nose, Color(0xFFE0662A))
-                drawArc(Color(0xFFC0302A), 20f, 140f, false, p(30f, 34f), Size(20 * s, 10 * s), style = Stroke(5 * s, cap = StrokeCap.Round))
-            }
-            Emote.STK_GIFT -> {
-                drawRoundRect(Color(0xFFC0302A), p(16f, 32f), Size(48 * s, 36 * s), CornerRadius(4 * s))
-                drawRoundRect(Color(0xFFE0463F), p(12f, 24f), Size(56 * s, 12 * s), CornerRadius(3 * s))
-                drawRect(Color(0xFFE8C06A), p(36f, 24f), Size(8 * s, 44 * s))
-                drawArc(Color(0xFFE8C06A), 180f, 180f, false, p(26f, 14f), Size(14 * s, 20 * s), style = Stroke(4 * s))
-                drawArc(Color(0xFFE8C06A), 180f, 180f, false, p(40f, 14f), Size(14 * s, 20 * s), style = Stroke(4 * s))
-            }
-            else -> drawCafeSticker(emote, s, ::p)
         }
+        Emote.STK_TEA -> drawTeaGlass(s, steam = true)
+        Emote.STK_COLD -> {
+            drawCircle(Winter.Ice, 24 * s, p(40f, 42f))
+            drawCircle(Winter.Night, 3.5f * s, p(31f, 38f))
+            drawCircle(Winter.Night, 3.5f * s, p(49f, 38f))
+            drawLine(Winter.Night, p(28f, 52f), p(52f, 52f), 3 * s, StrokeCap.Round)
+            for (x in 30..50 step 5) drawRect(Winter.Snow, p(x.toFloat(), 49f), Size(3 * s, 6 * s))
+            drawArc(Winter.Snow, 200f, 140f, false, p(18f, 8f), Size(44 * s, 30 * s), style = Stroke(6 * s, cap = StrokeCap.Round))
+        }
+        Emote.STK_FIREWORKS -> {
+            listOf(Triple(30f, 30f, 18f) to Color(0xFFFFD36B), Triple(54f, 46f, 14f) to Color(0xFFFF7FB0), Triple(28f, 60f, 10f) to Color(0xFF6FD3FF)).forEach { (c, colour) ->
+                repeat(12) { i ->
+                    val a = i * PI.toFloat() / 6f
+                    drawLine(colour, p(c.first, c.second), p(c.first + c.third * cos(a), c.second + c.third * sin(a)), 2.4f * s, StrokeCap.Round)
+                }
+            }
+        }
+        Emote.STK_SNOWMAN -> {
+            drawCircle(Winter.Snow, 20 * s, p(40f, 54f))
+            drawCircle(Winter.Snow, 14 * s, p(40f, 28f))
+            val hat = Path().apply { moveTo(28 * s, 18 * s); lineTo(52 * s, 18 * s); lineTo(49 * s, 6 * s); lineTo(31 * s, 6 * s); close() }
+            drawPath(hat, Color(0xFF2E1C0C))
+            drawRect(Color(0xFFC0302A), p(26f, 16f), Size(28 * s, 4 * s))
+            drawCircle(Color(0xFF222222), 1.8f * s, p(35f, 27f))
+            drawCircle(Color(0xFF222222), 1.8f * s, p(45f, 27f))
+            val nose = Path().apply { moveTo(40 * s, 31 * s); lineTo(48 * s, 33 * s); lineTo(40 * s, 35 * s); close() }
+            drawPath(nose, Color(0xFFE0662A))
+            drawArc(Color(0xFFC0302A), 20f, 140f, false, p(30f, 34f), Size(20 * s, 10 * s), style = Stroke(5 * s, cap = StrokeCap.Round))
+        }
+        Emote.STK_GIFT -> {
+            drawRoundRect(Color(0xFFC0302A), p(16f, 32f), Size(48 * s, 36 * s), CornerRadius(4 * s))
+            drawRoundRect(Color(0xFFE0463F), p(12f, 24f), Size(56 * s, 12 * s), CornerRadius(3 * s))
+            drawRect(Color(0xFFE8C06A), p(36f, 24f), Size(8 * s, 44 * s))
+            drawArc(Color(0xFFE8C06A), 180f, 180f, false, p(26f, 14f), Size(14 * s, 20 * s), style = Stroke(4 * s))
+            drawArc(Color(0xFFE8C06A), 180f, 180f, false, p(40f, 14f), Size(14 * s, 20 * s), style = Stroke(4 * s))
+        }
+        else -> drawCafeSticker(emote, s, ::p)
     }
 }
 
@@ -837,4 +828,22 @@ private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean
 fun seasonBanner(now: Long): String {
     val (d, h, _) = WinterSeason.countdown(now)
     return if (now < WinterSeason.NEW_YEAR) if (d > 0) "راس السنة بعد $d يوم" else "راس السنة بعد $h ساعة" else "الجوائز لحد 20 كانون الثاني"
+}
+
+/**
+ * The «چاي حار» sticker's glass of tea on its saucer. [steam] off is the same glass gone
+ * quiet: the widget's tea that has been left standing (item 28).
+ */
+internal fun DrawScope.drawTeaGlass(s: Float, steam: Boolean) {
+    fun p(x: Float, y: Float) = Offset(x * s, y * s)
+    drawOval(Color(0xFFE8C06A), p(20f, 66f), Size(40 * s, 8 * s))
+    val glass = Path().apply { moveTo(28 * s, 30 * s); lineTo(52 * s, 30 * s); lineTo(49 * s, 64 * s); lineTo(31 * s, 64 * s); close() }
+    drawPath(glass, Color(0x66FFFFFF))
+    val tea = Path().apply { moveTo(29.5f * s, 38 * s); lineTo(50.5f * s, 38 * s); lineTo(48 * s, 64 * s); lineTo(32 * s, 64 * s); close() }
+    drawPath(tea, Color(0xFFB3471A))
+    drawPath(glass, Color(0xFFE8F3FF), style = Stroke(1.5f * s))
+    if (steam) listOf(34f, 40f, 46f).forEach { x ->
+        val wisp = Path().apply { moveTo(x * s, 24 * s); quadraticBezierTo((x - 4) * s, 18 * s, x * s, 12 * s) }
+        drawPath(wisp, Winter.Snow.copy(alpha = 0.9f), style = Stroke(2.2f * s, cap = StrokeCap.Round))
+    }
 }

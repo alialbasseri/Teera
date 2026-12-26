@@ -314,6 +314,7 @@ input[type=range]{accent-color:var(--gold)}
     <button class="nav" data-page="season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM14 6v12"/></svg>المهام والمواسم</button>
     <button class="nav" data-page="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="6"/><circle cx="15" cy="12" r="3"/></svg>المزايا</button>
     <button class="nav" data-page="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.6L20 9.3l-4.5 3.9L17 19l-5-3.1L7 19l1.5-5.8L4 9.3l5.8-.7z"/></svg>التحديثات</button>
+    <button class="nav" data-page="social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>صفحاتنا</button>
     <button class="nav" data-page="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>السجل</button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
     <button class="nav" data-page="texts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M18 14l1 2.2 2.2 1-2.2 1L18 21l-1-2.2-2.2-1 2.2-1z"/></svg>الكلام</button>
@@ -751,6 +752,27 @@ input[type=range]{accent-color:var(--gold)}
         <div class="toolbar"><label class="mini" style="flex:1">الطاولة القديمة (D) تلف الخط لما يصير عرض الطاولة أكثر من هالعدد أحجار (0 = تبقى مستقيمة دائماً)<input class="field" id="oldBendUnits" type="number" min="0" max="40" dir="ltr"></label></div>
         <div class="note">الآيباد والكمبيوتر = شاشة جانبها الصغير 600 أو أكثر. كل ما يكبر الرقم، الأحجار تصغر أكثر قبل ما يلف الخط.</div>
       </div>
+      <div class="card" style="margin-top:14px" id="widgetCard"><h3>الويدجت والأيقونة 📱 <span class="note">ويدجت الشاشة الرئيسية اللي يتغير حسب حالة كل لاعب (البند 28). التشغيل والإطفاء من مفتاح «ويدجت الشاشة الرئيسية» فوق.</span></h3>
+        <div class="toolbar">
+          <label class="mini" style="flex:1">الشكل اللي يبدي بيه<select class="field" id="wLook"><option value="cafe">أ · الكهوة (الاستكان)</option><option value="felt">ب · الطاولة (القماش وعظام الأسبوع)</option><option value="medallion">ج · الوسام (الحلقة لنص الليل)</option></select></label>
+          <label class="mini" style="width:170px">دنانير لمن يضيفه (مرة وحدة)<input class="field" id="wReward" type="number" min="0"></label>
+        </div>
+        <div class="note">اللاعب يكدر يغيّر الشكل من الودجت نفسه (يضغط عليه مطوّل). الدنانير تنطي مرة وحدة لكل لاعب حتى لو ضافه بأكثر من موبايل.</div>
+        <div class="feature"><div style="flex:1"><div class="t">نطلب منه يضيف الودجت أول ما يفتح</div><div class="note">بعد الاسم والجولة وصفحة اليوم. بالأندرويد زر يضيفه بدوسة، وبالآيفون ثلاث خطوات.</div></div><label class="switch"><input type="checkbox" id="wAsk"><span></span></label></div>
+        <div class="toolbar">
+          <label class="mini" style="flex:1">نرجع نطلب بعد كم يوم إذا كال «بعدين» (0 = لا)<input class="field" id="wAgain" type="number" min="0"></label>
+          <label class="mini" style="flex:1">من أي ساعة المسا السلسلة «بخطر» (بغداد)<input class="field" id="wEvening" type="number" min="0" max="23"></label>
+          <label class="mini" style="flex:1">«آخر ساعة» كم دقيقة قبل نص الليل<input class="field" id="wLast" type="number" min="10" max="240"></label>
+        </div>
+        <div class="toolbar">
+          <label class="mini" style="flex:1">الفوز يبقى على الودجت (ساعات)<input class="field" id="wWin" type="number" min="1" max="24"></label>
+          <label class="mini" style="flex:1">الصديق الأونلاين يبقى (دقايق)<input class="field" id="wFriends" type="number" min="5" max="120"></label>
+        </div>
+        <div id="wSwitches"></div>
+        <h3 style="margin-top:12px">مواسم الأيقونة <span class="note">التواريخ شهر-يوم بتوقيت بغداد، والأخير بالقائمة يغلب إذا تداخلوا. مفتاح «أيقونة الموسم» فوق يطفيها كلها.</span></h3>
+        <div id="wSeasons"></div>
+        <div class="toolbar"><button class="btn" id="wSeasonAdd">+ ضيف موسم</button><span class="spacer"></span><span class="note">رمضان 2027 تقريباً 02-08 لحد العيد 03-12. غيّره كل سنة.</span></div>
+      </div>
       <div class="card" style="margin-top:14px"><h3>الهدايا بين اللاعبين 🎁</h3>
         <div class="toolbar"><label class="mini" style="flex:1">المبالغ (فاريزة)<input class="field" id="giftChoices" dir="ltr"></label><label class="mini" style="width:200px">أكثر شي يهدي باليوم<input class="field" id="giftDay" type="number" min="0"></label></div>
       </div>
@@ -766,6 +788,15 @@ input[type=range]{accent-color:var(--gold)}
           <label class="mini" style="flex:1">جايزة الفريق الفايز (لكل لاعب، دينار)<input class="field" id="cupWin" type="number" min="0"></label>
           <label class="mini" style="flex:1">جايزة الثاني (لكل لاعب، دينار)<input class="field" id="cupSecond" type="number" min="0"></label>
         </div>
+      </div>
+      <div class="card" style="margin-top:14px" id="celebrationCard"><h3>احتفال الكؤوس بعد المباراة 🏆</h3>
+        <div class="note">بعد ما تخلص المباراة كلها (أبد مو بنصها): كل كاس ربحه اللاعب إله صفحة، الكاس يصعد ويطير ذهب، ويقدر يشاركه. دوسة وحدة تعبّر الحركة.</div>
+        <div class="toolbar">
+          <label class="mini" style="width:220px">الشكل<select class="field" id="celLook"><option value="cafe">المقهى (A)</option><option value="felt">الجوخ والبولات (B)</option><option value="spin">الكاس يدور (C)</option></select></label>
+          <label class="mini" style="width:220px">كامل لأول كم مرة (بعدها مختصر)<input class="field" id="celFull" type="number" min="0" max="50"></label>
+          <label class="mini" style="width:220px">سلسلة الفوز تنحسب رقم من<input class="field" id="celStreak" type="number" min="2" max="50"></label>
+        </div>
+        <div id="celSwitches"></div>
       </div>
       <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="featureSave">احفظ</button></div>
     </section>
@@ -789,6 +820,23 @@ input[type=range]{accent-color:var(--gold)}
         <div id="siteNews"></div>
       </div>
       <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="tourSave">احفظ</button></div>
+    </section>
+
+    <!-- ================= Teera's social pages (item 30) ================= -->
+    <section class="page" id="page-social">
+      <div class="head"><h1>صفحاتنا</h1><span class="note">صفحات طيرة بالسوشيال ميديا. تطلع للاعبين داخل اللعبة بصفحة البروفايل (مو بالرئيسية)، وتوصل بدون تحديث.</span></div>
+      <div class="grid kpis" id="socialCards"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="feature"><div style="flex:1"><div class="t">«تابع طيرة» بالبروفايل</div><div class="note">إذا طافي، ما يطلع شي حتى لو الروابط موجودة. ولا صفحة تطلع إلا إذا إلها رابط ومشغلة.</div></div><label class="switch"><input type="checkbox" id="socialOn"><span></span></label></div>
+        <div class="toolbar">
+          <label class="mini" style="flex:1">العنوان<input class="field" id="socialTitle" maxlength="40" placeholder="تابع طيرة"></label>
+          <label class="mini" style="flex:2">السطر تحته<input class="field" id="socialLine" maxlength="90" placeholder="صفحاتنا الرسمية: الأخبار والتحديات ولقطات الطيرات"></label>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>الصفحات <span class="note">الترتيب هنا هو ترتيبها باللعبة. الرابط لازم يبدي بـ https:// ويكون على موقع المنصة نفسها.</span></h3>
+        <div id="socialList"></div>
+      </div>
+      <div class="toolbar" style="margin-top:12px"><span class="note" id="socialNote"></span><span class="spacer"></span><button class="btn gold" id="socialSave">احفظ</button></div>
     </section>
 
     <!-- ================= audit ================= -->
@@ -1700,6 +1748,7 @@ input[type=range]{accent-color:var(--gold)}
   function loadTallies() {
     api("/tallies?days=30").then(function (rows) {
       tallies = rows;
+      if (socialRows.length) drawSocialRows();
       var opens = rows.filter(function (t) { return t.name === "open"; });
       var mins = rows.filter(function (t) { return t.name === "minutes"; });
       var sessions = opens.reduce(function (a, t) { return a + t.times; }, 0);
@@ -2159,8 +2208,23 @@ input[type=range]{accent-color:var(--gold)}
     ["stickers", "الستيكرات الجديدة"], ["liveActivity", "الدور بالـ Dynamic Island والإشعار المستمر"], ["widget", "ويدجت الشاشة الرئيسية"], ["seasonIcon", "أيقونة الموسم (أيقونة الشتاء بالشتاء)"],
     ["letBack", "ترجيع اللي انطرد من داخل اللعبة"], ["friendsOnline", "إشعار «صديقك أونلاين»"], ["weeklyCup", "بطولة الأسبوع"]
   ];
+  var CELEBRATION = [
+    ["on", "الاحتفال كله"], ["summary", "«حصيلة المباراة» قبل الكؤوس", "الدنانير تنعد والنجوم تمشي بطريق النجوم والمهام اللي خلصت"],
+    ["training", "كؤوس التدريب ويا البوتات"], ["weekly", "بطولة الأسبوع (الأول والثاني)", "اسم الشريك يطلع ويا اسم اللاعب"],
+    ["days", "كاس الأيام", "يطلع بعد أول مباراة باليوم، مو وكت فتح اللعبة"],
+    ["records", "الأرقام الشخصية", "أول فوز، أول طيرة، أطول سلسلة فوز، صعود بالدوري"],
+    ["spinTap", "الكاس يندار باللمس", "ورا الكاس اسم اللاعب محفور"], ["share", "زر «شارك الكاس»"],
+    ["story", "الصورة بحجم الستوري", "طفيه حتى تطلع الصورة العمودية 1080×1350"], ["shareMotion", "صورة متحركة ويا الصورة", "GIF قصير يشتغل بالواتساب مثل فيديو"],
+    ["sound", "صوت الكاس"], ["buzz", "هزة خفيفة لما ينزل الكاس"], ["shelf", "رف الكؤوس بالبروفايل", "كل كاس بتاريخه، يدوس عليه يعيد الاحتفال"]
+  ];
   var featureDirty = false;
   function drawFeatures(a) {
+    var cel = a.celebration || {};
+    $("celLook").value = cel.look || "cafe"; $("celFull").value = cel.fullTimes == null ? 3 : cel.fullTimes; $("celStreak").value = cel.streakFrom || 3;
+    $("celSwitches").innerHTML = CELEBRATION.map(function (x) {
+      return '<div class="feature"><div style="flex:1"><div class="t">' + x[1] + "</div>" + (x[2] ? '<div class="note">' + x[2] + "</div>" : "") +
+        '</div><label class="switch"><input type="checkbox" data-celebration="' + x[0] + '"' + (cel[x[0]] === false ? "" : " checked") + "><span></span></label></div>";
+    }).join("");
     var f = a.features || {};
     $("featureList").innerHTML = FEATURES.map(function (x) {
       return '<div class="feature"><div style="flex:1"><div class="t">' + x[1] + "</div>" + (x[2] ? '<div class="note">' + x[2] + "</div>" : "") +
@@ -2169,6 +2233,7 @@ input[type=range]{accent-color:var(--gold)}
     $("tableView").value = a.tableView || "row";
     $("tableViewBig").value = a.tableViewBig || "";
     $("oldBendUnits").value = a.oldBendUnits == null ? 18 : a.oldBendUnits;
+    drawWidget(a.widget || {});
     var g = a.gifts || {};
     $("giftChoices").value = (g.choices || [50, 100, 250, 500]).join(", "); $("giftDay").value = g.perDay == null ? 1000 : g.perDay;
     var c = a.weeklyCup || {};
@@ -2176,7 +2241,68 @@ input[type=range]{accent-color:var(--gold)}
     $("cupOpens").value = c.opensHours || 48; $("cupTeams").value = String(c.teams || 8);
     $("cupWin").value = c.winnerDinars == null ? 500 : c.winnerDinars; $("cupSecond").value = c.runnerUpDinars == null ? 200 : c.runnerUpDinars;
   }
+
+  // ---- the widget and the icon (item 28) ------------------------------------------------
+  var W_SWITCHES = [
+    ["giftFace", "وجه «هديتك تنتظرك»"], ["friendsFace", "وجه «أصحابك يلعبون»"], ["winFace", "وجه الفوز والكأس"],
+    ["countdown", "عداد دقائق حي بآخر ساعة"], ["badge", "رقم على الأيقونة من السلسلة بخطر أو الهدية تنتظر"],
+    ["shortcuts", "الضغطة الطويلة على الأيقونة (العب سريع، ويا جماعتك، هديتي)"], ["friendWidget", "ودجت الصديق"],
+    ["lockScreen", "ودجت شاشة القفل (آيفون، وأندرويد 16)"],
+    ["stateIcon", "أيقونة الأندرويد تصير حمرة من السلسلة بخطر", "بعض الموبايلات تشيل الأيقونة من الشاشة أو تتأخر. جربها على موبايلك قبل لا تشغلها للكل."]
+  ];
+  var wSeasons = [];
+  function drawWidget(w) {
+    $("wLook").value = w.look || "cafe";
+    $("wReward").value = w.reward == null ? 100 : w.reward;
+    $("wAsk").checked = w.ask !== false;
+    $("wAgain").value = w.askAgainDays == null ? 7 : w.askAgainDays;
+    $("wEvening").value = w.eveningHour == null ? 18 : w.eveningHour;
+    $("wLast").value = w.lastMinutes == null ? 60 : w.lastMinutes;
+    $("wWin").value = w.winHours == null ? 3 : w.winHours;
+    $("wFriends").value = w.friendsMinutes == null ? 15 : w.friendsMinutes;
+    $("wSwitches").innerHTML = W_SWITCHES.map(function (x) {
+      var on = x[0] === "stateIcon" ? w[x[0]] === true : w[x[0]] !== false;
+      return '<div class="feature"><div style="flex:1"><div class="t">' + x[1] + "</div>" + (x[2] ? '<div class="note">' + x[2] + "</div>" : "") +
+        '</div><label class="switch"><input type="checkbox" data-wswitch="' + x[0] + '"' + (on ? " checked" : "") + "><span></span></label></div>";
+    }).join("");
+    wSeasons = (w.seasons || [{ icon: "winter", from: "12-01", to: "02-28" }, { icon: "ramadan", from: "02-08", to: "03-12" }]).slice();
+    drawSeasons();
+  }
+  function drawSeasons() {
+    $("wSeasons").innerHTML = wSeasons.map(function (x, i) {
+      return '<div class="toolbar" data-season="' + i + '">' +
+        '<label class="mini" style="flex:1">الأيقونة<select class="field" data-k="icon"><option value="winter"' + (x.icon === "winter" ? " selected" : "") + '>الشتا (ثلج)</option><option value="ramadan"' + (x.icon === "ramadan" ? " selected" : "") + '>رمضان والعيد (هلال ونجمة)</option></select></label>' +
+        '<label class="mini" style="width:120px">من<input class="field" data-k="from" dir="ltr" maxlength="5" placeholder="12-01" value="' + esc(x.from || "") + '"></label>' +
+        '<label class="mini" style="width:120px">لحد<input class="field" data-k="to" dir="ltr" maxlength="5" placeholder="02-28" value="' + esc(x.to || "") + '"></label>' +
+        '<button class="btn" data-del="' + i + '" style="align-self:flex-end;margin-bottom:6px">شيل</button></div>';
+    }).join("");
+  }
+  function readSeasons() {
+    document.querySelectorAll("#wSeasons [data-season]").forEach(function (row) {
+      var x = wSeasons[+row.dataset.season]; if (!x) return;
+      row.querySelectorAll("[data-k]").forEach(function (f) { x[f.dataset.k] = f.value.trim(); });
+    });
+  }
+  $("wSeasons").addEventListener("click", function (e) {
+    var d = e.target.dataset && e.target.dataset.del; if (d == null) return;
+    readSeasons(); wSeasons.splice(+d, 1); drawSeasons(); featureDirty = true;
+  });
+  $("wSeasonAdd").addEventListener("click", function () { readSeasons(); wSeasons.push({ icon: "ramadan", from: "", to: "" }); drawSeasons(); featureDirty = true; });
+  $("widgetCard").addEventListener("input", function () { featureDirty = true; });
+  $("widgetCard").addEventListener("change", function () { featureDirty = true; });
+  function readWidget() {
+    readSeasons();
+    var w = {
+      look: $("wLook").value, reward: int("wReward"), ask: $("wAsk").checked, askAgainDays: int("wAgain"),
+      eveningHour: Math.min(23, int("wEvening")), lastMinutes: Math.max(10, int("wLast")), winHours: Math.max(1, int("wWin")), friendsMinutes: Math.max(5, int("wFriends")),
+      seasons: wSeasons.filter(function (x) { return /^\d\d-\d\d$/.test(x.from) && /^\d\d-\d\d$/.test(x.to); })
+    };
+    document.querySelectorAll("[data-wswitch]").forEach(function (x) { w[x.dataset.wswitch] = x.checked; });
+    return w;
+  }
   $("featureList").addEventListener("change", function () { featureDirty = true; });
+  $("celSwitches").addEventListener("change", function () { featureDirty = true; });
+  ["celLook", "celFull", "celStreak"].forEach(function (id) { $(id).addEventListener("input", function () { featureDirty = true; }); });
   ["giftChoices", "giftDay", "tableView", "tableViewBig", "oldBendUnits", "cupDay", "cupHour", "cupOpens", "cupTeams", "cupWin", "cupSecond"].forEach(function (id) { $(id).addEventListener("input", function () { featureDirty = true; }); });
   $("featureSave").addEventListener("click", function () {
     saveApp(function (app) {
@@ -2186,12 +2312,121 @@ input[type=range]{accent-color:var(--gold)}
       app.tableView = $("tableView").value;
       app.tableViewBig = $("tableViewBig").value;
       app.oldBendUnits = Math.min(40, int("oldBendUnits"));
+      app.widget = readWidget();
       app.gifts = { choices: $("giftChoices").value.split(/[,،\s]+/).filter(Boolean).map(function (v) { return Math.max(1, parseInt(v, 10) || 0); }), perDay: int("giftDay") };
       app.weeklyCup = {
         day: parseInt($("cupDay").value, 10) || 5, hour: Math.min(23, int("cupHour")), opensHours: Math.max(1, int("cupOpens")),
         teams: parseInt($("cupTeams").value, 10) || 8, winnerDinars: int("cupWin"), runnerUpDinars: int("cupSecond")
       };
+      var cel = Object.assign({}, app.celebration || {});
+      document.querySelectorAll("[data-celebration]").forEach(function (x) { cel[x.dataset.celebration] = x.checked; });
+      cel.look = $("celLook").value; cel.fullTimes = Math.max(0, int("celFull")); cel.streakFrom = Math.max(2, int("celStreak") || 3);
+      app.celebration = cel;
     }, function () { featureDirty = false; });
+  });
+
+  // ---- Teera's social pages (item 30) ------------------------------------------------
+  var SOCIAL = {
+    instagram: ["انستغرام", "https://www.instagram.com/teera.game", ["instagram.com", "instagr.am"]],
+    tiktok: ["تيك توك", "https://www.tiktok.com/@teera.game", ["tiktok.com"]],
+    facebook: ["فيسبوك", "https://www.facebook.com/teera.game", ["facebook.com", "fb.com", "fb.me"]],
+    youtube: ["يوتيوب", "https://www.youtube.com/@teera.game", ["youtube.com", "youtu.be"]],
+    snapchat: ["سناب شات", "https://www.snapchat.com/add/teera.game", ["snapchat.com"]],
+    telegram: ["تيليگرام", "https://t.me/teeragame", ["t.me", "telegram.me"]],
+    whatsapp: ["قناة واتساب", "https://whatsapp.com/channel/...", ["whatsapp.com", "wa.me"]],
+    discord: ["ديسكورد", "https://discord.gg/...", ["discord.gg", "discord.com"]],
+    x: ["X (تويتر)", "https://x.com/teeragame", ["x.com", "twitter.com"]],
+    threads: ["ثريدز", "https://www.threads.net/@teera.game", ["threads.net", "threads.com"]],
+    twitch: ["تويتش (بث مباشر)", "https://www.twitch.tv/teeragame", ["twitch.tv"]]
+  };
+  var SOCIAL_ORDER = Object.keys(SOCIAL);
+  var socialRows = [], socialDirty = false;
+  function socialHost(url) {
+    var u = String(url || "").trim();
+    if (u.indexOf("https://") !== 0 || /[\s\\]/.test(u)) return null;
+    var h = u.slice(8).split(/[\/?#]/)[0].toLowerCase();
+    return h && h.indexOf(":") < 0 && h.indexOf("@") < 0 ? h : null;
+  }
+  function socialFits(id, url) {
+    var h = socialHost(url), own = (SOCIAL[id] || [])[2] || [];
+    return !!h && own.some(function (d) { return h === d || h.slice(-(d.length + 1)) === "." + d; });
+  }
+  function socialFrom(a) {
+    var s = (a && a.social) || {}, given = (s.links || []).filter(function (l) { return SOCIAL[l.id]; });
+    var seen = {}; given = given.filter(function (l) { if (seen[l.id]) return false; seen[l.id] = 1; return true; });
+    SOCIAL_ORDER.forEach(function (id) { if (!seen[id]) given.push({ id: id, url: "", on: false }); });
+    return { on: s.on !== false, title: s.title || "", line: s.line || "", links: given.map(function (l) { return { id: l.id, url: l.url || "", on: !!l.on }; }) };
+  }
+  function socialTaps(id) {
+    return (tallies || []).filter(function (t) { return t.name === "tap" && t.dim === "social:" + id + "|click"; });
+  }
+  function drawSocial(a) {
+    var s = socialFrom(a);
+    $("socialOn").checked = s.on; $("socialTitle").value = s.title; $("socialLine").value = s.line;
+    socialRows = s.links; drawSocialRows();
+  }
+  function drawSocialRows() {
+    $("socialList").innerHTML = socialRows.map(function (l, i) {
+      var p = SOCIAL[l.id], bad = l.url.trim() && !socialFits(l.id, l.url);
+      var taps = socialTaps(l.id).reduce(function (a, t) { return a + t.times; }, 0);
+      return '<div class="feature" data-row="' + i + '"><div style="display:flex;flex-direction:column;gap:2px">' +
+        '<button class="btn" data-up="' + i + '" title="فوق"' + (i === 0 ? " disabled" : "") + '>▲</button>' +
+        '<button class="btn" data-down="' + i + '" title="جوه"' + (i === socialRows.length - 1 ? " disabled" : "") + '>▼</button></div>' +
+        '<div style="flex:1;min-width:0"><div class="t">' + esc(p[0]) + (taps ? ' <span class="tag gold">' + n(taps) + " ضغطة</span>" : "") + "</div>" +
+        '<input class="field" dir="ltr" data-url="' + i + '" placeholder="' + esc(p[1]) + '" value="' + esc(l.url) + '" style="width:100%">' +
+        (bad ? '<div class="note" style="color:#ff8a75">هذا الرابط مو على موقع ' + esc(p[0]) + "، ما يطلع باللعبة</div>" : "") + "</div>" +
+        '<label class="switch"><input type="checkbox" data-on="' + i + '"' + (l.on ? " checked" : "") + "><span></span></label></div>";
+    }).join("");
+    var live = socialRows.filter(function (l) { return l.on && socialFits(l.id, l.url); }).length;
+    $("socialNote").textContent = $("socialOn").checked ? (live ? (live === 1 ? "صفحة وحدة تطلع للاعبين" : live + (live <= 10 ? " صفحات" : " صفحة") + " تطلع للاعبين") : "ولا صفحة تطلع هسه: حط رابط وشغّلها") : "القسم كله طافي";
+    var all = SOCIAL_ORDER.reduce(function (a, id) { return a + socialTaps(id).reduce(function (b, t) { return b + t.times; }, 0); }, 0);
+    var people = SOCIAL_ORDER.reduce(function (a, id) { return a + socialTaps(id).reduce(function (b, t) { return b + t.people; }, 0); }, 0);
+    $("socialCards").innerHTML = [[n(live), "صفحات تطلع باللعبة"], [n(all), "ضغطات آخر 30 يوم"], [n(people), "لاعبين ضغطوا"]]
+      .map(function (c) { return '<div class="kpi"><b>' + c[0] + "</b><span>" + c[1] + "</span></div>"; }).join("");
+  }
+  $("socialList").addEventListener("input", function (e) {
+    var i = e.target.dataset.url; if (i == null) return;
+    socialRows[+i].url = e.target.value; socialDirty = true;
+  });
+  $("socialList").addEventListener("change", function (e) {
+    var on = e.target.dataset.on, url = e.target.dataset.url;
+    if (on != null) { socialRows[+on].on = e.target.checked; socialDirty = true; drawSocialRows(); }
+    if (url != null) drawSocialRows();
+  });
+  $("socialList").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
+    var up = b.dataset.up, down = b.dataset.down, i = up != null ? +up : down != null ? +down : -1, j = up != null ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= socialRows.length) return;
+    var t = socialRows[i]; socialRows[i] = socialRows[j]; socialRows[j] = t; socialDirty = true; drawSocialRows();
+  });
+  ["socialOn", "socialTitle", "socialLine"].forEach(function (id) { $(id).addEventListener("input", function () { socialDirty = true; }); $(id).addEventListener("change", drawSocialRows); });
+  $("socialSave").addEventListener("click", function () {
+    var bad = socialRows.filter(function (l) { return l.url.trim() && !socialFits(l.id, l.url); });
+    if (bad.length) return toast("رابط " + SOCIAL[bad[0].id][0] + " لازم يبدي بـ https:// ويكون على موقعه");
+    var empty = socialRows.filter(function (l) { return l.on && !l.url.trim(); });
+    if (empty.length) return toast(SOCIAL[empty[0].id][0] + " مشغلة بدون رابط");
+    saveApp(function (app) {
+      app.social = { on: $("socialOn").checked, title: $("socialTitle").value.trim(), line: $("socialLine").value.trim(),
+        links: socialRows.map(function (l) { return { id: l.id, url: l.url.trim(), on: l.on }; }) };
+    }, function () { socialDirty = false; drawSocialRows(); });
+  });
+
+  // ---- the notifications' words ----------------------------------------------------
+  var wordRows = [];
+  function drawWords(a) {
+    var w = (a && a.words) || {};
+    $("wordsTable").tBodies[0].innerHTML = wordRows.map(function (r) {
+      return "<tr><td>" + esc(r.about) + '<div class="note">' + esc(r.key) + "</div></td>" +
+        '<td><input class="field" data-word="' + r.key + '.title" maxlength="200" placeholder="' + esc(r.title) + '" value="' + esc(w[r.key + ".title"] || "") + '"></td>' +
+        '<td><input class="field" data-word="' + r.key + '.body" maxlength="200" placeholder="' + esc(r.body) + '" value="' + esc(w[r.key + ".body"] || "") + '"></td></tr>';
+    }).join("");
+  }
+  api("/words").then(function (rows) { wordRows = rows; if (T.app()) drawWords(T.app()); }).catch(function () {});
+  var wordsDirty = false;
+  $("wordsTable").addEventListener("input", function () { wordsDirty = true; });
+  $("wordsSave").addEventListener("click", function () {
+    var w = {}; document.querySelectorAll("[data-word]").forEach(function (x) { if (x.value.trim()) w[x.dataset.word] = x.value.trim(); });
+    saveApp(function (app) { app.words = w; }, function () { wordsDirty = false; });
   });
 
   // ---- the audit log ---------------------------------------------------------------
@@ -2290,6 +2525,8 @@ input[type=range]{accent-color:var(--gold)}
     drawAdsStatus(a);
     if (!storeDirty) drawStore(a);
     if (!featureDirty) drawFeatures(a);
+    if (!socialDirty) drawSocial(a);
+    if (!wordsDirty && wordRows.length) drawWords(a);
   });
   var first = T.app();
   if (first) window.dispatchEvent(new CustomEvent("teera-overview", { detail: { settings: { app: first } } }));

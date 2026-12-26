@@ -131,6 +131,9 @@ class CupDesk(
     private val tell: suspend (String, ServerMessage) -> Unit = { _, _ -> },
     private val push: (String, String, String) -> Unit = { _, _, _ -> },
 ) {
+    /** The app's settings as the page last saved them (the widget's reward rides on the cup's line, item 28). */
+    fun settings(): AppConfig = config()
+
     private val lock = Mutex()
     private val known = HashMap<String, CupState>()
 
@@ -312,7 +315,8 @@ class CupDesk(
                     records.track(Tallies.EARNED, "cup", who, dinars.toLong())
                     records.wallet(who)?.let { (have, opened) -> tell(who, ServerMessage.Wallet(have, opened)) }
                 }
-                tell(who, ServerMessage.Cup(view(state, who), words))
+                // The place (1 or 2) lets the app hold the cup's ceremony for the match's end (item 29).
+                tell(who, ServerMessage.Cup(view(state, who), words, place = if (pair === winners) 1 else 2, dinars = dinars))
                 push(who, "بطولة الأسبوع", words)
             }
         }

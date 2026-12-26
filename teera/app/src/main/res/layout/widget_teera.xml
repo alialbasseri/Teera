@@ -1,77 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home-screen widget (PhoneExtras.kt TeeraWidget): walnut, brass, two buttons. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  The home-screen widgets (HomeWidgets.kt, item 28): one picture drawn by WidgetCanvas.kt, the
+  buttons as clickable places laid over it (their frames' padding puts them over the drawn
+  buttons), and the last hour's countdown as the system's own ticking chronometer.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_back"
-    android:gravity="center"
-    android:layoutDirection="rtl"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:layoutDirection="rtl">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/widget_picture"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_preview" />
 
-        <ImageView
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:contentDescription="@null"
-            android:src="@mipmap/ic_launcher" />
+    <FrameLayout
+        android:id="@+id/widget_countdown_frame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-        <TextView
-            android:layout_width="0dp"
+        <Chronometer
+            android:id="@+id/widget_countdown"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:fontFamily="@font/aref_ruqaa_bold"
-            android:text="طيرة"
-            android:textColor="#FFF0D79A"
-            android:textSize="24sp" />
-    </LinearLayout>
+            android:fontFamily="@font/el_messiri_medium"
+            android:gravity="start"
+            android:maxLines="1"
+            android:textColor="#FFE2C88E"
+            android:textDirection="rtl"
+            android:textSize="13sp"
+            android:visibility="gone" />
+    </FrameLayout>
 
-    <TextView
-        android:id="@+id/widget_streak"
+    <FrameLayout
+        android:id="@+id/widget_main_frame"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="start"
-        android:maxLines="1"
-        android:textColor="#FFFBF7EF"
-        android:textSize="14sp" />
+        android:layout_height="match_parent">
 
-    <LinearLayout
+        <View
+            android:id="@+id/widget_main"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/widget_main"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/widget_people_frame"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
+        android:layout_height="match_parent">
 
-        <TextView
-            android:id="@+id/widget_play"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_button"
-            android:gravity="center"
-            android:text="العب"
-            android:textColor="#FF14110C"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
+        <View
             android:id="@+id/widget_people"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_button_quiet"
-            android:gravity="center"
-            android:text="ويا ناس"
-            android:textColor="#FFF0D79A"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-</LinearLayout>
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/widget_people"
+            android:visibility="gone" />
+    </FrameLayout>
+</FrameLayout>

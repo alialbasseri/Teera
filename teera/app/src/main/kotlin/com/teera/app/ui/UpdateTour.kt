@@ -26,6 +26,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -199,32 +200,17 @@ private fun TourArt(page: TourPage, modifier: Modifier = Modifier) {
 }
 
 /**
- * The widget's page picture (item 28): a home-screen card in the game's own walnut and brass,
- * with the rose, the dinar and three friends' pictures. Only the game's drawn pieces are used;
- * item 28 can swap in a picture of its real widget once it is built.
+ * The widget's page picture (item 28): the real widget, drawn by the same code as the one on
+ * the home screen (WidgetCanvas.kt), at the evening's face, in the admin page's look.
  */
 @Composable
 private fun WidgetCard() {
-    Row(
-        Modifier.width(236.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF3A2616), androidx.compose.ui.graphics.Color(0xFF1E1309))))
-            .border(1.5.dp, Felt.Brass.copy(alpha = 0.7f), androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        RosetteMedallion(64.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                DinarCoin(Modifier.size(22.dp))
-                Text("5 أيام", color = Felt.GoldLit, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(1, 3, 5).forEach { a ->
-                    Box(Modifier.size(28.dp).clip(CircleShape).border(1.5.dp, androidx.compose.ui.graphics.Color(0xFF1E1309), CircleShape)) { PresetAvatar(a, Modifier.fillMaxSize()) }
-                }
-            }
-        }
+    val k = 236f / WidgetSize.MEDIUM.w.value
+    Box(Modifier.size(236.dp, WidgetSize.MEDIUM.h * k), contentAlignment = Alignment.Center) {
+        TeeraWidgetFace(
+            widgetStyleOf(WidgetAskNow.ask?.look ?: com.teera.core.WidgetLooks.CAFE), WidgetSize.MEDIUM, WidgetNews(WidgetMood.EVENING),
+            Modifier.requiredSize(WidgetSize.MEDIUM.w, WidgetSize.MEDIUM.h).graphicsLayer(scaleX = k, scaleY = k),
+        )
     }
 }
 

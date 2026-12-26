@@ -385,6 +385,8 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
             record?.badges?.takeIf { it.isNotEmpty() }?.let { BadgeRow(it) }
             DayCups(profile)
             if (HouseAdsNow.features.trainingCups) TrainingShelf(profile)
+            // «رف الكؤوس» (item 29): every cup celebrated, a tap plays it again.
+            if (profile.mine) CupShelf()
             if (profile.gifts > 0 && HouseAdsNow.features.gifts) {
                 Text("🎁 وصلته ${profile.gifts} دينار هدايا من اللاعبين", color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
             }

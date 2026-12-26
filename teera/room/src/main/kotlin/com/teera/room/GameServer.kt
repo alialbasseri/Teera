@@ -259,6 +259,8 @@ fun Application.gameServer(
         adLinks(records)
         inviteLinks(records)
         seo()
+        // The widget's «استلمها»: the day's visit without opening the game (item 28).
+        widgetVisit(records, progress) { admin.settings.app }
 
         roomLinks(records = records, live = {
             LiveCount(
@@ -912,7 +914,8 @@ fun Application.gameServer(
                             tournaments.get(t.id)?.let { trySend(ServerMessage.TournamentIs(it.id, it)) }
                         }
                         // The week's cup, handled out of line: this function is at the JVM's size limit.
-                        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, ClientMessage.AskInsight -> cupMessage(cups, registry, records, me!!, name, message)
+                        // The widget's reward (item 28) rides on the same line for the same reason.
+                        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, ClientMessage.AskInsight, is ClientMessage.WidgetAdded -> cupMessage(cups, registry, records, me!!, name, message)
                         ClientMessage.MyRecord -> trySend(ServerMessage.Record(records.recordOf(me!!)))
                         ClientMessage.AskLeaderboard -> trySend(ServerMessage.LeaderboardIs(records.leaderboard()))
                         is ClientMessage.AskMatch -> trySend(
@@ -1102,6 +1105,7 @@ private fun WebSocketSession.cupMessage(cups: CupDesk, registry: RoomRegistry, r
     launch {
         // «تحليل لعبك» shares this way out of the session's code, which is at the JVM's size limit.
         if (message == ClientMessage.AskInsight) { trySend(ServerMessage.Insight(Insights.answer(records, me, Insights.app()))); return@launch }
+        if (message is ClientMessage.WidgetAdded) return@launch widgetAdded(me, records, cups.settings().widget.reward)
         val answer = when (message) {
             is ClientMessage.CupSignUp -> cups.signUp(me, name, message.partnerCode) { code ->
                 val id = registry.byShortCode(code)?.first ?: records.playerByCode(code)
@@ -1378,7 +1382,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
         is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
         is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount,
-        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, ClientMessage.AskInsight -> null
+        ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, ClientMessage.AskInsight, is ClientMessage.WidgetAdded -> null
     }
 }
 

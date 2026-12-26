@@ -334,6 +334,7 @@ fun MenuScreen(
     // Another player held this player's name first: keep the new one or pick (NameBox.kt).
     else if (NameDesk.taken != null) NameTakenDialog(NameDesk.taken!!)
     else if (daily != null && UpdateTourNow.tour == null) DailyPage(daily, myId, onDailySeen)
+    else if (UpdateTourNow.tour == null) WidgetAskNow.ask?.let { WidgetAskDialog(it) }
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
         LevelDialog(

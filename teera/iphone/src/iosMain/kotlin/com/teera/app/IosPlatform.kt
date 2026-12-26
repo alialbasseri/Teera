@@ -197,8 +197,14 @@ fun rememberPicturePicker(onPicked: (Picture) -> Unit): () -> Unit {
 
 /** The view model's footing on an iPhone. */
 abstract class PlatformViewModel(app: PlatformApp) {
-    /** The iPhone widget is not built yet (it needs an extension made in Xcode). */
-    protected fun homeNews(streak: Int, cups: Int) {}
+    /** The home-screen widget's news (item 28): what it knows of the player, changed by [change]. */
+    protected fun widgetFeed(change: (com.teera.core.WidgetState) -> com.teera.core.WidgetState) { Unit }
+    /** How many of the game's widgets are on the home screens (item 28). */
+    protected fun widgetsOnScreen(): Int = 0
+    /** The launcher's own «add widget» window, where the phone has one. */
+    protected fun askToPinWidget(): Boolean = false
+    /** Which phone this is for the widget ("android", "ios"), or null where there are no widgets. */
+    protected val widgetPlatform: String? = "ios"
 
     protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     protected val prefs: IosPrefs = app.prefs
@@ -231,6 +237,21 @@ abstract class PlatformViewModel(app: PlatformApp) {
         val top = topController() ?: return null
         val sheet = UIActivityViewController(activityItems = listOf(image, caption), applicationActivities = null)
         // On an iPad the sheet needs somewhere to point from.
+        sheet.popoverPresentationController?.sourceView = top.view
+        top.presentViewController(sheet, animated = true, completion = null)
+        return ""
+    }
+
+    /** Any file ([bytes], ending [ext]) through the share sheet as a file, so a GIF stays moving (item 29). */
+    @Suppress("UNUSED_PARAMETER")
+    fun shareFile(bytes: ByteArray, caption: String, mime: String, ext: String): String? {
+        if (ext == "png") return sharePicture(bytes, caption)
+        if (bytes.isEmpty()) return null
+        val path = "${platform.Foundation.NSTemporaryDirectory()}teera-share.$ext"
+        if (!bytes.toNSData().writeToFile(path, atomically = true)) return null
+        val url = platform.Foundation.NSURL.fileURLWithPath(path)
+        val top = topController() ?: return null
+        val sheet = UIActivityViewController(activityItems = listOf(url, caption), applicationActivities = null)
         sheet.popoverPresentationController?.sourceView = top.view
         top.presentViewController(sheet, animated = true, completion = null)
         return ""

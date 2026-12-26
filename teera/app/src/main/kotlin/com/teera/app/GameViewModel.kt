@@ -1,6 +1,7 @@
 package com.teera.app
 
 import com.teera.core.pagesFor
+import com.teera.core.afterVisit
 import com.teera.app.net.GameClient
 import com.teera.app.net.LanBeacon
 import com.teera.app.net.LanHost
@@ -383,7 +384,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val quiet = dayQuiet && message.dinars == 0 && !message.newCup
         dayQuiet = false
         _state.update { it.copy(daily = if (quiet) it.daily else message, streak = message.streak, dayKept = message) }
-        homeNews(message.streak, message.cups)
+        // The days cup (item 29) waits for the day's first match's end, never the app's opening.
+        if (message.newCup) com.teera.app.ui.CelebrationNow.award(com.teera.app.ui.Cups.days(message.cups, nowMillis()))
+        widgetFeed { it.afterVisit(message, nowMillis()) }
     }
 
     // -- the account: this player kept under an email, to come back to anywhere ----------
@@ -555,6 +558,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun setName(name: String) {
         prefs.edit().putString(KEY_NAME, name).apply()
         _state.update { it.copy(playerName = name) }
+        com.teera.app.ui.CelebrationNow.playerName = name
         // The next hello on either line says the new name (NameBook on the server).
         (presence as? WebSocketGameClient)?.playerName = name
         (client as? WebSocketGameClient)?.playerName = name
@@ -947,6 +951,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                     _reactions.tryEmit(react(before, message.view))
                     countSeason(message.view)
                     askForRating(before, message.view)
+                    followCeremony(before, message.view)
                     yawnIfSlow(message.view)
                     adBetweenGames(before, message.view)
                     followSolo(before, message.view)
@@ -1598,11 +1603,17 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         when (message) {
             is ServerMessage.Config -> {
                 _state.update { it.copy(config = message.config) }
+                widgetFeed { it.copy(rules = message.config.widget) }
+                // A widget already on a home screen gets its dinars (the server pays once per player).
+                if (message.config.features.widget && widgetsOnScreen() > 0) presence?.send(ClientMessage.WidgetAdded(widgetPlatform.orEmpty()))
+                considerWidgetAsk(message.config)
                 tourHeard = true
                 considerTour(message.config.updateTour)
                 decideCall(message.config)
                 pickHomeAd(message.config)
                 com.teera.app.ui.HouseAdsNow.features = message.config.features
+                com.teera.app.ui.CelebrationNow.config = message.config.celebration
+                com.teera.app.ui.SocialNow.social = message.config.social
                 com.teera.app.ui.TableViewNow.adminDefault = com.teera.core.TableViews.valid(message.config.tableView)
                 com.teera.app.ui.TableViewNow.adminDefaultBig = message.config.tableViewBig.takeIf { it in com.teera.core.TableViews.ALL }.orEmpty()
                 com.teera.app.ui.TableViewNow.oldBendUnits = message.config.oldBendUnits.coerceAtLeast(0)
@@ -1650,6 +1661,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             is ServerMessage.Profile -> {
                 val profile = message.profile
                 val now = com.teera.app.ui.ProfileNow
+                if (profile?.mine == true) seedCups(profile)
                 if (profile?.mine == true) {
                     now.myFrame = profile.frame
                     com.teera.app.ui.Shelf.myFrames = profile.frames.toSet()
@@ -1695,6 +1707,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 }
             }
             is ServerMessage.Progress -> _state.update {
+                // A league up (item 29): its cup waits for the match's end.
+                val oldTier = it.progress?.league?.tier
+                if (oldTier != null && message.view.league.tier > oldTier) {
+                    com.teera.app.ui.CelebrationNow.award(com.teera.app.ui.Cups.league(message.view.league.tier, nowMillis()))
+                }
                 val say = message.note.ifEmpty { message.view.league.note }
                 it.copy(progress = message.view, walletNote = say.ifEmpty { null } ?: it.walletNote, season = seasonFrom(message.view, it.season))
             }.also {
@@ -1705,8 +1722,18 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 if (_state.value.dayKept == null) askDayQuietly()
             }
             // The week's cup: the home card follows it; a word (signed up, drawn, won) said once.
-            is ServerMessage.Cup -> _state.update {
-                it.copy(cup = message.cup, walletNote = message.note.ifEmpty { null } ?: it.walletNote)
+            is ServerMessage.Cup -> {
+                _state.update { it.copy(cup = message.cup, walletNote = message.note.ifEmpty { null } ?: it.walletNote) }
+                // A place in the final (item 29): its cup now on the home page, or at the match's end at a table.
+                if (message.place in 1..2) com.teera.app.ui.CelebrationNow.award(
+                    com.teera.app.ui.Cups.weekly(message.place, message.cup?.partner.orEmpty(), message.dinars, nowMillis()),
+                    now = _state.value.view == null,
+                )
+                // The widget celebrates a cup won (item 28 extra 8, with item 29), once per cup.
+                val cup = message.cup
+                if (cup != null && cup.mine && cup.champion.isNotBlank() && _state.value.playerName.isNotBlank() && cup.champion.contains(_state.value.playerName)) {
+                    widgetFeed { w -> if (w.cupName == cup.name && nowMillis() - w.cupAt < 24 * 3_600_000L) w else w.copy(cupAt = nowMillis(), cupName = cup.name, cupDinars = cup.winnerDinars) }
+                }
             }
             // «تحليل لعبك» and «شهرك بطيرة» (ui/Insight.kt).
             is ServerMessage.Insight -> com.teera.app.ui.InsightNow.heard(message.answer)
@@ -1721,6 +1748,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
      */
     private fun askForRating(before: PlayerView?, view: PlayerView) {
         if (view.spectating || view.phase != com.teera.core.Phase.MATCH_OVER || before?.phase == com.teera.core.Phase.MATCH_OVER) return
+        // A match won: the widget shows it for a few hours (item 28).
+        val mine = com.teera.core.teamOf(view.yourSeat)
+        if (view.scores.getOrElse(mine) { 0 } > view.scores.getOrElse(1 - mine) { 0 }) widgetFeed { it.copy(winAt = nowMillis()) }
         val matches = prefs.getInt(KEY_MATCHES_DONE, 0) + 1
         prefs.edit().putInt(KEY_MATCHES_DONE, matches).apply()
         val now = nowMillis()
@@ -1728,6 +1758,119 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             prefs.edit().putString(KEY_REVIEW_ASKED, now.toString()).apply()
             appEvent("review_asked")
             reviews.ask()
+        }
+    }
+
+    // -- item 29: the cup ceremony after a whole match ------------------------------------
+
+    init {
+        val now = com.teera.app.ui.CelebrationNow
+        now.history = now.decodeHistory(prefs.getString(KEY_CUP_HISTORY, null))
+        now.seen = now.decodeSeen(prefs.getString(KEY_CUP_SEEN, null))
+        now.playerName = _state.value.playerName
+        // Players from before the ceremony who have finished matches here: no "first" cups now.
+        if (!prefs.getBoolean(KEY_CUP_FIRST_WIN, false) && prefs.getInt(KEY_MATCHES_DONE, 0) >= 3) {
+            prefs.edit().putBoolean(KEY_CUP_FIRST_WIN, true).putBoolean(KEY_CUP_FIRST_TEERA, true).apply()
+        }
+        now.save = {
+            prefs.edit()
+                .putString(KEY_CUP_HISTORY, now.encodeHistory())
+                .putString(KEY_CUP_SEEN, now.encodeSeen())
+                // The widget (item 28) shows the newest cup for a day.
+                .putString(KEY_CUP_LAST, now.lastForWidget())
+                .apply()
+        }
+    }
+
+    /** What the player had when the match began, for «حصيلة المباراة». */
+    private class TallyBase(val dinars: Int, val stars: Int, val done: Set<String>)
+    private var tallyBase: TallyBase? = null
+
+    /** Wins against the bots by level, counted here and topped up from the server's count. */
+    private fun trainingWins(): Map<String, Int> = prefs.getString(KEY_CUP_TRAINING, null).orEmpty().split(',').mapNotNull {
+        val (k, v) = it.split(':').takeIf { p -> p.size == 2 } ?: return@mapNotNull null
+        v.toIntOrNull()?.let { n -> k to n }
+    }.toMap()
+
+    private fun keepTrainingWins(wins: Map<String, Int>) {
+        prefs.edit().putString(KEY_CUP_TRAINING, wins.entries.joinToString(",") { "${it.key}:${it.value}" }).apply()
+    }
+
+    /** One's own profile: the server's training wins (so a new phone counts on from there) and the shelf's counts. */
+    private fun seedCups(profile: com.teera.core.PublicProfile) {
+        val mine = trainingWins()
+        val merged = (mine.keys + profile.training.wins.keys).associateWith { maxOf(mine[it] ?: 0, profile.training.wins[it] ?: 0) }
+        if (merged != mine) keepTrainingWins(merged)
+        // The server's books know this player has won or flown before (another phone): no "first" cup for it.
+        profile.record?.let { r ->
+            if (r.wins > 0) prefs.edit().putBoolean(KEY_CUP_FIRST_WIN, true).apply()
+            if (r.teeras > 0) prefs.edit().putBoolean(KEY_CUP_FIRST_TEERA, true).apply()
+        }
+        com.teera.app.ui.CelebrationNow.serverCounts =
+            profile.training.cups.mapKeys { "${com.teera.app.ui.CupKinds.TRAINING}-${it.key}" } + (com.teera.app.ui.CupKinds.DAYS to profile.cups)
+    }
+
+    /**
+     * Item 29: a match beginning keeps what the player had; a match played to its end (not
+     * watched) brings its cups: a training cup every ten wins at a level against the bots, and
+     * the records (first win, first teera, a new longest run of wins). They are shown when the
+     * result is closed (CelebrationNow.matchClosed), never mid-game.
+     */
+    private fun followCeremony(before: PlayerView?, view: PlayerView) {
+        if (view.spectating) return
+        val over = view.phase == com.teera.core.Phase.MATCH_OVER
+        val began = !over && (before == null || before.phase == com.teera.core.Phase.MATCH_OVER || view.gameNumber < before.gameNumber)
+        if (began) {
+            val p = _state.value.progress
+            tallyBase = TallyBase(_state.value.dinars ?: 0, p?.stars ?: 0, p?.missions.orEmpty().filter { it.done }.map { it.id }.toSet())
+            return
+        }
+        if (!over || before?.phase == com.teera.core.Phase.MATCH_OVER) return
+        val now = nowMillis()
+        val cups = com.teera.app.ui.CelebrationNow
+        val won = view.losingTeam != view.yourTeam
+        if (won && _state.value.offline) {
+            val level = soloDifficulty.name
+            val wins = trainingWins().toMutableMap()
+            val n = (wins[level] ?: 0) + 1
+            wins[level] = n
+            keepTrainingWins(wins)
+            if (n % com.teera.core.Training.PER_CUP == 0) cups.award(com.teera.app.ui.Cups.training(level, n / com.teera.core.Training.PER_CUP, now))
+        }
+        if (won && !prefs.getBoolean(KEY_CUP_FIRST_WIN, false)) {
+            prefs.edit().putBoolean(KEY_CUP_FIRST_WIN, true).apply()
+            cups.award(com.teera.app.ui.Cups.firstWin(now))
+        }
+        val flew = view.history.any { it.end == com.teera.core.GameEnd.TEERA && it.winnerSeat == view.yourSeat }
+        if (flew && !prefs.getBoolean(KEY_CUP_FIRST_TEERA, false)) {
+            prefs.edit().putBoolean(KEY_CUP_FIRST_TEERA, true).apply()
+            cups.award(com.teera.app.ui.Cups.firstTeera(now))
+        }
+        val run = if (won) prefs.getInt(KEY_CUP_RUN, 0) + 1 else 0
+        val best = prefs.getInt(KEY_CUP_BEST, 0)
+        prefs.edit().putInt(KEY_CUP_RUN, run).apply()
+        if (run > best) {
+            prefs.edit().putInt(KEY_CUP_BEST, run).apply()
+            if (run >= cups.config.streakFrom) cups.award(com.teera.app.ui.Cups.streak(run, now))
+        }
+        // The tally is read when the result is closed: the server's dinars and stars have come by then.
+        val base = tallyBase
+        tallyBase = null
+        cups.tally = {
+            base?.let { b ->
+                val s = _state.value
+                val p = s.progress
+                val stars = p?.stars ?: 0
+                val next = p?.road.orEmpty().firstOrNull { !it.claimed && it.at > b.stars }
+                com.teera.app.ui.MatchTally(
+                    dinars = ((s.dinars ?: 0) - b.dinars).coerceAtLeast(0),
+                    stars = (stars - b.stars).coerceAtLeast(0),
+                    starsHave = stars,
+                    nextAt = next?.at ?: 0,
+                    nextPrize = next?.text.orEmpty(),
+                    missions = p?.missions.orEmpty().filter { it.done && it.id !in b.done }.map { it.text },
+                )
+            }
         }
     }
 
@@ -2118,7 +2261,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
-            is ServerMessage.Online -> _state.update { it.copy(online = message.playerIds.toSet()) }
+            is ServerMessage.Online -> {
+                _state.update { it.copy(online = message.playerIds.toSet()) }
+                feedFriends()
+            }
             is ServerMessage.PlayerFound -> {
                 val id = message.playerId
                 if (id == null || id == playerId) {
@@ -2197,6 +2343,57 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
             else -> Unit
         }
+    }
+
+    /** The widget's friends (item 28): who is online now, and everyone for the friend's widget. */
+    private fun feedFriends() {
+        val s = _state.value
+        val now = nowMillis()
+        val on = s.friends.filter { it.id in s.online }.map { com.teera.core.WidgetPal(it.id, it.name, it.avatar, seenAt = now) }
+        widgetFeed { w ->
+            val seen = w.pals.associateBy { it.id }
+            w.copy(
+                pals = s.friends.map { f -> com.teera.core.WidgetPal(f.id, f.name, f.avatar, seen[f.id]?.streak ?: 0, if (f.id in s.online) now else seen[f.id]?.seenAt ?: 0L, seen[f.id]?.playedDay ?: -1) },
+                online = if (on.isNotEmpty()) on else w.online,
+                onlineAt = if (on.isNotEmpty()) now else w.onlineAt,
+            )
+        }
+    }
+
+    /**
+     * The first-open ask to put the widget on the home screen (Ali, 20 Dec), after the name,
+     * the tour and the day's page; again after the admin page's days if they said later.
+     */
+    private fun considerWidgetAsk(config: com.teera.core.AppConfig) {
+        val r = config.widget
+        val phone = widgetPlatform ?: return
+        if (!config.features.widget || !r.ask || com.teera.app.testMode() || widgetsOnScreen() > 0) return
+        if (com.teera.app.ui.WidgetAskNow.ask != null) return
+        val asked = prefs.getString(KEY_WIDGET_ASKED, null)?.toLongOrNull()
+        if (asked != null && (r.askAgainDays == 0 || nowMillis() - asked < r.askAgainDays * 86_400_000L)) return
+        com.teera.app.ui.WidgetAskNow.ask = com.teera.app.ui.WidgetAsk(reward = r.reward, look = r.look, iphone = phone == "ios")
+        com.teera.app.ui.WidgetAskNow.onLater = {
+            prefs.edit().putString(KEY_WIDGET_ASKED, nowMillis().toString()).apply()
+            com.teera.app.ui.WidgetAskNow.ask = null
+            tap("widgetask", "close")
+        }
+        com.teera.app.ui.WidgetAskNow.onAdd = {
+            prefs.edit().putString(KEY_WIDGET_ASKED, nowMillis().toString()).apply()
+            tap("widgetask", "click")
+            val ask = com.teera.app.ui.WidgetAskNow.ask
+            // Android asks the launcher; where it cannot (and on the iPhone) the steps stay up to follow.
+            if (askToPinWidget()) com.teera.app.ui.WidgetAskNow.ask = null
+            else if (ask != null && !ask.showSteps) com.teera.app.ui.WidgetAskNow.ask = ask.copy(showSteps = true)
+            else com.teera.app.ui.WidgetAskNow.ask = null
+        }
+        tap("widgetask", "seen")
+    }
+
+    /** A widget was put on the home screen (item 28): the server gives its dinars once. */
+    fun widgetAdded(platform: String) {
+        if (presence == null) startPresence()
+        presence?.send(ClientMessage.WidgetAdded(platform))
+        appEvent("widget_added")
     }
 
     fun showFriends() {
@@ -2561,6 +2758,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val YAWN_AFTER_MS = 15_000L
         const val KEY_ID = "playerId"
         const val KEY_DEVICE_KEY = "deviceKey"
+        const val KEY_WIDGET_ASKED = "widgetAskedAt"
         const val KEY_ACCOUNT = "accountEmail"
         const val KEY_LINK_ASKED = "linkAsked"
         const val KEY_NAME = "playerName"
@@ -2599,6 +2797,15 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_OPENED = "storeOpened"
         const val KEY_STORE_RULES = "storeRules"
         const val KEY_SEASON = "winterSeason"
+        const val KEY_CUP_HISTORY = "cupHistory"
+        const val KEY_CUP_SEEN = "cupSeen"
+        /** The newest cup for the widget (item 28): "kind|metal|title|epoch ms". */
+        const val KEY_CUP_LAST = "cupLast"
+        const val KEY_CUP_TRAINING = "cupTrainingWins"
+        const val KEY_CUP_FIRST_WIN = "cupFirstWin"
+        const val KEY_CUP_FIRST_TEERA = "cupFirstTeera"
+        const val KEY_CUP_RUN = "cupRun"
+        const val KEY_CUP_BEST = "cupBest"
         const val KEY_EMOJI_SOUNDS = "emojiSounds"
         const val KEY_MATCHES_DONE = "matchesDone"
         const val KEY_REVIEW_ASKED = "reviewAskedAt"

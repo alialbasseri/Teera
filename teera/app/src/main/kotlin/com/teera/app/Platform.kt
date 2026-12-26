@@ -149,8 +149,14 @@ fun rememberPicturePicker(onPicked: (Picture) -> Unit): () -> Unit {
 
 /** The view model's footing on Android: its scope, its settings, its folder. */
 abstract class PlatformViewModel(app: PlatformApp) : AndroidViewModel(app) {
-    /** The home-screen widget's news: the run of days and the cups (PhoneExtras.kt TeeraWidget). */
-    protected fun homeNews(streak: Int, cups: Int) = runCatching { TeeraWidget.news(getApplication(), streak, cups) }.let { }
+    /** The home-screen widget's news (item 28): what it knows of the player, changed by [change]. */
+    protected fun widgetFeed(change: (com.teera.core.WidgetState) -> com.teera.core.WidgetState) { runCatching { WidgetStore.update(getApplication(), change) }.let { } }
+    /** How many of the game's widgets are on the home screens (item 28). */
+    protected fun widgetsOnScreen(): Int = runCatching { HomeWidgets.count(getApplication()) }.getOrDefault(0)
+    /** The launcher's own «add widget» window, where the phone has one. */
+    protected fun askToPinWidget(): Boolean = runCatching { HomeWidgets.askToPin(getApplication()) }.getOrDefault(false)
+    /** Which phone this is for the widget ("android", "ios"), or null where there are no widgets. */
+    protected val widgetPlatform: String? = "android"
 
     protected val scope: CoroutineScope get() = viewModelScope
     protected val prefs: android.content.SharedPreferences = app.getSharedPreferences("dominoes", Context.MODE_PRIVATE)
@@ -170,16 +176,19 @@ abstract class PlatformViewModel(app: PlatformApp) : AndroidViewModel(app) {
      * [caption] as its words. Gives "" once the share sheet is up, or null if it could not
      * be (the caller then shares the words alone).
      */
-    fun sharePicture(png: ByteArray, caption: String): String? = runCatching {
+    fun sharePicture(png: ByteArray, caption: String): String? = shareFile(png, caption, "image/png", "png")
+
+    /** Any file ([bytes], of [mime], ending [ext]) to the share sheet, as [sharePicture] does a PNG (the cup's GIF, item 29). */
+    fun shareFile(bytes: ByteArray, caption: String, mime: String, ext: String): String? = runCatching {
         val app = getApplication<PlatformApp>()
         // In the cache, under the folder res/xml/share_paths.xml hands out; old ones are cleared
         // once the app they went to has long since read them.
         val folder = java.io.File(app.cacheDir, "shares").apply { mkdirs() }
         folder.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 3_600_000L }?.forEach { it.delete() }
-        val file = java.io.File(folder, "teera-${System.currentTimeMillis()}.png").apply { writeBytes(png) }
+        val file = java.io.File(folder, "teera-${System.currentTimeMillis()}.$ext").apply { writeBytes(bytes) }
         val uri = androidx.core.content.FileProvider.getUriForFile(app, "${app.packageName}.pictures", file)
         val send = android.content.Intent(android.content.Intent.ACTION_SEND)
-            .setType("image/png")
+            .setType(mime)
             .putExtra(android.content.Intent.EXTRA_STREAM, uri)
             .putExtra(android.content.Intent.EXTRA_TEXT, caption)
             .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
