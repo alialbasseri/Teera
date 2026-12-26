@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -237,7 +238,7 @@ private fun ShareChoice(award: CupAward, measurer: TextMeasurer, onClose: () -> 
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp).goldCard(RoundedCornerShape(22.dp)).padding(18.dp).testTag("cup-share-choice"),
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(16.dp).goldCard(RoundedCornerShape(22.dp)).padding(18.dp).testTag("cup-share-choice"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -246,7 +247,7 @@ private fun ShareChoice(award: CupAward, measurer: TextMeasurer, onClose: () -> 
                 Text("صورة", color = Home3.GoldInk, style = MaterialTheme.typography.titleMedium)
             }
             BrassButton(
-                if (busy) "دا نحضّرها…" else "صورة متحركة (تشتغل بالواتساب)",
+                if (busy) "دا نحضّرها…" else "صورة متحركة",
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth().testTag("cup-share-motion"),
                 onClick = {
@@ -263,6 +264,7 @@ private fun ShareChoice(award: CupAward, measurer: TextMeasurer, onClose: () -> 
                     }
                 },
             )
+            Text("تشتغل بالواتساب مثل فيديو قصير", color = Felt.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
         }
     }
 }
