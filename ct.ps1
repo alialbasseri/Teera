@@ -1,6 +1,6 @@
 # Teera combined test (Dec 26): tests, builds, pictures. Pushes ONLY to branches
 # combined-test-dec26 (already pushed from the cloud) and combined-pics. Never teera-test.
-param([string]$tag = "r1")
+param([string]$tag = "r1", [string]$only = "")
 $ErrorActionPreference = "Continue"
 $root = "D:\Teera\ct"; $repo = "D:\Teera\repo"; $wt = "D:\Teera\ct-wt"; $lock = "D:\Teera\BUILD.lock"
 $out = "$root\$tag"; $pics = "$root\pics-wt"
@@ -66,6 +66,13 @@ try {
   $head = git -C $wt rev-parse --short HEAD; Say "worktree at $head"
   Push-Pics "started at $head"
 
+  if ($only -eq "windows") {
+    $r4 = Gradle "windows" @(":desktop:packageDistributionForCurrentOS") 40
+    $inst = Get-ChildItem -Recurse "$wt\teera\desktop\build\compose\binaries" -Include "*.msi","*.exe" -ErrorAction SilentlyContinue
+    foreach ($i in $inst) { Copy-Item $i.FullName "$out\" -Force; Say ("windows " + $i.Name + " " + [math]::Round($i.Length/1MB,1) + " MB") }
+    "windows=$r4" | Out-File -Encoding utf8 "$out\stage1.txt"
+    Drop-Lock; "DONE" | Out-File -Encoding utf8 "$out\DONE.txt"; Push-Pics "windows build done"; return
+  }
   $r1 = Gradle "tests" @(":core:test", ":room:test", ":server:test", ":app:testDebugUnitTest") 60
   Count-Tests "core+room+server+app"
   $r2 = Gradle "android" @(":app:assembleDebug") 40
