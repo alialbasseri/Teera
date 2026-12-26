@@ -70,7 +70,7 @@ private const val LAPTOP_KEY = "laptopkey0123456789abcdefghijklmnopqrstu"
 class SecurityItem25Test {
 
     @Test
-    fun `an id alone no longer opens a player: the first device's key keeps it`() = testApplication {
+    fun `an id alone no longer opens a player, the first device's key keeps it`() = testApplication {
         val books = Books()
         application { gameServer(records = books) }
         val ws = createClient { install(WebSockets) }
