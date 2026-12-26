@@ -78,10 +78,19 @@ class NotifyGate(
      * The page's words in place of the game's, where it set any for this notification's key
      * (data "say"), filled from the data's "w_" values.
      */
-    internal fun say(title: String, body: String, data: Map<String, String>): Pair<String, String> {
+    fun say(title: String, body: String, data: Map<String, String>): Pair<String, String> {
         val key = data["say"] ?: return title to body
-        val set = words()
         val values = data.filterKeys { it.startsWith("w_") }.mapKeys { it.key.removePrefix("w_") }
+        // Item 4: the page's list for this notification, one of its lines at random.
+        if (TextLists.changed("n.$key")) {
+            TextLists.pick("n.$key")?.let { l ->
+                val t = com.teera.core.Words.fill(l.title, values)
+                val b = com.teera.core.Words.fill(l.body, values)
+                // A {x} this notification did not bring: the game's own words, never a bare brace.
+                if (TextLists.tokensIn(t + b).isEmpty() && b.isNotBlank()) return t.ifBlank { title } to b
+            }
+        }
+        val set = words()
         val t = set["$key.title"]?.let { com.teera.core.Words.fill(it, values) } ?: title
         val b = set["$key.body"]?.let { com.teera.core.Words.fill(it, values) } ?: body
         return t to b

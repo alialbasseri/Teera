@@ -66,12 +66,17 @@ fun main() {
     // Every turn at the server's tables gets 30 seconds; then a bot plays it for them.
     val registry = com.teera.room.RoomRegistry(turnSeconds = TURN_SECONDS)
     kotlinx.coroutines.runBlocking { runCatching { admin.load(records) } }
+    // Item 4: the admin page's lists of words, and who writes new ones for «ولّد».
+    ReminderLines.register()
+    com.teera.room.TextLists.writers = textWriters()
+    kotlinx.coroutines.runBlocking { runCatching { com.teera.room.TextLists.load(records, admin.settings.app.words) } }
     // A free database may be asleep at boot and answer nothing: read the bars and the
     // settings again once it has woken, so a restart never lets a barred player back in.
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
         repeat(3) {
             kotlinx.coroutines.delay(60_000)
             runCatching { admin.load(records) }
+            runCatching { com.teera.room.TextLists.load(records, admin.settings.app.words) }
             // A new version deployed: everybody hears of it once, as soon as the books are awake.
             runCatching { com.teera.room.ReleaseNews.announce(records, pusher, admin) }
                 .getOrNull()?.let { LoggerFactory.getLogger("Main").info("new version announced to {}", it) }

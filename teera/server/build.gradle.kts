@@ -24,6 +24,8 @@ dependencies {
     // The books: players, matches and games, kept in Postgres (see DEPLOY.md).
     implementation("org.postgresql:postgresql:42.7.4")
     implementation("com.zaxxer:HikariCP:5.1.0")
+    // Item 4: the admin page's «ولّد» button asks Claude for new texts (ANTHROPIC_API_KEY in Render).
+    implementation("com.anthropic:anthropic-java:3.27.0")
     testImplementation(kotlin("test"))
     testImplementation("com.h2database:h2:2.2.224")
     testImplementation("io.ktor:ktor-server-test-host-jvm:$ktorVersion")
