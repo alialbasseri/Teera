@@ -1,0 +1,120 @@
+Current Notification Manager state:
+  Notification List:
+    NotificationRecord(0x0c7b7706: pkg=com.teera.app.debug user=UserHandle{0} id=4242 tag=null importance=3 key=0|com.teera.app.debug|4242|null|10216: Notification(channel=teera_live shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE color=0xffd9b166 category=status vis=PRIVATE))
+      uid=10216 userId=0
+      opPkg=com.teera.app.debug
+      icon=Icon(typ=RESOURCE pkg=com.teera.app.debug id=0x7f0700c9)
+      flags=ONGOING_EVENT|ONLY_ALERT_ONCE
+      originalFlags=ONGOING_EVENT|ONLY_ALERT_ONCE
+      pri=0
+      key=0|com.teera.app.debug|4242|null|10216
+      seen=true
+      groupKey=0|com.teera.app.debug|4242|null|10216
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{379b1c7: PendingIntentRecord{4491338 com.teera.app.debug startActivity (allowlist: 4d4a876:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=null
+            number=0
+            groupAlertBehavior=0
+            when=1798268411954/1798268411954
+            tickerText=null
+            vis=0
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0xffd9b166
+            timeout=PT2M
+            extras={
+                android.title=String (دور سارة)
+                android.reduced.images=Boolean (true)
+                android.progressPoints=ArrayList ([Bundle[{colorInt=-1535873, id=0, position=60}]])
+                android.template=String (android.app.Notification$ProgressStyle)
+                android.text=String (إحنا 87 · هم 60 · لـ 151)
+                android.progress=Integer (87)
+                android.progressMax=Integer (151)
+                android.appInfo=ApplicationInfo (ApplicationInfo{5e583f4 com.teera.app.debug})
+                android.showWhen=Boolean (false)
+                android.progressSegments=ArrayList ([Bundle[{length=151, colorInt=-2510490, id=0}]])
+                android.progressTrackerIcon=Icon (Icon(typ=RESOURCE pkg=com.teera.app.debug id=0x7f0700c9))
+                android.styledByProgress=Boolean (true)
+                android.progressIndeterminate=Boolean (false)
+                android.requestPromotedOngoing=Boolean (true)
+                android.shortCriticalText=String (87-60)
+            }
+      publicNotification=
+            None
+      stats=SingleNotificationStats{posttimeElapsedMs=171982, posttimeToFirstClickMs=-1, posttimeToDismissMs=-1, airtimeCount=1, airtimeMs=0, currentAirtimeStartElapsedMs=176931, airtimeExpandedMs=0, posttimeToFirstVisibleExpansionMs=5001, currentAirtimeExpandedStartElapsedMs=176983, requestedImportance=3, naturalImportance=3, isNoisy=false}
+      mContactAffinity=0.0
+      mRecentlyIntrusive=false
+      mPackagePriority=0
+      mPackageVisibility=-1000
+      mSystemImportance=UNSPECIFIED
+      mAsstImportance=UNSPECIFIED
+      mImportance=DEFAULT
+      mImportanceExplanation=app
+      mProposedImportance=UNSPECIFIED
+      mIsAppImportanceLocked=false
+      mSensitiveContent=false
+      mCanceledAfterLifetimeExtension=false
+      mIntercept=false
+      mHidden==false
+      mGlobalSortKey=crtcl=0x0002:intrsv=2:grnk=0x0000:gsmry=1:nsk:rnk=0x0000
+      mRankingTimeMs=1798268412005
+      mCreationTimeMs=1798268412005
+      mVisibleSinceMs=1798268417160
+      mUpdateTimeMs=1798268412005
+      mInterruptionTimeMs=1798268417160
+      mSuppressedVisualEffects= 0
+      mSound= null
+      mVibration= null
+      mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+      mLight= null
+      mShowBadge=false
+      mColorized=false
+      mAllowBubble=false
+      isBubble=false
+      mIsInterruptive=true
+      effectiveNotificationChannel=NotificationChannel{mId='teera_live', mName=طاولتك هسه, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
+      mAdjustments=[]
+      shortcut=null found valid? false
+      mUserVisOverride=-1000
+      hasSummarization=false
+    NotificationRecord(0x0c8d3a90: pkg=android user=UserHandle{-1} id=1 tag=-1|android|g:Aggregate_SilentSection importance=2 key=-1|android|1|-1|android|g:Aggregate_SilentSection|1000|-1|android|g:Aggregate_SilentSection: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|LOCAL_ONLY|GROUP_SUMMARY|AUTOGROUP_SUMMARY color=0x00000000 groupKey=-1|android|g:Aggregate_SilentSection vis=PUBLIC))
+      uid=1000 userId=-1
+      opPkg=android
+      icon=Icon(typ=RESOURCE pkg=android id=0x0108058e)
+      flags=ONGOING_EVENT|LOCAL_ONLY|GROUP_SUMMARY|AUTOGROUP_SUMMARY
+      originalFlags=ONGOING_EVENT|LOCAL_ONLY|GROUP_SUMMARY|AUTOGROUP_SUMMARY
+      pri=0
+      key=-1|android|1|-1|android|g:Aggregate_SilentSection|1000|-1|android|g:Aggregate_SilentSection
+      seen=true
+      groupKey=-1|android|g:Aggregate_SilentSection
+      notification=
+            fullscreenIntent=null
+            contentIntent=null
+            deleteIntent=null
+            number=0
+            groupAlertBehavior=2
+            when=1798268283559/1798268283559
+--
+      AppSettings: com.android.ons (1001) fixedImportance=true
+      AppSettings: com.google.android.safetycenter.resources (10193)
+      AppSettings: com.teera.app.debug (10216) importance=DEFAULT userSet=false
+        Delegate: com.google.android.gms (10146) enabled=true
+        NotificationChannel{mId='teera', mName=العزايم ودورك, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
+        NotificationChannel{mId='teera_live', mName=طاولتك هسه, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
+      AppSettings: com.google.android.providers.media.module (10191) importance=DEFAULT userSet=false fixedImportance=true
+        NotificationChannel{mId='PhotoPickerSyncChannel', mName=Media picker, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
+        NotificationChannel{mId='native_transcode_alert_channel', mName=Transcoding Notifications, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
+        NotificationChannel{mId='native_transcode_progress_channel', mName=Transcoding Progress, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
+      AppSettings: com.android.internal.display.cutout.emulation.corner (10058)
+      AppSettings: com.android.emergency (10188)
+      AppSettings: com.android.managedprovisioning.auto_generated_rro_product__ (10019)
+      AppSettings: com.android.settings.auto_generated_rro_product__ (10006)
+      AppSettings: com.android.localtransport (1000) fixedImportance=true
+      AppSettings: com.android.pacprocessor (10119)
+      AppSettings: com.android.wallpaper (10179) importance=NONE userSet=false
+      AppSettings: com.android.systemui.emulation.pixel_3 (10076)
+      AppSettings: com.google.android.printservice.recommendation (10125)
+      AppSettings: com.google.android.server.deviceconfig.resources (10192)
+      AppSettings: com.android.credentialmanager (10096)
