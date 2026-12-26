@@ -1233,6 +1233,8 @@ data class AppConfig(
      * breaks AdMob's rules (Ali, 25 Dec).
      */
     val adTesters: List<String> = emptyList(),
+    /** What the new version brought, shown once after an update, page by page (item 7). */
+    val updateTour: UpdateTour = UpdateTour(),
 ) {
     /** Whether [playerId] is one of [adTesters]. */
     fun isAdTester(playerId: String): Boolean {

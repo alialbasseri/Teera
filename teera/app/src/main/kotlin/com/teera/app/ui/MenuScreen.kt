@@ -307,16 +307,27 @@ fun MenuScreen(
                 onSkip = { quests.onEarnDone(false) },
             )
         }
+
+        // What this version brought, once after an update (item 7): over the whole home, after
+        // the sign-in page and the name, before the day's page.
+        val tour = UpdateTourNow.tour
+        if (tour != null && !askToLink && !needsName(playerName)) UpdateTourScreen(tour, UpdateTourNow.onDone)
     }
 
     if (themeOpen && money.houseUnlock == null && !quests.earning) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false }, config = money.config, dinars = dinars ?: money.dinars, onEarn = quests.onEarn)
-    if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
+    if (changelogOpen) {
+        val tour = money.config.updateTour.takeIf { it.on && it.pages.isNotEmpty() }
+        ChangelogDialog(
+            onClose = { changelogOpen = false },
+            onTour = tour?.let { t -> { changelogOpen = false; UpdateTourNow.tour = t } },
+        )
+    }
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (askToLink) Unit
     else if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = { NameDesk.choose(it) })
     // Another player held this player's name first: keep the new one or pick (NameBox.kt).
     else if (NameDesk.taken != null) NameTakenDialog(NameDesk.taken!!)
-    else if (daily != null) DailyPage(daily, myId, onDailySeen)
+    else if (daily != null && UpdateTourNow.tour == null) DailyPage(daily, myId, onDailySeen)
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
         LevelDialog(

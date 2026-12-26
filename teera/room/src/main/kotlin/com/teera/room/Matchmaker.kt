@@ -143,6 +143,9 @@ internal fun appEventCampaign(name: String): Pair<String, String>? {
         clean == "review_asked" -> "asked" to "review"
         clean == "invite_ad" -> "click" to "invite-ad"
         clean == "invite_shared" -> "shared" to "invite"
+        // The update tour (item 7): watched to its last page, or skipped.
+        clean == "tour_done" -> "seen" to "tour"
+        clean == "tour_skipped" -> "skip" to "tour"
         else -> null
     }
 }
