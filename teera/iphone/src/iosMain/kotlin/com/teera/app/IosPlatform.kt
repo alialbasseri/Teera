@@ -285,12 +285,22 @@ object FullScreen {
     fun watchMouse(onMove: (Float) -> Unit): () -> Unit = {}
 }
 
-/** The screen stays lit while this is shown (the table): a turn can take a while to come round. */
+/** How many things on the screen ask for it to stay lit (the table, an ad over it, the rules over it). */
+private var keepLitAsks = 0
+
+/**
+ * The screen stays lit while this is shown (the table): a turn can take a while to come round.
+ * Counted, so a window closing over the table (an ad, the rules) never lets the table go dark.
+ */
 @Composable
 fun KeepScreenOn() {
     androidx.compose.runtime.DisposableEffect(Unit) {
+        keepLitAsks++
         platform.UIKit.UIApplication.sharedApplication.idleTimerDisabled = true
-        onDispose { platform.UIKit.UIApplication.sharedApplication.idleTimerDisabled = false }
+        onDispose {
+            keepLitAsks = (keepLitAsks - 1).coerceAtLeast(0)
+            if (keepLitAsks == 0) platform.UIKit.UIApplication.sharedApplication.idleTimerDisabled = false
+        }
     }
 }
 

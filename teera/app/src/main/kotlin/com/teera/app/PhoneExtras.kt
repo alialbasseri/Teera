@@ -81,6 +81,7 @@ object SeasonIcon {
     private const val WINTER = "com.teera.app.WinterIcon"
 
     fun apply(context: Context, winter: Boolean) {
+        repair(context)
         val pm = context.packageManager
         val want = if (winter) WINTER else DEFAULT
         val other = if (winter) DEFAULT else WINTER
@@ -92,6 +93,27 @@ object SeasonIcon {
             ) return
             pm.setComponentEnabledSetting(wanted, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
             pm.setComponentEnabledSetting(ComponentName(context.packageName, other), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        }
+    }
+
+    /**
+     * Never no icon and never two (item 21): an entry left off or doubled by an older build,
+     * a phone's cleaner or a game center is put right, back to the usual icon. Game centers
+     * (Realme's Game Space, Samsung's Gaming Hub, Xiaomi's Game Turbo) keep the game by its
+     * launcher entry, so there must always be exactly one.
+     */
+    fun repair(context: Context) {
+        val pm = context.packageManager
+        runCatching {
+            val default = ComponentName(context.packageName, DEFAULT)
+            val winter = ComponentName(context.packageName, WINTER)
+            val defaultOn = pm.getComponentEnabledSetting(default).let {
+                it == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || it == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+            }
+            val winterOn = pm.getComponentEnabledSetting(winter) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            if (defaultOn != winterOn) return
+            pm.setComponentEnabledSetting(default, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+            pm.setComponentEnabledSetting(winter, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
         }
     }
 }
@@ -158,5 +180,44 @@ object LiveTable {
     fun clear(context: Context) {
         last = ""
         runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(ID) }
+    }
+}
+
+/**
+ * The screen stays lit while a game is on (item 21), opened from the home screen or from a
+ * game center (Realme's Game Space, Samsung's Game Launcher, Xiaomi's Game Turbo): set on
+ * the activity's own window, as every game engine does, and set again each time the window
+ * comes back or gets its focus back, since a game center's panel over the table can take it.
+ * It also tells Android 13+ what the game is doing (Game State API), which game centers and
+ * the system use to keep a game undisturbed.
+ */
+object GameAwake {
+    /** What is on the screen, as far as staying lit goes. */
+    enum class Kind { NONE, WAITING, PLAYING_OFFLINE, PLAYING_ONLINE, WATCHING, AD }
+
+    fun kindOf(s: UiState): Kind = when {
+        s.screen == Screen.Table && s.adShowing -> Kind.AD
+        s.screen == Screen.Table && s.view?.spectating == true -> Kind.WATCHING
+        s.screen == Screen.Table && s.offline -> Kind.PLAYING_OFFLINE
+        s.screen == Screen.Table -> Kind.PLAYING_ONLINE
+        // The waiting room: friends coming, or the server finding people.
+        s.screen == Screen.Lobby -> Kind.WAITING
+        else -> Kind.NONE
+    }
+
+    /** The screen kept lit for [kind], and Android told. Main thread only. */
+    fun apply(activity: android.app.Activity, kind: Kind) {
+        val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (kind == Kind.NONE) activity.window.clearFlags(flag) else activity.window.addFlags(flag)
+        if (Build.VERSION.SDK_INT >= 33) runCatching {
+            val mode = when (kind) {
+                Kind.NONE, Kind.WAITING -> android.app.GameState.MODE_NONE
+                Kind.PLAYING_OFFLINE -> android.app.GameState.MODE_GAMEPLAY_INTERRUPTIBLE
+                Kind.PLAYING_ONLINE -> android.app.GameState.MODE_GAMEPLAY_UNINTERRUPTIBLE
+                Kind.WATCHING, Kind.AD -> android.app.GameState.MODE_CONTENT
+            }
+            activity.getSystemService(android.app.GameManager::class.java)
+                ?.setGameState(android.app.GameState(false, mode))
+        }
     }
 }

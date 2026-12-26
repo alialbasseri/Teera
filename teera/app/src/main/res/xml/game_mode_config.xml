@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 13+ game modes (item 21). A game center may ask Android to draw a game at a lower
+  resolution to save battery; that would blur Teera's tiles and Arabic writing, so it is not
+  allowed. A lower frame rate in battery mode is allowed: the table is turn by turn.
+-->
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsBatteryGameMode="false"
+    android:supportsPerformanceGameMode="false"
+    android:allowGameDownscaling="false"
+    android:allowGameFpsOverride="true" />

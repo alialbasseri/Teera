@@ -78,7 +78,22 @@ class MainActivity : ComponentActivity() {
         }
         // Opened from a room's link: but not again when the activity is merely recreated.
         if (savedInstanceState == null) followLink(intent)
+        // The screen stays lit while a game is on, also when a game center opened the app (item 21).
+        lifecycleScope.launch {
+            model.state.collect { s ->
+                val kind = GameAwake.kindOf(s)
+                if (kind != awake) {
+                    awake = kind
+                    GameAwake.apply(this@MainActivity, kind)
+                }
+            }
+        }
+        // An icon entry lost or doubled (an older build, a cleaner, a game center): put right.
+        SeasonIcon.repair(applicationContext)
     }
+
+    /** What the screen is showing, as far as staying lit goes (PhoneExtras.kt GameAwake). */
+    private var awake = GameAwake.Kind.NONE
 
     /** Already open, and a room's link is tapped in the chat: this activity is reused. */
     override fun onNewIntent(intent: Intent) {
@@ -109,11 +124,17 @@ class MainActivity : ComponentActivity() {
         sound.onResume()
         // Back from another app, a call or the share sheet: the bars as the player chose them.
         FullScreen.apply(window)
+        // And the screen kept lit again if a game is on: a game center may have touched the window.
+        GameAwake.apply(this, awake)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) FullScreen.apply(window)
+        if (hasFocus) {
+            FullScreen.apply(window)
+            // Its panel or a notification closed over the table: kept lit as before.
+            GameAwake.apply(this, awake)
+        }
     }
 
     override fun onPause() {

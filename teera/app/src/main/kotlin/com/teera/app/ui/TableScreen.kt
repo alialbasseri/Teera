@@ -268,7 +268,11 @@ fun TableScreen(
                 dismissOnBackPress = false,
                 dismissOnClickOutside = false,
             ),
-        ) { AdOverlay(onDone = onAdDone, audio = sound.onAd, onStep = onAdStep) }
+        ) {
+            // A window of its own over the table: lit while it plays too (item 21).
+            com.teera.app.KeepScreenOn()
+            AdOverlay(onDone = onAdDone, audio = sound.onAd, onStep = onAdStep)
+        }
     }
     // The game's own video for «ضاعف ربحك» (under a won match's result), in a window of its own.
     if (DoubleWinNow.playing) {
@@ -280,6 +284,7 @@ fun TableScreen(
                 dismissOnClickOutside = false,
             ),
         ) {
+            com.teera.app.KeepScreenOn()
             AdOverlay(
                 onDone = { DoubleWinNow.onPlayed(true) },
                 audio = sound.onAd,
@@ -716,6 +721,7 @@ fun TableScreen(
             onDismissRequest = { showRules = false },
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         ) {
+            com.teera.app.KeepScreenOn()
             RulesScreen(onClose = { showRules = false })
         }
     }

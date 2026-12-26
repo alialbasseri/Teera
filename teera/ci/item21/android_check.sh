@@ -1,0 +1,91 @@
+#!/bin/sh
+# Item 21 on an Android emulator: Teera opened the way a game center opens it (the package's
+# launcher entry), a game with bots, the phone's screen timeout at 15 seconds, and nobody
+# touching it. The screen must stay on at the table, and go off on the home page as usual.
+# Then the season's icon: switched when the app goes out of sight, and the app still opens
+# from the game center's way afterwards. Nothing here is deployed anywhere.
+set -x
+OUT=${OUT:-android-shots}; mkdir -p "$OUT"
+PKG=com.teera.app.debug
+HERE=$(cd "$(dirname "$0")" && pwd)
+LOG="$OUT/item21-android-log.txt"
+note() { echo "== $*" | tee -a "$LOG"; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+# Tap the first thing on screen that reads one of the words given; returns 1 if none is there.
+tap() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
+  xy=$(python3 "$HERE/tap.py" /tmp/ui.xml "$@")
+  [ -z "$xy" ] && return 1
+  adb shell input tap $xy
+  return 0
+}
+awake() { adb shell dumpsys power | grep -m1 -oE "mWakefulness=[A-Za-z]+"; }
+wake() { adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 1; }
+
+sleep 60
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+adb install -r app/build/outputs/apk/debug/*.apk
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+adb shell settings put secure immersive_mode_confirmations confirmed
+# A real phone's own settings: the screen goes off after 15 seconds, and not kept on by the charger.
+adb shell settings put global stay_on_while_plugged_in 0
+adb shell settings put system screen_off_timeout 15000
+adb shell svc power stayon false
+note "Phone set to turn its screen off after 15 s: $(adb shell settings get system screen_off_timeout) ms"
+
+# 1. Opened as a game center opens it: the package's launcher entry, not a named screen.
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+sleep 35
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+tap "أنا جديد، بعدين" && sleep 4
+shot item21-1-home
+# 2. A game with bots: «ويا البوتات», then «متوسط»; a first name asked for on the way is given.
+for i in 1 2 3; do
+  tap "ويا البوتات" && sleep 3 && break
+  wake; sleep 3
+done
+tap "متوسط" && sleep 3
+if tap "اسمك"; then adb shell input text "Ci$(date +%H%M%S)"; sleep 4; tap "يلا"; sleep 4; tap "ويا البوتات" && sleep 3; tap "متوسط" && sleep 3; fi
+sleep 6
+shot item21-2-table
+adb shell dumpsys window windows | grep -E "Window #|mAttrs|fl=" | grep -B1 -A1 "$PKG" | head -30 >> "$LOG"
+note "Teera's window flags (KEEP_SCREEN_ON must be there):"
+adb shell dumpsys window windows | grep -A3 "$PKG/com.teera.app.MainActivity" | grep -oE "KEEP_SCREEN_ON" | head -1 | tee -a "$LOG"
+note "At the table, untouched for 45 s (the phone's timeout is 15 s)..."
+sleep 45
+note "Screen after 45 s at the table: $(awake)  (Awake = kept on)"
+shot item21-3-table-after-45s
+note "Android's game state and game modes for Teera:"
+adb shell dumpsys game 2>&1 | grep -i -A8 "teera" | head -40 >> "$LOG"
+
+# 3. Out of sight (home button): the season's icon switches now.
+adb shell input keyevent KEYCODE_HOME
+sleep 6
+note "Launcher entries now (WinterIcon through the winter season):"
+adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER 2>/dev/null | grep -i teera | tee -a "$LOG"
+note "Enabled and disabled entries:"
+adb shell dumpsys package $PKG | grep -A3 -E "enabledComponents|disabledComponents" | tee -a "$LOG"
+# The launcher's app list, to see the icon itself.
+adb shell input swipe 540 1900 540 400 300
+sleep 3
+shot item21-4-launcher-apps
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+
+# 4. Opened again the game center's way after the switch: it must still open, straight to the game.
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+sleep 8
+shot item21-5-opened-again-after-icon-switch
+note "Teera on top after the second open: $(adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity')"
+
+# 5. The home page, untouched: the screen goes off as usual (no battery drawn for nothing).
+adb shell am force-stop $PKG
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+sleep 20
+shot item21-6-home-before-wait
+note "On the home page, untouched for 35 s..."
+sleep 35
+note "Screen after 35 s on the home page: $(awake)  (Asleep or Dozing = went off as it should)"
+wake
+ls -la "$OUT"
