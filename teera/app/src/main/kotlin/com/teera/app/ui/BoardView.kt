@@ -89,6 +89,11 @@ fun BoardView(
      * than fitting every bone, with a small map of the whole table in the corner.
      */
     focusEnds: Boolean = false,
+    /**
+     * The old table (D): the arms never bend, they run straight out from the opening double and
+     * the whole cross shrinks to fit, as the table was before the three views.
+     */
+    straight: Boolean = false,
 ) {
     // Worked out once the table's size is known (below): rows bend round at its edges.
     var untouched = BoardLayout.compute(board)
@@ -179,7 +184,7 @@ fun BoardView(
         val heightPx = with(density) { maxHeight.toPx() }
         // The bones keep a good size: each row runs as far as the felt allows at that size,
         // then bends round (a snake), so a long game no longer shrinks the whole cross.
-        val (reachAcross, reachDown) = snakeReach(widthPx, heightPx, unitsAcross)
+        val (reachAcross, reachDown) = if (straight) Float.MAX_VALUE to Float.MAX_VALUE else snakeReach(widthPx, heightPx, unitsAcross)
         val (reachX, reachY) = if (quarterTurns % 2 == 0) reachAcross to reachDown else reachDown to reachAcross
         untouched = remember(board, reachX, reachY) { BoardLayout.compute(board, reachX, reachY) }
         layout = remember(untouched, quarterTurns) { untouched.turned(quarterTurns) }
@@ -373,17 +378,32 @@ internal fun cameraFrameFor(layout: BoardLayout.Layout, width: Float, height: Fl
     // so a bone is never cut off beside them or seen under them. Only up and down may the
     // camera run past the bones, with the map showing the rest.
     val acrossFit = (width - padding * 2) / (layout.width + TARGET_REACH * 2)
-    val unit = maxOf(whole.unit, minOf(maxOf(close, minUnit), acrossFit).coerceAtMost(minOf(width, height) * MAX_UNIT_SHARE))
-    fun place(lo: Float, hi: Float, min: Float, max: Float, room: Float): Float {
-        // The whole table fits this way: centre it. Else centre the ends, but show no felt past the bones.
-        if ((max - min) * unit <= room) return (room - (max - min) * unit) / 2f - min * unit
+    // And every end that can be played on stays on screen with its target, so the bone laid
+    // there lands where the player sees it (item 23: on a wide screen the view's own bone size
+    // pushed an end, doubles too, off the top or the foot of the felt).
+    val ex0 = ends.minOf { it.centreX } - TARGET_REACH
+    val ex1 = ends.maxOf { it.centreX } + TARGET_REACH
+    val ey0 = ends.minOf { it.centreY } - TARGET_REACH
+    val ey1 = ends.maxOf { it.centreY } + TARGET_REACH
+    val endsFit = minOf((width - padding * 2) / (ex1 - ex0), (height - padding * 2) / (ey1 - ey0))
+    val unit = maxOf(whole.unit, minOf(maxOf(close, minUnit), acrossFit, endsFit).coerceAtMost(minOf(width, height) * MAX_UNIT_SHARE))
+    fun place(lo: Float, hi: Float, endLo: Float, endHi: Float, min: Float, max: Float, room: Float): Float {
+        // The whole table fits this way: centre it. Else centre the ends, but show no felt past
+        // the bones, and never so far that an end and its target leave the screen.
+        if ((max - min + TARGET_REACH * 2) * unit + padding * 2 <= room) return (room - (max - min) * unit) / 2f - min * unit
         val centred = (room - (hi - lo) * unit) / 2f - lo * unit
-        return centred.coerceIn(room - max * unit - padding, -min * unit + padding)
+        val tidyLow = room - max * unit - padding
+        val tidyHigh = -min * unit + padding
+        val tidy = if (tidyLow <= tidyHigh) centred.coerceIn(tidyLow, tidyHigh) else (room - (max - min) * unit) / 2f - min * unit
+        val keepLow = padding - endLo * unit
+        val keepHigh = room - padding - endHi * unit
+        // (The ends always fit at this size; a hair of rounding can still cross the two bounds.)
+        return if (keepLow <= keepHigh) tidy.coerceIn(keepLow, keepHigh) else (keepLow + keepHigh) / 2f
     }
     return Frame(
         unit = unit,
-        originX = place(x0, x1, layout.minX, layout.maxX, width),
-        originY = place(y0, y1, layout.minY, layout.maxY, height),
+        originX = place(x0, x1, ex0, ex1, layout.minX, layout.maxX, width),
+        originY = place(y0, y1, ey0, ey1, layout.minY, layout.maxY, height),
         turned = false,
     )
 }
