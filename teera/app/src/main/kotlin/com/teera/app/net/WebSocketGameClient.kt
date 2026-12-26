@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 class WebSocketGameClient(
     private val url: String,
     private val scope: CoroutineScope,
-    private val playerId: String,
+    playerId: String,
     playerName: String,
     private val wakeFirst: Boolean = false,
     private val wakeTimeoutMillis: Long = WAKE_TIMEOUT_MS,
@@ -40,7 +40,15 @@ class WebSocketGameClient(
     private val avatar: String = "",
     /** Their own photo, base64 JPEG, when [avatar] is "photo". */
     private val photo: String? = null,
+    /** This device's own secret (item 25): the server lets the device be [playerId] only with it. */
+    private val key: String = "",
+    /** The server made this device a player of its own (its key did not open the id it asked for). */
+    private val onNewId: (String) -> Unit = {},
 ) : GameClient {
+
+    /** Who this line says hello as; the server's welcome can move it to a new guest (item 25). */
+    @com.teera.app.SharedVolatile
+    private var helloId: String = playerId
 
     /** The name said on each hello; changed when the player's name changes (NameBook on the server). */
     @com.teera.app.SharedVolatile
@@ -109,7 +117,7 @@ class WebSocketGameClient(
         }
         // The line queues anything sent before it opens, in order. The hello has to be
         // first in that queue: the server refuses everything until it has one.
-        fresh.send(encode(ClientMessage.Hello(playerName, playerId, avatar = avatar, photo = photo, appVersion = com.teera.app.AppInfo.VERSION_CODE, platform = com.teera.app.AppInfo.PLATFORM, device = com.teera.app.deviceName(), region = com.teera.app.regionCode())))
+        fresh.send(encode(ClientMessage.Hello(playerName, helloId, avatar = avatar, photo = photo, appVersion = com.teera.app.AppInfo.VERSION_CODE, platform = com.teera.app.AppInfo.PLATFORM, device = com.teera.app.deviceName(), region = com.teera.app.regionCode(), key = key)))
         roomRequest?.let { fresh.send(encode(it)) }
         pending.forEach { fresh.send(it) }
         pending.clear()
@@ -128,11 +136,16 @@ class WebSocketGameClient(
             } catch (e: Exception) {
                 return
             }
+            var movedTo: String? = null
             lock.locked {
                 when (message) {
                     is ServerMessage.Welcome -> {
                         everUp = true
                         _link.value = Link.UP
+                        if (message.playerId.isNotBlank() && message.playerId != helloId) {
+                            helloId = message.playerId
+                            movedTo = message.playerId
+                        }
                     }
                     is ServerMessage.RoomUpdate -> if (roomRequest != null) {
                         // Coming back after a drop: if the server restarted meanwhile, the
@@ -149,6 +162,7 @@ class WebSocketGameClient(
                     else -> Unit
                 }
             }
+            movedTo?.let(onNewId)
             events.tryEmit(message)
         }
 
