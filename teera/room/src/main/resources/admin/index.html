@@ -195,6 +195,82 @@ input[type=range]{accent-color:var(--gold)}
 }
 .feature:last-child{border:0}
 
+/* ---- item 4: every text the players see ---- */
+.tx-intro{background:linear-gradient(135deg,rgba(217,177,102,.14),var(--panel))}
+.tx-steps{display:flex;flex-wrap:wrap;gap:8px}
+.tx-steps span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.tx-steps b{color:var(--gold-hi);font-weight:700}
+.tx-intro .note{margin:10px 0 0}
+.tx-setup{margin-top:8px;font-size:13px}
+.tx-setup summary{cursor:pointer;color:var(--gold)}
+.tx-setup ol{margin:8px 0;padding-inline-start:20px;line-height:1.9}
+.tx-setup code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.tx-lists{display:flex;flex-direction:column;gap:10px}
+.tx{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);min-width:0}
+.tx.open{border-color:rgba(217,177,102,.45)}
+.tx-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:13px 16px;cursor:pointer;text-align:start}
+.tx-head .nm{font-weight:700;color:var(--gold-hi)}
+.tx-head .ab{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:1px}
+.tx-head .txt{flex:1;min-width:0}
+.tx-head .cnt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tx-head .chev{color:var(--muted);transition:.2s;flex:0 0 auto}
+.tx.open .chev{transform:rotate(180deg)}
+.tx-body{display:none;padding:0 16px 14px;border-top:1px solid var(--line2)}
+.tx.open .tx-body{display:block}
+.tx-tokens{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px;font-size:12.5px;color:var(--muted)}
+.tx-tok{border:1px dashed var(--gold);color:var(--gold-hi);background:none;border-radius:8px;padding:1px 8px;cursor:pointer;direction:ltr;font-size:12.5px}
+.tx-rows{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tx-row{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.6fr) 76px 30px;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2)}
+.tx-row.one{grid-template-columns:44px minmax(0,1fr) 76px 30px}
+.tx-row.off{opacity:.5}
+.tx-row .field{padding:6px 9px}
+.tx textarea.field{min-height:0;resize:none;overflow:hidden;line-height:1.5;display:block}
+.tx-row .field[readonly]{background:transparent;border-color:transparent;padding-inline:2px}
+.tx-row .src{text-align:center}
+.tx-x{border:0;background:none;color:var(--red);cursor:pointer;font-size:16px;padding:0;width:30px;height:30px;border-radius:8px}
+.tx-x:hover{background:rgba(255,138,117,.12)}
+.tx-more{margin:8px auto 0;display:block}
+.tx-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;margin-top:10px}
+.tx-add.one{grid-template-columns:minmax(0,1fr) auto}
+.tx-gen{margin-top:12px;padding:12px;border-radius:14px;border:1px solid rgba(217,177,102,.35);background:linear-gradient(160deg,rgba(217,177,102,.10),rgba(217,177,102,.02))}
+.tx-gen .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tx-gen select.field{width:auto;padding:6px 8px}
+.tx-gen input.hint{flex:1;min-width:180px;padding:6px 9px}
+.tx-gen label.web{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.tx-out{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.tx-out:empty{display:none}
+.tx-idea{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.6fr);gap:8px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.tx-idea.one{grid-template-columns:24px minmax(0,1fr) auto}
+.tx-idea input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+.tx-idea .field{padding:6px 9px}
+.tx-gen .msg{font-size:12.5px;color:var(--muted);margin-top:8px}
+.tx-gen .msg:empty{display:none}
+.tx-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.tx-foot .dirty{color:var(--amber);font-size:12.5px}
+.btn.busy{opacity:.6;pointer-events:none}
+.btn.busy:after{content:" …"}
+.txq{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.txq select.field{width:auto;max-width:100%;padding:5px 8px;font-size:12.5px}
+.txq .ideas{display:flex;flex-direction:column;gap:6px;width:100%}
+.txq .ideas:empty{display:none}
+.txq .pick{text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 10px;cursor:pointer;font-size:13px;width:100%}
+.txq .pick:hover{border-color:var(--gold)}
+.txq .pick b{color:var(--gold-hi)}
+@media (max-width:760px){
+  .tx-head{padding:12px}
+  .tx-head{flex-wrap:wrap}
+  .tx-head .cnt{order:3;width:100%;justify-content:flex-start}
+  .tx-body{padding:0 12px 12px}
+  .tx-row,.tx-row.one{grid-template-columns:44px 1fr 30px;grid-template-areas:"sw src x" "t t t" "b b b"}
+  .tx-row.one{grid-template-areas:"sw src x" "b b b"}
+  .tx-row .sw{grid-area:sw}.tx-row .src{grid-area:src;text-align:start}.tx-row .tx-x{grid-area:x}
+  .tx-row .t{grid-area:t}.tx-row .b{grid-area:b}
+  .tx-add,.tx-add.one{grid-template-columns:1fr}
+  .tx-idea,.tx-idea.one{grid-template-columns:24px 1fr;grid-template-areas:"c t" "c b"}
+  .tx-idea.one{grid-template-areas:"c b" "c x"}
+  .tx-idea .c{grid-area:c}.tx-idea .t{grid-area:t}.tx-idea .b{grid-area:b}.tx-idea .x{grid-area:x}
+  #txSearch{min-width:0;width:100%}
+}
 </style>
 </head>
 <body>
@@ -216,6 +292,7 @@ input[type=range]{accent-color:var(--gold)}
     <button class="nav" data-page="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.6L20 9.3l-4.5 3.9L17 19l-5-3.1L7 19l1.5-5.8L4 9.3l5.8-.7z"/></svg>التحديثات</button>
     <button class="nav" data-page="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>السجل</button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
+    <button class="nav" data-page="texts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M18 14l1 2.2 2.2 1-2.2 1L18 21l-1-2.2-2.2-1 2.2-1z"/></svg>الكلام</button>
     <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
     <div class="side-foot"><button class="btn" id="themeBtn" style="margin-bottom:10px;width:100%">☀️ فاتح</button><span class="pulse" id="pulse"><i></i><span id="pulseText">متصل</span></span>
       <form class="logout" method="post" action="/admin/logout" style="margin-top:10px"><button class="btn red" type="submit">اطلع من اللوحة</button></form></div>
@@ -538,6 +615,7 @@ input[type=range]{accent-color:var(--gold)}
           <label class="mini">رابط TestFlight العام<input class="field" id="tIos" dir="ltr" placeholder="https://testflight.apple.com/join/..."></label>
           <label class="mini">العنوان<input class="field" id="tTitle" maxlength="60"></label>
           <label class="mini">الكلام<textarea id="tText" maxlength="300"></textarea></label>
+          <div class="txq" data-list="page.testers" data-body="tText"></div>
           <div class="toolbar"><label class="mini" style="flex:1">الزر<input class="field" id="tButton" maxlength="24"></label><label class="mini" style="width:140px">ترجع بعد (ساعات)<input class="field" id="tAgain" type="number" min="1"></label></div>
           <p class="note">اللعبة ما تكدر تنصّب نسخة المتجر بنفسها: تفتح الرابط، واللاعب يضغط «صير مختبر» ويثبّت. اللي ضغط ما ترجعله الدعوة. Google Play يقبل بس أعضاء المجموعة: إذا حطيت رابطها، الكارت يطلع بخطوتين، المجموعة أول وبعدين الاختبار. نسخة المتجر نفسها ما تطلعلها الدعوة.</p>
         </div>
@@ -547,6 +625,7 @@ input[type=range]{accent-color:var(--gold)}
           <label class="mini">رابط App Store<input class="field" id="mIos" dir="ltr" placeholder="https://apps.apple.com/app/id..."></label>
           <label class="mini">العنوان<input class="field" id="mTitle" maxlength="60"></label>
           <label class="mini">الكلام<textarea id="mText" maxlength="300"></textarea></label>
+          <div class="txq" data-list="page.move" data-body="mText"></div>
           <div class="toolbar"><label class="mini" style="flex:1">الزر<input class="field" id="mButton" maxlength="24"></label><label class="mini" style="width:140px">بس للنسخ الأقدم من<input class="field" id="mBelow" type="number" min="0"></label></div>
           <p class="note">نسخة المتجر إلها اسم ثاني بالجهاز (com.teera.app)، فاللاعب يسجل دخول بنفس حسابه حتى ترجعله دنانيره وتقدمه. نسخة المتجر نفسها ما يطلعلها هالكارت.</p>
         </div>
@@ -652,19 +731,54 @@ input[type=range]{accent-color:var(--gold)}
       <div class="grid halves">
         <div class="card"><h3>رسالة داخل اللعبة <span class="note">لكل اللي فاتحين اللعبة هسه</span></h3>
           <textarea id="announceText" maxlength="400" placeholder="مثلاً: بطولة الجمعة الساعة 9، سجّلوا فرقكم"></textarea>
+          <div class="txq" data-list="page.announce" data-body="announceText"></div>
           <div class="toolbar" style="margin-top:8px"><span class="note" id="announceNote"></span><span class="spacer"></span><button class="btn gold" id="announceBtn">دزها</button></div>
         </div>
         <div class="card"><h3>إشعار للتليفونات <span class="note">يوصل حتى لو اللعبة مسدودة</span></h3>
           <input class="field" id="pushTitle" maxlength="60" placeholder="العنوان">
           <div style="height:8px"></div>
           <textarea id="pushBody" maxlength="200" placeholder="الكلام"></textarea>
+          <div class="txq" data-list="page.push" data-title="pushTitle" data-body="pushBody"></div>
           <div class="toolbar" style="margin-top:8px"><span class="note" id="pushNote">لا تكثر منه.</span><span class="spacer"></span><button class="btn gold" id="pushBtn">دز الإشعار</button></div>
         </div>
       </div>
-      <div class="card" style="margin-top:14px"><h3>كلام الإشعارات <span class="note">اتركه فاضي حتى يبقى كلام اللعبة. تكدر تكتب {name} {n} {tier} {rank} {season} {waiting}.</span></h3>
-        <div class="card" style="padding:4px 8px;overflow-x:auto"><table id="wordsTable"><thead><tr><th>الإشعار</th><th>العنوان</th><th>الكلام</th></tr></thead><tbody></tbody></table></div>
-        <div class="toolbar" style="margin-top:8px"><span class="spacer"></span><button class="btn gold" id="wordsSave">احفظ الكلام</button></div>
+      <div class="card" style="margin-top:14px"><h3>كلام الإشعارات والتذكيرات</h3>
+        <div class="toolbar" style="margin:0"><span class="note" style="flex:1">صار بصفحة «الكلام»: لكل إشعار وتذكير أكثر من نسخة، تكتبها بإيدك أو تولّدها، واللعبة تختار وحدة كل مرة.</span><button class="btn gold" data-go="texts">افتح «الكلام»</button></div>
       </div>
+    </section>
+
+    <!-- ================= every text the players see (item 4) ================= -->
+    <section class="page" id="page-texts">
+      <div class="head"><h1>الكلام</h1><span class="tag gold" id="txEngine">…</span></div>
+      <div class="card tx-intro">
+        <div class="tx-steps">
+          <span><b>✍️ اكتب</b> سطرك بإيدك</span>
+          <span><b>✨ ولّد</b> أفكار جديدة</span>
+          <span><b>☑️ اختار</b> اللي يعجبك</span>
+          <span><b>💾 احفظ</b> ويوصل للاعبين</span>
+        </div>
+        <p class="note" id="txEngineNote"></p>
+        <details class="tx-setup" id="txSetup" hidden>
+          <summary>شلون أربط الذكاء الاصطناعي؟ (خطوتين بـ Render)</summary>
+          <ol>
+            <li>من <b>console.anthropic.com</b> سوّي مفتاح API (أو من <b>aistudio.google.com</b> لـ Gemini، بيه استعمال مجاني).</li>
+            <li>بـ Render، خدمة طيرة ← <b>Environment</b> ← <b>Add Environment Variable</b>: الاسم <code dir="ltr">ANTHROPIC_API_KEY</code> (أو <code dir="ltr">GEMINI_API_KEY</code>) والقيمة المفتاح، وبعدين <b>Save Changes</b>. السيرفر يعيد تشغيله وحده.</li>
+          </ol>
+          <p class="note">المفتاح يبقى بالسيرفر بس: ما يروح للعبة ولا للوحة ولا لـ GitHub. إذا حطيت الاثنين، Claude أول وGemini بداله إذا ما جاوب.</p>
+        </details>
+      </div>
+      <div class="toolbar" style="margin-top:14px">
+        <div class="range" id="txGroups">
+          <button class="chip on" data-g="">الكل</button>
+          <button class="chip" data-g="notify">الإشعارات</button>
+          <button class="chip" data-g="reminders">التذكيرات</button>
+          <button class="chip" data-g="page">رسائل اللوحة</button>
+          <button class="chip" data-g="missions">المهام والجوائز</button>
+        </div>
+        <span class="spacer"></span>
+        <input type="search" id="txSearch" placeholder="دوّر بالكلام…">
+      </div>
+      <div class="tx-lists" id="txLists"><div class="card empty">ينزل…</div></div>
     </section>
 
     <!-- ================= settings ================= -->
@@ -1866,24 +1980,6 @@ input[type=range]{accent-color:var(--gold)}
     }, function () { featureDirty = false; });
   });
 
-  // ---- the notifications' words ----------------------------------------------------
-  var wordRows = [];
-  function drawWords(a) {
-    var w = (a && a.words) || {};
-    $("wordsTable").tBodies[0].innerHTML = wordRows.map(function (r) {
-      return "<tr><td>" + esc(r.about) + '<div class="note">' + esc(r.key) + "</div></td>" +
-        '<td><input class="field" data-word="' + r.key + '.title" maxlength="200" placeholder="' + esc(r.title) + '" value="' + esc(w[r.key + ".title"] || "") + '"></td>' +
-        '<td><input class="field" data-word="' + r.key + '.body" maxlength="200" placeholder="' + esc(r.body) + '" value="' + esc(w[r.key + ".body"] || "") + '"></td></tr>';
-    }).join("");
-  }
-  api("/words").then(function (rows) { wordRows = rows; if (T.app()) drawWords(T.app()); }).catch(function () {});
-  var wordsDirty = false;
-  $("wordsTable").addEventListener("input", function () { wordsDirty = true; });
-  $("wordsSave").addEventListener("click", function () {
-    var w = {}; document.querySelectorAll("[data-word]").forEach(function (x) { if (x.value.trim()) w[x.dataset.word] = x.value.trim(); });
-    saveApp(function (app) { app.words = w; }, function () { wordsDirty = false; });
-  });
-
   // ---- the audit log ---------------------------------------------------------------
   // Each row: when, who, what, each changed part's old and new value, and an undo (AdminAudit.kt).
   // Links and English names inside an Arabic line are kept whole, left to right.
@@ -1980,7 +2076,6 @@ input[type=range]{accent-color:var(--gold)}
     drawAdsStatus(a);
     if (!storeDirty) drawStore(a);
     if (!featureDirty) drawFeatures(a);
-    if (!wordsDirty && wordRows.length) drawWords(a);
   });
   var first = T.app();
   if (first) window.dispatchEvent(new CustomEvent("teera-overview", { detail: { settings: { app: first } } }));
@@ -2215,6 +2310,267 @@ input[type=range]{accent-color:var(--gold)}
   var first = T.app();
   tour = copy((first && first.updateTour) || DATA.tour); tour.pages = tour.pages || [];
   drawTour(); drawNews();
+})();
+</script>
+<script>
+/* Item 4 (Ali, 20 Dec): every list of words the players see, in one place. Each has the game's
+   own lines (switch off, never delete) and his own: written by hand, or made with «ولّد» and
+   kept only once he picks them and saves. Quick «اقترح» buttons sit under the message boxes. */
+(function () {
+  "use strict";
+  var T = window.teeraAdmin; if (!T) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var api = T.api, toast = T.toast, esc = T.esc;
+  var GROUPS = { notify: "الإشعارات", reminders: "التذكيرات", page: "رسائل اللوحة", missions: "المهام والجوائز" };
+  var ENGINE = { claude: "✨ يولّد بـ Claude", gemini: "✨ يولّد بـ Gemini", ideas: "💡 يولّد من بنك الأفكار" };
+  var FROM = { game: ["من اللعبة", ""], ali: ["إنت", "gold"], claude: ["Claude", "blue"], gemini: ["Gemini", "blue"], ideas: ["البنك", "green"] };
+  var USE = { "page.testers": "tText", "page.move": "mText" };
+  var data = null, work = {}, openId = null, group = "", query = "", showAll = {}, ideas = {}, loading = null;
+
+  function load(force) {
+    if (loading && !force) return loading;
+    loading = api("/texts").then(function (d) {
+      data = d;
+      d.lists.forEach(function (l) {
+        if (!work[l.def.id] || !work[l.def.id].dirty) work[l.def.id] = { own: JSON.parse(JSON.stringify(l.own)), off: l.gameOff.slice(), dirty: false };
+      });
+      drawEngine(); draw();
+      return d;
+    }).catch(function () { $("txLists").innerHTML = '<div class="card empty">ما نزل الكلام، جرّب مرة ثانية</div>'; loading = null; });
+    return loading;
+  }
+  function def(id) { return data && data.lists.filter(function (l) { return l.def.id === id; })[0].def; }
+
+  function drawEngine() {
+    var e = data.engine;
+    $("txEngine").textContent = ENGINE[e] || e;
+    $("txEngineNote").textContent = e === "ideas"
+      ? "الذكاء الاصطناعي بعده مو مربوط، فـ«ولّد» يجيب من بنك أفكار كتبناه بلهجة اللعبة. حتى يكتب كلام جديد كل مرة، اربط مفتاح (الخطوات تحت)."
+      : "«ولّد» يكتب كلام جديد بلهجة اللعبة، ما يتكرر ويا الموجود. ما ينحفظ شي إلا اللي تختاره وتضغط «احفظ».";
+    $("txSetup").hidden = e !== "ideas";
+  }
+
+  function liveLines(l) {
+    var w = work[l.def.id];
+    return l.def.game.filter(function (g, i) { return w.off.indexOf(i) < 0; }).concat(w.own.filter(function (o) { return o.on; }));
+  }
+  function matches(l) {
+    if (group && l.def.group !== group) return false;
+    if (!query) return true;
+    var q = query.toLowerCase(), w = work[l.def.id];
+    return (l.def.name + " " + l.def.about).toLowerCase().indexOf(q) >= 0 ||
+      l.def.game.concat(w.own).some(function (x) { return (x.title + " " + x.body).toLowerCase().indexOf(q) >= 0; });
+  }
+
+  function tag(from) { var f = FROM[from] || [from, ""]; return '<span class="tag ' + f[1] + '">' + esc(f[0]) + "</span>"; }
+
+  function row(l, line, i, isGame) {
+    var two = l.def.twoParts, on = isGame ? work[l.def.id].off.indexOf(i) < 0 : line.on;
+    var ro = isGame ? " readonly" : "";
+    var key = (isGame ? "g" : "o") + i;
+    return '<div class="tx-row' + (two ? "" : " one") + (on ? "" : " off") + '" data-k="' + key + '">' +
+      '<label class="switch sw"><input type="checkbox" data-act="on"' + (on ? " checked" : "") + '><span></span></label>' +
+      (two ? '<input class="field t" data-f="title" maxlength="' + l.def.titleMax + '" value="' + esc(line.title) + '"' + ro + ' placeholder="العنوان">' : "") +
+      '<textarea class="field b" rows="1" data-f="body" maxlength="' + l.def.bodyMax + '"' + ro + ' placeholder="الكلام">' + esc(line.body) + "</textarea>" +
+      '<span class="src">' + tag(isGame ? "game" : line.from) + "</span>" +
+      (isGame ? "<span></span>" : '<button class="tx-x" data-act="del" title="امسح">✕</button>') +
+      "</div>";
+  }
+
+  function card(l) {
+    var d = l.def, w = work[d.id], open = openId === d.id, two = d.twoParts;
+    var gameOn = d.game.filter(function (g, i) { return w.off.indexOf(i) < 0; }).length;
+    var cnt = d.keeps
+      ? (d.game.length ? '<span class="tag" title="سطور اللعبة الشغّالة">اللعبة: ' + (gameOn === d.game.length ? gameOn : gameOn + " من " + d.game.length) + "</span>" : "") +
+        '<span class="tag gold" title="سطورك">إلك: ' + w.own.length + "</span>" + (w.dirty ? '<span class="tag red">ما انحفظ</span>' : "")
+      : '<span class="tag">يملي الصندوق بس</span>';
+    var html = '<div class="tx' + (open ? " open" : "") + '" data-id="' + d.id + '">' +
+      '<button class="tx-head" data-act="open"><span class="txt"><span class="nm">' + esc(d.name) + '</span><span class="ab">' + esc(d.about) + "</span></span>" +
+      '<span class="cnt">' + cnt + '</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>';
+    if (open) {
+      html += '<div class="tx-body">';
+      if (d.tokens.length) html += '<div class="tx-tokens">تكدر تكتب: ' + d.tokens.map(function (t) { return '<button class="tx-tok" data-tok="{' + t + '}">{' + t + "}</button>"; }).join("") + "<span>واللعبة تحط مكانها الاسم أو الرقم.</span></div>";
+      if (d.keeps) {
+        var limit = showAll[d.id] ? 1e9 : 6;
+        html += '<div class="tx-rows">' + w.own.map(function (o, i) { return row(l, o, i, false); }).join("") +
+          d.game.slice(0, limit).map(function (g, i) { return row(l, g, i, true); }).join("") + "</div>";
+        if (d.game.length > limit) html += '<button class="btn tx-more" data-act="more">اعرض كل كلام اللعبة (' + d.game.length + ")</button>";
+        html += '<div class="tx-add' + (two ? "" : " one") + '">' +
+          (two ? '<input class="field" data-new="title" maxlength="' + d.titleMax + '" placeholder="عنوان جديد">' : "") +
+          '<input class="field" data-new="body" maxlength="' + d.bodyMax + '" placeholder="' + (two ? "الكلام" : "كلام جديد") + '">' +
+          '<button class="btn" data-act="add">✍️ ضيف</button></div>';
+      }
+      var web = data.engine !== "ideas";
+      html += '<div class="tx-gen"><div class="row">' +
+        '<select class="field" data-g="count"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select>' +
+        '<input class="field hint" data-g="hint" maxlength="200" placeholder="فكرة اختيارية: عن الشتا، عن الجمعة، أقصر، أمزح…">' +
+        '<label class="web"' + (web ? "" : ' title="يشتغل من تربط الذكاء الاصطناعي"') + '><input type="checkbox" data-g="web"' + (web ? "" : " disabled") + "> استلهم من الإنترنت</label>" +
+        '<button class="btn gold" data-act="gen">✨ ولّد</button></div>' +
+        '<div class="tx-out">' + (ideas[d.id] ? ideas[d.id].lines.map(function (x, i) { return idea(d, x, i); }).join("") : "") + "</div>" +
+        '<div class="msg">' + esc(ideas[d.id] ? ideas[d.id].note : "") + "</div>" +
+        (ideas[d.id] && ideas[d.id].lines.length && d.keeps ? '<div class="tx-foot"><button class="btn" data-act="take">☑️ ضيف المختارة</button><span class="note">تكدر تعدّلها قبل ما تضيفها.</span></div>' : "") +
+        "</div>";
+      if (d.keeps) html += '<div class="tx-foot"><span class="dirty">' + (w.dirty ? "عندك تغييرات ما انحفظت" : "") + '</span><span class="spacer"></span><button class="btn gold" data-act="save">💾 احفظ</button></div>';
+      html += "</div>";
+    }
+    return html + "</div>";
+  }
+
+  function idea(d, x, i) {
+    var use = d.keeps ? '<input type="checkbox" class="c" data-i="' + i + '" checked>' : "";
+    var after = d.keeps ? "" : '<button class="btn x" data-act="use" data-i="' + i + '">' + (USE[d.id] ? "حطه بالصفحة" : "انسخ") + "</button>";
+    return '<div class="tx-idea' + (d.twoParts ? "" : " one") + '" data-i="' + i + '">' + (use || '<span class="c">✨</span>') +
+      (d.twoParts ? '<input class="field t" data-x="title" value="' + esc(x.title) + '">' : "") +
+      '<textarea class="field b" rows="1" data-x="body">' + esc(x.body) + "</textarea>" + after + "</div>";
+  }
+
+  function draw() {
+    if (!data) return;
+    var shown = data.lists.filter(matches);
+    $("txLists").innerHTML = shown.length ? shown.map(card).join("") : '<div class="card empty">ماكو شي بهالاسم</div>';
+    fit();
+  }
+  // Long lines wrap in full, so nothing is hidden at the edge of a phone.
+  function fit(root) { (root || $("txLists")).querySelectorAll("textarea.field").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }); }
+  window.addEventListener("resize", function () { fit(); });
+  function redraw(id) {
+    var el = document.querySelector('.tx[data-id="' + id + '"]'), l = data.lists.filter(function (x) { return x.def.id === id; })[0];
+    if (!el || !l) return draw();
+    var tmp = document.createElement("div"); tmp.innerHTML = card(l); var fresh = tmp.firstChild; el.replaceWith(fresh); fit(fresh);
+  }
+  function listOf(el) { var c = el.closest(".tx"); return c && data.lists.filter(function (l) { return l.def.id === c.dataset.id; })[0]; }
+
+  // ---- what the page does -----------------------------------------------------------
+  var lastField = null;
+  $("txLists").addEventListener("focusin", function (e) { if (e.target.matches(".field")) lastField = e.target; });
+  $("txLists").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act],[data-tok]"); if (!b) return;
+    var l = listOf(b); if (!l) return;
+    var id = l.def.id, w = work[id], act = b.dataset.act;
+    if (b.dataset.tok) {
+      var f = lastField && lastField.closest('.tx[data-id="' + id + '"]') && !lastField.readOnly ? lastField : b.closest(".tx").querySelector('[data-new="body"],[data-g="hint"]');
+      if (!f) return;
+      var at = f.selectionStart == null ? f.value.length : f.selectionStart;
+      f.value = f.value.slice(0, at) + b.dataset.tok + f.value.slice(f.selectionEnd == null ? at : f.selectionEnd);
+      f.focus(); f.dispatchEvent(new Event("input", { bubbles: true })); return;
+    }
+    if (act === "open") { openId = openId === id ? null : id; draw(); return; }
+    if (act === "more") { showAll[id] = true; redraw(id); return; }
+    if (act === "del") { var k = b.closest(".tx-row").dataset.k; w.own.splice(+k.slice(1), 1); w.dirty = true; redraw(id); return; }
+    if (act === "add") {
+      var cd = b.closest(".tx"), t = cd.querySelector('[data-new="title"]'), bd = cd.querySelector('[data-new="body"]');
+      var line = { title: t ? t.value.trim() : "", body: bd.value.trim(), on: true, from: "ali", at: Date.now() };
+      if (!line.body || (l.def.twoParts && !line.title)) return toast(l.def.twoParts ? "اكتب العنوان والكلام" : "اكتب الكلام");
+      w.own.unshift(line); w.dirty = true; redraw(id); return;
+    }
+    if (act === "gen") return generate(l, b);
+    if (act === "take") {
+      var c = b.closest(".tx"), got = ideas[id], taken = 0;
+      c.querySelectorAll(".tx-idea").forEach(function (r) {
+        var ck = r.querySelector("input[type=checkbox]"); if (!ck || !ck.checked) return;
+        var x = got.lines[+r.dataset.i];
+        w.own.unshift({ title: x.title, body: x.body, on: true, from: x.from || got.engine, at: Date.now() }); taken++;
+      });
+      if (!taken) return toast("اختار وحدة على الأقل");
+      w.dirty = true; delete ideas[id]; redraw(id); toast("انضافت " + taken + "، اضغط «احفظ»"); return;
+    }
+    if (act === "use") {
+      var x2 = ideas[id].lines[+b.dataset.i], text = x2.body;
+      if (USE[id]) { var box = $(USE[id]); box.value = text; box.dispatchEvent(new Event("input", { bubbles: true })); T.show("stores"); box.focus(); toast("انحط بالصندوق، احفظ صفحة المتاجر"); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast("انسخ"); }, function () { prompt("انسخ", text); });
+      else prompt("انسخ", text);
+      return;
+    }
+    if (act === "save") return save(l, b);
+  });
+  $("txLists").addEventListener("change", function (e) {
+    var s = e.target; if (s.dataset.act !== "on") return;
+    var l = listOf(s), w = work[l.def.id], k = s.closest(".tx-row").dataset.k, i = +k.slice(1);
+    if (k[0] === "g") { var at = w.off.indexOf(i); if (s.checked && at >= 0) w.off.splice(at, 1); if (!s.checked && at < 0) w.off.push(i); }
+    else w.own[i].on = s.checked;
+    if (!liveLines(l).length) { s.checked = true; if (k[0] === "g") w.off.splice(w.off.indexOf(i), 1); else w.own[i].on = true; return toast("لازم يبقى سطر واحد شغّال على الأقل"); }
+    w.dirty = true; redraw(l.def.id);
+  });
+  $("txLists").addEventListener("input", function (e) {
+    var f = e.target, l = listOf(f); if (!l) return;
+    if (f.tagName === "TEXTAREA") fit(f.parentNode);
+    var r = f.closest(".tx-row"), x = f.closest(".tx-idea");
+    if (r && r.dataset.k[0] === "o" && f.dataset.f) { work[l.def.id].own[+r.dataset.k.slice(1)][f.dataset.f] = f.value; markDirty(l); }
+    if (x && f.dataset.x && ideas[l.def.id]) ideas[l.def.id].lines[+x.dataset.i][f.dataset.x] = f.value;
+  });
+  function markDirty(l) {
+    var w = work[l.def.id]; if (w.dirty) return; w.dirty = true;
+    var c = document.querySelector('.tx[data-id="' + l.def.id + '"]');
+    if (c) { c.querySelector(".tx-foot .dirty").textContent = "عندك تغييرات ما انحفظت"; c.querySelector(".cnt").insertAdjacentHTML("beforeend", '<span class="tag red">ما انحفظ</span>'); }
+  }
+
+  function generate(l, btn) {
+    var c = btn.closest(".tx"), id = l.def.id;
+    var body = { count: parseInt(c.querySelector('[data-g="count"]').value, 10) || 5, hint: c.querySelector('[data-g="hint"]').value.trim(),
+      web: c.querySelector('[data-g="web"]').checked, pending: work[id] ? work[id].own : [] };
+    btn.classList.add("busy"); c.querySelector(".tx-gen .msg").textContent = body.web ? "يدوّر ويكتب… (يمكن ياخذ دقيقة)" : "يكتب…";
+    return api("/texts/" + id + "/generate", body).then(function (r) {
+      ideas[id] = { engine: r.engine, lines: r.lines || [], note: r.note || (r.lines && r.lines.length ? "" : "ما طلع شي جديد، جرّب فكرة ثانية") };
+      redraw(id);
+    }).catch(function () { btn.classList.remove("busy"); c.querySelector(".tx-gen .msg").textContent = "ما جاوب السيرفر، جرّب مرة ثانية"; });
+  }
+
+  function save(l, btn) {
+    var id = l.def.id, w = work[id];
+    btn.classList.add("busy");
+    return api("/texts/" + id, { own: w.own, gameOff: w.off }).then(function (r) {
+      if (!r || r.ok === false) { btn.classList.remove("busy"); return toast("ما انحفظ"); }
+      w.dirty = false;
+      toast(r.dropped ? "انحفظ، وشلت " + r.dropped + " (فاضي أو مكرر أو بيه {} غلط)" : "انحفظ، واللعبة صارت تستعمله");
+      load(true).then(function () { window.dispatchEvent(new Event("teera-texts-saved")); });
+    }).catch(function () { btn.classList.remove("busy"); toast("ما انحفظ"); });
+  }
+
+  $("txGroups").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-g]"); if (!b) return;
+    group = b.dataset.g; this.querySelectorAll(".chip").forEach(function (x) { x.classList.toggle("on", x === b); }); draw();
+  });
+  $("txSearch").addEventListener("input", function () { query = this.value.trim(); draw(); });
+  window.addEventListener("beforeunload", function (e) {
+    if (Object.keys(work).some(function (k) { return work[k].dirty; })) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  // ---- the quick «اقترح» under the message boxes -----------------------------------
+  function quick(box) {
+    var id = box.dataset.list;
+    box.innerHTML = '<button class="btn" data-q="gen">✨ اقترح</button><select class="field" data-q="saved" hidden><option value="">📋 من المحفوظ…</option></select><div class="ideas"></div>';
+    function fill(x) {
+      if (box.dataset.title) { var t = $(box.dataset.title); t.value = x.title; t.dispatchEvent(new Event("input", { bubbles: true })); }
+      var b = $(box.dataset.body); b.value = x.body; b.dispatchEvent(new Event("input", { bubbles: true })); b.focus();
+    }
+    function saved() {
+      var l = data && data.lists.filter(function (x) { return x.def.id === id; })[0]; if (!l || !l.def.keeps) return;
+      var s = box.querySelector("select"), lines = liveLines(l);
+      s.hidden = !lines.length;
+      s.innerHTML = '<option value="">📋 من المحفوظ (' + lines.length + ")…</option>" + lines.map(function (x, i) { return '<option value="' + i + '">' + esc((x.title ? x.title + " · " : "") + x.body) + "</option>"; }).join("");
+      s.onchange = function () { if (s.value !== "") fill(lines[+s.value]); s.value = ""; };
+    }
+    load().then(saved);
+    var shown = [];
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]"); if (!b) return;
+      if (b.dataset.q === "gen") {
+        b.classList.add("busy");
+        api("/texts/" + id + "/generate", { count: 3 }).then(function (r) {
+          b.classList.remove("busy"); shown = r.lines || [];
+          box.querySelector(".ideas").innerHTML = shown.length ? shown.map(function (x, i) { return '<button class="pick" data-q="pick" data-i="' + i + '">' + (x.title ? "<b>" + esc(x.title) + "</b> · " : "") + esc(x.body) + "</button>"; }).join("") : '<span class="note">' + esc(r.note || "ما طلع شي") + "</span>";
+        }).catch(function () { b.classList.remove("busy"); toast("ما جاوب السيرفر"); });
+      }
+      if (b.dataset.q === "pick") { fill(shown[+b.dataset.i]); box.querySelector(".ideas").innerHTML = ""; }
+    });
+    window.addEventListener("teera-texts-saved", saved);
+  }
+
+  document.querySelectorAll(".txq").forEach(quick);
+  document.querySelectorAll('.nav[data-page="texts"]').forEach(function (b) { b.addEventListener("click", function () { load(true); }); });
+  document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { T.show(b.dataset.go); load(true); }); });
+  if ($("page-texts").classList.contains("on")) load(true);
+  window.teeraTexts = { load: load, open: function (id) { openId = id; draw(); } };
 })();
 </script>
 </body>
