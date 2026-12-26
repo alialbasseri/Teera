@@ -133,6 +133,7 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         admin.settings = clean
         records.saveSetting("minAppVersion", clean.minAppVersion.toString())
         records.saveSetting("remindersOn", clean.remindersOn.toString())
+        records.saveSetting("oldHostLocked", clean.oldHostLocked.toString())
         records.saveSetting(AppSettings.KEY, AppSettings.encode(clean.app))
         if (changedApp) {
             val words = ServerMessage.Config(clean.app)
@@ -535,12 +536,16 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         // A page that sent no app switches leaves them as they are.
         val sentApp = runCatching { (Protocol.json.parseToJsonElement(text) as JsonObject).containsKey("app") }.getOrDefault(false)
         val app = if (sentApp) AppSettings.clean(next.app) else admin.settings.app
-        val clean = next.copy(minAppVersion = next.minAppVersion.coerceIn(0, 100_000), app = app)
+        // Only the settings card sends the old-address lock; every other save keeps it as it is.
+        val sentLock = runCatching { (Protocol.json.parseToJsonElement(text) as JsonObject).containsKey("oldHostLocked") }.getOrDefault(false)
+        val lock = if (sentLock) next.oldHostLocked else admin.settings.oldHostLocked
+        val clean = next.copy(minAppVersion = next.minAppVersion.coerceIn(0, 100_000), oldHostLocked = lock, app = app)
         val changedApp = clean.app != admin.settings.app
         Audit.diff(admin.settings, clean).let { call.audit(Audit.summary(it), it) }
         admin.settings = clean
         records.saveSetting("minAppVersion", clean.minAppVersion.toString())
         records.saveSetting("remindersOn", clean.remindersOn.toString())
+        records.saveSetting("oldHostLocked", clean.oldHostLocked.toString())
         records.saveSetting(AppSettings.KEY, AppSettings.encode(clean.app))
         // Apps open now hear of it at once; the rest on their next hello.
         if (changedApp) {
@@ -548,6 +553,16 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
             registry.online.values.forEach { present -> present.sessions.forEach { it.trySend(words) } }
         }
         call.ok()
+    }
+
+    // The old address (item 27): how many still reach it from an app, and whether it is locked.
+    get("/old-host") {
+        if (!call.allowed()) return@get
+        val (day, week) = OldHostTraffic.counts()
+        call.respondText(
+            """{"host":"$OLD_HOST","locked":${admin.settings.oldHostLocked},"day":$day,"week":$week}""",
+            ContentType.Application.Json,
+        )
     }
 
     // The store (Store.kt): everything it can sell, for the store page's table.

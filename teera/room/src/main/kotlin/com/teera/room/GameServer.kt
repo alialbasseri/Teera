@@ -155,8 +155,9 @@ fun Application.gameServer(
         }
     }
 
-    // teera.techvisi0n.com is the game's address; the old onrender pages move there for good.
-    siteAddress()
+    // teera.techvisi0n.com is the game's address; the old onrender pages move there for good,
+    // and the settings page can close the old host altogether (item 27).
+    siteAddress(oldHostLocked = { admin.settings.oldHostLocked })
 
     install(WebSockets) {
         pingPeriodMillis = 20_000

@@ -849,6 +849,7 @@ input[type=range]{accent-color:var(--gold)}
       <div class="card">
         <div class="setting"><div style="flex:1"><div class="t">التذكيرات «يلا نلعب»</div><div class="note">وتذكيرات المهام والسلسلة والدوري. توصل بالأوقات اللي تحت، وكل لاعب يكدر يغيّر أوقاته من بروفايله.</div></div><label class="switch"><input type="checkbox" id="remindersOn"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">أقل نسخة أندرويد مسموحة</div><div class="note">الأقدم منها لازم تحدّث حتى تلعب. 0 يعني حسب version.json.</div></div><input class="field" id="minApp" type="number" min="0" style="width:110px"></div>
+        <div class="setting"><div style="flex:1"><div class="t">قفل العنوان القديم <span class="note" style="direction:ltr;display:inline-block">teera-xfvr.onrender.com</span></div><div class="note">اللعبة صارت على teera.techvisi0n.com. صفحات العنوان القديم تتحول للجديد بكل الأحوال. من تقفله: التطبيقات القديمة ما تتصل بيه، ولوحة التحكم عليه تبقى تفتح بس بدخولك. ما ينمسح أي شي، وتكدر تفتحه بأي وقت.</div><div class="note" id="oldHostSeen">ينزل…</div></div><label class="switch"><input type="checkbox" id="oldHostLocked"><span></span></label></div>
         <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveSettings">احفظ</button></div>
       </div>
       <div class="card" style="margin-top:14px"><h3>أوقات الإشعارات الافتراضية 🔔 <span class="note">للاعبين اللي ما اختاروا أوقاتهم بنفسهم. بتوقيت بغداد.</span></h3>
@@ -1086,7 +1087,7 @@ input[type=range]{accent-color:var(--gold)}
       card(n(live.playing), "لعبات ماشية") + card(n(live.rooms), "غرف مفتوحة") +
       card(n(live.watchers), "يتفرجون") + card(n(live.peakToday), "أعلى عدد اليوم");
     $("liveCount").hidden = !live.playing; $("liveCount").textContent = live.playing || "";
-    if (o.settings) { $("remindersOn").checked = !!o.settings.remindersOn; if (!settingsDirty) $("minApp").value = o.settings.minAppVersion || 0; }
+    if (o.settings) { $("remindersOn").checked = !!o.settings.remindersOn; if (!settingsDirty) { $("minApp").value = o.settings.minAppVersion || 0; $("oldHostLocked").checked = $("oldHostLocked").defaultChecked = !!o.settings.oldHostLocked; } }
     if (o.settings && o.settings.app) { lastApp = o.settings.app; if (!appDirty) drawApp(o.settings.app); }
     try { window.dispatchEvent(new CustomEvent("teera-overview", { detail: o })); } catch (e) {}
     if (!s) {
@@ -1524,9 +1525,21 @@ input[type=range]{accent-color:var(--gold)}
   var settingsDirty = false, lastApp = undefined;
   $("minApp").addEventListener("input", function () { settingsDirty = true; });
   $("remindersOn").addEventListener("change", function () { settingsDirty = true; });
+  // The old address (item 27): who still comes through it, so it is locked only once nobody does.
+  function loadOldHost() {
+    api("/old-host").then(function (h) {
+      $("oldHostSeen").textContent = h.week === 0
+        ? "ولا تطبيق اتصل بيه آخر 7 أيام" + (h.locked ? " (مقفول)." : "، فتكدر تقفله.")
+        : "اتصل بيه آخر 24 ساعة: " + n(h.day) + " جهاز، وآخر 7 أيام: " + n(h.week) + " (نسخ قديمة)." + (h.locked ? " مقفول هسه." : "");
+    }).catch(function () { $("oldHostSeen").textContent = ""; });
+  }
+  loadOldHost();
+  $("oldHostLocked").addEventListener("change", function () { settingsDirty = true; });
   $("saveSettings").addEventListener("click", function () {
-    var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, app: lastApp };
-    api("/settings", body).then(function () { settingsDirty = false; toast("انحفظ"); });
+    var lock = $("oldHostLocked").checked;
+    if (lock && !$("oldHostLocked").defaultChecked && !confirm("تقفل العنوان القديم؟ اللي بعده على نسخة قديمة ينقطع عنه اللعب لين يحدّث.")) return;
+    var body = { minAppVersion: Math.max(0, parseInt($("minApp").value, 10) || 0), remindersOn: $("remindersOn").checked, oldHostLocked: lock, app: lastApp };
+    api("/settings", body).then(function () { settingsDirty = false; $("oldHostLocked").defaultChecked = lock; toast("انحفظ"); loadOldHost(); });
   });
 
   // ---- the apps' switches: unlocks, ratings, the store (the ads are on the ads page) ----
