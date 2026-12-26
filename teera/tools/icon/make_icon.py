@@ -125,9 +125,12 @@ def foreground():
     return vector("\n".join(petal_xml) + "\n" + f"""    <path android:pathData="{circle(C, C, 4.6)}" android:fillColor="#FFA67C2E" />\n""" + "\n".join(tile))
 
 
-def background():
+def background(dark=False):
     # Lapis, lit from the upper middle, with the coursing of glazed brick just visible.
-    body = [f"""    <path android:pathData="M0,0 h108 v108 h-108 z">{radial(54, 44, 78, [(0, "#FF2C5E9C"), (0.5, "#FF1B3F70"), (1, "#FF0B1E3A")])}
+    # Dark (the phone in dark mode, drawable-night): the game's black felt instead of lapis.
+    stops = [(0, "#FF2E2E33"), (0.5, "#FF1C1C1F"), (1, "#FF0B0B0C")] if dark else \
+        [(0, "#FF2C5E9C"), (0.5, "#FF1B3F70"), (1, "#FF0B1E3A")]
+    body = [f"""    <path android:pathData="M0,0 h108 v108 h-108 z">{radial(54, 44, 78, stops)}
     </path>"""]
     lines = []
     y = 7.0
@@ -168,4 +171,7 @@ if __name__ == "__main__":
     (RES / "ic_launcher_foreground.xml").write_text(foreground())
     (RES / "ic_launcher_background.xml").write_text(background())
     (RES / "ic_launcher_monochrome.xml").write_text(monochrome())
-    print("wrote", RES)
+    night = RES.parent / "drawable-night"
+    night.mkdir(exist_ok=True)
+    (night / "ic_launcher_background.xml").write_text(background(dark=True))
+    print("wrote", RES, "and", night)
