@@ -478,4 +478,10 @@ val DEFAULT_TOUR_PAGES = listOf(
         listOf("طاولة ثلج وستيكرات بصوت.", "العب ليلة راس السنة وخذ إطارها."),
         TourPicture.STICKERS,
     ),
+    // Item 28: shown only on phones (pagesFor), the widget that reacts to the player.
+    TourPage(
+        "طيرة على شاشتك",
+        listOf("ودجت يعرفك: سلسلتك وأصحابك ودورك بلمحة، والچاي يبرد من تتأخر.", "ضيفه وخذ دنانير مرة وحدة، واختار شكله."),
+        TourPicture.WIDGET,
+    ),
 )

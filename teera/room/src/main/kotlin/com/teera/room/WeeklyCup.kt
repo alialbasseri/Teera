@@ -131,6 +131,9 @@ class CupDesk(
     private val tell: suspend (String, ServerMessage) -> Unit = { _, _ -> },
     private val push: (String, String, String) -> Unit = { _, _, _ -> },
 ) {
+    /** The app's settings as the page last saved them (the widget's reward rides on the cup's line, item 28). */
+    fun settings(): AppConfig = config()
+
     private val lock = Mutex()
     private val known = HashMap<String, CupState>()
 

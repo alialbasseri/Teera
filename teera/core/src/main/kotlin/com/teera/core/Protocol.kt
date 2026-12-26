@@ -548,6 +548,13 @@ sealed interface ClientMessage {
     data class AppEvent(val name: String) : ClientMessage
 
     /**
+     * The home-screen widget was added on this phone (item 28): the server gives the widget's
+     * dinars once per player ([WidgetRules.reward]) and answers with the wallet.
+     */
+    @Serializable @SerialName("widgetAdded")
+    data class WidgetAdded(val platform: String = "") : ClientMessage
+
+    /**
      * Bought in the store ([product], with the store's [token] to check it by). Nothing is
      * given until the server has checked it with the store.
      */
@@ -1256,6 +1263,8 @@ data class AppConfig(
     val adTesters: List<String> = emptyList(),
     /** What the new version brought, shown once after an update, page by page (item 7). */
     val updateTour: UpdateTour = UpdateTour(),
+    /** The home-screen widget and the icon (item 28): its looks, hours, reward and extras. */
+    val widget: WidgetRules = WidgetRules(),
 ) {
     /** Whether [playerId] is one of [adTesters]. */
     fun isAdTester(playerId: String): Boolean {
@@ -1336,3 +1345,67 @@ object Products {
         else -> 0
     }
 }
+
+/** Item 28: the home-screen widget and the launcher icon, all set from the admin page. */
+@Serializable
+data class WidgetRules(
+    /** The look a new widget starts in (the player can change it): cafe, felt or medallion. */
+    val look: String = WidgetLooks.CAFE,
+    /** Dinars given once for putting the widget on the home screen (0: nothing). */
+    val reward: Int = 100,
+    /** Ask on first open to add the widget; again after [askAgainDays] if they said later (0: never again). */
+    val ask: Boolean = true,
+    val askAgainDays: Int = 7,
+    /** From this hour (Baghdad, 0-23) the run of days shows as at risk if today has no visit. */
+    val eveningHour: Int = 18,
+    /** The last minutes before midnight shown as «آخر ساعة» with the countdown. */
+    val lastMinutes: Int = 60,
+    /** How long a win, or a cup, stays on the widget (hours). */
+    val winHours: Int = 3,
+    /** How long a friend seen online stays on the widget (minutes). */
+    val friendsMinutes: Int = 15,
+    /** Which faces the widget may show (the others fall back to the plain ones). */
+    val giftFace: Boolean = true,
+    val friendsFace: Boolean = true,
+    val winFace: Boolean = true,
+    /** Extras (Ali, 26 Dec: all of them). */
+    val countdown: Boolean = true,
+    val badge: Boolean = true,
+    val shortcuts: Boolean = true,
+    val friendWidget: Boolean = true,
+    val lockScreen: Boolean = true,
+    /** Android only: the icon itself turns red-felt while the run of days is at risk (risky on some launchers). */
+    val stateIcon: Boolean = false,
+    /** The icon's seasons, latest match wins; dates as MM-DD in Baghdad time. */
+    val seasons: List<IconSeason> = DEFAULT_ICON_SEASONS,
+)
+
+/** One season of the launcher icon: [icon] is one the app carries (winter, ramadan), between two dates. */
+@Serializable
+data class IconSeason(val icon: String, val from: String, val to: String)
+
+object WidgetLooks {
+    const val CAFE = "cafe"
+    const val FELT = "felt"
+    const val MEDALLION = "medallion"
+    val ALL = listOf(CAFE, FELT, MEDALLION)
+}
+
+/** The icons the app carries for seasons (Android activity-alias names end with these). */
+object SeasonIcons {
+    const val WINTER = "winter"
+    const val RAMADAN = "ramadan"
+    val ALL = listOf(WINTER, RAMADAN)
+}
+
+val DEFAULT_ICON_SEASONS = listOf(
+    IconSeason(SeasonIcons.WINTER, "12-01", "02-28"),
+    // Ramadan 1448 and Eid al-Fitr, around 8 Feb - 12 Mar 2027 (the admin page moves it each year).
+    IconSeason(SeasonIcons.RAMADAN, "02-08", "03-12"),
+)
+
+/** Which season icon is due on a Baghdad date given as MM-DD, or null for the usual icon. */
+fun seasonIconOn(monthDay: String, seasons: List<IconSeason>): String? =
+    seasons.lastOrNull { s ->
+        s.icon in SeasonIcons.ALL && if (s.from <= s.to) monthDay in s.from..s.to else monthDay >= s.from || monthDay <= s.to
+    }?.icon

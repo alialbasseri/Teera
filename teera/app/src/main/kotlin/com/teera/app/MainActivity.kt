@@ -96,10 +96,16 @@ class MainActivity : ComponentActivity() {
         intent?.getStringExtra(Push.EXTRA_KIND)?.let { model.appEvent("push_opened:$it") }
         intent?.removeExtra(Push.EXTRA_CODE)
         intent?.removeExtra(Push.EXTRA_KIND)
-        // The widget's «ويا ناس»: straight to a table with people.
-        if (intent?.getStringExtra(TeeraWidget.EXTRA_ACTION) == TeeraWidget.ACTION_PEOPLE) {
-            model.tap("widget", "click")
-            model.playPeople()
+        // The widget, its friend's widget and the icon's long-press (item 28).
+        val action = intent?.getStringExtra(TeeraWidget.EXTRA_ACTION)
+        when {
+            action == null -> Unit
+            // «ويا ناس»: straight to a table with people.
+            action == TeeraWidget.ACTION_PEOPLE -> { model.tap("widget", "click"); model.playPeople() }
+            // The friend's widget's «تحداه», and the long-press «ويا جماعتك»: the friends' page.
+            action.startsWith(TeeraWidget.ACTION_FRIEND) || action == "friends" -> { model.tap("widget:friend", "click"); model.showFriends() }
+            // The widget itself or its main button: opening the game is the day's visit.
+            action.startsWith(TeeraWidget.ACTION_MAIN) -> model.tap("widget:" + action.substringAfter(':').substringBefore(':').take(12), "open")
         }
         intent?.removeExtra(TeeraWidget.EXTRA_ACTION)
     }
@@ -126,6 +132,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // A widget placed from the app's own ask: the server gives its dinars (item 28).
+        HomeWidgets.onAdded = { model.widgetAdded("android") }
         // Back in the app: the table needs no notification of its own (PhoneExtras.kt LiveTable).
         LiveTable.clear(this)
         liveWatch?.cancel()
@@ -139,8 +147,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         val features = model.state.value.config.features
-        // The season's icon changes only now, with the window out of sight.
-        SeasonIcon.apply(this, features.seasonIcon && WinterSeason.on(System.currentTimeMillis()))
+        // The season's icon changes only now, with the window out of sight (item 28: the admin page's
+        // seasons, and the red felt while the run of days is at risk when that is turned on).
+        SeasonIcon.apply(this, com.teera.core.widgetIconNow(WidgetStore.load(this), System.currentTimeMillis(), features.seasonIcon, true))
+        HomeWidgets.refresh(this)
+        Shortcuts.apply(this, features.widget && WidgetStore.load(this).rules.shortcuts)
         if (features.liveActivity) {
             liveWatch?.cancel()
             liveWatch = lifecycleScope.launch {

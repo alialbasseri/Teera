@@ -73,6 +73,7 @@ object AppSettings {
             cap = c.notifyDefault.cap.coerceIn(0, 10),
         ),
         inviteReward = c.inviteReward.coerceIn(0, 10_000),
+        widget = cleanWidget(c.widget),
         matchWaitSeconds = c.matchWaitSeconds.coerceIn(5, 300),
         economy = cleanEconomy(c.economy),
         testers = c.testers.copy(
@@ -319,6 +320,19 @@ internal suspend fun WebSocketSession.purchased(message: ClientMessage.Purchased
     }
 }
 
+/**
+ * The home-screen widget put on a phone (item 28): its dinars, once per player whatever
+ * phones they add it on, kept like a purchase's token so a second phone cannot claim again.
+ */
+internal suspend fun WebSocketSession.widgetAdded(me: String, records: Records, reward: Int) {
+    if (reward <= 0 || !records.firstUseOfPurchase("reward:widget:$me", me, WIDGET_REWARD)) return
+    val now = records.addDinars(me, reward) ?: return
+    trySend(ServerMessage.Wallet(now, records.wallet(me)?.second.orEmpty(), "وصلتك $reward دينار لأنك حطيت طيرة على شاشتك"))
+}
+
+/** The product name the widget's one reward is kept under (never a store product). */
+internal const val WIDGET_REWARD = "reward_widget"
+
 /** A game finished: anyone at it who came by a friend's invite earns that friend their dinars. */
 internal suspend fun payInvites(players: List<String>, records: Records, registry: RoomRegistry, pusher: Pusher, reward: Int) {
     if (reward <= 0) return
@@ -330,4 +344,19 @@ internal suspend fun payInvites(players: List<String>, records: Records, registr
         if (online != null) online.sessions.forEach { it.trySend(ServerMessage.Wallet(now, opened, words)) }
         else pusher.notify(inviter, "صديقك لعب طيرة!", words, mapOf("kind" to "invite", "say" to "invitePaid", "w_n" to "$reward"))
     }
+}
+
+/** The widget's settings from the page, kept within sense (item 28). */
+internal fun cleanWidget(w: com.teera.core.WidgetRules): com.teera.core.WidgetRules {
+    val day = Regex("(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])")
+    return w.copy(
+        look = w.look.takeIf { it in com.teera.core.WidgetLooks.ALL } ?: com.teera.core.WidgetLooks.CAFE,
+        reward = w.reward.coerceIn(0, 10_000),
+        askAgainDays = w.askAgainDays.coerceIn(0, 365),
+        eveningHour = w.eveningHour.coerceIn(0, 23),
+        lastMinutes = w.lastMinutes.coerceIn(10, 240),
+        winHours = w.winHours.coerceIn(1, 24),
+        friendsMinutes = w.friendsMinutes.coerceIn(5, 120),
+        seasons = w.seasons.filter { it.icon in com.teera.core.SeasonIcons.ALL && day.matches(it.from) && day.matches(it.to) }.take(12),
+    )
 }
