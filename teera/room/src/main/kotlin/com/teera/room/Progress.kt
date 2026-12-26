@@ -44,6 +44,16 @@ data class PlayerProgress(
     val season: String = "",
     val seasonXp: Int = 0,
     val pass: Set<Int> = emptySet(),
+    /** The ticket's steps taken, by [com.teera.core.RewardStep.key] (the old ones by points stay in [pass]). */
+    val passKeys: Set<String> = emptySet(),
+    /** The season so far: games played, matches won (with people or the bots), won with people, «طيرة»s, days played, the special night. */
+    val sPlayed: Int = 0,
+    val sWon: Int = 0,
+    val sPeople: Int = 0,
+    val sTairas: Int = 0,
+    val sDays: Int = 0,
+    val sLastDay: String = "",
+    val sNight: Boolean = false,
     /** The league: this player's tier, the week they last joined a group, and what to say once. */
     val tier: Int = 0,
     val leagueWeek: String = "",
@@ -85,6 +95,11 @@ object GameClock {
 /** What happened that counts: a kind of [MissionKind] and how many. */
 data class Deed(val kind: String, val times: Int = 1)
 
+/** What counts for the season's ticket: games played, matches won, won with people, «طيرة»s. */
+data class SeasonDeed(val played: Int = 0, val won: Int = 0, val people: Int = 0, val tairas: Int = 0) {
+    fun isEmpty() = played <= 0 && won <= 0 && people <= 0 && tairas <= 0
+}
+
 /** The pure rules: given progress, a day and the developer's numbers, what follows. */
 object ProgressRules {
     /** A new day, week or season starts what is kept for it afresh. */
@@ -94,7 +109,10 @@ object ProgressRules {
         if (q.day != today) q = q.copy(day = today, missions = pick(playerId, today, e), counts = emptyMap(), claimed = emptySet(), doubles = 0)
         val week = GameClock.week(now)
         if (q.week != week) q = q.copy(week = week, weekDone = 0, chestClaimed = false)
-        if (q.season != e.season) q = q.copy(season = e.season, seasonXp = 0, pass = emptySet())
+        if (q.season != e.season) q = q.copy(
+            season = e.season, seasonXp = 0, pass = emptySet(), passKeys = emptySet(),
+            sPlayed = 0, sWon = 0, sPeople = 0, sTairas = 0, sDays = 0, sLastDay = "", sNight = false,
+        )
         if (q.adsDay != today) q = q.copy(adsDay = today, ads = 0)
         return q
     }
@@ -139,13 +157,61 @@ object ProgressRules {
         adsAtThisPay = e.adRun(p.ads).atThisPay,
         adThenDinars = e.adRun(p.ads).thenPays,
         stars = p.stars,
-        road = e.road.map { StepView(it.at, it.text, it.at in p.road) },
+        road = e.road.map { StepView(it.at, it.text, it.at in p.road, have = p.stars, words = "${it.at} ⭐", dinars = it.dinars, item = it.item) },
         season = e.season,
         seasonEnds = e.seasonEnds,
         seasonXp = p.seasonXp,
-        pass = e.pass.map { StepView(it.at, it.text, it.at in p.pass) },
+        pass = e.pass.map {
+            StepView(
+                it.at, it.text, taken(p, it), goal = it.goal, have = have(p, it.goal),
+                words = com.teera.core.SeasonGoal.words(it.goal, it.at, e.nightName), dinars = it.dinars, item = it.item,
+            )
+        },
+        starsWin = e.starsWin,
+        starsLoss = e.starsLoss,
+        starsBot = listOf("EASY", "NORMAL", "HARD").map { e.starsBotWin[it] ?: 1 },
+        seasonStarts = e.seasonStarts,
+        seasonPlayed = p.sPlayed,
+        seasonWon = p.sWon,
+        seasonDays = p.sDays,
+        seasonNight = p.sNight,
+        nightName = e.nightName,
         league = league,
     )
+
+    /** How far [p] is toward a ticket step's [goal]. */
+    fun have(p: PlayerProgress, goal: String): Int = when (goal) {
+        com.teera.core.SeasonGoal.PLAY -> p.sPlayed
+        com.teera.core.SeasonGoal.WIN -> p.sWon
+        com.teera.core.SeasonGoal.PEOPLE -> p.sPeople
+        com.teera.core.SeasonGoal.TAIRA -> p.sTairas
+        com.teera.core.SeasonGoal.DAYS -> p.sDays
+        com.teera.core.SeasonGoal.NIGHT -> if (p.sNight) 1 else 0
+        else -> p.seasonXp
+    }
+
+    /** Was this ticket step taken: by its key, or (the old season-points steps) by its points. */
+    fun taken(p: PlayerProgress, step: RewardStep): Boolean =
+        step.key in p.passKeys || (step.goal.isEmpty() && step.at in p.pass)
+
+    /**
+     * The season's counts after [deed], when [now] is inside the season: a day played counts
+     * once, and playing in the special night opens its step.
+     */
+    fun season(p: PlayerProgress, deed: SeasonDeed, now: Long, e: Economy): PlayerProgress {
+        if (deed.isEmpty() || now < e.seasonStarts || now >= e.seasonEnds) return p
+        val today = GameClock.day(now)
+        val played = deed.played > 0 || deed.won > 0
+        return p.copy(
+            sPlayed = p.sPlayed + deed.played,
+            sWon = p.sWon + deed.won,
+            sPeople = p.sPeople + deed.people,
+            sTairas = p.sTairas + deed.tairas,
+            sDays = if (played && p.sLastDay != today) p.sDays + 1 else p.sDays,
+            sLastDay = if (played) today else p.sLastDay,
+            sNight = p.sNight || (played && now >= e.nightFrom && now < e.nightTo),
+        )
+    }
 
     /** The place a player finished at in a group, and where that takes them. */
     fun settle(tier: Int, rank: Int, size: Int, e: Economy): Pair<Int, String> {
@@ -264,11 +330,12 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
      * Counts what [id] did: missions, stars, season and league points. Answers true if
      * anything changed, so the app can be told.
      */
-    suspend fun did(id: String, name: String, avatar: String, e: Economy, deeds: List<Deed>, stars: Int = 0, xp: Int = 0): Boolean = lock.withLock {
+    suspend fun did(id: String, name: String, avatar: String, e: Economy, deeds: List<Deed>, stars: Int = 0, xp: Int = 0, season: SeasonDeed = SeasonDeed()): Boolean = lock.withLock {
         var p = current(id, e)
         val before = p
         for (deed in deeds) p = ProgressRules.did(p, deed, e)
         p = p.copy(stars = p.stars + stars, seasonXp = p.seasonXp + xp)
+        p = ProgressRules.season(p, season, clock(), e)
         if (xp > 0) p = joinLeague(id, name, avatar, p, xp, e)
         if (p != before) keep(id, p)
         p != before
@@ -334,15 +401,17 @@ class ProgressBook(private val records: Records, private val clock: () -> Long =
 
     suspend fun freezes(id: String, e: Economy): Int = lock.withLock { current(id, e).freezes }
 
-    /** A step reached on the road ([pass] false) or the pass: what it gives, or null. */
-    suspend fun claimStep(id: String, at: Int, pass: Boolean, e: Economy): RewardStep? = lock.withLock {
+    /**
+     * A step reached on the road ([pass] false) or the season's ticket, by its points and [goal]
+     * (an app from before the ticket's goals sends none): what it gives, or null.
+     */
+    suspend fun claimStep(id: String, at: Int, pass: Boolean, e: Economy, goal: String = ""): RewardStep? = lock.withLock {
         val p = current(id, e)
-        val steps = if (pass) e.pass else e.road
-        val step = steps.firstOrNull { it.at == at } ?: return@withLock null
-        val reached = if (pass) p.seasonXp >= at && (clock() < e.seasonEnds) else p.stars >= at
-        val taken = if (pass) at in p.pass else at in p.road
+        val step = (if (pass) e.pass.firstOrNull { it.at == at && it.goal == goal } else e.road.firstOrNull { it.at == at }) ?: return@withLock null
+        val reached = if (pass) ProgressRules.have(p, step.goal) >= at && (clock() < e.seasonEnds) else p.stars >= at
+        val taken = if (pass) ProgressRules.taken(p, step) else at in p.road
         if (!reached || taken) return@withLock null
-        keep(id, if (pass) p.copy(pass = p.pass + at) else p.copy(road = p.road + at))
+        keep(id, if (pass) p.copy(passKeys = p.passKeys + step.key) else p.copy(road = p.road + at))
         if (step.dinars > 0) records.addDinars(id, step.dinars)
         if (step.item.isNotEmpty()) records.buyWithDinars(id, step.item, 0)
         step
@@ -414,11 +483,15 @@ internal suspend fun countHappening(
         var stars = 0
         var xp = 0
         var dinars = 0
+        // The season's ticket counts every game at a table, with people or the bots beside them.
+        var season = SeasonDeed()
         when (happening) {
             is com.teera.core.Room.Happening.GameFinished -> {
                 xp = e.xpGame
                 if (withPeople) deeds += Deed(MissionKind.GAME)
-                if (withPeople && happening.result.end == com.teera.core.GameEnd.TEERA && happening.result.winnerSeat == seat.seat) deeds += Deed(MissionKind.TAIRA)
+                val teera = happening.result.end == com.teera.core.GameEnd.TEERA && happening.result.winnerSeat == seat.seat
+                if (withPeople && teera) deeds += Deed(MissionKind.TAIRA)
+                season = SeasonDeed(played = 1, tairas = if (teera) 1 else 0)
             }
             is com.teera.core.Room.Happening.MatchFinished -> {
                 val won = com.teera.core.teamOf(seat.seat) != happening.losingTeam
@@ -426,10 +499,11 @@ internal suspend fun countHappening(
                 if (won && withPeople) { deeds += Deed(MissionKind.WIN); dinars = e.winDinars }
                 if (withPeople) stars = if (won) e.starsWin else e.starsLoss
                 xp = if (won) e.xpWin else 0
+                if (won) season = SeasonDeed(won = 1, people = if (withPeople) 1 else 0)
             }
             else -> {}
         }
-        val changed = book.did(seat.playerId, seat.name, seat.avatar, e, deeds, stars = stars, xp = xp)
+        val changed = book.did(seat.playerId, seat.name, seat.avatar, e, deeds, stars = stars, xp = xp, season = season)
         if (dinars > 0) records.addDinars(seat.playerId, dinars)
         if (happening is com.teera.core.Room.Happening.MatchFinished) book.won(seat.playerId, dinars, e)
         if (changed || dinars > 0) tellProgress(book, registry, records, seat.playerId, e, wallet = dinars > 0)

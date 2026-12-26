@@ -41,7 +41,7 @@ object Frames {
     private const val WALNUT = 0xFF4A2E17L
     private const val IVORY = 0xFFF8F1E2L
 
-    /** The 24 frames, in the order the page shows them. */
+    /** The 25 frames, in the order the page shows them. */
     val ALL: List<FrameDef> = listOf(
         // Free for everybody (5).
         FrameDef("wood", "خشب القهوة", "free", look = FrameLook(listOf(0xFF6B4423, WALNUT)), hint = "مجاني"),
@@ -61,9 +61,10 @@ object Frames {
         FrameDef("silver", "فضي", "item", look = FrameLook(listOf(0xFFE8EDF2, 0xFF9AA4AE), "beads"), hint = "طريق النجوم 250"),
         FrameDef("gold", "ذهبي", "item", look = FrameLook(listOf(0xFFFFE08A, GOLD, GOLD_DEEP), "gems", gem = 0xFFD8433B), hint = "طريق النجوم 500"),
         FrameDef("diamond", "ألماس متحرك", "item", look = FrameLook(listOf(0xFFBFF4FF, 0xFF6FD3FF, 0xFF2B5DA8), "stars", gem = 0xFFFFFFFF, animated = true), hint = "طريق النجوم 1000"),
-        // The seasons (3).
-        FrameDef("snow", "إطار الثلج", "item", look = FrameLook(listOf(0xFFE8F3FF, 0xFF8FC6F0), "snow"), hint = "باس الشتاء"),
-        FrameDef("fireworks", "ألعاب نارية", "item", look = FrameLook(listOf(0xFFFF7FB0, 0xFF6FD3FF, 0xFFFFD36B), "stars", animated = true), hint = "باس الشتاء"),
+        // The seasons (4).
+        FrameDef("snow", "إطار الثلج", "item", look = FrameLook(listOf(0xFFE8F3FF, 0xFF8FC6F0), "snow"), hint = "تذكرة الشتاء"),
+        FrameDef("fireworks", "ألعاب نارية", "item", look = FrameLook(listOf(0xFFFF7FB0, 0xFF6FD3FF, 0xFFFFD36B), "stars", animated = true), hint = "تذكرة الشتاء"),
+        FrameDef("winterchamp", "بطل الشتاء", "item", look = FrameLook(listOf(0xFFFBFDFF, 0xFF9CC4FF, 0xFF2B5DA8), "crown", gem = 0xFFE2B865, animated = true), hint = "تذكرة الشتاء"),
         FrameDef("lantern", "فانوس رمضان", "season:RAMADAN", look = FrameLook(listOf(0xFFE8C06A, 0xFF1E5A4C), "lantern", gem = 0xFFFFD36B), hint = "مع ثيم رمضان"),
         // Bought with dinars (6).
         FrameDef("emerald", "زمرد", "dinar", price = 500, look = FrameLook(listOf(0xFF3FD08A, 0xFF0F6B45), "gems", gem = 0xFF3FD08A), hint = "500 دينار"),
