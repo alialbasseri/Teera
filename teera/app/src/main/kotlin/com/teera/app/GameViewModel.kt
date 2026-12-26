@@ -1543,6 +1543,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 pickHomeAd(message.config)
                 com.teera.app.ui.HouseAdsNow.features = message.config.features
                 com.teera.app.ui.TableViewNow.adminDefault = com.teera.core.TableViews.valid(message.config.tableView)
+                com.teera.app.ui.TableViewNow.adminDefaultBig = message.config.tableViewBig.takeIf { it in com.teera.core.TableViews.ALL }.orEmpty()
+                com.teera.app.ui.TableViewNow.oldBendUnits = message.config.oldBendUnits.coerceAtLeast(0)
                 com.teera.app.ui.NotifyNow.adminDefault = message.config.notifyDefault
                 com.teera.app.ui.ProfileNow.giftChoices = message.config.gifts.choices
                 com.teera.app.ui.Shelf.rules = message.config.store

@@ -1,5 +1,6 @@
 package com.teera.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -255,6 +256,48 @@ class SeatOptionsRender {
             }
         }
         com.teera.app.ui.TableViewNow.chosen = null
+    }
+
+    /**
+     * The ⋮ menu's choice of views, each drawn small (item 23), on the eleven sizes; and the view a
+     * tablet or a computer starts with when the admin page gives them their own (D here) while a
+     * phone keeps B: gradlew :desktop:test --tests '*SeatOptionsRender.pickerView*' -Pteera.options=<dir>
+     */
+    @Test
+    fun pickerView() {
+        val dir = out ?: return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
+        )
+        for ((name, size) in sizes) {
+            val (w, h) = size
+            val scale = if (w > 1000) 1f else 2f
+            val scene = onUi {
+                androidx.compose.ui.ImageComposeScene((w * scale).toInt(), (h * scale).toInt(), Density(scale)) {
+                    TeeraTheme(dark = true) {
+                        // The dialog as the app shows it: the table dimmed behind, the plaque in the middle.
+                        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF0E0906)), contentAlignment = Alignment.Center) {
+                            Box(Modifier.padding(24.dp)) { com.teera.app.ui.TableViewPicker(current = com.teera.core.TableViews.ROW, onPick = {}) }
+                        }
+                    }
+                }
+            }
+            val end = System.nanoTime() + 2_000_000_000L
+            while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
+            val image = onUi { scene.render(System.nanoTime()) }
+            File(dir, "picker-$name.png").writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
+            onUi { scene.close() }
+        }
+        // Each screen with no pick of its own: the admin page's B for phones, D for tablets and computers.
+        val view = table(16)
+        com.teera.app.ui.TableViewNow.chosen = null
+        com.teera.app.ui.TableViewNow.adminDefault = com.teera.core.TableViews.ROW
+        com.teera.app.ui.TableViewNow.adminDefaultBig = com.teera.core.TableViews.OLD
+        for ((name, size) in sizes) shot(view, size.first, size.second, File(dir, "startview-$name.png"), if (size.first > 1000) 1f else 2f, notice = false, settleSeconds = 3)
+        com.teera.app.ui.TableViewNow.adminDefaultBig = ""
     }
 
     /** Whole games laid at random, every bone of each in turn, and the tables picked from them. */

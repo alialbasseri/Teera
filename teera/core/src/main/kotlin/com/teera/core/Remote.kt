@@ -229,6 +229,9 @@ object TableViews {
 
     val ALL = listOf(ROW, EDGES, CAMERA, OLD)
 
+    /** D bends its rows once a bone would be smaller than the short side over this (AppConfig.oldBendUnits). */
+    const val OLD_BEND_UNITS = 18
+
     fun nameOf(view: String): String = when (view) {
         EDGES -> "اللاعبين على الحافات"
         CAMERA -> "كاميرا تقرّب على الأطراف"
