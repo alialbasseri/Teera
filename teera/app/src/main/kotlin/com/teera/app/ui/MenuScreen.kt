@@ -169,7 +169,7 @@ fun MenuScreen(
                         framed, onProfile, m, onStreak = onDaily,
                         // The stars beside the dinars (item 6); a tap opens the missions page, where their road is.
                         stars = quests.view?.stars?.takeIf { HouseAdsNow.features.road },
-                        onStars = { tabPage = HomeTab.QUESTS }.takeIf { HomeTab.QUESTS !in hiddenTabs },
+                        onStars = { tabPage = HomeTab.QUESTS },
                     )
                 },
                 playPeople = { m ->
