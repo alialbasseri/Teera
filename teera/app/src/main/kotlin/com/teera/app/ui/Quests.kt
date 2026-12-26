@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -375,8 +376,9 @@ private fun DayLoginCard(day: DayCard) {
             }
             Text("🏆 ${day.cups}", color = Home3.GoldMid, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        // The seven days to the cup: taken ones gold, today ringed, each with its dinars.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        // The seven days to the cup: taken ones gold, today ringed, each with its dinars. On a
+        // wide screen they keep a phone's spacing, in the middle, rather than spread far apart.
+        Row(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 460.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             repeat(DAYS_TO_CUP) { i ->
                 val n = weekStart + i
                 val taken = i < inWeek
