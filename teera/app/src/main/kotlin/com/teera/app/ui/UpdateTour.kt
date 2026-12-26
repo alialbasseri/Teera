@@ -218,9 +218,9 @@ private fun WidgetCard() {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 DinarCoin(Modifier.size(22.dp))
-                Text("٥ أيام", color = Felt.GoldLit, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text("5 أيام", color = Felt.GoldLit, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(1, 3, 5).forEach { a ->
                     Box(Modifier.size(28.dp).clip(CircleShape).border(1.5.dp, androidx.compose.ui.graphics.Color(0xFF1E1309), CircleShape)) { PresetAvatar(a, Modifier.fillMaxSize()) }
                 }
