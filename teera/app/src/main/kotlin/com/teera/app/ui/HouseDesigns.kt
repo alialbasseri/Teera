@@ -273,23 +273,40 @@ fun AboutDialog(onClose: () -> Unit) {
 @Composable
 fun AboutPlaque(onClose: () -> Unit) {
     val openUri = LocalUriHandler.current
-    Box(Modifier.widthIn(max = 420.dp)) {
+    val store = {
+        HouseAdsNow.tap("about:techvision", "click")
+        runCatching { openUri.openUri(com.teera.core.TECHVISION_URL) }
+        Unit
+    }
+    BoxWithConstraints(Modifier.widthIn(max = 420.dp)) {
+        // A short window (a phone on its side) keeps it all in sight without scrolling: a smaller
+        // name, no rule or line under the mark, and the two buttons side by side.
+        val short = maxHeight < 480.dp
         Plaque {
-            GoldLogo(48.sp)
-            Text("دومينا عراقية · أربعة · فريقين", color = Home3.Cream, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-            Text("نسخة ${com.teera.app.AppInfo.VERSION_NAME}", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
-            RosetteRule(Modifier.widthIn(max = 220.dp).padding(vertical = 4.dp))
-            Text("صُنعت بواسطة", color = Felt.Muted, style = MaterialTheme.typography.labelLarge)
-            TechVisionMark(22)
+            GoldLogo(if (short) 34.sp else 48.sp)
             Text(
+                "دومينا عراقية · أربعة · فريقين" + if (short) " · نسخة ${com.teera.app.AppInfo.VERSION_NAME}" else "",
+                color = Home3.Cream, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+            )
+            if (!short) {
+                Text("نسخة ${com.teera.app.AppInfo.VERSION_NAME}", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+                RosetteRule(Modifier.widthIn(max = 220.dp).padding(vertical = 4.dp))
+            }
+            Text("صُنعت بواسطة", color = Felt.Muted, style = MaterialTheme.typography.labelLarge)
+            TechVisionMark(if (short) 18 else 22)
+            if (!short) Text(
                 "مواقع وتطبيقات وتصميم وحملات إعلانية، من نفس الناس اللي سوّوا طيرة.",
                 color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
             )
-            GoldButton("شوف المتجر", onClick = {
-                HouseAdsNow.tap("about:techvision", "click")
-                runCatching { openUri.openUri(com.teera.core.TECHVISION_URL) }
-            }, modifier = Modifier.padding(top = 6.dp).testTag("about-store"))
-            BrassButton("رجوع", onClick = onClose, modifier = Modifier.fillMaxWidth())
+            if (short) {
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GoldButton("شوف المتجر", onClick = store, modifier = Modifier.weight(1f).testTag("about-store"))
+                    BrassButton("رجوع", onClick = onClose, modifier = Modifier.weight(1f))
+                }
+            } else {
+                GoldButton("شوف المتجر", onClick = store, modifier = Modifier.padding(top = 6.dp).testTag("about-store"))
+                BrassButton("رجوع", onClick = onClose, modifier = Modifier.fillMaxWidth())
+            }
         }
     }
 }
