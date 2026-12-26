@@ -595,6 +595,7 @@ fun WinterEventPage(
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 30.dp, bottom = NAV_HEIGHT)) {
             // Short screens (the 320 wide phone, phones on their side) get the one-line count.
             val roomy = maxHeight >= 560.dp
+            val narrow = maxWidth < 300.dp
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -609,7 +610,7 @@ fun WinterEventPage(
                     Spacer(Modifier.width(42.dp))
                 }
                 Spacer(Modifier.height(if (roomy) 14.dp else 6.dp))
-                Countdown(now, roomy, narrow = maxWidth < 300.dp)
+                Countdown(now, roomy, narrow = narrow)
                 Spacer(Modifier.height(if (roomy) 16.dp else 8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("تذكرة الموسم", color = Winter.Snow, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
