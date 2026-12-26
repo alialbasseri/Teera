@@ -8,4 +8,5 @@
 #   pages   *ScreensRender.pages*
 combined-picker *SeatOptionsRender.pickerView*
 combined-oldbend *SeatOptionsRender.oldBendView*
-combined-views4b *SeatOptionsRender.everyView*
+combined-tour *TourRender.extras*
+combined-site *SitePreviewRender*
