@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.teera.app.ui.theme.Felt
 import com.teera.core.Domino
@@ -99,6 +100,7 @@ fun LobbyScreen(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         // Item 20: on a short phone the plate and the choices close up, so the chairs keep their size;
         // on a wide screen (an open Fold turned sideways, a tablet) the table goes beside the choices.
+        val roomWidth = maxWidth
         val wide = maxWidth > maxHeight * 1.15f && maxWidth >= 600.dp
         val compact = maxHeight < 760.dp
         val top: @Composable () -> Unit = {
@@ -238,14 +240,17 @@ fun LobbyScreen(
               Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("المباراة لـ", style = MaterialTheme.typography.labelLarge, color = Felt.Brass)
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // The three boxes take 292 dp; on a phone narrower than that (320 wide) they all
+            // narrow alike, so the games box is not squeezed and its words cut (item 18).
+            val fit = ((roomWidth - 40.dp) / 292.dp).coerceIn(0.5f, 1f)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp * fit)) {
                 // To a score (the team reaching it loses), or a set number of games.
                 (Rules.TARGETS.map { it to "$it" } + (0 to "${Rules.GAMES} گيمات")).forEach { (target, label) ->
                     val chosen = if (target == 0) room.rules.byGames else !room.rules.byGames && room.rules.target == target
                     val pick = if (target == 0) room.rules.copy(games = Rules.GAMES) else room.rules.copy(target = target, games = 0)
                     Box(
                         Modifier
-                            .width(if (target == 0) 104.dp else 84.dp)
+                            .width((if (target == 0) 104.dp else 84.dp) * fit)
                             .height(if (compact) 40.dp else 46.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(
@@ -260,7 +265,9 @@ fun LobbyScreen(
                         Text(
                             label,
                             color = if (chosen) Felt.Ink else Felt.Parchment,
-                            style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                            style = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).capped(),
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
@@ -293,7 +300,9 @@ fun LobbyScreen(
                         Text(
                             teeraWord(limit),
                             color = if (chosen) Felt.Ink else Felt.Parchment,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge.capped(),
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
@@ -517,7 +526,7 @@ private fun SeatChair(
 }
 
 /**
- * Lays out its content at full size, then shrinks it (from the middle) to fit the height
+ * Lays out its content at full size, then shrinks it (from its top edge, centred) to fit the height
  * it is given. Taps land where they look, since the shrinking is a drawing layer.
  */
 @Composable
@@ -546,6 +555,22 @@ private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> 
             real.place((width - real.width) / 2, ((height - real.height) / 2).coerceAtLeast(0))
         }
     }
+}
+
+/**
+ * The rule buttons are fixed boxes: their words grow with the phone's text size only up to
+ * [max] (1.1x), so «10 گيمات» is never cut and «بثلاثة» never breaks in two (item 18).
+ * At the usual text size nothing changes.
+ */
+@Composable
+private fun androidx.compose.ui.text.TextStyle.capped(max: Float = 1.1f): androidx.compose.ui.text.TextStyle {
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    if (scale <= max) return this
+    val k = max / scale
+    return copy(
+        fontSize = if (fontSize.isSpecified) fontSize * k else fontSize,
+        lineHeight = if (lineHeight.isSpecified) lineHeight * k else lineHeight,
+    )
 }
 
 private val TABLE_SIZE = 132.dp
