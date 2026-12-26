@@ -1,6 +1,6 @@
 Current Notification Manager state:
   Notification List:
-    NotificationRecord(0x04661288: pkg=com.teera.app.debug user=UserHandle{0} id=4242 tag=null importance=3 key=0|com.teera.app.debug|4242|null|10226: Notification(channel=teera_live shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|PROMOTED_ONGOING color=0xffd9b166 category=progress vis=PRIVATE))
+    NotificationRecord(0x0ba897dd: pkg=com.teera.app.debug user=UserHandle{0} id=4242 tag=null importance=3 key=0|com.teera.app.debug|4242|null|10226: Notification(channel=teera_live shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|PROMOTED_ONGOING color=0xffd9b166 category=progress actions=1 vis=PRIVATE))
       uid=10226 userId=0
       opPkg=com.teera.app.debug
       icon=Icon(typ=RESOURCE pkg=com.teera.app.debug id=0x7f0700c9)
@@ -12,11 +12,11 @@ Current Notification Manager state:
       groupKey=0|com.teera.app.debug|4242|null|10226
       notification=
             fullscreenIntent=null
-            contentIntent=PendingIntent{64b8421: PendingIntentRecord{587837 com.teera.app.debug startActivity (allowlist: 1447b0d:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            contentIntent=PendingIntent{6fc2f52: PendingIntentRecord{8dc5a53 com.teera.app.debug startActivity (allowlist: 5c848af:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
             deleteIntent=null
             number=0
             groupAlertBehavior=0
-            when=1798275693553/1798275693553
+            when=1798279506863/1798279506863
             tickerText=null
             vis=0
             contentView=null
@@ -24,6 +24,9 @@ Current Notification Manager state:
             headsUpContentView=null
             color=0xffd9b166
             timeout=PT2M
+            actions={
+                [0] "ارجع للطاولة" -> PendingIntent{b375223: PendingIntentRecord{8dc5a53 com.teera.app.debug startActivity (allowlist: 5c848af:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+              }
             extras={
                 android.title=String (ننتظر اللاعبين · 3 من 4)
                 android.reduced.images=Boolean (true)
@@ -33,7 +36,7 @@ Current Notification Manager state:
                 android.text=String (أول ما تكمل الطاولة تبدي اللعبة)
                 android.progress=Integer (3)
                 android.progressMax=Integer (4)
-                android.appInfo=ApplicationInfo (ApplicationInfo{2ef8046 com.teera.app.debug})
+                android.appInfo=ApplicationInfo (ApplicationInfo{ba6d320 com.teera.app.debug})
                 android.showWhen=Boolean (true)
                 android.progressSegments=ArrayList ([Bundle[{length=1, colorInt=-2510490, id=0}], Bundle[{length=1, colorInt=-2510490, id=0}], Bundle[{length=1, colorInt=-2510490, id=0}], Bundle[{length=1, colorInt=-7706070, id=0}]])
                 android.styledByProgress=Boolean (true)
@@ -43,7 +46,7 @@ Current Notification Manager state:
             }
       publicNotification=
             None
-      stats=SingleNotificationStats{posttimeElapsedMs=215523, posttimeToFirstClickMs=-1, posttimeToDismissMs=-1, airtimeCount=1, airtimeMs=0, currentAirtimeStartElapsedMs=220685, airtimeExpandedMs=0, posttimeToFirstVisibleExpansionMs=-1, currentAirtimeExpandedStartElapsedMs=-1, requestedImportance=3, naturalImportance=3, isNoisy=false}
+      stats=SingleNotificationStats{posttimeElapsedMs=206716, posttimeToFirstClickMs=-1, posttimeToDismissMs=-1, airtimeCount=1, airtimeMs=0, currentAirtimeStartElapsedMs=211686, airtimeExpandedMs=0, posttimeToFirstVisibleExpansionMs=-1, currentAirtimeExpandedStartElapsedMs=-1, requestedImportance=3, naturalImportance=3, isNoisy=false}
       mContactAffinity=0.0
       mPackagePriority=0
       mPackageVisibility=-1000
@@ -58,11 +61,11 @@ Current Notification Manager state:
       mIntercept=false
       mHidden==false
       mGlobalSortKey=crtcl=0x0002:intrsv=2:grnk=0x0000:gsmry=1:nsk:rnk=0x0000
-      mRankingTimeMs=1798275693602
-      mCreationTimeMs=1798275693602
-      mVisibleSinceMs=1798275698978
-      mUpdateTimeMs=1798275693602
-      mInterruptionTimeMs=1798275698978
+      mRankingTimeMs=1798279506959
+      mCreationTimeMs=1798279506959
+      mVisibleSinceMs=1798279512131
+      mUpdateTimeMs=1798279506959
+      mInterruptionTimeMs=1798279512131
       mSuppressedVisualEffects= 0
       mSound= null
       mVibration= null
@@ -79,7 +82,7 @@ Current Notification Manager state:
       mUserVisOverride=-1000
       hasSummarization=false
       bundleType=0
-    NotificationRecord(0x005f1260: pkg=android user=UserHandle{-1} id=1 tag=-1|android|g:Aggregate_SilentSection importance=2 key=-1|android|1|-1|android|g:Aggregate_SilentSection|1000|-1|android|g:Aggregate_SilentSection: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|LOCAL_ONLY|GROUP_SUMMARY|AUTOGROUP_SUMMARY color=0x00000000 groupKey=-1|android|g:Aggregate_SilentSection vis=PUBLIC))
+    NotificationRecord(0x0057d2ed: pkg=android user=UserHandle{-1} id=1 tag=-1|android|g:Aggregate_SilentSection importance=2 key=-1|android|1|-1|android|g:Aggregate_SilentSection|1000|-1|android|g:Aggregate_SilentSection: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|LOCAL_ONLY|GROUP_SUMMARY|AUTOGROUP_SUMMARY color=0x00000000 groupKey=-1|android|g:Aggregate_SilentSection vis=PUBLIC))
       uid=1000 userId=-1
       opPkg=android
       icon=Icon(typ=RESOURCE pkg=android id=0x0108059d)
@@ -96,12 +99,12 @@ Current Notification Manager state:
             number=0
 --
       AppSettings: com.android.ons (1001) fixedImportance=true
-      AppSettings: com.google.android.safetycenter.resources (10199)
+      AppSettings: com.google.android.safetycenter.resources (10205)
       AppSettings: com.teera.app.debug (10226) importance=DEFAULT userSet=false
         Delegate: com.google.android.gms (10152) enabled=true
         NotificationChannel{mId='teera', mName=العزايم ودورك, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
         NotificationChannel{mId='teera_live', mName=طاولتك هسه, mDescription=hasDescription , mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=false, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
-      AppSettings: com.google.android.providers.media.module (10209) importance=DEFAULT userSet=false fixedImportance=true
+      AppSettings: com.google.android.providers.media.module (10224) importance=DEFAULT userSet=false fixedImportance=true
         NotificationChannel{mId='PhotoPickerSyncChannel', mName=Media picker, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
         NotificationChannel{mId='native_transcode_alert_channel', mName=Transcoding Notifications, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
         NotificationChannel{mId='native_transcode_progress_channel', mName=Transcoding Progress, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=true, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false, mLastNotificationUpdateTimeMs=0}
@@ -114,7 +117,4 @@ Current Notification Manager state:
       AppSettings: com.android.wallpaper (10183) importance=NONE userSet=false
       AppSettings: com.android.systemui.emulation.pixel_3 (10062)
       AppSettings: com.google.android.printservice.recommendation (10130)
-      AppSettings: com.google.android.server.deviceconfig.resources (10201)
-      AppSettings: com.android.credentialmanager (10103)
-      AppSettings: com.google.android.wifi.dialog (10222)
-      AppSettings: com.google.mainline.adservices (10166)
+      AppSettings: com.google.android.server.deviceconfig.resources (10211)
