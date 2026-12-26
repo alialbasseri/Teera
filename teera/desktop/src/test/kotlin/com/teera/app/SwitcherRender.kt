@@ -65,7 +65,7 @@ class SwitcherRender {
     )
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     // Screens with endless motion (snow, steam) never go idle, so the clock is driven by hand.

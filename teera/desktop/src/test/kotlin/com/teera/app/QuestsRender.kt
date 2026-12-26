@@ -37,7 +37,7 @@ class QuestsRender {
     }
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     private val view = ProgressView(

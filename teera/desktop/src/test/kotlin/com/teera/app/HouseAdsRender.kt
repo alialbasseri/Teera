@@ -55,7 +55,7 @@ class HouseAdsRender {
     private fun ad(id: String): HouseAd = DEFAULT_HOUSE_ADS.first { it.id == id }
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     private fun render(name: String, w: Int, h: Int, font: Float, content: @androidx.compose.runtime.Composable () -> Unit, steps: List<Pair<Long, String>>) {

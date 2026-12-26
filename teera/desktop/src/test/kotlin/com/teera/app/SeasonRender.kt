@@ -75,7 +75,7 @@ class SeasonRender {
     )
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     private fun DesktopComposeUiTest.frames(n: Int = 30) = repeat(n) { mainClock.advanceTimeBy(50); Thread.sleep(10) }

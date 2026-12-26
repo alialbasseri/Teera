@@ -1,0 +1,503 @@
+#!/usr/bin/env python3
+"""
+Teera alignment check (Dec 26). Reads the layout dumps that the render tests write beside each
+picture (<picture>.layout.json.gz, from LayoutDump.kt: where every word, button and picture
+really is, out of Compose's own trees) and finds:
+
+  overlap-text      two words or lines on top of each other
+  overlap-picture   words over a picture, icon or drawn ornament (not one they sit inside)
+  overlap-images    two pictures partly over each other
+  overlap-buttons   two buttons partly over each other
+  cut-ellipsis      a line cut short with "…"
+  cut-text          a text that does not fit its space (lines lost, or too wide)
+  clipped           words cut off by the box they are in (not by scrolling)
+  outside-screen    anything sticking out of the screen
+  outside-box       words or a button sticking out of the card, chip or button they belong to
+  lineup-row        items in one row whose centres are a little off (1.5 to 8 dp)
+  lineup-column     items in one column whose centres and edges are a little off
+
+Each problem is marked in red with its number on a copy of the picture. Intended cases go in
+allow.txt with a reason. Usage:
+  check.py <pictures dir> --part NAME --out <dir> [--allow allow.txt] [--jpeg-scale 0.75]
+"""
+import argparse, fnmatch, gzip, json, os, re, statistics, sys
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # the checking still works, without pictures
+    Image = None
+
+# ---------- tolerances, in dp ----------
+OVERLAP_MIN = 1.0      # both sides of an overlap must be over this
+TEXT_SHRINK = 0.16     # a line's box is taller than its letters: this much off top and bottom
+SPILL = 1.5            # how far something may stick out of its box or the screen
+LINEUP_MIN, LINEUP_MAX = 1.5, 8.0
+BIG_DRAWING = 0.30     # drawings over this share of the screen are backgrounds
+
+SIZE_NAMES = [
+    "realme-1080x2400", "ali-realme", "samsung-s24", "xiaomi-redmi", "fold-folded", "fold-unfolded",
+    "iphone-se", "iphone-15", "iphone-pro-max", "ipad", "windows-1366x768", "small-320x568",
+    "phone-390x844", "realme-360x800", "320", "390", "1366",
+]
+
+
+def inter(a, b):
+    if a is None: return b
+    if b is None: return a
+    r = [max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])]
+    return r
+
+
+def empty(r):
+    return r is None or r[2] - r[0] <= 0.01 or r[3] - r[1] <= 0.01
+
+
+def area(r):
+    return 0 if empty(r) else (r[2] - r[0]) * (r[3] - r[1])
+
+
+def contains(outer, inner, slack):
+    return (inner[0] >= outer[0] - slack and inner[1] >= outer[1] - slack and
+            inner[2] <= outer[2] + slack and inner[3] <= outer[3] + slack)
+
+
+def spill(outer, inner):
+    """How far inner sticks out of outer, the worst side (0 when inside)."""
+    return max(outer[0] - inner[0], outer[1] - inner[1], inner[2] - outer[2], inner[3] - outer[3], 0)
+
+
+def union(rs):
+    rs = [r for r in rs if not empty(r)]
+    if not rs: return None
+    return [min(r[0] for r in rs), min(r[1] for r in rs), max(r[2] for r in rs), max(r[3] for r in rs)]
+
+
+def short(s, n=34):
+    s = " ".join((s or "").split())
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def screen_key(name):
+    k = name
+    for s in sorted(SIZE_NAMES, key=len, reverse=True):
+        k = re.sub(r"(^|-)" + re.escape(s) + r"(?=-|$)", r"\1*", k)
+    return k
+
+
+# ---------- allow-list ----------
+def load_allow(path):
+    rules = []
+    if not path or not os.path.exists(path): return rules
+    for raw in open(path, encoding="utf-8"):
+        line = raw.strip()
+        if not line or line.startswith("#"): continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) < 5 or not parts[4]:
+            print(f"allow.txt: needs 5 parts with a reason: {line}", file=sys.stderr); continue
+        rules.append({"check": parts[0], "screen": parts[1], "a": parts[2], "b": parts[3], "reason": parts[4], "used": 0})
+    return rules
+
+
+def allowed(rules, f):
+    for r in rules:
+        if not fnmatch.fnmatchcase(f["check"], r["check"]): continue
+        if not fnmatch.fnmatchcase(f["shot"], r["screen"]): continue
+        a, b = f.get("a", ""), f.get("b", "")
+        if (fnmatch.fnmatchcase(a, r["a"]) and fnmatch.fnmatchcase(b, r["b"])) or \
+           (fnmatch.fnmatchcase(b, r["a"]) and fnmatch.fnmatchcase(a, r["b"])):
+            r["used"] += 1
+            return r
+    return None
+
+
+# ---------- one root (the screen or a dialog layer) ----------
+def analyse_root(root, shot):
+    out = []
+    R = root["rect"]
+    layout = root.get("layout", [])
+    sem = root.get("sem", [])
+    lay = {n["id"]: n for n in layout}
+    ds = [n["d"] for n in layout if n.get("d", 0) > 0]
+    D = statistics.median(ds) if ds else (root.get("density") or 1.0)
+    dp = lambda v: v * D
+    screen_area = area(R)
+
+    sem_by_id = {s["id"]: s for s in sem}
+    scroll_sem = {s["id"] for s in sem if s.get("vscroll") or s.get("hscroll")}
+
+    # layout: alpha, every clip (scrolling included) and the clips that are not scrolling
+    for n in layout:  # parents come before children
+        p = lay.get(n["p"])
+        alpha = p["_alpha"] if p else 1.0
+        clip = p["_clip"] if p else None
+        clipns = p["_clipns"] if p else None
+        mods = n.get("m", [])
+        scrolly = n.get("s", -1) in scroll_sem or any("Scroll" in m[0] for m in mods)
+        for m in mods:
+            cls, mr = m[0], m[1]
+            if len(m) >= 4:
+                alpha *= m[2]
+                if m[3] == 1 and mr:
+                    clip = inter(clip, mr)
+                    if not scrolly: clipns = inter(clipns, mr)
+            elif mr and "Clip" in cls:
+                clip = inter(clip, mr)
+                if not scrolly and "Scroll" not in cls: clipns = inter(clipns, mr)
+        if scrolly and n.get("r"):
+            clip = inter(clip, n["r"])
+        n["_alpha"], n["_clip"], n["_clipns"] = alpha, clip, clipns
+        n["_anc"] = (p["_anc"] | {p["id"]}) if p else frozenset()
+
+    by_sem = {n["s"]: n for n in layout if n.get("s", -1) >= 0}
+
+    def sem_anc(s):
+        a, seen = set(), 0
+        while s and s.get("p", -1) in sem_by_id and seen < 200:
+            s = sem_by_id[s["p"]]; a.add(s["id"]); seen += 1
+        return a
+
+    def visible(n, rect):
+        if n is None: return rect
+        if n["_alpha"] < 0.05: return None
+        v = inter(rect, n["_clip"])
+        if empty(v) or empty(inter(v, R)): return None
+        return v
+
+    def label_of(s, layout_node=None):
+        if s is not None:
+            if s.get("text"): return short(s["text"])
+            if s.get("desc"): return "img:" + short(s["desc"])
+            if s.get("tag"): return "tag:" + s["tag"]
+        return ""
+
+    def near_label(n):
+        """A name for a drawn node: the nearest ancestor's tag, words or description."""
+        cur, hops = n, 0
+        while cur is not None and hops < 4:
+            s = sem_by_id.get(cur.get("s", -1))
+            if s is not None and ((s.get("tag") and s["tag"] != "screen") or s.get("desc")):
+                return ("tag:" + s["tag"]) if (s.get("tag") and s["tag"] != "screen") else ("img:" + short(s["desc"]))
+            cur = lay.get(cur["p"]); hops += 1
+        return ""
+
+    # ----- elements -----
+    texts = []
+    for s in sem:
+        tl = s.get("tl")
+        if not tl or not (s.get("text") or s.get("edit") or "").strip(): continue
+        if s.get("hidden") or s.get("transparent"): continue
+        n = by_sem.get(s["id"])
+        if n is not None and n["_alpha"] < 0.05: continue
+        lines = []
+        for l in tl.get("lines", []):
+            r = l[:4]
+            if r[2] - r[0] < 0.5: continue
+            h = r[3] - r[1]
+            ink = [r[0], r[1] + h * TEXT_SHRINK, r[2], r[3] - h * TEXT_SHRINK]
+            lines.append({"r": r, "ink": ink, "ell": l[4] if len(l) > 4 else 0})
+        if not lines: continue
+        allr = union([l["r"] for l in lines])
+        if visible(n, allr) is None: continue
+        texts.append({"s": s, "n": n, "lines": lines, "box": allr, "label": label_of(s), "anc": sem_anc(s)})
+
+    pictures, drawings = [], []
+    for n in layout:
+        mods = n.get("m", [])
+        is_text = any(("TextString" in m[0] or "TextAnnotated" in m[0] or "SelectableText" in m[0]) for m in mods)
+        for m in mods:
+            cls, mr = m[0], m[1]
+            if not mr or empty(mr): continue
+            if "Painter" in cls:
+                v = visible(n, mr)
+                if v is not None: pictures.append({"n": n, "r": mr, "v": v, "label": "img:" + (near_label(n) or cls).replace("img:", "")})
+            elif not is_text and ("DrawBehind" in cls or "DrawWithCache" in cls or "Canvas" in cls):
+                if area(mr) > BIG_DRAWING * screen_area: continue
+                v = visible(n, mr)
+                if v is not None: drawings.append({"n": n, "r": mr, "v": v, "label": "draw:" + (near_label(n) or cls)})
+
+    buttons = []
+    for s in sem:
+        if not s.get("click") or s.get("hidden") or s.get("transparent"): continue
+        n = by_sem.get(s["id"])
+        v = visible(n, s["r"])
+        if v is None: continue
+        txt = " ".join(t["s"].get("text", "") for t in texts if s["id"] in t["anc"])
+        buttons.append({"s": s, "n": n, "r": s["r"], "v": v, "label": "button:" + (short(txt) or label_of(s) or "?"), "anc": sem_anc(s)})
+
+    def add(check, a, b, rects, amount, msg=""):
+        out.append({"shot": shot, "root": root["i"], "check": check, "a": a, "b": b,
+                    "rects": [[round(x, 1) for x in r] for r in rects], "dp": round(amount / D, 1), "msg": msg})
+
+    def lay_anc(a, b):
+        if a is None or b is None: return False
+        return a["id"] in b["_anc"] or b["id"] in a["_anc"] or a["id"] == b["id"]
+
+    # ----- overlaps: words on words -----
+    for i in range(len(texts)):
+        for j in range(i + 1, len(texts)):
+            A, B = texts[i], texts[j]
+            if A["s"]["id"] in B["anc"] or B["s"]["id"] in A["anc"]: continue
+            if A["label"] == B["label"] and area(inter(A["box"], B["box"])) > 0.8 * min(area(A["box"]), area(B["box"])):
+                continue  # the same words twice in one place: a fade between two copies
+            for la in A["lines"]:
+                hit = False
+                for lb in B["lines"]:
+                    x = inter(la["ink"], lb["ink"])
+                    if not empty(x) and x[2] - x[0] > dp(OVERLAP_MIN) and x[3] - x[1] > dp(OVERLAP_MIN):
+                        add("overlap-text", A["label"], B["label"], [la["r"], lb["r"]], min(x[2] - x[0], x[3] - x[1]))
+                        hit = True; break
+                if hit: break
+
+    # ----- words over pictures and drawings -----
+    for T in texts:
+        tn = T["n"]
+        for P in pictures + drawings:
+            if lay_anc(tn, P["n"]): continue
+            for l in T["lines"]:
+                x = inter(l["ink"], P["v"])
+                if empty(x) or x[2] - x[0] <= dp(OVERLAP_MIN) or x[3] - x[1] <= dp(OVERLAP_MIN): continue
+                if contains(P["r"], l["ink"], dp(1)): continue  # words drawn on their own backdrop
+                if area(x) < dp(2) * dp(2): continue
+                add("overlap-picture", T["label"], P["label"], [l["r"], P["r"]], min(x[2] - x[0], x[3] - x[1]))
+                break
+
+    # ----- pictures on pictures -----
+    for i in range(len(pictures)):
+        for j in range(i + 1, len(pictures)):
+            A, B = pictures[i], pictures[j]
+            if lay_anc(A["n"], B["n"]): continue
+            if contains(A["r"], B["r"], dp(1)) or contains(B["r"], A["r"], dp(1)): continue
+            x = inter(A["v"], B["v"])
+            if empty(x) or x[2] - x[0] <= dp(2) or x[3] - x[1] <= dp(2): continue
+            if area(x) < 0.10 * min(area(A["r"]), area(B["r"])): continue
+            add("overlap-images", A["label"], B["label"], [A["r"], B["r"]], min(x[2] - x[0], x[3] - x[1]))
+
+    # ----- buttons on buttons -----
+    for i in range(len(buttons)):
+        for j in range(i + 1, len(buttons)):
+            A, B = buttons[i], buttons[j]
+            if A["s"]["id"] in B["anc"] or B["s"]["id"] in A["anc"]: continue
+            if contains(A["r"], B["r"], dp(1)) or contains(B["r"], A["r"], dp(1)): continue
+            x = inter(A["v"], B["v"])
+            if empty(x) or x[2] - x[0] <= dp(2) or x[3] - x[1] <= dp(2): continue
+            add("overlap-buttons", A["label"], B["label"], [A["r"], B["r"]], min(x[2] - x[0], x[3] - x[1]))
+
+    # ----- cut text -----
+    for T in texts:
+        tl = T["s"]["tl"]
+        ell = [l for l in T["lines"] if l["ell"]]
+        if ell:
+            add("cut-ellipsis", T["label"], "", [ell[0]["r"]], 0, "line ends in …")
+        elif tl.get("oh"):
+            add("cut-text", T["label"], "", [T["box"]], max(0, tl.get("ph", 0) - tl["size"][1]), "taller than its space: lines lost")
+        elif tl.get("ow"):
+            add("cut-text", T["label"], "", [T["box"]], max(0, tl.get("pw", 0) - tl["size"][0]), "wider than its space")
+        n = T["n"]
+        if n is not None and n.get("_clipns") is not None:
+            worst, wl = 0, None
+            for l in T["lines"]:
+                v = inter(l["ink"], n["_clipns"])
+                if empty(v): continue
+                s_ = spill(n["_clipns"], l["ink"])
+                if s_ > worst: worst, wl = s_, l
+            if wl is not None and worst > dp(SPILL):
+                add("clipped", T["label"], "", [wl["r"], n["_clipns"]], worst, "cut off by its box")
+
+    # ----- outside the screen -----
+    def outside(label, rect, n):
+        if n is not None:
+            if n["_alpha"] < 0.05: return
+            v = inter(rect, n["_clip"])
+        else:
+            v = rect
+        if empty(v) or empty(inter(v, R)): return  # off screen on purpose (another page)
+        s_ = spill(R, v)
+        if s_ > dp(SPILL): add("outside-screen", label, "", [v], s_, "sticks out of the screen")
+
+    for T in texts:
+        outside(T["label"], union([l["ink"] for l in T["lines"]]), T["n"])
+    for B in buttons:
+        outside(B["label"], B["r"], B["n"])
+    for P in pictures:
+        outside(P["label"], P["r"], P["n"])
+
+    # ----- outside its own card, chip or button -----
+    def box_of(n, s_anc):
+        cur = lay.get(n["p"]) if n else None
+        while cur is not None:
+            for m in cur.get("m", []):
+                if ("Background" in m[0] or "Border" in m[0]) and m[1] and not empty(m[1]) and area(m[1]) < 0.6 * screen_area:
+                    return m[1], near_label(cur) or "box"
+            s = sem_by_id.get(cur.get("s", -1))
+            if s is not None and s.get("click") and area(s["r"]) < 0.6 * screen_area:
+                return s["r"], "button"
+            cur = lay.get(cur["p"])
+        return None, None
+
+    for T in texts:
+        if T["n"] is None: continue
+        box, what = box_of(T["n"], T["anc"])
+        if box is None: continue
+        ink = union([l["ink"] for l in T["lines"]])
+        if not empty(inter(ink, box)):
+            s_ = spill(box, ink)
+            if s_ > dp(SPILL): add("outside-box", T["label"], what, [ink, box], s_, "sticks out of its box")
+    for B in buttons:
+        if B["n"] is None: continue
+        box, what = box_of(B["n"], B["anc"])
+        if box is None: continue
+        if not empty(inter(B["r"], box)):
+            s_ = spill(box, B["r"])
+            if s_ > dp(SPILL): add("outside-box", B["label"], what, [B["r"], box], s_, "sticks out of its box")
+
+    # ----- line-up of siblings -----
+    content = {}  # layout id -> content rect (words' ink for text nodes)
+    for T in texts:
+        if T["n"] is not None: content[T["n"]["id"]] = (union([l["ink"] for l in T["lines"]]), T["label"])
+    has_content = set()
+    for T in texts:
+        if T["n"] is not None: has_content |= set(T["n"]["_anc"]) | {T["n"]["id"]}
+    for P in pictures:
+        has_content |= set(P["n"]["_anc"]) | {P["n"]["id"]}
+    kids = {}
+    for n in layout:
+        if n["id"] in has_content and n["p"] in lay:
+            kids.setdefault(n["p"], []).append(n)
+    for pid, cs in kids.items():
+        if len(cs) < 2: continue
+        items = []
+        for c in cs:
+            if c["_alpha"] < 0.05: continue
+            r, lab = content.get(c["id"], (c["r"], None))
+            if empty(r) or empty(inter(r, R)) or empty(inter(r, c["_clip"])): continue
+            if lab is None:
+                lab = next((t["label"] for t in texts if t["n"] is not None and c["id"] in t["n"]["_anc"]), "") or near_label(c) or "item"
+            items.append((r, lab))
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                (a, la), (b, lb) = items[i], items[j]
+                ha, hb = a[3] - a[1], b[3] - b[1]
+                wa, wb = a[2] - a[0], b[2] - b[0]
+                vo = min(a[3], b[3]) - max(a[1], b[1])
+                ho = min(a[2], b[2]) - max(a[0], b[0])
+                if ho <= 0 and vo >= 0.5 * min(ha, hb):  # side by side: a row
+                    d = abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2)
+                    if dp(LINEUP_MIN) < d < dp(LINEUP_MAX) and abs(a[1] - b[1]) > dp(LINEUP_MIN) and abs(a[3] - b[3]) > dp(LINEUP_MIN):
+                        add("lineup-row", la, lb, [a, b], d, "centres not level")
+                elif vo <= 0 and ho >= 0.5 * min(wa, wb):  # one above the other: a column
+                    d = abs((a[0] + a[2]) / 2 - (b[0] + b[2]) / 2)
+                    if dp(LINEUP_MIN) < d < dp(LINEUP_MAX) and abs(a[0] - b[0]) > dp(LINEUP_MIN) and abs(a[2] - b[2]) > dp(LINEUP_MIN):
+                        add("lineup-column", la, lb, [a, b], d, "neither centred nor edge to edge")
+    return out, D
+
+
+# ---------- one picture ----------
+def analyse(dump_path):
+    with gzip.open(dump_path, "rt", encoding="utf-8") as f:
+        dump = json.load(f)
+    shot = dump["name"]
+    findings, dens, notes = [], [], dump.get("notes", [])
+    for root in dump.get("roots", []):
+        fs, D = analyse_root(root, shot)
+        findings += fs; dens.append(D)
+    return dump, findings, notes
+
+
+def mark(png, dump, findings, out_path, scale):
+    if Image is None or not os.path.exists(png): return False
+    im = Image.open(png).convert("RGB")
+    ox = oy = 0.0
+    root0 = dump["roots"][0] if dump.get("roots") else None
+    if root0:
+        tagged = [s for s in root0.get("sem", []) if s.get("tag") == "screen"]
+        if tagged:
+            r = tagged[0]["r"]
+            if abs((r[2] - r[0]) - im.width) < 3: ox, oy = r[0], r[1]
+    dr = ImageDraw.Draw(im, "RGBA")
+    try:
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf", max(14, im.width // 40))
+    except Exception:
+        font = ImageFont.load_default()
+    for k, f in enumerate(findings, 1):
+        for i, r in enumerate(f["rects"][:2]):
+            box = [r[0] - ox, r[1] - oy, r[2] - ox, r[3] - oy]
+            dr.rectangle(box, outline=(255, 30, 30, 255) if i == 0 else (255, 150, 30, 230), width=3 if i == 0 else 2)
+            if i == 0: dr.rectangle(box, fill=(255, 0, 0, 40))
+        r = f["rects"][0]
+        tx, ty = max(0, r[0] - ox), max(0, r[1] - oy - font.size - 4)
+        dr.rectangle([tx, ty, tx + font.size * 1.6, ty + font.size + 4], fill=(200, 0, 0, 230))
+        dr.text((tx + 3, ty + 1), str(k), fill=(255, 255, 255, 255), font=font)
+    if scale != 1:
+        im = im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))))
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    im.save(out_path, "JPEG", quality=80)
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("shots")
+    ap.add_argument("--part", default="")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--allow", default=os.path.join(os.path.dirname(__file__), "allow.txt"))
+    ap.add_argument("--jpeg-scale", type=float, default=0.75)
+    ap.add_argument("--keep-dumps", action="store_true", default=True)
+    a = ap.parse_args()
+    rules = load_allow(a.allow)
+    os.makedirs(a.out, exist_ok=True)
+    results, all_notes, errors = [], set(), []
+    dumps = []
+    for dp_, dirs, files in os.walk(a.shots):
+        if os.path.basename(dp_) == "motion": continue
+        for fn in files:
+            if fn.endswith(".layout.json.gz"): dumps.append(os.path.join(dp_, fn))
+            elif fn.endswith(".layout-error.txt") or fn.endswith(".error.txt"):
+                errors.append({"file": fn, "text": open(os.path.join(dp_, fn), encoding="utf-8", errors="replace").read()[:1500]})
+    pngs = 0
+    for dp_, dirs, files in os.walk(a.shots):
+        pngs += sum(1 for f in files if f.endswith(".png"))
+    for path in sorted(dumps):
+        try:
+            dump, findings, notes = analyse(path)
+        except Exception as e:
+            errors.append({"file": os.path.basename(path), "text": f"check.py: {e!r}"}); continue
+        all_notes |= set(notes)
+        kept, allowed_ = [], []
+        for f in findings:
+            r = allowed(rules, f)
+            (allowed_ if r else kept).append(f if not r else dict(f, reason=r["reason"]))
+        shot = dump["name"]
+        png = path[: -len(".layout.json.gz")] + ".png"
+        rel = os.path.relpath(os.path.dirname(path), a.shots)
+        sub = "" if rel == "." else rel.replace(os.sep, "_") + "_"
+        pic = None
+        if kept and mark(png, dump, kept, os.path.join(a.out, "marked", sub + shot + ".jpg"), a.jpeg_scale):
+            pic = "marked/" + sub + shot + ".jpg"
+            # a clean copy too, so the marks can be drawn again after the rules change
+            if Image is not None:
+                im = Image.open(png).convert("RGB")
+                im = im.resize((max(1, int(im.width * a.jpeg_scale)), max(1, int(im.height * a.jpeg_scale))))
+                os.makedirs(os.path.join(a.out, "clean"), exist_ok=True)
+                im.save(os.path.join(a.out, "clean", sub + shot + ".jpg"), "JPEG", quality=75)
+        if a.keep_dumps:
+            os.makedirs(os.path.join(a.out, "layout"), exist_ok=True)
+            with open(path, "rb") as src, open(os.path.join(a.out, "layout", sub + os.path.basename(path)), "wb") as dst:
+                dst.write(src.read())
+        results.append({"shot": shot, "file": sub + shot, "key": screen_key(shot), "problems": kept,
+                        "allowed": allowed_, "picture": pic})
+    summary = {
+        "part": a.part, "pictures": pngs, "checked": len(results),
+        "problems": sum(len(r["problems"]) for r in results),
+        "allowed": sum(len(r["allowed"]) for r in results),
+        "notes": sorted(all_notes), "errors": errors[:40],
+        "unused_allow": [r["check"] + " | " + r["screen"] + " | " + r["a"] + " | " + r["b"] for r in rules if not r["used"]],
+        "shots": results,
+    }
+    with open(os.path.join(a.out, "findings.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=1)
+    print(f"{a.part}: {len(results)} pictures checked of {pngs}, {summary['problems']} problems, {summary['allowed']} allowed, {len(errors)} errors")
+    for n in sorted(all_notes): print("  note:", n)
+
+
+if __name__ == "__main__":
+    main()

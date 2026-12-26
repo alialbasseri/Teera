@@ -1,0 +1,6 @@
+# Intended overlaps and cuts, left out of the alignment check (teera/ci/align/README.md).
+# One per line:  check | picture name (glob) | item a (glob) | item b (glob) | reason
+# Items are named as in REPORT.md: the words themselves, img:<name>, draw:<name>, button:<words>, tag:<tag>.
+# Every line needs a reason. A line that matches nothing is listed at the end of REPORT.md.
+#
+# check            | picture       | a              | b              | reason

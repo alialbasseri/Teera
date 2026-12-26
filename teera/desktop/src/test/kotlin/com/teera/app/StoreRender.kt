@@ -47,7 +47,7 @@ class StoreRender {
     private val few = listOf("ali-realme", "small-320x568", "ipad", "windows-1366x768")
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     /** A newcomer under the locks: the starter things, two bought, the felt and a picture of the new ones. */

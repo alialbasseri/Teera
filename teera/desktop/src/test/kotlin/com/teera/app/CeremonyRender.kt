@@ -62,7 +62,7 @@ class CeremonyRender {
     }
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     private val sizes = linkedMapOf(
@@ -224,7 +224,7 @@ class CeremonyRender {
                 page = p
                 for (i in 0..32) {
                     at = i / 10f; pass(60)
-                    ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "page$p-%03d.png".format(i)))
+                    auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "page$p-%03d.png".format(i)))
                 }
             }
         }

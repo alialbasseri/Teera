@@ -108,6 +108,7 @@ class SeatOptionsRender {
         while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
         val image = onUi { scene.render(System.nanoTime()) }
         file.writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
+        onUi { auditScene(scene, file) }
         onUi { scene.close() }
     }
 
@@ -289,6 +290,7 @@ class SeatOptionsRender {
             while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
             val image = onUi { scene.render(System.nanoTime()) }
             File(dir, "picker-$name.png").writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
+            onUi { auditScene(scene, File(dir, "picker-$name.png")) }
             onUi { scene.close() }
         }
         // Each screen with no pick of its own: the admin page's B for phones, D for tablets and computers.

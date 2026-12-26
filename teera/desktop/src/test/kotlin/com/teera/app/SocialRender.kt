@@ -33,7 +33,7 @@ class SocialRender {
     private val out = System.getProperty("teera.screens")?.takeIf { it.isNotBlank() }?.let { File(it).apply { mkdirs() } }
 
     private fun DesktopComposeUiTest.shot(tag: String, name: String) {
-        ImageIO.write(onNodeWithTag(tag).captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag(tag).captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     private fun social(vararg ids: String) = Social(

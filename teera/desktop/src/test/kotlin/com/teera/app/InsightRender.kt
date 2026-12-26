@@ -42,7 +42,7 @@ class InsightRender {
     }
 
     private fun DesktopComposeUiTest.shot(tag: String, name: String) {
-        ImageIO.write(onNodeWithTag(tag).captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag(tag).captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     private val report = InsightReport(

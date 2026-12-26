@@ -70,7 +70,7 @@ class TourRender {
     }
 
     private fun DesktopComposeUiTest.shot(dir: File, name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
     }
 
     private fun render(size: Size, pages: Boolean) {
@@ -91,7 +91,7 @@ class TourRender {
                 pass(900)
                 // The list is a dialog, drawn in a layer of its own: every layer, the dialog's last.
                 onAllNodes(isRoot()).fetchSemanticsNodes().indices.forEach { i ->
-                    ImageIO.write(onAllNodes(isRoot())[i].captureToImage().toAwtImage(), "png", File(dir, "whats-new-$i.png"))
+                    auditWrite(onAllNodes(isRoot())[i].captureToImage().toAwtImage(), "png", File(dir, "whats-new-$i.png"))
                 }
                 return@runDesktopComposeUiTest
             }

@@ -1,0 +1,170 @@
+name: Teera alignment check
+
+# The automatic alignment check (Dec 26, teera/ci/align/README.md). Every render picture of the
+# game is drawn with its layout read from Compose (where each word, button and picture really is),
+# then check.py looks for overlaps, cut text, things outside the screen or their box, and rows
+# that do not line up, and marks each problem in red on the picture.
+# Builds and checks only: nothing here deploys anywhere.
+
+on:
+  push:
+    branches: ['claude/project-thread-ab2gsx', 'align-*']
+    paths:
+      - 'teera/app/src/**'
+      - 'teera/desktop/**'
+      - 'teera/core/src/main/**'
+      - 'teera/ci/align/**'
+      - '.github/workflows/teera-align.yml'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only these parts (names from the list below, comma separated; empty: all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teera-align-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Pictures and layout · ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: sweep-ar,      filter: '*AlignSweep*',            extra: '-Pteera.lang=ar -Pteera.fontScale=1' }
+          - { part: sweep-ar-big,  filter: '*AlignSweep*',            extra: '-Pteera.lang=ar -Pteera.fontScale=1.3' }
+          - { part: sweep-ckb,     filter: '*AlignSweep*',            extra: '-Pteera.lang=ckb -Pteera.fontScale=1' }
+          - { part: sweep-ckb-big, filter: '*AlignSweep*',            extra: '-Pteera.lang=ckb -Pteera.fontScale=1.3' }
+          - { part: sweep-bdn,     filter: '*AlignSweep*',            extra: '-Pteera.lang=bdn -Pteera.fontScale=1' }
+          - { part: sweep-bdn-big, filter: '*AlignSweep*',            extra: '-Pteera.lang=bdn -Pteera.fontScale=1.3' }
+          - { part: sweep-en,      filter: '*AlignSweep*',            extra: '-Pteera.lang=en -Pteera.fontScale=1' }
+          - { part: sweep-en-big,  filter: '*AlignSweep*',            extra: '-Pteera.lang=en -Pteera.fontScale=1.3' }
+          - { part: screens,       filter: '*ScreensRender*',         extra: '' }
+          - { part: tables,        filter: '*SeatOptionsRender*',     extra: '' }
+          - { part: online4,       filter: '*OnlineFourRender*',      extra: '' }
+          - { part: quests,        filter: '*QuestsRender*',          extra: '' }
+          - { part: dailyhub,      filter: '*DailyHubRender*',        extra: '' }
+          - { part: store,         filter: '*StoreRender*',           extra: '' }
+          - { part: profile,       filter: '*ProfileRender*',         extra: '' }
+          - { part: season,        filter: '*SeasonRender*',          extra: '' }
+          - { part: adreward,      filter: '*AdRewardRender*',        extra: '' }
+          - { part: cups,          filter: '*CupRender*',             extra: '' }
+          - { part: ceremony,      filter: '*CeremonyRender*',        extra: '' }
+          - { part: insight,       filter: '*InsightRender*',         extra: '' }
+          - { part: notify,        filter: '*NotifyRender*',          extra: '' }
+          - { part: social,        filter: '*SocialRender*',          extra: '' }
+          - { part: switchers,     filter: '*SwitcherRender*',        extra: '' }
+          - { part: tour,          filter: '*TourRender*',            extra: '' }
+          - { part: houseads,      filter: '*HouseAdsRender*',        extra: '' }
+          - { part: fullscreen,    filter: '*FullScreenRender*',      extra: '' }
+          - { part: doublewin,     filter: '*DoubleWinRender*',       extra: '' }
+          - { part: names,         filter: '*NamesRender*',           extra: '' }
+    defaults:
+      run:
+        working-directory: teera
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8
+    steps:
+      - name: Skip parts not asked for
+        id: want
+        working-directory: .
+        env:
+          ONLY: ${{ inputs.only }}
+          PART: ${{ matrix.part }}
+        run: |
+          if [ -z "$ONLY" ] || echo ",$ONLY," | tr -d ' ' | grep -q ",$PART,"; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.want.outputs.go == '1'
+
+      - uses: actions/setup-java@v4
+        if: steps.want.outputs.go == '1'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.want.outputs.go == '1'
+        with:
+          cache-read-only: true
+
+      - name: Fonts (emoji, Arabic fallbacks) and Pillow
+        if: steps.want.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-color-emoji fonts-noto-core fonts-dejavu-core xvfb > /dev/null
+          python3 -m pip install --quiet pillow
+
+      - name: Draw the pictures with their layout
+        if: steps.want.outputs.go == '1'
+        env:
+          FILTER: ${{ matrix.filter }}
+          EXTRA: ${{ matrix.extra }}
+          PART: ${{ matrix.part }}
+        run: |
+          out="/tmp/shots/$PART"; mkdir -p "$out"
+          # A failing assertion in an old render test must not hide the layout of the pictures it made.
+          xvfb-run -a ./gradlew :desktop:test --tests "$FILTER" -Pteera.screens="$out" -Pteera.options="$out" \
+            -Pteera.audit=1 $EXTRA --console=plain --rerun --continue || echo "::warning::$PART: some render tests failed"
+          echo "$PART: $(find "$out" -name '*.png' | wc -l) pictures, $(find "$out" -name '*.layout.json.gz' | wc -l) layouts" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the layout
+        if: steps.want.outputs.go == '1'
+        env:
+          PART: ${{ matrix.part }}
+        run: python3 ci/align/check.py "/tmp/shots/$PART" --part "$PART" --out "/tmp/align/$PART" --allow ci/align/allow.txt
+
+      - name: Keep the results
+        if: always() && steps.want.outputs.go == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: align-${{ matrix.part }}
+          path: /tmp/align/${{ matrix.part }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+  report:
+    name: Report (red marks, counts per screen)
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pillow
+        run: python3 -m pip install --quiet pillow
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: align-*
+          path: /tmp/align
+      - name: Put the parts together
+        id: report
+        run: |
+          python3 teera/ci/align/report.py /tmp/align --out teera/design/align --run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --sha "${GITHUB_SHA::8}"
+          cat teera/design/align/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the report to the branch
+        if: github.ref_name != 'master'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "teera-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teera/design/align
+          git diff --cached --quiet && { echo "Report unchanged."; exit 0; }
+          git commit -q -m "Alignment check report (from ${GITHUB_SHA::8})"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Fail when there are problems
+        run: |
+          n=$(python3 -c "import json;print(json.load(open('teera/design/align/summary.json'))['problems'])")
+          if [ "$n" != "0" ]; then echo "::error::$n alignment problems (teera/design/align/REPORT.md)"; exit 1; fi

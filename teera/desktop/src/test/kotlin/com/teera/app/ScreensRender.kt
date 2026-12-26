@@ -37,7 +37,7 @@ class ScreensRender {
     }
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     private fun render(tag: String, w: Int, h: Int, steps: DesktopComposeUiTest.(GameViewModel) -> Unit) {
@@ -335,7 +335,7 @@ class ScreensRender {
         val base = out ?: return
         val dir = File(base, "winter").apply { mkdirs() }
         fun DesktopComposeUiTest.snap(name: String) {
-            ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
+            auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
         }
         var botView: com.teera.core.PlayerView? = null
         val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-winter").toFile()))
@@ -418,7 +418,7 @@ class ScreensRender {
         val base = out ?: return
         val dir = File(base, "ads").apply { mkdirs() }
         fun DesktopComposeUiTest.snap(name: String) {
-            ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
+            auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
         }
         val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-ads").toFile()))
         javax.swing.SwingUtilities.invokeAndWait {
