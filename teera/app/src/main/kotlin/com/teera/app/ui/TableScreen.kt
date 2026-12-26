@@ -46,6 +46,8 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.EmojiEmotions
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Headphones
@@ -340,7 +342,12 @@ fun TableScreen(
                 ?.let { MenuOption("غيّر النقاط (هسه ${view.rules.target})") { askTarget = true } },
             MenuOption("طريقة عرض الطاولة: ${com.teera.core.TableViews.nameOf(TableViewNow.current)}") { pickingView = true },
             onFeedback?.let { MenuOption("بلّغ عن مشكلة أو اقترح") { feedbackOpen = true } },
-            if (com.teera.app.FullScreen.supported) MenuOption("ملء الشاشة") { com.teera.app.FullScreen.toggle() } else null,
+            if (com.teera.app.FullScreen.supported) {
+                MenuOption(
+                    if (com.teera.app.FullScreen.on) "اطلع من ملء الشاشة" else "ملء الشاشة",
+                    icon = if (com.teera.app.FullScreen.on) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                ) { com.teera.app.FullScreen.toggle() }
+            } else null,
         )
         ScoreRail(
             view, sound, onLeave = { if (over || view.spectating || standingIn) onLeave() else confirmLeave = true },
@@ -1013,7 +1020,7 @@ private fun ScoreRail(
                         ) { talk.onHearing() }
                     }
                     options.forEach { option ->
-                        Entry(option.label, Icons.Rounded.Visibility, option.lit) { menuOpen = false; option.action() }
+                        Entry(option.label, option.icon ?: Icons.Rounded.Visibility, option.lit) { menuOpen = false; option.action() }
                     }
                     Entry("القوانين", Icons.AutoMirrored.Rounded.MenuBook) { menuOpen = false; onRules() }
                     HorizontalDivider(color = Felt.Brass.copy(alpha = 0.4f))
@@ -1744,7 +1751,13 @@ private fun TrayButton(
 }
 
 /** One more line in the table's ⋮ menu. */
-data class MenuOption(val label: String, val lit: Boolean = true, val action: () -> Unit)
+data class MenuOption(
+    val label: String,
+    val lit: Boolean = true,
+    /** The option's own mark in the menu; most show the eye. */
+    val icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    val action: () -> Unit,
+)
 
 /** Who is watching: small pictures under the partner's seat, ringed while they talk. */
 @Composable

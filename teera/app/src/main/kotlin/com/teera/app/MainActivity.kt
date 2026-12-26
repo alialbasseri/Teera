@@ -15,6 +15,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,7 +68,10 @@ class MainActivity : ComponentActivity() {
         )
         sound = SoundEngine(applicationContext)
         Push.start(applicationContext)
+        // Full screen over the phone's bars, if the player chose it (item 17).
+        FullScreen.start(applicationContext)
         setContent {
+            androidx.compose.runtime.LaunchedEffect(FullScreen.on) { FullScreen.apply(window) }
             TeeraTheme(dark = true) {
                 TeeraApp(sound = sound)
             }
@@ -100,6 +107,13 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         sound.onResume()
+        // Back from another app, a call or the share sheet: the bars as the player chose them.
+        FullScreen.apply(window)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) FullScreen.apply(window)
     }
 
     override fun onPause() {
@@ -270,6 +284,13 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
     // Behind the notch and the home bar: the wood of the café, not the felt's colour.
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        // With the bars hidden (full screen, item 17) the game still keeps clear of the
+        // camera's hole and the notch; with them shown, the same space as always.
+        contentWindowInsets = if (FullScreen.on) {
+            WindowInsets.systemBars.union(WindowInsets.displayCutout)
+        } else {
+            androidx.compose.material3.ScaffoldDefaults.contentWindowInsets
+        },
         modifier = Modifier.background(
             androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Felt.RailTop, Felt.Rail, Felt.RailFoot)),
         ),

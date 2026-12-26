@@ -2,6 +2,8 @@ package com.teera.app
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -223,10 +225,49 @@ internal object Pictures {
     }.getOrNull()
 }
 
-/** A phone's game is always the whole screen. */
+/**
+ * Item 17: the game over the phone's own bars too (the clock and battery strip, and the
+ * buttons at the bottom), as the player chooses it in the profile or the table's menu;
+ * kept for next time. A swipe from the edge brings the bars back for a moment, the game keeps
+ * clear of the camera's hole and the notch (MainActivity), and it is off unless chosen.
+ */
 object FullScreen {
-    const val supported = false
-    fun toggle() = Unit
+    const val supported = true
+
+    /** Words for the settings line (ProfileScreen). */
+    const val note = "يخفي شريط الساعة والأزرار. اسحب من الحافة يرجعون"
+
+    var on by androidx.compose.runtime.mutableStateOf(false)
+        private set
+
+    private var prefs: android.content.SharedPreferences? = null
+
+    /** At start: the player's last choice (off the first time). */
+    fun start(context: Context) {
+        val kept = context.getSharedPreferences("dominoes", Context.MODE_PRIVATE)
+        prefs = kept
+        on = kept.getBoolean(KEY, false)
+    }
+
+    fun toggle() = set(!on)
+
+    fun set(full: Boolean) {
+        on = full
+        prefs?.edit()?.putBoolean(KEY, full)?.apply()
+    }
+
+    /** Hides or shows the phone's bars over [window] as [on] says. */
+    fun apply(window: android.view.Window) {
+        val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+        if (on) {
+            bars.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            bars.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        } else {
+            bars.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private const val KEY = "fullScreen"
 }
 
 /** The screen stays lit while this is shown (the table): a turn can take a while to come round. */

@@ -2,6 +2,8 @@ package com.teera.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -291,14 +293,102 @@ internal object Pictures {
     }
 }
 
-private fun jsToggleFullScreen(): Unit = js(
-    "{ try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }",
+private fun jsCanFill(): Boolean = js("!!(document.fullscreenEnabled || document.webkitFullscreenEnabled)")
+private fun jsIsFull(): Boolean = js("!!(document.fullscreenElement || document.webkitFullscreenElement)")
+private fun jsHidden(): Boolean = js("!!document.hidden")
+private fun jsTouchOnly(): Boolean = js("(() => { try { return window.matchMedia('(hover: none)').matches; } catch (e) { return false; } })()")
+
+/** Asks the browser for full screen; [done] hears whether it was given (a browser only gives it after a tap or a key). */
+private fun jsEnter(done: (Boolean) -> Unit): Unit = js(
+    """{ try {
+        const e = document.documentElement;
+        const p = e.requestFullscreen ? e.requestFullscreen({ navigationUI: 'hide' }) : (e.webkitRequestFullscreen ? e.webkitRequestFullscreen() : null);
+        if (p && p.then) p.then(() => done(true)).catch(() => done(false));
+        else setTimeout(() => done(!!(document.fullscreenElement || document.webkitFullscreenElement)), 300);
+    } catch (err) { done(false); } }""",
+)
+private fun jsExit(): Unit = js(
+    "{ try { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {} }",
+)
+private fun jsOnFullChange(onChange: () -> Unit): Unit = js(
+    "{ document.addEventListener('fullscreenchange', () => onChange()); document.addEventListener('webkitfullscreenchange', () => onChange()); }",
 )
 
-/** The browser's own full screen, with nothing of the browser around the game. */
+/** F11 on any screen: the game's own full screen rather than the browser's, so Esc and the game agree. */
+private fun jsOnF11(onKey: () -> Unit): Unit = js(
+    "{ window.addEventListener('keydown', (e) => { if (e.key === 'F11' && !e.repeat) { e.preventDefault(); onKey(); } }, true); }",
+)
+
+/** Waits for the player's next tap, click or key, the only moment a browser allows full screen. */
+private fun jsOnNextGesture(onGesture: () -> Unit): Unit = js(
+    """{ const names = ['pointerup', 'mousedown', 'touchend', 'keydown'];
+        const once = (e) => { if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11')) return; names.forEach(n => window.removeEventListener(n, once, true)); onGesture(); };
+        names.forEach(n => window.addEventListener(n, once, true)); }""",
+)
+private fun jsOnVisible(onVisible: () -> Unit): Unit =
+    js("{ document.addEventListener('visibilitychange', () => { if (!document.hidden) onVisible(); }); }")
+
+/**
+ * The browser's own full screen, with nothing of the browser around the game: from the table's
+ * menu, the profile's line, the pill at the top edge (any screen) or F11. The player's last
+ * choice is kept in this browser; a browser only fills the screen after a tap or a key, so a
+ * game left in full screen goes back to it with the player's first tap after it opens.
+ * The iPhone's Safari has no full screen for pages: nothing is offered there.
+ */
 object FullScreen {
-    const val supported = true
-    fun toggle() = jsToggleFullScreen()
+    val supported: Boolean = runCatching { jsCanFill() }.getOrDefault(false)
+
+    /** Words for the settings line (ProfileScreen). */
+    val note: String
+        get() = if (touchOnly) "يخفي شريط المتصفح. اللعبة تتذكر اختيارك" else "F11 يسويها من أي شاشة، وEsc يطلعك. اللعبة تتذكر اختيارك"
+
+    private val touchOnly: Boolean = runCatching { jsTouchOnly() }.getOrDefault(false)
+
+    var on by androidx.compose.runtime.mutableStateOf(false)
+        private set
+
+    private var prefs: WebPrefs? = null
+    private var wanted = false
+    private var waiting = false
+
+    /** At start: watch the browser's full screen, take F11, and go back to the player's last choice. */
+    fun start(prefs: WebPrefs) {
+        if (!supported) return
+        this.prefs = prefs
+        wanted = prefs.getBoolean(KEY, false)
+        jsOnFullChange {
+            on = jsIsFull()
+            // Leaving with Esc is the player's choice; a phone's browser leaving it on its own
+            // as the game goes to the background is not.
+            if (!on && !jsHidden()) keep(false)
+        }
+        jsOnF11 { toggle() }
+        jsOnVisible { if (wanted && !jsIsFull()) armNextGesture() }
+        if (wanted) armNextGesture()
+    }
+
+    fun toggle() = set(!jsIsFull())
+
+    fun set(full: Boolean) {
+        keep(full)
+        if (full) jsEnter { given -> if (!given) armNextGesture() } else jsExit()
+    }
+
+    private fun armNextGesture() {
+        if (waiting) return
+        waiting = true
+        jsOnNextGesture {
+            waiting = false
+            if (wanted && !jsIsFull()) jsEnter { }
+        }
+    }
+
+    private fun keep(full: Boolean) {
+        wanted = full
+        prefs?.edit()?.putBoolean(KEY, full)?.apply()
+    }
+
+    private const val KEY = "fullScreen"
 }
 
 private fun jsWakeLock(): JsAny? = js(

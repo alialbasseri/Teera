@@ -67,6 +67,8 @@ fun main() {
         val app = WebApp()
         val model = GameViewModel(app)
         val sound = SoundEngine(app.prefs)
+        // Full screen as the player left it, and F11 on every screen (item 17).
+        FullScreen.start(app.prefs)
         // A room's link opens straight into the room: /play?room=CODE
         jsPageQuery("room")?.let { code -> codeFromLink("teera://join/$code")?.let(model::openLink) }
         model.setForeground(true)
@@ -101,7 +103,8 @@ fun main() {
                 },
             ) {
                 TeeraTheme(dark = true) {
-                    TeeraApp(sound, model)
+                    // The mouse at the top edge: full screen, or the way out of it, on any screen.
+                    com.teera.app.ui.FullScreenEdge { TeeraApp(sound, model) }
                 }
             }
         }

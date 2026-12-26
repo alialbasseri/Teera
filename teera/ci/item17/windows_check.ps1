@@ -1,0 +1,42 @@
+# Item 17 on a real Windows desktop (GitHub's Windows machine): open Teera, F11, close,
+# open again (it should come back in full screen), the pill at the top edge, Esc.
+$ErrorActionPreference = 'Continue'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing, Microsoft.VisualBasic
+$out = Join-Path (Get-Location) 'win-shots'
+New-Item -ItemType Directory -Force $out | Out-Null
+$exe = (Resolve-Path 'desktop/build/compose/binaries/main/app/Teera/Teera.exe').Path
+$settings = Join-Path $env:APPDATA 'Teera\settings.properties'
+$log = @()
+function Shot($name) {
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $bmp.Save((Join-Path $out "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+}
+function Kept { if (Test-Path $settings) { (Get-Content $settings | Select-String 'fullScreen=') -join '' } else { 'no settings file' } }
+function Open { $p = Start-Process $exe -PassThru; Start-Sleep 30; try { [Microsoft.VisualBasic.Interaction]::AppActivate($p.Id) } catch {}; Start-Sleep 2; $p }
+function Key($k) { try { [Microsoft.VisualBasic.Interaction]::AppActivate($script:p.Id) } catch {}; Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep 4 }
+
+$log += "screen: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+$script:p = Open
+Shot 'win-1-open'
+Key '{F11}'
+Shot 'win-2-after-F11'
+$log += "after F11: $(Kept)"
+[System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point 512, 1
+Start-Sleep 2
+Shot 'win-3-mouse-at-top-in-full-screen'
+Stop-Process -Id $script:p.Id -Force; Start-Sleep 4
+$script:p = Open
+[System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point 512, 500
+Start-Sleep 2
+Shot 'win-4-opened-again'
+$log += "opened again: $(Kept)"
+Key '{ESC}'
+Shot 'win-5-after-Esc'
+$log += "after Esc: $(Kept)"
+Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
+$log | Set-Content (Join-Path $out 'win-log.txt')
+$log

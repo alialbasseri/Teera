@@ -268,19 +268,40 @@ internal object Pictures {
     }
 }
 
-/** The window filling the whole screen, without its frame; F11 does the same. */
+/**
+ * The window filling the whole screen, without its frame. F11 does the same on every screen,
+ * Esc leaves it, and the player's last choice is kept (settings.properties), so the game
+ * opens the way it was left.
+ */
 object FullScreen {
     const val supported = true
+
+    /** Words for the settings line (ProfileScreen). */
+    const val note = "F11 يسويها من أي شاشة، وEsc يطلعك. اللعبة تتذكر اختيارك"
 
     /**
      * Whether the game fills the screen. Windows keeps a window's frame even in full
      * screen, so the window is opened afresh without its frame (Main.kt) when this is on.
      */
     var on by androidx.compose.runtime.mutableStateOf(false)
+        private set
 
-    fun toggle() {
-        on = !on
+    private var prefs: DesktopPrefs? = null
+
+    /** At start: the player's last choice (off the first time). */
+    fun start(prefs: DesktopPrefs) {
+        this.prefs = prefs
+        on = prefs.getBoolean(KEY, false)
     }
+
+    fun toggle() = set(!on)
+
+    fun set(full: Boolean) {
+        on = full
+        prefs?.edit()?.putBoolean(KEY, full)?.apply()
+    }
+
+    private const val KEY = "fullScreen"
 }
 
 /** A computer's own power settings decide when its screen sleeps. */

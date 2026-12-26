@@ -263,9 +263,11 @@ internal object Pictures {
     }
 }
 
-/** A phone's game is always the whole screen. */
+/** The iPhone's game is always the whole screen; no line for it is offered (item 17). */
 object FullScreen {
     const val supported = false
+    const val note = ""
+    val on = false
     fun toggle() = Unit
 }
 
