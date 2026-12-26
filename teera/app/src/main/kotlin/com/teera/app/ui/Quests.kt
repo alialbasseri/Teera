@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -70,12 +71,32 @@ data class Quests(
     val onOpen: () -> Unit = {},
     /** «بطولة الأسبوع» for the home card; null when there is none or it is switched off. */
     val cup: CupCard? = null,
+    /** The run of days for the badge by the cup and the missions page; null before the server says it. */
+    val day: DayCard? = null,
 ) {
     /** Missions finished and not yet taken, for the badge on the tab. */
     val ready: Int get() = view?.takeIf { HouseAdsNow.features.missions }?.let { v ->
         v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0)
     } ?: 0
 }
+
+/**
+ * The run of days (item 8): days in a row, the longest, the week's cups won, and the day's
+ * dinars by the day of the run as the admin page sets them; [onOpen] opens the day's page.
+ */
+data class DayCard(
+    val streak: Int,
+    val best: Int,
+    val cups: Int,
+    val gifts: List<Int>,
+    val onOpen: () -> Unit,
+) {
+    /** The dinars of the run's [day]: day 1 the first, the last for every day after (as the server's dailyDinars). */
+    fun giftOf(day: Int): Int = if (gifts.isEmpty() || day <= 0) 0 else gifts[(day - 1).coerceAtMost(gifts.size - 1)]
+}
+
+/** A cup for every this many days running. */
+private const val DAYS_TO_CUP = 7
 
 private val green = Color(0xFF5FD07A)
 private val pageBack = Brush.verticalGradient(listOf(Color(0xFF2A1A0C), Color(0xFF120A04)))
@@ -130,7 +151,7 @@ private fun Waiting(modifier: Modifier, onRetry: () -> Unit, what: String = "م�
 
 /** المهام: the day's missions, the chest, the ad for dinars, freezes, the road and the pass. */
 @Composable
-internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit) {
+internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit, onLeague: (() -> Unit)? = null) {
     LaunchedEffect(Unit) { quests.onOpen() }
     TabPage("المهام", "questsPage", onBack) { m ->
         val v = quests.view ?: return@TabPage Waiting(m, quests.onOpen)
@@ -140,13 +161,23 @@ internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit) {
             blocks = buildList<@Composable () -> Unit> {
                 // Each part shows only while the admin page has it on (Features).
                 val on = HouseAdsNow.features
+                // The run of days first, in one place with the rest (item 8).
+                // A heading goes with the card under it, so a page never ends on a heading alone.
+                quests.day?.let { day ->
+                    add { Headed("يومك 🔥", "ادخل كل يوم وهديتك تكبر") { DayLoginCard(day) } }
+                }
                 if (on.missions) {
-                    add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
-                    v.missions.forEach { mission -> add { MissionCard(mission, quests.onClaim) } }
+                    v.missions.forEachIndexed { i, mission ->
+                        if (i == 0) add { Headed("مهام اليوم", "تتجدد كل يوم بنص الليل") { MissionCard(mission, quests.onClaim) } }
+                        else add { MissionCard(mission, quests.onClaim) }
+                    }
+                    if (v.missions.isEmpty()) add { Heading("مهام اليوم", "تتجدد كل يوم بنص الليل") }
                     add { ChestCard(v, quests.onChest) }
                 }
                 add { EarnCard(v, quests.onEarn, dinars ?: 0) }
                 add { FreezeCard(v, quests.onFreeze) }
+                // The league has its own tab; here a line of where you stand, to open it.
+                if (on.league && onLeague != null) add { LeagueLine(v, onLeague) }
                 if (on.road) {
                     add { Heading("طريق النجوم ⭐ ${v.stars}", "النجوم من الفوز ويا ناس وعلى البوتات") }
                     add { StepsRow(v.road, v.stars, "⭐", "road") { quests.onStep(it, false) } }
@@ -160,6 +191,15 @@ internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit) {
                 }
             },
         )
+    }
+}
+
+/** A heading and the first card under it, kept together on one page. */
+@Composable
+private fun Headed(title: String, sub: String, card: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Heading(title, sub)
+        card()
     }
 }
 
@@ -184,12 +224,13 @@ private fun Bar(count: Int, target: Int, modifier: Modifier = Modifier) {
 private fun MissionCard(m: MissionView, onClaim: (String) -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Row(
-        Modifier.fillMaxWidth().height(72.dp).goldCard(shape).padding(horizontal = 14.dp).testTag("mission-${m.id}"),
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).goldCard(shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("mission-${m.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(m.text, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Whole words on a narrow phone or with big text: two lines rather than «…».
+            Text(m.text, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Bar(m.count, m.target, Modifier.weight(1f))
                 Text("${m.count}/${m.target}", color = Home3.Cream, fontSize = 12.sp)
@@ -253,6 +294,8 @@ private fun ChestCard(v: ProgressView, onChest: () -> Unit) {
             }
         },
         extra = { if (!v.chestClaimed) Bar(v.weekDone, v.chestNeeds, Modifier.fillMaxWidth()) },
+        subLines = 2,
+        titleLines = 2,
     )
 }
 
@@ -298,6 +341,75 @@ internal fun FreezeCard(v: ProgressView, onFreeze: () -> Unit) {
     ActionCard(
         "❄️", "تجميد ${v.freezes}/${v.freezeMax}", "يحفظ سلسلتك إذا فاتك يوم", "freeze",
         action = { if (v.freezes < v.freezeMax) ActionButton("${v.freezePrice} 🪙", "freeze-buy", onFreeze) else ActionState("مليان") },
+        // Whole words on a narrow phone: the line wraps rather than ends in «…».
+        subLines = 2,
+    )
+}
+
+/**
+ * The day's login (item 8): the run's badge and days, today's dinars (taken by coming in) and
+ * tomorrow's, and the seven days to the week's cup with each day's dinars. A tap opens the
+ * day's page (titles on the way, the longest runs).
+ */
+@Composable
+private fun DayLoginCard(day: DayCard) {
+    val shape = RoundedCornerShape(16.dp)
+    val streak = day.streak.coerceAtLeast(0)
+    // Where today is in its week of seven (1..7), and the run's day of each circle.
+    val inWeek = if (streak <= 0) 0 else (streak - 1) % DAYS_TO_CUP + 1
+    val weekStart = streak - inWeek + 1
+    Column(
+        Modifier.fillMaxWidth().goldCard(shape).clickable(onClick = day.onOpen).padding(horizontal = 14.dp, vertical = 10.dp).testTag("day-card"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StreakBadge(com.teera.core.Streaks.level(streak), 46.dp, label = "$streak")
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    if (streak <= 1) "أول يوم بالسلسلة" else "$streak يوم ورا بعض",
+                    color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                CoinText(
+                    "اليوم ${day.giftOf(streak)}\u00A0$COIN · باچر ${day.giftOf(streak + 1)}\u00A0$COIN",
+                    color = Home3.Cream, fontSize = 12.sp, maxLines = 2,
+                )
+            }
+            Text("🏆 ${day.cups}", color = Home3.GoldMid, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        // The seven days to the cup: taken ones gold, today ringed, each with its dinars. On a
+        // wide screen they keep a phone's spacing, in the middle, rather than spread far apart.
+        Row(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 460.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            repeat(DAYS_TO_CUP) { i ->
+                val n = weekStart + i
+                val taken = i < inWeek
+                val today = i == inWeek - 1
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("day-$i")) {
+                    Box(
+                        Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(if (taken) Home3.gold else Brush.verticalGradient(listOf(Color(0x99120B05), Color(0x99120B05))))
+                            .border(if (today) 2.dp else 1.dp, if (today) Home3.GoldTop else Felt.Brass.copy(alpha = 0.6f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(if (i == DAYS_TO_CUP - 1) "🏆" else "${i + 1}", color = if (taken) Home3.GoldInk else Felt.Parchment, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text("${day.giftOf(n.coerceAtLeast(i + 1))}", color = if (taken) Home3.GoldMid else Felt.Muted, fontSize = 11.sp, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** Where you stand in the week's league, one line; a tap opens the league's tab. */
+@Composable
+private fun LeagueLine(v: ProgressView, onLeague: () -> Unit) {
+    val league = v.league
+    ActionCard(
+        "🏅", "دوري ${LEAGUE_TIERS.getOrElse(league.tier) { "" }}",
+        if (league.rank > 0) "مركزك ${league.rank} · ${league.xp} نقطة" else "العب جيم ويا ناس وتدخل مجموعة", "league-line",
+        action = { ActionButton("افتح", "league-open", onLeague) },
+        subLines = 2,
     )
 }
 

@@ -218,9 +218,19 @@ fun MenuScreen(
                 },
             )
         }
-        // The trophy and the theme, in the corner (the right, in Arabic).
+        // The trophy and the theme, in the corner (the right, in Arabic); beside the trophy the run
+        // of days again (item 8): a tap opens the missions page, where the day's login sits first
+        // with the rest; with that page off, the day's page itself.
         if (onHome) Column(Modifier.align(Alignment.TopStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CornerButton(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, "الترتيب والبطولات", "ranking", onRanking)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CornerButton(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, "الترتيب والبطولات", "ranking", onRanking)
+                if (onDaily != null) {
+                    DayBadge(quests.day?.streak ?: streak, onClick = {
+                        val on = HouseAdsNow.features
+                        if (on.missions || on.road || on.pass) { friendsPage = false; eventPage = false; tabPage = HomeTab.QUESTS } else onDaily()
+                    })
+                }
+            }
             CornerButton(androidx.compose.material.icons.Icons.Rounded.Palette, "غيّر الثيم", "theme", { themeOpen = true })
         }
 
@@ -251,7 +261,7 @@ fun MenuScreen(
             if (!on.missions && !on.road && !on.pass) add(HomeTab.QUESTS)
         }
         LaunchedEffect(hiddenTabs) { if (tabPage in hiddenTabs) tabPage = null }
-        if (tabPage == HomeTab.QUESTS && HomeTab.QUESTS !in hiddenTabs) QuestsPage(quests, dinars ?: money.dinars, onBack = { tabPage = null })
+        if (tabPage == HomeTab.QUESTS && HomeTab.QUESTS !in hiddenTabs) QuestsPage(quests, dinars ?: money.dinars, onBack = { tabPage = null }, onLeague = { tabPage = HomeTab.LEAGUE }.takeIf { HomeTab.LEAGUE !in hiddenTabs })
         if (tabPage == HomeTab.LEAGUE && HomeTab.LEAGUE !in hiddenTabs) LeaguePage(quests, myId, onRanking = onRanking, onBack = { tabPage = null })
         if (eventPage) WinterEventPage(season, onBack = { eventPage = false }, onPlay = { eventPage = false; (onPlayPeople ?: onLive)() })
 
