@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -294,7 +295,10 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
         modifier
             .fillMaxSize()
             .background(Color(0xD9000000))
-            .clickable(remember { MutableInteractionSource() }, indication = null) { ProfileNow.close() }
+            // A tap on the dark closes it; a screen reader gets the same as an action, and the
+            // card's lines stay apart rather than merged into this layer.
+            .pointerInput(Unit) { detectTapGestures { ProfileNow.close() } }
+            .semantics { onClick(label = "سد البروفايل") { ProfileNow.close(); true } }
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(16.dp)
             .testTag("profile-layer"),
