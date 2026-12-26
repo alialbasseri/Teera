@@ -1,4 +1,6 @@
-== Phone set to turn its screen off after 15 s: 15000 ms
+== On screen: text="تخطّى" text="أهلاً بالطيرة" text="أربعة لاعبين، كل اثنين فريق، وشريكك گدامك." text="كل واحد ياخذ 7 بولات، وماكو سحب: البولات كلها بالإيدين." text="التالي" 
+== On screen: text="تخطّى" text="أهلاً بالطيرة" text="أربعة لاعبين، كل اثنين فريق، وشريكك گدامك." text="كل واحد ياخذ 7 بولات، وماكو سحب: البولات كلها بالإيدين." text="التالي" 
+== Phone now turns its screen off after 15000 ms untouched
 == Teera's window flags (KEEP_SCREEN_ON must be there):
 == At the table, untouched for 45 s (the phone's timeout is 15 s)...
 == Screen after 45 s at the table: mWakefulness=Asleep  (Awake = kept on)
@@ -13,6 +15,9 @@
         com.teera.app.WinterIcon
         androidx.work.impl.background.systemjob.SystemJobService
 
-== Teera on top after the second open: 
+== Teera on top after the second open:     topResumedActivity=ActivityRecord{98bd13a u0 com.teera.app.debug/com.teera.app.WinterIcon t9}
+== On screen: text="تخطّى" text="أهلاً بالطيرة" text="أربعة لاعبين، كل اثنين فريق، وشريكك گدامك." text="كل واحد ياخذ 7 بولات، وماكو سحب: البولات كلها بالإيدين." text="التالي" 
+== On screen: text="تخطّى" text="أهلاً بالطيرة" text="أربعة لاعبين، كل اثنين فريق، وشريكك گدامك." text="كل واحد ياخذ 7 بولات، وماكو سحب: البولات كلها بالإيدين." text="التالي" 
+== Phone now turns its screen off after 15000 ms untouched
 == On the home page, untouched for 35 s...
 == Screen after 35 s on the home page: mWakefulness=Asleep  (Asleep or Dozing = went off as it should)
