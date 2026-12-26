@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -360,6 +361,9 @@ internal fun ProfileStrip(
     BoxWithConstraints(modifier.fillMaxWidth()) {
     // A narrow phone stacks the dinars over the stars, so the name keeps its room (item 6).
     val stack = stars != null && maxWidth < 360.dp
+    // Tighter still (a 320 phone, or big text): the run of days joins the stars under the
+    // dinars, so the player's name is not cut.
+    val tight = stack && maxWidth / LocalDensity.current.fontScale < 340.dp
     Row(
         Modifier
             .fillMaxWidth()
@@ -402,11 +406,14 @@ internal fun ProfileStrip(
             Text(name.trim().ifEmpty { "لاعب" }, color = Felt.Parchment, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!title.isNullOrBlank()) Text(title, color = Home3.Cream, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (streak != null) Chip("🔥", "$streak", onStreak)
+        if (streak != null && !tight) Chip("🔥", "$streak", onStreak)
         if (stack) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.End) {
                 if (dinars != null) Chip("🪙", grouped(dinars), small = true)
-                Chip("⭐", grouped(stars ?: 0), onStars, small = true, tag = "stars")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (streak != null && tight) Chip("🔥", "$streak", onStreak, small = true)
+                    Chip("⭐", grouped(stars ?: 0), onStars, small = true, tag = "stars")
+                }
             }
         } else {
             if (dinars != null) Chip("🪙", grouped(dinars))
