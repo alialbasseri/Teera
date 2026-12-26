@@ -2170,7 +2170,7 @@ input[type=range]{accent-color:var(--gold)}
     var t = c.title || {}, l = c.line || {};
     $("citySoonOn").checked = c.on !== false;
     $("citySoonRows").innerHTML = CITY_LANGS.map(function (x) {
-      return '<div class="toolbar" style="flex-wrap:wrap"><span class="mini" style="width:70px;align-self:center">' + x[1] + "</span>" +
+      return '<div class="toolbar" style="flex-wrap:wrap"><span class="t" style="flex:1 0 100%;margin-top:6px;font-weight:700">' + x[1] + "</span>" +
         '<label class="mini" style="flex:1 1 150px">الاسم<input class="field" maxlength="24" dir="' + x[2] + '" data-city-title="' + x[0] + '" placeholder="' + esc(x[3]) + '" value="' + esc(t[x[0]] || "") + '"></label>' +
         '<label class="mini" style="flex:2 1 200px">السطر اللي تحته<input class="field" maxlength="34" dir="' + x[2] + '" data-city-line="' + x[0] + '" placeholder="' + esc(x[4]) + '" value="' + esc(l[x[0]] || "") + '"></label></div>';
     }).join("");
