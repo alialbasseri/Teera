@@ -1,0 +1,74 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :room:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:jvmProcessResources NO-SOURCE
+
+> Task :downloadWix
+Download https://github.com/wixtoolset/wix3/releases/download/wix3112rtm/wix311-binaries.zip
+
+> Task :room:processResources
+> Task :desktop:checkRuntime
+> Task :desktop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktop:convertXmlValueResourcesForMain NO-SOURCE
+> Task :desktop:copyNonXmlValueResourcesForMain NO-SOURCE
+> Task :desktop:prepareComposeResourcesTaskForMain NO-SOURCE
+> Task :desktop:generateResourceAccessorsForMain SKIPPED
+> Task :desktop:generateActualResourceCollectorsForMain SKIPPED
+> Task :desktop:generateComposeResClass SKIPPED
+> Task :desktop:writeAppInfo
+> Task :desktop:assembleMainResources
+> Task :desktop:processResources
+> Task :desktop:createRuntimeImage
+> Task :desktop:prepareAppResources NO-SOURCE
+> Task :desktop:unpackDefaultComposeDesktopJvmApplicationResources
+> Task :unzipWix
+> Task :core:compileKotlinJvm
+> Task :core:jvmMainClasses
+> Task :core:jvmJar
+> Task :room:compileKotlin
+> Task :room:compileJava NO-SOURCE
+> Task :room:classes
+> Task :room:jar
+> Task :desktop:compileKotlin
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Avatars.kt:159:17 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Avatars.kt:160:17 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:415:89 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:415:150 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Stickers.kt:76:41 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Stickers.kt:77:41 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1013:60 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1013:88 'val Icons.Rounded.VolumeOff: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeOff.
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Winter.kt:134:30 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Winter.kt:167:13 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Winter.kt:173:13 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Winter.kt:202:64 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Winter.kt:204:84 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Winter.kt:242:72 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/app/src/main/kotlin/com/teera/app/ui/Winter.kt:302:71 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///D:/Teera/ct-wt/teera/desktop/src/main/kotlin/com/teera/app/DesktopPlatform.kt:130:42 'fun painterResource(resourcePath: String): Painter' is deprecated. Migrate to the Compose resources library. See https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-images-resources.html If you need to load resources specificly from Java classpath, you should still use the new resource library and use a snippet from https://github.com/JetBrains/compose-multiplatform-core/pull/1457.
+w: file:///D:/Teera/ct-wt/teera/desktop/src/main/kotlin/com/teera/app/Main.kt:99:20 'fun painterResource(resourcePath: String): Painter' is deprecated. Migrate to the Compose resources library. See https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-images-resources.html If you need to load resources specificly from Java classpath, you should still use the new resource library and use a snippet from https://github.com/JetBrains/compose-multiplatform-core/pull/1457.
+w: file:///D:/Teera/ct-wt/teera/desktop/src/main/kotlin/com/teera/app/Main.kt:140:20 'fun painterResource(resourcePath: String): Painter' is deprecated. Migrate to the Compose resources library. See https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-images-resources.html If you need to load resources specificly from Java classpath, you should still use the new resource library and use a snippet from https://github.com/JetBrains/compose-multiplatform-core/pull/1457.
+w: file:///D:/Teera/ct-wt/teera/desktop/src/main/kotlin/com/teera/app/Main.kt:204:21 'fun painterResource(resourcePath: String): Painter' is deprecated. Migrate to the Compose resources library. See https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-images-resources.html If you need to load resources specificly from Java classpath, you should still use the new resource library and use a snippet from https://github.com/JetBrains/compose-multiplatform-core/pull/1457.
+
+> Task :desktop:compileJava NO-SOURCE
+> Task :desktop:classes
+> Task :desktop:jar
+
+> Task :desktop:packageExe
+The distribution is written to D:\Teera\ct-wt\teera\desktop\build\compose\binaries\main\exe\Teera-3.0.0.exe
+
+> Task :desktop:packageMsi
+The distribution is written to D:\Teera\ct-wt\teera\desktop\build\compose\binaries\main\msi\Teera-3.0.0.msi
+
+> Task :desktop:packageDistributionForCurrentOS
+
+[Incubating] Problems report is available at: file:///D:/Teera/ct-wt/teera/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 26s
+17 actionable tasks: 17 executed

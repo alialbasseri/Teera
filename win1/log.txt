@@ -1,3 +1,8 @@
 03:21:50 start win1
 04:29:24 lock taken (tests+builds)
 04:30:01 worktree at ea032c8d
+04:30:08 pushed: started at ea032c8d
+04:32:35 windows exit 
+04:32:36 windows Teera-3.0.0.exe 145.2 MB
+04:32:36 windows Teera-3.0.0.msi 144.5 MB
+04:32:36 lock released
