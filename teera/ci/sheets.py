@@ -12,7 +12,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 SIZES = [
-    "ali-realme", "realme-1080x2400", "samsung-s24", "xiaomi-redmi", "fold-folded", "fold-unfolded",
+    "realme-ali", "realme-ali-text115", "realme-ali-text130", "fold4-folded", "fold4-folded-text115",
+    "fold4-open", "fold4-open-land", "ali-realme", "realme-1080x2400", "samsung-s24", "xiaomi-redmi", "fold-folded", "fold-unfolded",
     "iphone-se", "iphone-15", "iphone-pro-max", "ipad", "windows-1366x768", "small-320x568",
 ]
 TILE_H = 900
