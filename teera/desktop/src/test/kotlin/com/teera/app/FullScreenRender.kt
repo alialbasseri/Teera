@@ -106,7 +106,18 @@ class FullScreenRender {
         }
     }
 
-    private fun DesktopComposeUiTest.has(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    private fun DesktopComposeUiTest.has(tag: String) = onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    /** A menu is a layer of its own over the window: each layer's picture, the menu's included. */
+    private fun DesktopComposeUiTest.shotLayers(name: String) {
+        val roots = onAllNodes(androidx.compose.ui.test.isRoot())
+        val count = roots.fetchSemanticsNodes().size
+        for (i in 0 until count) {
+            runCatching {
+                ImageIO.write(roots[i].captureToImage().toAwtImage(), "png", File(out!!, if (i == 0) "$name.png" else "$name-layer$i.png"))
+            }
+        }
+    }
 
     /** On the screen, not only laid out on a page or a menu part that is not shown. */
     private fun DesktopComposeUiTest.shown(tag: String) =
@@ -243,13 +254,13 @@ class FullScreenRender {
                 tick(1200)
                 onNodeWithTag("table-menu").performClick(); tick(800)
                 runCatching { onAllNodesWithText("ملء الشاشة").onFirst().performScrollTo() }; tick(400)
-                shotAll("menu-$name-1-off")
+                shotLayers("menu-$name-1-off")
                 pressText("ملء الشاشة"); tick(800)
                 check("the menu turns full screen on ($name)", FullScreen.on)
                 onNodeWithTag("table-menu").performClick(); tick(800)
                 runCatching { onAllNodesWithText("اطلع من ملء الشاشة").onFirst().performScrollTo() }; tick(400)
-                shotAll("menu-$name-2-on")
-                check("menu line reads «اطلع من ملء الشاشة» when on ($name)", onAllNodesWithText("اطلع من ملء الشاشة").fetchSemanticsNodes().isNotEmpty())
+                shotLayers("menu-$name-2-on")
+                check("menu line reads «اطلع من ملء الشاشة» when on ($name)", onAllNodesWithText("اطلع من ملء الشاشة", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
                 runCatching { pressText("اطلع من ملء الشاشة") }; tick(800)
                 check("the menu turns full screen off ($name)", !FullScreen.on)
                 FullScreen.set(false)

@@ -340,7 +340,7 @@ object FullScreen {
 
     /** Words for the settings line (ProfileScreen). */
     val note: String
-        get() = if (touchOnly) "يخفي شريط المتصفح. اللعبة تتذكر اختيارك" else "F11 يسويها من أي شاشة، وEsc يطلعك. اللعبة تتذكر اختيارك"
+        get() = if (touchOnly) "يخفي شريط المتصفح. اللعبة تتذكر اختيارك" else "زر F11 من أي شاشة، وزر Esc يطلعك. اللعبة تتذكر اختيارك"
 
     private val touchOnly: Boolean = runCatching { jsTouchOnly() }.getOrDefault(false)
 
