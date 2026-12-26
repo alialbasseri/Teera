@@ -235,14 +235,17 @@ fun LobbyScreen(
             }
             Text("المباراة لـ", style = MaterialTheme.typography.labelLarge, color = Felt.Brass)
             Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // The three boxes take 292 dp; on a phone narrower than that (320 wide) they all
+            // narrow alike, so the games box is not squeezed and its words cut (item 18).
+            val fit = ((maxWidth - 40.dp) / 292.dp).coerceIn(0.5f, 1f)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp * fit)) {
                 // To a score (the team reaching it loses), or a set number of games.
                 (Rules.TARGETS.map { it to "$it" } + (0 to "${Rules.GAMES} گيمات")).forEach { (target, label) ->
                     val chosen = if (target == 0) room.rules.byGames else !room.rules.byGames && room.rules.target == target
                     val pick = if (target == 0) room.rules.copy(games = Rules.GAMES) else room.rules.copy(target = target, games = 0)
                     Box(
                         Modifier
-                            .width(if (target == 0) 104.dp else 84.dp)
+                            .width((if (target == 0) 104.dp else 84.dp) * fit)
                             .height(46.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(
