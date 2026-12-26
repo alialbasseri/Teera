@@ -98,7 +98,8 @@ private fun FriendPicker(pals: List<WidgetPal>, k: Float, onPick: (String) -> Un
     Fit(k) { FriendWidgetFace(WidgetFriend(first.name, pictureOf(first.avatar), first.streak, online = false, playedToday = false), WidgetSize.MEDIUM, it) }
     Spacer(Modifier.height(16.dp))
     // The friends in a row that pages sideways (nothing scrolls down, Ali's rule).
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         pals.forEach { pal ->
             Column(
                 Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).clickable { onPick(pal.id) }.padding(6.dp),
@@ -110,5 +111,6 @@ private fun FriendPicker(pals: List<WidgetPal>, k: Float, onPick: (String) -> Un
                 Text(pal.name, color = Felt.Parchment, fontSize = 14.sp, fontFamily = Messiri, maxLines = 1)
             }
         }
+    }
     }
 }

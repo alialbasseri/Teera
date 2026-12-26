@@ -309,7 +309,9 @@ class WidgetRender {
             val font = if (name.startsWith("big-text")) 1.3f else 1f
             fun screen(file: String, content: @Composable () -> Unit) {
                 val scene = ImageComposeScene((wh.first * density).toInt(), (wh.second * density).toInt(), Density(density, font)) { TeeraTheme(dark = true) { content() } }
-                ImageIO.write(scene.render().toComposeImageBitmap().toAwtImage(), "png", File(out, "$file-$name.png"))
+                // Frames over two seconds, so a page whose picture and words come in has them in.
+                (0..20).forEach { scene.render(it * 100_000_000L) }
+                ImageIO.write(scene.render(2_100_000_000L).toComposeImageBitmap().toAwtImage(), "png", File(out, "$file-$name.png"))
                 scene.close()
             }
             listOf(Triple("android", null, "ضيفها هسه"), Triple("android-steps", androidSteps, "تمام، راح أضيفها"), Triple("iphone", iphoneSteps, "تمام، راح أضيفها")).forEach { (kind, steps, button) ->
