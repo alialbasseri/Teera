@@ -1372,6 +1372,7 @@ textarea{min-height:90px;resize:vertical}
   function loadTallies() {
     api("/tallies?days=30").then(function (rows) {
       tallies = rows;
+      if (socialRows.length) drawSocialRows();
       var opens = rows.filter(function (t) { return t.name === "open"; });
       var mins = rows.filter(function (t) { return t.name === "minutes"; });
       var sessions = opens.reduce(function (a, t) { return a + t.times; }, 0);
