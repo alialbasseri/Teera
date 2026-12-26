@@ -38,4 +38,6 @@ stores-1366 1366 1200 1 ?page=stores
 dash-1366 1366 1200 1 ?page=dash
 analytics-1366 1366 1400 1 ?page=analytics
 analytics-390 390 1400 2 ?page=analytics
+updates-1366 1366 1400 1 ?page=updates
+updates-390 390 1400 2 ?page=updates
 LIST
