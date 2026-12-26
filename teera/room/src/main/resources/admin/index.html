@@ -235,7 +235,7 @@ textarea{min-height:90px;resize:vertical}
 .tx-phone .tx-os{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12.5px;color:var(--muted)}
 .tx-phone .tx-os span{flex:1}
 .tx-lock{border-radius:28px;padding:18px 12px 22px;background:radial-gradient(120% 90% at 50% 0%,#3a6a5a 0%,#1d3a33 45%,#0d1a17 100%);border:6px solid #050403;box-shadow:0 8px 26px rgba(0,0,0,.35)}
-.tx-clock{text-align:center;color:#fff;font-size:40px;font-weight:300;letter-spacing:1px;margin:2px 0 14px;direction:ltr}
+.tx-clock{text-align:center;color:#fff;font-size:40px;font-weight:300;margin:2px 0 14px;direction:ltr}
 .tx-note{display:flex;gap:10px;align-items:flex-start;background:rgba(245,240,230,.92);color:#1d140b;border-radius:16px;padding:10px 12px;direction:rtl}
 .tx-phone.ios .tx-note{background:rgba(250,250,250,.78);backdrop-filter:blur(8px);border-radius:20px}
 .tx-ic{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#d9b166,#8a5a1c);color:#1b1008;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -257,7 +257,7 @@ textarea{min-height:90px;resize:vertical}
 .tx-sched .mini{margin:0;flex:1;min-width:190px}
 #pushPhone{margin-top:10px;max-width:340px}
 @media (max-width:1100px){.tx-split{grid-template-columns:1fr}.tx-side{position:static;max-width:340px}}
-@media (max-width:760px){.tx-meta{padding-inline-start:0}}
+@media (max-width:760px){.tx-meta{padding-inline-start:0}.tx-q .t{flex-basis:100%;order:3}.tx-q .btn{order:2;margin-inline-start:auto}}
 @media (max-width:760px){
   .tx-head{padding:12px}
   .tx-head{flex-wrap:wrap}
@@ -1876,7 +1876,7 @@ textarea{min-height:90px;resize:vertical}
   function meta(l, line, isGame) {
     var parts = [], s = isGame ? "" : seasonText(line), st = statOf(l.def.id, line), best = bestOf(l.def.id);
     if (s) parts.push('<span class="season">📅 ' + esc(s) + "</span>");
-    if (st && st.sent) parts.push('<span class="st' + (best && best.k === line.title + "|" + line.body ? " good" : "") + '">وصل ' + st.sent + " · رجع " + st.back + " (" + rate(st) + "%)" + (best && best.k === line.title + "|" + line.body ? " · الأحسن 🏆" : "") + "</span>");
+    if (st && st.sent) parts.push('<span class="st' + (best && best.k === line.title + "|" + line.body ? " good" : "") + '">وصل ' + st.sent + " · رجع " + st.back + " (<bdi>" + rate(st) + "%</bdi>)" + (best && best.k === line.title + "|" + line.body ? " · الأحسن 🏆" : "") + "</span>");
     return parts.length ? '<div class="tx-meta">' + parts.join("") + "</div>" : "";
   }
   function seasonEditor(line) {
@@ -1911,7 +1911,7 @@ textarea{min-height:90px;resize:vertical}
     var cnt = d.keeps
       ? (d.game.length ? '<span class="tag" title="سطور اللعبة الشغّالة">اللعبة: ' + (gameOn === d.game.length ? gameOn : gameOn + " من " + d.game.length) + "</span>" : "") +
         '<span class="tag gold" title="سطورك">إلك: ' + w.own.length + "</span>" +
-        (bestOf(d.id) ? '<span class="tag green" title="أكثر سطر رجّع لاعبين">🏆 ' + rate(bestOf(d.id).st) + "%</span>" : "") +
+        (bestOf(d.id) ? '<span class="tag green" title="أكثر سطر رجّع لاعبين">🏆 <bdi>' + rate(bestOf(d.id).st) + "%</bdi></span>" : "") +
         (w.dirty ? '<span class="tag red">ما انحفظ</span>' : "")
       : '<span class="tag">يملي الصندوق بس</span>';
     var html = '<div class="tx' + (open ? " open" : "") + '" data-id="' + d.id + '">' +
