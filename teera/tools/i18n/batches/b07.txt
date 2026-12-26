@@ -1,0 +1,200 @@
+1201|50 match wins with people|50 بردنەوەی مەچ لەگەڵ خەڵک|50 بردنێن مەچان دگەل خەلکی
+1202|Copper|مسین|سفری
+1203|Stars road 50|ڕێگای ئەستێرەکان 50|رێکا ستێران 50
+1204|Silver|زیوین|زیڤی
+1205|Stars road 250|ڕێگای ئەستێرەکان 250|رێکا ستێران 250
+1206|Gold|ئاڵتوونی|زێڕی
+1207|Stars road 500|ڕێگای ئەستێرەکان 500|رێکا ستێران 500
+1208|Moving diamond|ئەڵماسی جووڵاو|ئەلماسێ لڤۆک
+1209|Stars road 1000|ڕێگای ئەستێرەکان 1000|رێکا ستێران 1000
+1210|Winter ticket|بلیتی زستان|بلیتا زڤستانێ
+1211|Fireworks|ئاگربازی|ئاگربازی
+1212|Ramadan lantern|فانووسی ڕەمەزان|فانووسا ڕەمەزانێ
+1213|With the Ramadan theme|لەگەڵ ڕووکاری ڕەمەزان|دگەل ڕووکارێ ڕەمەزانێ
+1214|Emerald|زومڕووت|زمرود
+1215|500 dinars|500 دینار|500 دینار
+1216|750 dinars|750 دینار|750 دینار
+1217|Sapphire|یاقووتی شین|یاقووتا شین
+1218|Rose gold|ئاڵتوونی پەمەیی|زێڕێ گولی
+1219|1000 dinars|1000 دینار|1000 دینار
+1220|Aurora|شەفەق|بەرەبەیان
+1221|2000 dinars|2000 دینار|2000 دینار
+1222|Phoenix|ققنوس|سیمرغ
+1223|3000 dinars|3000 دینار|3000 دینار
+1224|Swearing, insults or threats|جنێو یان سووکایەتی یان هەڕەشە|جڕێت یان سڤکاتی یان گەف
+1225|Cheating or messing with the game|فێڵ یان دەستکاری لە یاریدا|فێل یان دەستکاری د یاریێ دا
+1226|Offensive name or picture|ناو یان وێنەی ناشیرین|ناڤ یان وێنەیێ کرێت
+1227|Spam or ads|بێزارکردن یان ڕیکلام|بێزارکرن یان ڕیکلام
+1228|Something else|شتێکی تر|تشتەکێ دی
+1229|🏠 A new home: "Play with people" in the middle, under it with your people, with bots and watch, and a bar below for missions, league and store|🏠 ڕووکارێکی نوێ: «لەگەڵ خەڵک یاری بکە» لە ناوەڕاست، لە ژێریدا لەگەڵ هاوڕێکانت و بۆتەکان و سەیرکردن، و هێڵێک لە خوارەوە بۆ ئەرک و لیگ و فرۆشگا|🏠 ڕووکارەکێ نوی: «دگەل خەلکی یاری بکە» د ناڤەڕاستێ دا، ل بن وێ دگەل هەڤالێن تە و بۆتان و تەماشەکرن، و هێلەک ل خوارێ بۆ ئەرک و لیگ و فرۆشگەهێ
+1230|👥 "Play with people": we find players for you, and if there are none you start with bots; the first person who comes takes the bot's place and everyone sees "so-and-so came in for the bot"|👥 «لەگەڵ خەڵک یاری بکە»: یاریزانت بۆ دەدۆزینەوە، ئەگەر نەبوو لەگەڵ بۆت دەست پێدەکەن، یەکەم کەس کە دێت شوێنی بۆت دەگرێتەوە و هەمووان دەبینن «فڵان لە شوێنی بۆت هات»|👥 «دگەل خەلکی یاری بکە»: ئەم یاریکەران بۆ تە دبینین، و ئەگەر نەبن ب بۆتان دەست پێدکەن، ئێکەم کەسێ بهێت جهێ بۆتی دگریت و هەمی دبینن «فلان ل جهێ بۆتی هات»
+1231|👀 The table in three ways, picked from the table menu: players in a row on top, on the edges, or a camera that zooms on the ends|👀 مێز بە سێ شێوە کە لە لیستی مێزەوە هەڵیدەبژێریت: یاریزانەکان لە ڕیزێک لە سەرەوە، لەسەر لێوارەکان، یان کامێرایەک کە لە کۆتاییەکان نزیک دەبێتەوە|👀 مێز ب سێ شێوەیان کو ژ لیستا مێزێ هەلدبژێری: یاریکەر د ڕیزەکێ دا ل سەری، ل سەر لێڤان، یان کامێرایەک نێزیکی دوماهیان دبیت
+1232|💰 Dinars: collect them from missions, logging in every day and ads, and buy frames, themes, sounds and stickers from the store|💰 دینار: لە ئەرک و چوونەژوورەوەی ڕۆژانە و ڕیکلامەوە کۆی دەکەیتەوە، و چوارچێوە و ڕووکار و دەنگ و ستیکەری پێ دەکڕیت لە فرۆشگا|💰 دینار: ژ ئەرکان و چوونا ژوور یا ڕۆژانە و ڕیکلامان کۆم دکەی، و چوارچووڤە و ڕووکار و دەنگ و ستیکەران پێ دکڕی ژ فرۆشگەهێ
+1233|✅ 3 missions every day, a weekly chest, a day freeze so your streak doesn't break, and the weekly league from bronze to diamond|✅ 3 ئەرک هەموو ڕۆژێک، سندووقی هەفتە، بەستنی ڕۆژێک بۆ ئەوەی زنجیرەکەت نەپچڕێت، و لیگی هەفتانە لە برۆنزەوە تا ئەڵماس|✅ 3 ئەرک هەر ڕۆژ، سندوقا هەفتیێ، قەرسینا ڕۆژەکێ دا زنجیرا تە نەقەتیت، و لیگا هەفتیانە ژ برۆنزی هەتا ئەلماسی
+1234|⭐ Stars road and season ticket: prizes that unlock as you play and win|⭐ ڕێگای ئەستێرەکان و بلیتی وەرز: خەڵاتگەلێک کە هەرچی یاری بکەیت و ببەیتەوە دەکرێنەوە|⭐ رێکا ستێران و بلیتا وەرزی: خەلات ڤەدبن هەر جارا تو یاری دکەی و دبەی
+1235|🏆 Weekly tournament: sign up with your friend and play for the cup and dinars|🏆 پاڵەوانێتی هەفتە: لەگەڵ هاوڕێکەت ناو تۆمار بکە و بۆ جام و دینار یاری بکە|🏆 پالەوانیا هەفتیێ: دگەل هەڤالێ خۆ ناڤ تۆمار بکە و بۆ جام و دیناران یاری بکە
+1236|🖼️ Frames for your picture, and your picture is now saved with your account and shows on all your devices|🖼️ چوارچێوە بۆ وێنەکەت، و وێنەکەت ئێستا لەگەڵ هەژمارەکەت پاشەکەوت دەکرێت و لە هەموو ئامێرەکانتدا دەردەکەوێت|🖼️ چوارچووڤە بۆ وێنێ تە، و وێنێ تە نوکە دگەل هەژمارا تە دهێتە پاشەکەفتکرن و ل سەر هەمی ئامێرێن تە دیار دبیت
+1237|❤️ The public profile: a like every day, gifts in dinars, and practice cups with bots shown to everyone|❤️ پرۆفایلی گشتی: لایکێک هەموو ڕۆژێک، دیاری بە دینار، و جامەکانی ڕاهێنان لەگەڵ بۆت بۆ هەمووان دەردەکەون|❤️ پرۆفایلا گشتی: لایکەک هەر ڕۆژ، دیاری ب دیناران، و جامێن راهێنانێ دگەل بۆتان بۆ هەمییان دیار دبن
+1238|📸 Share your profile as a picture for your story, and "the winning shot": the round's last tile with the Teera mark|📸 پرۆفایلەکەت وەک وێنە بۆ ستۆری بڵاو بکەرەوە، و «وێنەی لێدان»: دوایین بەردی دەست بە نیشانەی تەیرە|📸 پرۆفایلا خۆ وەک وێنە بۆ ستۆریێ بەلاڤ بکە، و «وێنێ لێدانێ»: دوماهیک بەردێ دەستی ب نیشانا تەیرە
+1239|❄️ Winter season and New Year: a snow table, music, stickers with sound, a countdown, and a New Year's Eve frame|❄️ وەرزی زستان و سەری ساڵ: مێزی بەفر، مۆسیقا، ستیکەری دەنگدار، ژماردنی پێچەوانە، و چوارچێوەی شەوی سەری ساڵ|❄️ وەرزێ زڤستانێ و سەرێ سالێ: مێزا بەفرێ، مۆسیقا، ستیکەرێن ب دەنگ، هژمارتنا بەرۆڤاژی، و چوارچووڤێ شەڤا سەرێ سالێ
+1240|🔊 Stickers now have their own button, and a new sound: "Later"|🔊 ستیکەرەکان ئێستا دوگمەی خۆیان هەیە، و دەنگێکی نوێ: «فیما بعد»|🔊 ستیکەران نوکە دوگمەیەکا خۆ هەیە، و دەنگەکێ نوی: «فیما بعد»
+1241|🛡️ Report and mute for everyone, even watchers, and bring back kicked players from inside the game|🛡️ ڕاپۆرت و بێدەنگکردن بۆ هەمووان تەنانەت سەیرکەر، و گەڕاندنەوەی دەرکراوەکان لە ناو یارییەکەوە|🛡️ راپۆرت و بێدەنگکرن بۆ هەمییان هەتا تەماشەکەر، و زڤڕاندنا دەرئێخستیان ژ ناڤ یاریێ
+1242|🍎 Sign in with Apple, and you can delete your account from inside the game|🍎 چوونەژوورەوە بە Apple، و دەتوانیت لە ناو یارییەکەوە هەژمارەکەت بسڕیتەوە|🍎 چوونا ژوور ب Apple، و تو دشێی ژ ناڤ یاریێ هەژمارا خۆ ژێببەی
+1243|🔔 Notifications: pick their times, and turn off each kind on its own|🔔 ئاگادارکردنەوەکان: کاتەکانیان هەڵدەبژێریت، و هەر جۆرێک بە جیا دەکوژێنیتەوە|🔔 ئاگەهداری: دەمێن وان هەلدبژێری، و هەر جۆرەکی ب تنێ دگری
+1244|🖥️ Windows: we removed the white frame; now it's a wooden bar in the game's colour (drag, minimize, maximize, close)|🖥️ ویندۆز: چوارچێوە سپییەکەمان لابرد، بوو بە هێڵێکی داری بە ڕەنگی یارییەکە (ڕاکێشان، بچووککردنەوە، گەورەکردن، داخستن)|🖥️ ویندۆز: مە چوارچووڤێ سپی لادا، بوو هێلەکا داری ب ڕەنگێ یاریێ (کێشان، بچووککرن، مەزنکرن، گرتن)
+1245|🔐 Google and Facebook sign-in now on Windows, web and iPhone: it opens a page in the browser and you come back into the game|🔐 چوونەژوورەوە بە Google و Facebook ئێستا لە ویندۆز و وێب و ئایفۆن هەیە، پەڕەیەک لە وێبگەڕ دەکاتەوە و دەگەڕێیتەوە ناو یارییەکە|🔐 چوونا ژوور ب Google و Facebook نوکە ل سەر ویندۆز و وێب و ئایفۆنێ، پەرەکێ د وێبگەڕێ دا ڤەدکەت و تو دزڤڕییە ناڤ یاریێ
+1246|🔥 The fire button under the cup in the menu: opens your days page, how many days in a row you came in, your cups and the longest streaks|🔥 دوگمەی ئاگر لە ژێر جامەکە لە لیستدا: پەڕەی ڕۆژەکانت دەکاتەوە، چەند ڕۆژ لە دوای یەک هاتیتە ژوورەوە و جامەکانت و درێژترین زنجیرەکان|🔥 دوگمەیا ئاگری ل بن جامێ د لیستێ دا: پەرێ ڕۆژێن تە ڤەدکەت، چەند ڕۆژان ل دویف ئێک تو هاتییە ژوور و جامێن تە و درێژترین زنجیر
+1247|🔥 Come in every day: titles and badges from "New customer" up to "Sultan of Teera", a cup every week, and a list of the longest streaks|🔥 هەموو ڕۆژێک وەرە ژوورەوە: نازناو و نیشانە لە «کڕیاری نوێ»وە تا «سوڵتانی تەیرە»، جامێک هەموو هەفتەیەک، و لیستی درێژترین زنجیرەکان|🔥 هەر ڕۆژ وەرە ژوور: نازناڤ و نیشان ژ «کڕیارێ نوی» هەتا «سولتانێ تەیرە»، جامەک هەر هەفتی، و لیستا درێژترین زنجیران
+1248|🔐 Sign in with Google, Facebook or email and password, and from any device your name, record and cups come back|🔐 بە Google یان Facebook یان ئیمەیڵ و وشەی نهێنی بچۆ ژوورەوە، و لە هەر ئامێرێکەوە ناو و تۆمار و جامەکانت دەگەڕێنەوە|🔐 ب Google یان Facebook یان ئیمەیل و پەیڤا نهێنی وەرە ژوور، و ژ هەر ئامێرەکێ ناڤ و تۆمار و جامێن تە دزڤڕن
+1249|"Your turn!" drops over the table when your turn comes, and the last tile lands with a slam when you go out|«نۆرەی تۆیە!» کاتێک نۆرەت دێت لەسەر مێزەکە دادەبەزێت، و دوایین بەرد بە لێدانێک دادەنرێت کاتێک تەواو دەکەیت|«نۆبەتا تەیە!» دەمێ نۆبەتا تە دهێت ل سەر مێزێ دادکەڤیت، و دوماهیک بەرد ب لێدانەکێ دهێتە دانان دەمێ تو ب دوماهی دئینی
+1250|The ad shows when you tap "Next round" every 3 rounds, and you can skip it after 5 seconds|ڕیکلامەکە هەر 3 دەست جارێک کاتێک لە «دەستی داهاتوو» دەدەیت دەردەکەوێت، و دوای 5 چرکە دەتوانیت تێیپەڕێنیت|ڕیکلام هەر 3 دەستان جارەکێ دیار دبیت دەمێ تو ل «دەستێ پاشی» ددەی، و پشتی 5 چرکەیان تو دشێی دەرباز ببی
+1251|Bots react more: when someone gets stuck, on a double, and when they win and lose|بۆتەکان زیاتر کاردانەوەیان هەیە: کاتێک یەکێک گیر دەخوات، لە جووتدا، و کاتێک دەیبەنەوە و دەدۆڕێنن|بۆت پتر کاردانەڤە دکەن: دەمێ ئێک دمینیتە گرتی، ل جووتی، و دەمێ دبەن و دبەزن
+1252|We fixed the scoring: if you give the last tile in your hand and go out, the tile isn't charged to the one who received it|هەژمارکردنەکەمان چاک کرد: ئەگەر دوایین بەردی دەستت دا و تەواوت کرد، بەردەکە لەسەر وەرگرەکەی هەژمار ناکرێت|مە هژمارتن چێکر: ئەگەر تە دوماهیک بەردێ دەستێ خۆ دا و ب دوماهی ئینا، بەرد ل سەر یێ وەرگرتی ناهێتە هژمارتن
+1253|The café sounds are now in sync: everyone at the table hears the same sounds at the same moment|کەشی قاوەخانە ئێستا هاوکاتە: هەموو ئەوانەی لەسەر مێزەکەن هەمان دەنگ لە هەمان کاتدا دەبیستن|کەشێ چایخانێ نوکە هەڤدەمە: هەمی یێن ل سەر مێزێ هەمان دەنگان د هەمان دەمی دا دبهیزن
+1254|The table shakes and dust flies when a double lands|مێزەکە دەلەرزێت و تۆز هەڵدەستێت کاتێک جووتێک دادەنرێت|مێز دهەژیت و تۆز ڕادبیت دەمێ جووتەک دهێتە دانان
+1255|Teera at three, and you pick the points and Teera when playing with bots|تەیرە بە سێ، و کاتێک لەگەڵ بۆت یاری دەکەیت خاڵ و تەیرە هەڵدەبژێریت|تەیرە ب سێیان، و دەمێ تو دگەل بۆتان یاری دکەی خال و تەیرەیێ هەلدبژێری
+1256|The ranking is fairer: you only enter it after 10 matches|ڕیزبەندی دادپەروەرتر بوو: تەنها دوای 10 مەچ دەچیتە ناوی|ریزبەندی دادپەروەرتر بوو: بتنێ پشتی 10 مەچان تو دچیە د دا
+1257|Watchers see the name of whoever sat in for the bot|سەیرکەران ناوی ئەوە دەبینن کە لە شوێنی بۆت دانیشت|تەماشەکەر ناڤێ وی دبینن یێ ل جهێ بۆتی روینشتی
+1258|The seats in the room are now evenly arranged|کورسییەکانی ژوورەکە ئێستا ڕێکوپێکن|کورسیێن ژووری نوکە رێکوپێکن
+1259|The tea and coffee moved off the table onto the wood|چای و قاوەکە لە سەر مێزەکە لابران و چوونە سەر دارەکە|چای و قەهوە ژ سەر مێزێ هاتنە لادان و چوونە سەر داری
+1260|"Unblock someone" from the table menu|«بلۆک لەسەر کەسێک لاببە» لە لیستی مێزەوە|«بلۆکێ ل سەر کەسەکی لابە» ژ لیستا مێزێ
+1261|The screen doesn't turn off while you play|شاشەکە ناکوژێتەوە کاتێک یاری دەکەیت|شاشە ناهێتە گرتن دەمێ تو یاری دکەی
+1262|Full screen on Windows is now frameless|پڕ بە شاشە لە ویندۆز ئێستا بێ چوارچێوەیە|تژی شاشە ل سەر ویندۆز نوکە بێ چوارچووڤەیە
+1263|iPhone: we fixed the game freezing when you turn on the mic, and the edges are now wood-coloured|ئایفۆن: وەستانی یارییەکەمان چاک کرد کاتێک مایک دەکەیتەوە، و لێوارەکان ئێستا بە ڕەنگی دارن|ئایفۆن: مە ڕاوەستانا یاریێ چێکر دەمێ تو مایکێ ڤەدکەی، و لێڤ نوکە ب ڕەنگێ داری نە
+1264|Bots in the friends' room react with sounds|بۆتەکان لە ژووری هاوڕێیان بە دەنگ کاردانەوە دەکەن|بۆت د ژوورا هەڤالان دا ب دەنگان کاردانەڤە دکەن
+1265|New sound: "Unify the maqams"|دەنگی نوێ: «وحّد المقامات»|دەنگێ نوی: «وحّد المقامات»
+1266|Tables show to everyone, and hidden ones only show their count|مێزەکان بۆ هەمووان دەردەکەون، و شاراوەکان تەنها ژمارەیان دەردەکەوێت|مێز بۆ هەمییان دیار دبن، و یێن ڤەشارتی بتنێ هژمارا وان دیار دبیت
+1267|You must pick a name before playing|دەبێت پێش یاری ناوێک هەڵبژێریت|دڤێت بەری یاریێ ناڤەکی هەلبژێری
+1268|"Teera at two": the table's owner picks in the room before playing Teera at one (as usual) or at two; you fly if your hand totals 2 or less and 2 counts on your team|«تەیرە بە دوو»: خاوەنی مێز لە ژوورەکەدا پێش یاری تەیرە بە یەک (وەک هەمیشە) یان بە دوو هەڵدەبژێرێت، دەفڕیت ئەگەر کۆی دەستەکەت 2 یان کەمتر بێت و 2 لەسەر تیمەکەت هەژمار دەکرێت|«تەیرە ب دووان»: خودانێ مێزێ د ژووری دا بەری یاریێ تەیرە ب ئێکێ (وەکی هەردەم) یان ب دووان هەلدبژێریت، تو دفڕی ئەگەر کۆما دەستێ تە 2 یان کێمتر بیت و 2 ل سەر تیمێ تە دهێتە هژمارتن
+1269|All the phrases are now in a recorded Mosul man's voice, and work on every device including Windows and the browser|هەموو قسەکان ئێستا بە دەنگی تۆمارکراوی پیاوێکی مووسڵین، و لە هەموو ئامێرەکان کار دەکەن تەنانەت ویندۆز و وێبگەڕ|هەمی ئاخفتن نوکە ب دەنگێ تۆمارکری یێ زەلامەکێ مووسلی نە، و ل سەر هەمی ئامێران کار دکەن هەتا ویندۆز و وێبگەڕ
+1270|New phrases: mliyan mliyan, bas qaleel, mukhrij jeebli an-ni'al, law ateeq aqoom dqoom, afya|ڕستەی نوێ: مليان مليان، بس قليييل، مخرج جيبلي النعال، لو اطيق اقوم دقوم، عفية|ڕستێن نوی: مليان مليان، بس قليييل، مخرج جيبلي النعال، لو اطيق اقوم دقوم، عفية
+1271|Café atmosphere: murmur, hookah, tea glasses, people at far tables, and sometimes someone loses their temper. Turn it off from the table menu|کەشی قاوەخانە: ورتەورت، نێرگەلە، ئیستیکان، خەڵکی مێزە دوورەکان، و جاروبار یەکێک توڕە دەبێت. لە لیستی مێزەوە بیکوژێنەوە|کەشێ چایخانێ: پڕتەپڕت، نێرگیلە، ئیستیکان، خەلکێ مێزێن دویر، و جار جار ئێک توڕە دبیت. ژ لیستا مێزێ بگرە
+1272|If someone is slow on their turn, someone yawns|ئەگەر یەکێک لە نۆرەکەیدا دواکەوت، یەکێک باوێشک دەدات|ئەگەر ئێک د نۆبەتا خۆ دا گیرو بوو، ئێک باویشکان ددەت
+1273|A glass of tea and a cup of coffee on the table, and hookah smoke drifts by sometimes|ئیستیکانێک چای و فنجانێک قاوە لەسەر مێزەکە، و جاروبار دووکەڵی نێرگەلە تێدەپەڕێت|ئیستیکانەکا چایێ و فنجانەکا قەهوێ ل سەر مێزێ، و جار جار دویکێلا نێرگیلێ دەرباز دبیت
+1274|Watchers send sounds and faces|سەیرکەران دەنگ و ڕووخسار دەنێرن|تەماشەکەر دەنگ و ڕوویان دهنێرن
+1275|Full screen on Windows and in the browser (from the menu, or F11 on Windows)|پڕ بە شاشە لە ویندۆز و وێبگەڕ (لە لیستەوە، یان F11 لە ویندۆز)|تژی شاشە ل سەر ویندۆز و وێبگەڕێ (ژ لیستێ، یان F11 ل سەر ویندۆز)
+1276|One version number for every device: 1.9.0|یەک ژمارەی وەشان بۆ هەموو ئامێرەکان: 1.9.0|ئێک ژمارا وەشانێ بۆ هەمی ئامێران: 1.9.0
+1277|"Send the link" in the room shows all your people: anyone with the game closed gets the invite as a notification and joins straight from it|«لینکەکە بنێرە» لە ژوورەکەدا هەموو هاوڕێکانت پیشان دەدات: ئەوەی یارییەکەی داخستووە بانگهێشتەکە وەک ئاگادارکردنەوە پێدەگات و ڕاستەوخۆ لێیەوە دێتە ژوورەوە|«لینکێ بهنێرە» د ژووری دا هەمی هەڤالێن تە نیشان ددەت: ئەوێ یاری گرتی داخواز وەک ئاگەهداری دگەهیتێ و راستەوخۆ ژێ دهێتە ژوور
+1278|The game came out on Windows|یارییەکە لەسەر ویندۆز دەرچوو|یاری ل سەر ویندۆز دەرکەفت
+1279|The game came out on iPhone|یارییەکە لەسەر ئایفۆن دەرچوو|یاری ل سەر ئایفۆنێ دەرکەفت
+1280|The game came out in the browser: play it from any device without downloading|یارییەکە لە وێبگەڕدا دەرچوو: لە هەر ئامێرێکەوە بەبێ دابەزاندن یاری بکە|یاری د وێبگەڕێ دا دەرکەفت: ژ هەر ئامێرەکێ بێ دابەزاندن یاری بکە
+1281|The questions (play or give?), the vote and the chat sit on top of the screen, whole and not hidden behind anything|پرسیارەکان (یاری دەکەیت یان دەیدەیت؟) و دەنگدان و گفتوگۆ لە سەرەوەی شاشەن، تەواو و لە پشت هیچەوە نین|پرسیار (دلەیزی یان ددەی؟) و دەنگدان و ئاخفتن ل سەرێ شاشێ نە، تمام و ل پشت چ تشتان نینن
+1282|One button for sounds and faces, with two parts, so all the buttons fit even on a small phone|یەک دوگمە بۆ دەنگ و ڕووخسار، بە دوو بەش، بۆیە هەموو دوگمەکان دەردەکەون تەنانەت لە مۆبایلی بچووکدا|ئێک دوگمە بۆ دەنگ و ڕوویان، ب دوو پشکان، لەوما هەمی دوگمە دیار دبن هەتا ل سەر مۆبایلا بچووک
+1283|A mic icon by every player and watcher: you know who has their mic on|ئایکۆنی مایک لە تەنیشت هەر یاریزان و سەیرکەرێک: دەزانیت کێ مایکەکەی کردۆتەوە|ئایکۆنا مایکێ ل تەنشت هەر یاریکەر و تەماشەکەرەکی: تو دزانی کێ مایکا خۆ ڤەکرییە
+1284|The bot in group play takes its time like in play with bots|بۆت لە یاری کۆمەڵدا هێواش دەبێت وەک یاری لەگەڵ بۆت|بۆت د یاریا کۆمی دا هێدی دبیت وەکی یاریا دگەل بۆتان
+1285|All sounds are now at the same volume|هەموو دەنگەکان ئێستا بە هەمان بەرزین|هەمی دەنگ نوکە ب هەمان بلندیێ نە
+1286|With a report you can attach a screenshot or a photo|لە ڕاپۆرتدا دەتوانیت وێنەی شاشە یان وێنەیەک لە وێنەکانەوە هاوپێچ بکەیت|د راپۆرتێ دا تو دشێی وێنێ شاشێ یان وێنەیەکێ ژ وێنەیان پێڤە بکەی
+1287|"Wi-Fi" no longer splits across two lines|«وای‌فای» چیتر لەسەر دوو دێڕ دابەش نابێت|«وای‌فای» ئێدی ل سەر دوو ڕێزان پارچە نابیت
+1288|If you're stuck and the player before you gives you a tile that fits, you play it now, and you choose where it goes|ئەگەر گیرت خوارد و ئەوەی پێش تۆ بەردێکی گونجاوی پێدایت، ئێستا یاری پێ دەکەیت، و خۆت هەڵدەبژێریت لە کوێ دابنرێت|ئەگەر تو مایە گرتی و یێ بەری تە بەردەکێ گونجای دا تە، تو نوکە دلەیزی، و تو هەلدبژێری ل کیرێ دانی
+1289|30 seconds per turn: the timer runs around the player's picture, and when it ends a bot plays for them|30 چرکە بۆ هەر نۆرەیەک: کاتژمێرەکە بە دەوری وێنەی یاریزانەکەدا دەسووڕێت، و کاتێک تەواو بوو بۆتێک لە جیاتی ئەو یاری دەکات|30 چرکە بۆ هەر نۆبەتەکێ: دەمژمێر ل دۆر وێنێ یاریکەری دزڤڕیت، و دەمێ ب دوماهی هات بۆتەک ل جهێ وی دلەیزیت
+1290|The "your turn" notification comes only once when you're away, not every turn|ئاگادارکردنەوەی «نۆرەی تۆیە» تەنها یەک جار دێت کاتێک لە دەرەوەیت، نەک هەموو نۆرەیەک|ئاگەهداریا «نۆبەتا تەیە» بتنێ ئێک جار دهێت دەمێ تو ل دەرڤەی، نە هەر نۆبەتەکێ
+1291|12 animated faces next to the sounds, and two new sounds: "Ghasha'na 'ala wajh al-khair" and "Khatla"|12 ڕووخساری جووڵاو لە تەنیشت دەنگەکان، و دوو دەنگی نوێ: «غشعنا على وجه الخير» و «خاتلة»|12 ڕوویێن لڤۆک ل تەنشت دەنگان، و دوو دەنگێن نوی: «غشعنا على وجه الخير» و «خاتلة»
+1292|Chat and questions (play or give?) appear on top, not covering the table or the tiles|نووسین و پرسیارەکان (یاری دەکەیت یان دەیدەیت؟) لە سەرەوە دەردەکەون، مێز و بەردەکان داناپۆشن|نڤیسین و پرسیار (دلەیزی یان ددەی؟) ل سەری دیار دبن، مێز و بەردان ناپۆشن
+1293|Tap the points at the top: the score of every round since the start of the match|لە خاڵەکانی سەرەوە بدە: ئەنجامی هەموو دەستێک لە سەرەتای مەچەکەوە|ل خالێن سەری بدە: ئەنجامێ هەر دەستەکێ ژ دەستپێکا مەچێ
+1294|After the match ends, you all go back to the room and play again|دوای تەواوبوونی مەچەکە، هەمووتان دەگەڕێنەوە بۆ ژوورەکە و دووبارە یاری دەکەن|پشتی مەچ ب دوماهی دهێت، هوین هەمی دزڤڕنە ژووری و جارەکا دی یاری دکەن
+1295|All tables show under "Watch": you enter the open ones, for the rest you ask and one of them accepts|هەموو مێزەکان لە «سەیر بکە»دا دەردەکەون: دەچیتە ناو کراوەکان، بۆ ئەوانی تر داوا دەکەیت و یەکێکیان قبووڵ دەکات|هەمی مێز د «تەماشە بکە» دا دیار دبن: تو دچیە د یێن ڤەکری دا، بۆ یێن دی داخواز دکەی و ئێک ژ وان قەبویل دکەت
+1296|The table has a name, and the room's owner changes it|مێزەکە ناوی هەیە، و خاوەنی ژوورەکە دەیگۆڕێت|مێز ناڤەک هەیە، و خودانێ ژووری دگوهۆڕیت
+1297|The room's owner can swap a player with a watcher|خاوەنی ژوورەکە دەتوانێت یاریزانێک لەگەڵ سەیرکەرێک بگۆڕێتەوە|خودانێ ژووری دشێت یاریکەرەکی دگەل تەماشەکەرەکی بگوهۆڕیت
+1298|Calling khawa: the bot votes with its team, and you need 3 of 4|خاوە گرتن: بۆت لەگەڵ تیمەکەی دەنگ دەدات، و 3 لە 4 پێویستە|خاوە گرتن: بۆت دگەل تیمێ خۆ دەنگ ددەت، و 3 ژ 4 پێدڤینە
+1299|Report a problem or suggest, from the menu and from ⋮ at the table|ڕاپۆرتی کێشەیەک بدە یان پێشنیار بکە، لە لیستەوە و لە ⋮ لە مێزەکەدا|راپۆرتا ئاریشەیەکێ بدە یان پێشنیار بکە، ژ لیستێ و ژ ⋮ ل مێزێ
+1300|"Close" changed wording|«داخستن» وشەکەی گۆڕا|«گرتن» پەیڤا وێ هاتە گوهۆڕین
+1301|Afternoon and night reminders: "Let's play", "Where are the guys"… something new every day, never while you're playing|بیرخستنەوەی عەسر و شەو: «با یاری بکەین»، «کوا پیاوەکان»… هەموو ڕۆژێک شتێکی نوێ، کاتێک یاری دەکەیت نایەت|بیرئینانا ئێڤار و شەڤێ: «دا یاری بکەین»، «کانێ زەلام»… هەر ڕۆژ تشتەکێ نوی، دەمێ تو یاری دکەی ناهێت
+1302|You can turn off reminders from the profile|دەتوانیت لە پرۆفایلەوە بیرخستنەوەکان بکوژێنیتەوە|تو دشێی ژ پرۆفایلێ بیرئینانان بگری
+1303|The room page is now fixed: the seats shrink so everything fits on one screen|پەڕەی ژوور ئێستا جێگیرە: کورسییەکان بچووک دەبنەوە تا هەموو شتێک لە یەک شاشەدا دەربکەوێت|پەرێ ژووری نوکە جێگیرە: کورسی بچووک دبن دا هەمی تشت د ئێک شاشێ دا دیار ببیت
+1304|Notifications: invites reach you even if the game is closed, and if the table is waiting for you, you get "your turn"|ئاگادارکردنەوەکان: بانگهێشت پێت دەگات تەنانەت ئەگەر یارییەکە داخرابێت، و ئەگەر مێزەکە چاوەڕێت بێت «نۆرەی تۆیە»ت بۆ دێت|ئاگەهداری: داخواز دگەهیتە تە هەتا ئەگەر یاری گرتی بیت، و ئەگەر مێز ل هیڤیا تە بیت «نۆبەتا تەیە» بۆ تە دهێت
+1305|Bots: easy, medium and hard, and hard reads the table|بۆتەکان: ئاسان و مامناوەند و قورس، و قورسەکە مێزەکە دەخوێنێتەوە|بۆت: ساناهی و ناڤنجی و ب زەحمەت، و یێ ب زەحمەت مێزێ دخوینیت
+1306|10 rounds: a new option alongside 201 and 251, and at the end the most points loses|10 دەست: هەڵبژاردەیەکی نوێ لەگەڵ 201 و 251، و لە کۆتاییدا زۆرترین خاڵ دەدۆڕێت|10 دەست: هەلبژارتنەکا نوی دگەل 201 و 251، و ل دوماهیێ پترین خال دبەزیت
+1307|Step-by-step lessons for new players|فێرکردنی یارییەکە هەنگاو بە هەنگاو بۆ یاریزانی نوێ|فێرکرنا یاریێ گاڤ ب گاڤ بۆ یاریکەرێ نوی
+1308|Table look: green, red, blue or black cloth, and ivory, wood or black tiles|شێوەی مێز: قوماشی سەوز یان سوور یان شین یان ڕەش، و بەردی عاج یان دار یان ڕەش|شێوێ مێزێ: قوماشێ کەسک یان سۆر یان شین یان ڕەش، و بەردێن عاج یان دار یان ڕەش
+1309|The room's owner can kick someone out, or lock the room to their people|خاوەنی ژوورەکە دەتوانێت کەسێک دەربکات، یان ژوورەکە بۆ هاوڕێکانی دابخات|خودانێ ژووری دشێت کەسەکی دەربێخیت، یان ژووری بۆ هەڤالێن خۆ بگریت
+1310|Block a player: their invites don't reach you, and you won't hear their voice or see their writing|یاریزانێک بلۆک بکە: بانگهێشتەکانی پێت ناگات، و نە دەنگی دەبیستیت و نە نووسینەکەی دەبینیت|یاریکەرەکی بلۆک بکە: داخوازێن وی ناگەهنە تە، و نە دەنگێ وی دبهیزی و نە نڤیسینا وی دبینی
+1311|Titles: King of Teera, King of X, Khawa Champion, the Iron, the Lieutenant|نازناوەکان: پاشای تەیرە، پاشای ئێکس، پاڵەوانی خاوە، ئاسن، ملازم|نازناڤ: پاشایێ تەیرە، پاشایێ ئێکسێ، پالەوانێ خاوێ، ئاسن، ملازم
+1312|Badges in your record: first win, 5 Teeras, 3 wins in a row…|نیشانەکان لە تۆمارەکەتدا: یەکەم بردنەوە، 5 تەیرە، 3 بردنەوە لە دوای یەک…|نیشان د تۆمارا تە دا: ئێکەم بردن، 5 تەیرە، 3 بردن ل دویف ئێک…
+1313|Tournaments: 4, 8 or 16 teams, and the winner goes through to the next round|پاڵەوانێتییەکان: 4 یان 8 یان 16 تیم، و براوە دەچێتە قۆناغی دواتر|پالەوانی: 4 یان 8 یان 16 تیم، و سەرکەفتی دچیتە قوناغا پاشی
+1314|Ranking 🏆: a cup in the corner of the menu. Each player's points go up and down by the strength of the opponent|ڕیزبەندی 🏆: جامێک لە گۆشەی لیستدا. خاڵی هەر یاریزانێک بەپێی بەهێزی ڕکابەر سەردەکەوێت و دادەبەزێت|ریزبەندی 🏆: جامەک ل قوژبنا لیستێ. خالێن هەر یاریکەرەکی ل دویف هێزا بەرامبەری سەردکەڤن و دادکەڤن
+1315|Pairs: the strongest two partners who played together|جووتەکان: بەهێزترین دوو هاوبەش کە پێکەوە یارییان کردووە|جووت: بهێزترین دوو هەڤپشکێن پێکڤە یاری کرین
+1316|Match history: from "My record" open any match and see every round and its moves|مێژووی مەچەکان: لە «تۆمارەکەم»ەوە هەر مەچێک بکەرەوە و هەموو دەست و جووڵەکانی ببینە|دیرۆکا مەچان: ژ «تۆمارا من» هەر مەچەکێ ڤەکە و هەمی دەست و لڤینێن وێ ببینە
+1317|A match counts in the ranking if each team has at least one player|مەچەکە لە ڕیزبەندیدا هەژمار دەکرێت ئەگەر لە هەر تیمێکدا لانیکەم یەک یاریزان هەبێت|مەچ د ریزبەندیێ دا دهێتە هژمارتن ئەگەر د هەر تیمەکێ دا کێمتر ئێک یاریکەر هەبیت
+1318|The menu is tidy again: the game's name and picture at full size|لیستەکە دووبارە ڕێکخرا: ناو و وێنەی یارییەکە بە قەبارەی تەواو|لیست دووبارە رێک بوو: ناڤ و وێنێ یاریێ ب قەبارێ تمام
+1319|"Back" and "Open a room" on the same line, and "Watch" moved with the links inside|«گەڕانەوە» و «ژوور بکەرەوە» لە هەمان دێڕدا، و «سەیر بکە» چوو لەگەڵ بەستەرەکانی ناوەوە|«زڤڕین» و «ژوورەکێ ڤەکە» د هەمان ڕێزێ دا، و «تەماشە بکە» چوو دگەل لینکێن د ناڤ دا
+1320|When you play for someone who's stuck and the tile fits on two sides, it tells you "Tap the side you want"|کاتێک لە جیاتی کەسێکی گیرخواردوو یاری دەکەیت و بەردەکە لە دوو لاوە دەگونجێت، پێت دەڵێت «لەو لایە بدە کە دەتەوێت»|دەمێ تو ل جهێ ئێکێ مای گرتی دلەیزی و بەرد ل دوو لایان دگونجیت، دبێژیتە تە «ل وی لایێ تە دڤێت بدە»
+1321|Live games: see who's playing and go in to watch|یارییە زیندووەکان: ببینە کێ یاری دەکات و بچۆ ژوورەوە بۆ سەیرکردن|یاریێن زیندی: ببینە کێ یاری دکەت و وەرە ژوور دا تەماشە بکەی
+1322|A game shows in the list only if one of its players agreed, from ⋮ "Show our game to everyone"|یارییەک لە لیستەکەدا دەردەکەوێت تەنها ئەگەر یەکێک لە یاریزانەکانی ڕازی بێت، لە ⋮ «یارییەکەمان بۆ هەمووان پیشان بدە»|یاریەک د لیستێ دا دیار دبیت بتنێ ئەگەر ئێک ژ یاریکەرێن وێ رازی بیت، ژ ⋮ «یاریا مە بۆ هەمییان نیشان بدە»
+1323|The menu is fixed again: it doesn't move even with the "Back to your room" button|لیستەکە دووبارە جێگیر بوو: تەنانەت لەگەڵ دوگمەی «بگەڕێوە بۆ ژوورەکەت» ناجووڵێت|لیست دووبارە جێگیر بوو: هەتا دگەل دوگمەیا «بزڤڕە بۆ ژوورا خۆ» نالڤیت
+1324|When a new version comes out, a window pops up with a "Download now" button|کاتێک وەشانێکی نوێ دەردەچێت، پەنجەرەیەک بە دوگمەی «ئێستا دایبەزێنە» دەردەکەوێت|دەمێ وەشانەکا نوی دەردکەڤیت، پەنجەرەیەک ب دوگمەیا «نوکە دابەزینە» دیار دبیت
+1325|If you leave the round or the internet drops, you return to your seat as a player, not a watcher|ئەگەر لە دەستەکە چوویتە دەرەوە یان ئینتەرنێت پچڕا، وەک یاریزان دەگەڕێیتەوە سەر کورسییەکەت نەک سەیرکەر|ئەگەر تو ژ دەستی دەرکەفتی یان ئینتەرنێت قەتیا، تو وەک یاریکەر دزڤڕییە سەر کورسیا خۆ نە تەماشەکەر
+1326|A watcher can play in place of someone who disconnected, and when they come back they take their seat|سەیرکەر دەتوانێت لە شوێنی ئەوەی پچڕا یاری بکات، و کاتێک گەڕایەوە کورسییەکەی وەردەگرێتەوە|تەماشەکەر دشێت ل جهێ یێ قەتیای بلەیزیت، و دەمێ زڤڕی کورسیا خۆ وەردگریت
+1327|Watchers see the tiles of everyone who lets theirs be seen, and see the player inside|سەیرکەر بەردی هەموو ئەوانە دەبینێت کە ڕێگەیان داوە ببینرێت، و یاریزانی ناوەوەش دەبینێت|تەماشەکەر بەردێن هەمی وان دبینیت یێن رێک داین بهێنە دیتن، و یاریکەرێ د ناڤ دا ژی دبینیت
+1328|The six is now drawn correctly on the tile|شەشەکە ئێستا بە دروستی لەسەر بەردەکە دەکێشرێت|شەش نوکە ب دروستی ل سەر بەردی دهێتە کێشان
+1329|The bot takes a moment before it plays|بۆتەکە کەمێک چاوەڕێ دەکات پێش ئەوەی یاری بکات|بۆت پچەکێ ل هیڤیێ دمینیت بەری بلەیزیت
+1330|Change the points (for example 201 ← 251) if everyone agrees|خاڵەکان بگۆڕە (بۆ نموونە 201 ← 251) ئەگەر هەمووان ڕازی بن|خالان بگوهۆڕە (بۆ نموونە 201 ← 251) ئەگەر هەمی رازی بن
+1331|New sound: "Sbloosh"|دەنگی نوێ: «سبلوش»|دەنگێ نوی: «سبلوش»
+1332|If someone takes a screenshot, the others' screens flash and they know (Android 14 and up)|ئەگەر یەکێک وێنەی شاشەی گرت، شاشەی ئەوانی تر دەتروسکێتەوە و دەزانن (ئەندرۆید 14 و سەرەوە)|ئەگەر ئێکی وێنێ شاشێ گرت، شاشا یێن دی دبریسیت و دزانن (ئەندرۆید 14 و سەرتر)
+1333|You can zoom the table with two fingers|دەتوانیت بە دوو پەنجە مێزەکە گەورە بکەیت|تو دشێی ب دوو تبلان مێزێ مەزن بکەی
+1334|The phone recognizes Teera as a game|مۆبایلەکە تەیرە وەک یاری دەناسێت|مۆبایل تەیرە وەک یاری دناسیت
+1335|It shows why the deal was redone, or why the opening went to someone else|پیشان دەدات بۆچی دابەشکردن دووبارە کرایەوە، یان بۆچی دەستپێکردن چوو بۆ کەسێکی تر|نیشان ددەت بۆچی بەلاڤکرن دووبارە بوو، یان بۆچی دەستپێک چوو بۆ ئێکێ دی
+1336|The server now keeps the players and every match and every round with its moves|سێرڤەر ئێستا یاریزانەکان و هەموو مەچێک و هەموو دەستێک بە جووڵەکانییەوە پاشەکەوت دەکات|سێرڤەر نوکە یاریکەران و هەمی مەچان و هەمی دەستان ب لڤینێن وان پاشەکەفت دکەت
+1337|My record in the profile: how many matches you played, won and lost, and your latest matches and with whom|تۆمارەکەم لە پرۆفایلدا: چەند مەچت یاری کردووە، چەندت بردۆتەوە و دۆڕاندووە، و دوایین مەچەکانت و لەگەڵ کێ|تۆمارا من د پرۆفایلێ دا: چەند مەچ تە یاری کرین، چەند تە برن و بەزاندن، و دوماهیک مەچێن تە و دگەل کێ
+1338|See the round's steps after it ends: who played what, who was stuck and who gave|دوای تەواوبوونی دەست هەنگاوەکانی ببینە: کێ چی یاری کرد، کێ گیری خوارد و کێ بەردی دا|پشتی دەست ب دوماهی دهێت گاڤێن وی ببینە: کێ چ لەیزی، کێ ما گرتی و کێ بەرد دا
+1339|Arrange your tiles as you like: press and hold a tile, and drag it into place|بەردەکانت بە دڵی خۆت ڕێک بخە: دەست لەسەر بەردەکە دابگرە و ڕایبکێشە بۆ شوێنەکەی|بەردێن خۆ ب دلێ خۆ رێک بێخە: تبلا خۆ ل سەر بەردی بهێلە و بکێشە بۆ جهێ وی
+1340|The table moves smoothly when tiles land|مێزەکە بە نەرمی دەجووڵێت کاتێک بەردەکان دادەنرێن|مێز ب نەرمی دلڤیت دەمێ بەرد دهێنە دانان
+1341|Just one button: Send the link|تەنها یەک دوگمە: لینکەکە بنێرە|بتنێ ئێک دوگمە: لینکێ بهنێرە
+1342|"Add a bot" shows on every empty seat|«بۆتێک دابنێ» لەسەر هەموو کورسییە بەتاڵەکان دەردەکەوێت|«بۆتەکی دانە» ل سەر هەمی کورسیێن ڤالا دیار دبیت
+1343|"My stones" became "My tiles"|«بەردەکانم» وشەکەی ڕاستکرایەوە|«بەردێن من» پەیڤا وێ هاتە ڕاستکرن
+1344|This page: update history|ئەم پەڕەیە: مێژووی نوێکردنەوەکان|ئەڤ پەرە: دیرۆکا نویکرنان
+1345|Calling khawa: a vote on the other team|خاوە گرتن: دەنگدان لەسەر تیمەکەی تر|خاوە گرتن: دەنگدان ل سەر تیمێ دی
+1346|The opening tile lands in front of its owner, and the table stays still, it doesn't spin|بەردی دەستپێک لەبەردەم خاوەنەکەی دادەنرێت، و مێزەکە جێگیرە ناسووڕێت|بەردێ دەستپێکێ ل بەر خودانێ خۆ دهێتە دانان، و مێز جێگیرە نازڤڕیت
+1347|Watchers talk and write, and a player can let them see their tiles|سەیرکەران قسە دەکەن و دەنووسن، و یاریزان دەتوانێت ڕێگەیان بدات بەردەکانی ببینن|تەماشەکەر دئاخڤن و دنڤیسن، و یاریکەر دشێت رێکێ بدەتێ بەردێن وی ببینن
+1348|Writing at the table (chat)|نووسین لەسەر مێز (چات)|نڤیسین ل سەر مێزێ (چات)
+1349|"Barto" and "Haaay az-zilim" when the Teera tiles land|«برطو» و «هاااي الزلم» کاتێک بەردەکانی تەیرە دادەنرێن|«برطو» و «هاااي الزلم» دەمێ بەردێن تەیرەیێ دهێنە دانان
+1350|The link opens the game and takes you straight into the room|لینکەکە یارییەکە دەکاتەوە و ڕاستەوخۆ دەتباتە ناو ژوورەکە|لینک یاریێ ڤەدکەت و راستەوخۆ تە دبەتە ناڤ ژووری
+1351|My people: add your friends by their code and invite them from inside the game|هاوڕێکانم: هاوڕێکانت بە کۆدەکەیان زیاد بکە و لە ناو یارییەکەوە بانگهێشتیان بکە|هەڤالێن من: هەڤالێن خۆ ب کۆدێ وان زێدە بکە و ژ ناڤ یاریێ داخواز بکە
+1352|If the internet drops you return to the same room|ئەگەر ئینتەرنێت پچڕا دەگەڕێیتەوە هەمان ژوور|ئەگەر ئینتەرنێت قەتیا تو دزڤڕییە هەمان ژووری
+1353|The account picture and name show on the table|وێنە و ناوی هەژمار لەسەر مێزەکە دەردەکەون|وێنە و ناڤێ هەژمارێ ل سەر مێزێ دیار دبن
+1354|Players around the table: your partner on top and the opponents on the sides|یاریزانەکان بە دەوری مێزەکەدا: هاوبەشەکەت لە سەرەوە و ڕکابەرەکان لە لاکان|یاریکەر ل دۆر مێزێ: هەڤپشکێ تە ل سەری و بەرامبەر ل لایان
+1355|Iraqi words: chift, geim, qifalt, gala|وشەی عێراقی: چفت، گيم، قفلت، گلى|پەیڤێن عیراقی: چفت، گيم، قفلت، گلى
+1356|New sounds: billah ma tayyig, yalla shabab khalli nsoolif, sheel|دەنگی نوێ: بالله ما طيغ، يلا شباب خلي نسولف، شيل|دەنگێن نوی: بالله ما طيغ، يلا شباب خلي نسولف، شيل
+1357|"Play the double" at the start of the round|«جووتەکە یاری پێ بکە» لە سەرەتای دەستدا|«جووتی بلەیزە» د دەستپێکا دەستی دا
+1358|New Arabic font|فۆنتی عەرەبی نوێ|فۆنتێ عەرەبی یێ نوی
+1359|Game rules page|پەڕەی یاساکانی یارییەکە|پەرێ یاسایێن یاریێ
+1360|Teams are named after their players, and the X shows a mark|تیمەکان بە ناوی یاریزانەکانیان ناودەنرێن، و ئێکس نیشانەیەک پیشان دەدات|تیم ب ناڤێن یاریکەرێن خۆ دهێنە ناڤکرن، و ئێکس نیشانەکێ نیشان ددەت
+1361|Voice chat between players|قسەکردن بە دەنگ لە نێوان یاریزانەکاندا|ئاخفتن ب دەنگی د ناڤبەرا یاریکەران دا
+1362|The game is named Teera, with a new icon|ناوی یارییەکە تەیرەیە و ئایکۆنێکی نوێ|ناڤێ یاریێ تەیرەیە و ئایکۆنەکا نوی
+1363|Online play on the server, each from their own home|یاری لەسەر ئینتەرنێت لە سێرڤەر، هەر کەسە لە ماڵی خۆیەوە|یاری ل سەر ئینتەرنێتێ ل سەر سێرڤەری، هەر ئێک ژ مالا خۆ
+1364|Send the code to your people|کۆدەکە بۆ هاوڕێکانت بنێرە|کۆدی بۆ هەڤالێن خۆ بهنێرە
+1365|Play on the same Wi-Fi|یاری لەسەر هەمان وای‌فای|یاری ل سەر هەمان وای‌فای
+1366|Tile sounds, music and sound buttons|دەنگی بەرد، مۆسیقا و دوگمەکانی دەنگ|دەنگێن بەردان، مۆسیقا و دوگمێن دەنگی
+1367|The first table: play against bots|یەکەم مێز: دژی بۆتەکان یاری بکە|ئێکەم مێز: دژی بۆتان یاری بکە
+1368|Become a Teera tester 🧪|ببە بە تاقیکەرەوەی تەیرە 🧪|ببە تاقیکەرێ تەیرە 🧪
+1369|Teera is coming to the store. Join the test, install it from the store and keep it for two weeks so it can go out to everyone.|تەیرە دێتە سەر فرۆشگا. بەشداری تاقیکردنەوەکە بکە، لە فرۆشگاوە دایبمەزرێنە و دوو هەفتە بیهێڵەوە تا بۆ هەمووان دەربچێت.|تەیرە دهێتە سەر فرۆشگەهێ. بەشداریێ د تاقیکرنێ دا بکە، ژ فرۆشگەهێ دامەزرینە و دوو هەفتیان بهێلە دا بۆ هەمییان دەربکەڤیت.
+1370|Join the test|بەشداری تاقیکردنەوەکە بکە|بەشداریێ د تاقیکرنێ دا بکە
+1371|Join the group|بچۆ ناو گرووپەکە|وەرە د گرووپی دا
+1372|Teera is in the store 🎉|تەیرە لە فرۆشگادایە 🎉|تەیرە د فرۆشگەهێ دایە 🎉
+1373|Get the store version so updates reach you by themselves. Your account and dinars move with you when you sign in.|وەشانی فرۆشگا دابەزێنە تا نوێکردنەوەکان خۆیان پێت بگەن. هەژمار و دینارەکانت کاتێک دەچیتە ژوورەوە لەگەڵت دەگوازرێنەوە.|وەشانا فرۆشگەهێ دابەزینە دا نویکرن ب خۆ بگەهنە تە. هەژمار و دینارێن تە دەمێ تو دهێیە ژوور دگەل تە دچن.
+1374|Go to the store|بڕۆ بۆ فرۆشگا|بچە فرۆشگەهێ
+1375|Invite a friend|هاوڕێیەک بانگهێشت بکە|هەڤالەکی داخواز بکە
+1376|Monday|دووشەممە|دووشەمب
+1377|Tuesday|سێشەممە|سێشەمب
+1378|Wednesday|چوارشەممە|چارشەمب
+1379|Thursday|پێنجشەممە|پێنجشەمب
+1380|Friday|هەینی|ئەینی
+1381|Saturday|شەممە|شەمبی
+1382|Sunday|یەکشەممە|ئێکشەمب
+1383|Players on the edges|یاریزانەکان لەسەر لێوارەکان|یاریکەر ل سەر لێڤان
+1384|A camera that zooms on the ends|کامێرایەک لە کۆتاییەکان نزیک دەبێتەوە|کامێرایەک نێزیکی دوماهیان دبیت
+1385|Players in a row on top|یاریزانەکان لە ڕیزێک لە سەرەوە|یاریکەر د ڕیزەکێ دا ل سەری
+1386|The new Teera|تەیرەی نوێ|تەیرەیا نوی
+1387|A new home and everything in its place.|ڕووکارێکی نوێ و هەموو شتێک لە شوێنی خۆی.|ڕووکارەکێ نوی و هەمی تشت ل جهێ خۆ.
+1388|"Play with people" in the middle, and under it with your people, with bots and watch.|«لەگەڵ خەڵک یاری بکە» لە ناوەڕاست، و لە ژێریدا لەگەڵ هاوڕێکانت، لەگەڵ بۆت و سەیرکردن.|«دگەل خەلکی یاری بکە» د ناڤەڕاستێ دا، و ل بن وێ دگەل هەڤالێن تە، دگەل بۆتان و تەماشەکرن.
+1389|Tap "Play with people" and we find you players.|لە «لەگەڵ خەڵک یاری بکە» بدە و یاریزانت بۆ دەدۆزینەوە.|ل «دگەل خەلکی یاری بکە» بدە و ئەم یاریکەران بۆ تە دبینین.
+1390|If there are none, you start with bots, and the first person who comes takes the bot's place.|ئەگەر نەبوو، لەگەڵ بۆت دەست پێدەکەن، و یەکەم کەس کە دێت شوێنی بۆت دەگرێتەوە.|ئەگەر نەبن، ب بۆتان دەست پێدکەن، و ئێکەم کەسێ بهێت جهێ بۆتی دگریت.
+1391|The table in three ways|مێز بە سێ شێوە|مێز ب سێ شێوەیان
+1392|From the table menu, choose how you see the players and tiles.|لە لیستی مێزەوە هەڵبژێرە چۆن یاریزان و بەردەکان دەبینیت.|ژ لیستا مێزێ هەلبژێرە تو چاوا یاریکەر و بەردان دبینی.
+1393|A row on top, on the edges, or a camera that zooms on the ends.|ڕیزێک لە سەرەوە، لەسەر لێوارەکان، یان کامێرایەک لە کۆتاییەکان نزیک دەبێتەوە.|ڕیزەک ل سەری، ل سەر لێڤان، یان کامێرایەک نێزیکی دوماهیان دبیت.
+1394|Dinars and missions|دینار و ئەرکەکان|دینار و ئەرک
+1395|3 missions every day, a weekly chest, and dinars from logging in every day.|3 ئەرک هەموو ڕۆژێک، سندووقی هەفتە، و دینار لە چوونەژوورەوەی ڕۆژانەوە.|3 ئەرک هەر ڕۆژ، سندوقا هەفتیێ، و دینار ژ چوونا ژوور یا ڕۆژانە.
+1396|With dinars you buy frames, themes, sounds and stickers from the store.|بە دینار چوارچێوە و ڕووکار و دەنگ و ستیکەر لە فرۆشگا دەکڕیت.|ب دیناران تو چوارچووڤە و ڕووکار و دەنگ و ستیکەران ژ فرۆشگەهێ دکڕی.
+1397|League and tournament|لیگ و پاڵەوانێتی|لیگ و پالەوانی
+1398|The weekly league from bronze to diamond.|لیگی هەفتانە لە برۆنزەوە تا ئەڵماس.|لیگا هەفتیانە ژ برۆنزی هەتا ئەلماسی.
+1399|And the weekly tournament: sign up with your friend and play for the cup.|و پاڵەوانێتی هەفتە: لەگەڵ هاوڕێکەت ناو تۆمار بکە و بۆ جام یاری بکە.|و پالەوانیا هەفتیێ: دگەل هەڤالێ خۆ ناڤ تۆمار بکە و بۆ جامێ یاری بکە.
+1400|A snow table and stickers with sound.|مێزی بەفر و ستیکەری دەنگدار.|مێزا بەفرێ و ستیکەرێن ب دەنگ.

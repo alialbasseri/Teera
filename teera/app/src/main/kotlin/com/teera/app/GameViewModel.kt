@@ -258,6 +258,14 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     )
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    init {
+        // The player's language (item 24): kept on this device; with none kept yet, the
+        // picker shows over everything on this first open (never in the test pictures).
+        val kept = com.teera.app.ui.Language.of(prefs.getString(KEY_LANGUAGE, null))
+        if (kept != null) com.teera.app.ui.Lang.load(kept) else if (!testMode()) com.teera.app.ui.Lang.chosen = false
+        com.teera.app.ui.Lang.save = { prefs.edit().putString(KEY_LANGUAGE, it.code).apply() }
+    }
+
     // Read from the microphone's thread as well as the main one.
     @SharedVolatile
     private var client: GameClient? = null
@@ -2506,6 +2514,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val KEY_TUTORIAL_SEEN = "tutorialSeen"
         /** The id of the last update tour this phone showed (UpdateTour.id). */
         const val KEY_TOUR_SEEN = "tourSeen"
+        const val KEY_LANGUAGE = "language"
         /** How long to wait for the server's tour before showing the one the build carries. */
         const val TOUR_FALLBACK_MS = 12_000L
         const val KEY_BLOCKED = "blocked"

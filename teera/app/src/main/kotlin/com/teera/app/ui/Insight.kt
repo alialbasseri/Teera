@@ -25,7 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -358,7 +357,7 @@ private fun Radar(scores: List<Int>, average: List<Int>, titles: List<String>, m
         drawPath(mine, Felt.GoldLit, style = Stroke(2.dp.toPx()))
         scores.forEachIndexed { i, v -> drawCircle(Felt.GoldLit, 3.dp.toPx(), at(i, v.coerceIn(4, 100) / 100f)) }
         titles.forEachIndexed { i, t ->
-            val layout = measurer.measure(t, label as TextStyle, constraints = androidx.compose.ui.unit.Constraints(maxWidth = (room * 3).toInt()))
+            val layout = measurer.measure(tr(t), label as TextStyle, constraints = androidx.compose.ui.unit.Constraints(maxWidth = (room * 3).toInt()))
             val p = at(i, 1f)
             val dx = p.x - c.x; val dy = p.y - c.y
             val x = p.x + (if (dx > 1) 6.dp.toPx() else if (dx < -1) -6.dp.toPx() - layout.size.width else -layout.size.width / 2f)

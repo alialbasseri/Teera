@@ -81,6 +81,7 @@ tasks.test {
     systemProperty("teera.screens", project.findProperty("teera.screens")?.toString() ?: "")
     systemProperty("teera.options", project.findProperty("teera.options")?.toString() ?: "")
     systemProperty("teera.size", project.findProperty("teera.size")?.toString() ?: "")
+    systemProperty("teera.lang", project.findProperty("teera.lang")?.toString() ?: "")
     systemProperty("teera.res", rootProject.file("app/src/main/res").absolutePath)
     systemProperty("teera.shots", layout.buildDirectory.dir("shots").get().asFile.absolutePath)
     testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }

@@ -142,7 +142,7 @@ fun finishShotPicture(board: Board, quarterTurns: Int, winnerLine: String, score
 /** Draws [draw] on a new picture of the share's size; null if anything on the way failed. */
 private fun picture(draw: DrawScope.() -> Unit): ImageBitmap? = runCatching {
     val bitmap = ImageBitmap(SHARE_WIDTH, SHARE_HEIGHT)
-    CanvasDrawScope().draw(PictureDensity, LayoutDirection.Rtl, Canvas(bitmap), Size(SHARE_WIDTH.toFloat(), SHARE_HEIGHT.toFloat()), draw)
+    CanvasDrawScope().draw(PictureDensity, Lang.current.direction, Canvas(bitmap), Size(SHARE_WIDTH.toFloat(), SHARE_HEIGHT.toFloat()), draw)
     bitmap
 }.getOrNull()
 
@@ -164,12 +164,12 @@ private fun DrawScope.words(
     brush: Brush? = null,
 ): Float {
     val layout = measurer.measure(
-        AnnotatedString(text),
+        AnnotatedString(tr(text)),
         style = style,
         overflow = TextOverflow.Ellipsis,
         maxLines = 1,
         constraints = Constraints.fixedWidth((right - left).toInt().coerceAtLeast(1)),
-        layoutDirection = LayoutDirection.Rtl,
+        layoutDirection = Lang.current.direction,
         density = PictureDensity,
     )
     if (brush != null) drawText(layout, brush, Offset(left, top)) else drawText(layout, colour, Offset(left, top))
@@ -259,7 +259,7 @@ private fun DrawScope.avatarDisc(avatar: String, name: String, photo: ImageBitma
                 val layout = measurer.measure(
                     AnnotatedString(letter),
                     style = style(inner * 0.45f, bold = true),
-                    layoutDirection = LayoutDirection.Rtl,
+                    layoutDirection = Lang.current.direction,
                     density = PictureDensity,
                 )
                 drawText(layout, Felt.Parchment, Offset(centre.x - layout.size.width / 2f, centre.y - layout.size.height / 2f))
@@ -278,8 +278,8 @@ private fun DrawScope.avatarDisc(avatar: String, name: String, photo: ImageBitma
 private fun DrawScope.statTile(measurer: TextMeasurer, value: String, label: String, left: Float, top: Float, width: Float): Float {
     // The words are measured first, so the tile is as tall as they need.
     val inner = Rect(left + 8f, top, left + width - 8f, top)
-    val valueLayout = measurer.measure(AnnotatedString(value), style(66f, bold = true), overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints.fixedWidth(inner.width.toInt()), layoutDirection = LayoutDirection.Rtl, density = PictureDensity)
-    val labelLayout = measurer.measure(AnnotatedString(label), style(30f), overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints.fixedWidth(inner.width.toInt()), layoutDirection = LayoutDirection.Rtl, density = PictureDensity)
+    val valueLayout = measurer.measure(AnnotatedString(tr(value)), style(66f, bold = true), overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints.fixedWidth(inner.width.toInt()), layoutDirection = Lang.current.direction, density = PictureDensity)
+    val labelLayout = measurer.measure(AnnotatedString(tr(label)), style(30f), overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints.fixedWidth(inner.width.toInt()), layoutDirection = Lang.current.direction, density = PictureDensity)
     val height = 14f + valueLayout.size.height + labelLayout.size.height + 14f
     drawRoundRect(Color(0x66120B05), Offset(left, top), Size(width, height), CornerRadius(28f))
     drawRoundRect(RailGold.copy(alpha = 0.45f), Offset(left, top), Size(width, height), CornerRadius(28f), style = Stroke(2.5f))
