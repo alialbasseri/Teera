@@ -116,6 +116,8 @@ data class UiState(
     val daily: ServerMessage.Daily? = null,
     /** The run of days the server last said, kept after the day's page is closed, for the home's strip. */
     val streak: Int? = null,
+    /** The last run of days the server sent, kept for the badge by the cup and the missions page (item 8). */
+    val dayKept: ServerMessage.Daily? = null,
     /** The winter season so far, on this phone. */
     val season: SeasonProgress = SeasonProgress(),
     /** The faces make a little sound when they land; off by itself, apart from the stickers. */
@@ -326,11 +328,33 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     /** The ad was skipped or watched to the end: on to the next game if that was the tap. */
     /** The day's page from the menu: the server answers with the run as it stands. */
     fun showDaily() {
+        // Asked for on purpose: the answer opens the day's page, even after a quiet ask.
+        dayQuiet = false
         if (presence == null) startPresence()
         presence?.send(ClientMessage.AskDaily)
     }
 
     fun dailySeen() = _state.update { it.copy(daily = null) }
+
+    /** Asked for the run of days only to keep it (the missions page opened): no page pops up for it. */
+    private var dayQuiet = false
+
+    /** The run of days as it stands, for the badge by the cup and the missions page, asked quietly. */
+    fun askDayQuietly() {
+        if (!_state.value.hasInternetServer) return
+        if (presence == null) startPresence()
+        dayQuiet = true
+        presence?.send(ClientMessage.AskDaily)
+    }
+
+    /** The run of days from the server: kept always; the day's page only on the day's first visit or when asked for. */
+    private fun onDaily(message: ServerMessage.Daily) {
+        // The day's first visit (dinars given) always shows its page, even while a quiet ask waits.
+        val quiet = dayQuiet && message.dinars == 0 && !message.newCup
+        dayQuiet = false
+        _state.update { it.copy(daily = if (quiet) it.daily else message, streak = message.streak, dayKept = message) }
+        homeNews(message.streak, message.cups)
+    }
 
     // -- the account: this player kept under an email, to come back to anywhere ----------
 
@@ -972,10 +996,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
             is ServerMessage.CafeSound -> _reactions.tryEmit(com.teera.app.sound.Reaction(cafe = listOf(message.name)))
 
-            is ServerMessage.Daily -> {
-                _state.update { it.copy(daily = message, streak = message.streak) }
-                homeNews(message.streak, message.cups)
-            }
+            is ServerMessage.Daily -> onDaily(message)
             // The answer to the games against the bots comes on the presence line (onPresence).
             is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer, is ServerMessage.Progress, is ServerMessage.HouseAdPicture,
             is ServerMessage.Profile, is ServerMessage.ProfileAnswer, is ServerMessage.NameCheck, is ServerMessage.NameSet, is ServerMessage.NameTaken, is ServerMessage.MatchPrice, is ServerMessage.Cup, is ServerMessage.Insight -> Unit
@@ -1413,7 +1434,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         onStep = ::claimStep,
         onEarn = ::earnWithAd,
         onEarnDone = ::houseEarnDone,
-        onOpen = ::askProgress,
+        onOpen = { askProgress(); askDayQuietly() },
+        // The run of days, its gifts by day (the admin page's) and the day's page (item 8).
+        day = state.dayKept?.takeIf { state.hasInternetServer }?.let { d ->
+            com.teera.app.ui.DayCard(d.streak, d.best, d.cups, state.config.economy.dailyDinars, onOpen = ::showDaily)
+        },
         cup = state.cup?.takeIf { state.config.features.weeklyCup && state.hasInternetServer }?.let { view ->
             com.teera.app.ui.CupCard(view, onSignUp = ::cupSignUp, onLeave = ::cupLeave, onOpen = { openCup(view) })
         },
@@ -1606,6 +1631,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 val double = com.teera.app.ui.DoubleWinNow
                 double.dinars = message.view.doubleWin
                 if (doubleAsked && message.note.isNotEmpty()) { double.said = message.note; doubleAsked = false }
+                // A later visit the same day brings no run of days: ask for it, for the badge by the cup (item 8).
+                if (_state.value.dayKept == null) askDayQuietly()
             }
             // The week's cup: the home card follows it; a word (signed up, drawn, won) said once.
             is ServerMessage.Cup -> _state.update {
@@ -1951,10 +1978,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private fun onPresence(message: ServerMessage) {
         if (onMoney(message) || onNames(message)) return
         when (message) {
-            is ServerMessage.Daily -> {
-                _state.update { it.copy(daily = message, streak = message.streak) }
-                homeNews(message.streak, message.cups)
-            }
+            is ServerMessage.Daily -> onDaily(message)
             is ServerMessage.SoloSaved -> {
                 val kept = message.startedAt.toSet()
                 saveSoloQueue(soloQueue().filter { it.startedAt !in kept })
