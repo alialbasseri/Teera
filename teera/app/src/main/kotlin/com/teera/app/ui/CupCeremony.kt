@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -357,7 +358,7 @@ fun DrawScope.drawCup(metal: CupMetal, centre: Offset, height: Float, shine: Flo
     // A band of light passing once across the bowl.
     if (shine in 0.01f..0.99f) {
         val x = left + w * (0.1f + shine * 0.8f)
-        androidx.compose.ui.graphics.drawscope.clipPath(bowl) {
+        clipPath(bowl) {
             drawRect(
                 Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.7f), Color.Transparent), startX = x - w * 0.08f, endX = x + w * 0.08f),
                 Offset(x - w * 0.08f, top), Size(w * 0.16f, h),
