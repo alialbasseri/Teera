@@ -94,6 +94,7 @@ object Audit {
 
     private val TOP = mapOf(
         "minAppVersion" to "أقل نسخة أندرويد (الإعدادات)", "remindersOn" to "التذكيرات",
+        "oldHostLocked" to "قفل العنوان القديم",
         "adsOn" to "إعلانات جوجل (AdMob)", "houseAdsOn" to "إعلاناتنا بين الگيمات",
         "androidRewarded" to "أندرويد: إعلان المكافأة", "androidInterstitial" to "أندرويد: إعلان بين الگيمات",
         "iosRewarded" to "آيفون: إعلان المكافأة", "iosInterstitial" to "آيفون: إعلان بين الگيمات",

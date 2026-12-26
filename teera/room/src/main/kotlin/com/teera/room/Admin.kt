@@ -90,6 +90,11 @@ data class AdminSettings(
     val minAppVersion: Int = 0,
     /** Whether the «يلا نلعب» reminders (and the smart nudges) go out at all. */
     val remindersOn: Boolean = true,
+    /**
+     * The old address (teera-xfvr.onrender.com) closed to everyone but the developer's page
+     * (item 27). Off until no app still plays through it (Seo.kt, OldHostTraffic).
+     */
+    val oldHostLocked: Boolean = false,
     /** Every app's switches: ads, how things open, ratings, the store, invites (Wallet.kt). */
     val app: com.teera.core.AppConfig = com.teera.core.AppConfig(),
 )
@@ -118,6 +123,7 @@ class AdminState {
         settings = AdminSettings(
             minAppVersion = saved["minAppVersion"]?.toIntOrNull() ?: 0,
             remindersOn = saved["remindersOn"]?.toBooleanStrictOrNull() ?: true,
+            oldHostLocked = saved["oldHostLocked"]?.toBooleanStrictOrNull() ?: false,
             app = AppSettings.parse(saved[AppSettings.KEY]),
         )
     }
