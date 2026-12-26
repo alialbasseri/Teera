@@ -87,6 +87,7 @@ class SeatOptionsRender {
     private fun shot(view: PlayerView, w: Int, h: Int, file: File, scale: Float = 2f, notice: Boolean = true, settleSeconds: Long? = null) {
         // The word that comes when a player leaves, as the app shows it while the table is up.
         com.teera.app.ui.NoticeSpot.message = if (notice) "عبدالرحمن طلع من الطاولة، يلعب بوت بكرسيه لحد ما يرجع" else null
+        println("SHOT start ${file.name} ${System.currentTimeMillis()}")
         val scene = onUi {
             androidx.compose.ui.ImageComposeScene((w * scale).toInt(), (h * scale).toInt(), Density(scale)) {
                 TeeraTheme(dark = true) {
@@ -109,6 +110,7 @@ class SeatOptionsRender {
         val image = onUi { scene.render(System.nanoTime()) }
         file.writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
         onUi { scene.close() }
+        println("SHOT done ${file.name} ${System.currentTimeMillis()}")
     }
 
     @Test
@@ -315,6 +317,7 @@ class SeatOptionsRender {
             "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
         )
         val base = table(5)
+        println("SHOT boards ${System.currentTimeMillis()}")
         val games = testBoards().filter { it.first in setOf("longest", "doubles", "turn-double") }
         // One table drawn first and thrown away, as the other renders start with B.
         com.teera.app.ui.TableViewNow.chosen = com.teera.core.TableViews.ROW
