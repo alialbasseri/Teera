@@ -1,0 +1,173 @@
+name: Teera CI
+
+# Builds, tests and render pictures for Teera on GitHub's Linux machines, so none of it
+# needs Ali-ROG. How to use it: teera/ci/README.md.
+#
+# Only builds and tests: nothing here deploys to teera-test or the live server.
+# One Linux job does everything in order, so the shared code compiles once (fewest minutes).
+
+on:
+  push:
+    branches: ['item*', 'combined*', 'ci-*']
+    # A push of pictures or notes only starts nothing.
+    paths-ignore:
+      - 'teera/design/**'
+      - 'design/**'
+      - '**/*.md'
+  workflow_dispatch:
+    inputs:
+      renders:
+        description: 'Pictures to make, lines as in teera/ci/renders.txt, separated by ";" (empty: use that file)'
+        required: false
+        default: ''
+      commit:
+        description: 'Commit the pictures to the branch'
+        type: boolean
+        default: true
+      parts:
+        description: 'What to run'
+        type: choice
+        options: [all, build, pictures]
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teera-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  teera:
+    name: Test, build and picture Teera
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: teera
+    env:
+      PARTS: ${{ inputs.parts || 'all' }}
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Only pushes of the item branches write the cache; that keeps it small and shared.
+          cache-read-only: false
+
+      - name: Fonts for the pictures (emoji, Arabic fallbacks)
+        if: env.PARTS != 'build'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-color-emoji fonts-noto-core fonts-dejavu-core xvfb > /dev/null
+          python3 -m pip install --quiet pillow
+
+      - name: Android SDK parts the app needs
+        if: env.PARTS != 'pictures'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Server and game tests (core, room, server)
+        if: env.PARTS != 'pictures'
+        env:
+          TEERA_SERVER_ONLY: '1'
+        run: ./gradlew :core:test :room:test :server:test --console=plain --continue
+
+      - name: Android test build (talks to teera-test) and its tests
+        if: env.PARTS != 'pictures'
+        run: ./gradlew :app:assembleDebug :app:testDebugUnitTest --console=plain --continue
+
+      - name: Web build
+        if: env.PARTS != 'pictures'
+        run: ./gradlew :web:wasmJsBrowserDistribution --console=plain
+
+      - name: Desktop tests (Windows screens on Linux)
+        if: env.PARTS != 'pictures'
+        run: xvfb-run -a ./gradlew :desktop:test --console=plain
+
+      - name: Render pictures
+        id: pictures
+        if: env.PARTS != 'build'
+        env:
+          RENDERS: ${{ inputs.renders }}
+        run: |
+          if [ -n "$RENDERS" ]; then echo "$RENDERS" | tr ';' '\n' > /tmp/renders.txt
+          else grep -v '^\s*#' ci/renders.txt 2>/dev/null > /tmp/renders.txt || true; fi
+          sed -i '/^\s*$/d' /tmp/renders.txt
+          if [ ! -s /tmp/renders.txt ]; then echo "No pictures asked for (teera/ci/renders.txt)."; exit 0; fi
+          rm -rf /tmp/shots && mkdir -p /tmp/shots
+          status=0
+          while read -r folder filter extra; do
+            out="/tmp/shots/$folder"; mkdir -p "$out"
+            echo "::group::$folder  $filter $extra"
+            # Each render test writes where one of these says (screens, options or the flow's shots).
+            xvfb-run -a ./gradlew :desktop:test --tests "$filter" -Pteera.screens="$out" -Pteera.options="$out" \
+              $extra --console=plain --rerun || status=1
+            case "$filter" in *DesktopFlow*) cp desktop/build/shots/*.png "$out/" 2>/dev/null || true ;; esac
+            python3 ci/sheets.py "$out"
+            echo "::endgroup::"
+            echo "$folder: $(ls "$out"/*.png 2>/dev/null | wc -l) pictures" >> "$GITHUB_STEP_SUMMARY"
+          done < /tmp/renders.txt
+          echo "made=1" >> "$GITHUB_OUTPUT"
+          exit $status
+
+      - name: Keep the Android build
+        if: always() && env.PARTS != 'pictures'
+        uses: actions/upload-artifact@v4
+        with:
+          name: teera-apk-debug
+          path: teera/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Keep the web build
+        if: always() && env.PARTS != 'pictures'
+        uses: actions/upload-artifact@v4
+        with:
+          name: teera-web
+          path: teera/web/build/dist/wasmJs/productionExecutable/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Keep the pictures
+        if: always() && steps.pictures.outputs.made == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: teera-pictures
+          path: /tmp/shots/
+          retention-days: 30
+
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: teera-test-reports
+          path: teera/**/build/reports/tests/
+          retention-days: 14
+
+      - name: Commit the pictures to the branch
+        if: steps.pictures.outputs.made == '1' && (github.event_name == 'push' || inputs.commit)
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          for d in /tmp/shots/*/; do
+            f=$(basename "$d"); mkdir -p "design/$f"; cp "$d"* "design/$f/"
+          done
+          git config user.name "teera-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design
+          if git diff --cached --quiet; then echo "Pictures unchanged."; exit 0; fi
+          git commit -q -m "CI pictures: $(ls /tmp/shots | tr '\n' ' ')(from ${GITHUB_SHA::8})"
+          for i in 1 2 3; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            sleep 5
+          done
+          echo "Could not push the pictures; they are still in the run's teera-pictures download."; exit 1
