@@ -7,7 +7,7 @@ chrome = next(c for c in ("google-chrome", "google-chrome-stable", "chromium", "
 work = "/tmp/item27-pages"; os.makedirs(work, exist_ok=True)
 
 def page(name, day, week, locked, guide=False):
-    stub = """<script>(function(){var of=window.fetch;window.fetch=function(u,o){u=String(u);
+    stub = """<style>*,*::before,*::after{transition:none!important;animation:none!important}</style><script>(function(){var of=window.fetch;window.fetch=function(u,o){u=String(u);
 if(u.indexOf("/admin/api/old-host")===0)return Promise.resolve(new Response(JSON.stringify({host:"teera-xfvr.onrender.com",locked:%s,day:%d,week:%d}),{status:200,headers:{"Content-Type":"application/json"}}));
 return Promise.reject(new Error("preview"));};
 window.addEventListener("load",function(){setTimeout(function(){var n=document.querySelector('.nav[data-page="settings"]');if(n)n.click();

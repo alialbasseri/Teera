@@ -849,7 +849,7 @@ input[type=range]{accent-color:var(--gold)}
       <div class="card">
         <div class="setting"><div style="flex:1"><div class="t">التذكيرات «يلا نلعب»</div><div class="note">وتذكيرات المهام والسلسلة والدوري. توصل بالأوقات اللي تحت، وكل لاعب يكدر يغيّر أوقاته من بروفايله.</div></div><label class="switch"><input type="checkbox" id="remindersOn"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">أقل نسخة أندرويد مسموحة</div><div class="note">الأقدم منها لازم تحدّث حتى تلعب. 0 يعني حسب version.json.</div></div><input class="field" id="minApp" type="number" min="0" style="width:110px"></div>
-        <div class="setting"><div style="flex:1"><div class="t">قفل العنوان القديم <span class="note" style="direction:ltr;display:inline-block">teera-xfvr.onrender.com</span></div><div class="note">اللعبة صارت على teera.techvisi0n.com. صفحات العنوان القديم تتحول للجديد بكل الأحوال. من تقفله: التطبيقات القديمة ما تتصل بيه، ولوحة التحكم عليه تبقى تفتح بس بدخولك. ما ينمسح أي شي، وتكدر تفتحه بأي وقت.</div><div class="note" id="oldHostSeen">ينزل…</div></div><label class="switch"><input type="checkbox" id="oldHostLocked"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">قفل العنوان القديم</div><div class="note">العنوان القديم <bdi dir="ltr">teera-xfvr.onrender.com</bdi> باقي بس للنسخ القديمة. من تقفله ما يتصلون بيه، وصفحاته تتحول للعنوان الجديد، ولوحة التحكم عليه تفتح بدخولك بس. ما ينمسح شي.</div><div class="note" id="oldHostSeen">ينزل…</div></div><label class="switch"><input type="checkbox" id="oldHostLocked"><span></span></label></div>
         <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveSettings">احفظ</button></div>
       </div>
       <div class="card" style="margin-top:14px"><h3>أوقات الإشعارات الافتراضية 🔔 <span class="note">للاعبين اللي ما اختاروا أوقاتهم بنفسهم. بتوقيت بغداد.</span></h3>
@@ -1528,9 +1528,9 @@ input[type=range]{accent-color:var(--gold)}
   // The old address (item 27): who still comes through it, so it is locked only once nobody does.
   function loadOldHost() {
     api("/old-host").then(function (h) {
-      $("oldHostSeen").textContent = h.week === 0
-        ? "ولا تطبيق اتصل بيه آخر 7 أيام" + (h.locked ? " (مقفول)." : "، فتكدر تقفله.")
-        : "اتصل بيه آخر 24 ساعة: " + n(h.day) + " جهاز، وآخر 7 أيام: " + n(h.week) + " (نسخ قديمة)." + (h.locked ? " مقفول هسه." : "");
+      $("oldHostSeen").textContent = h.locked
+        ? (h.week === 0 ? "مقفول هسه، وولا جهاز حاول يتصل بيه آخر أسبوع." : "مقفول هسه. أجهزة حاولت تتصل بيه: " + n(h.day) + " آخر يوم، " + n(h.week) + " آخر أسبوع.")
+        : (h.week === 0 ? "ولا جهاز اتصل بيه آخر أسبوع، فتكدر تقفله." : "أجهزة بنسخ قديمة اتصلت بيه: " + n(h.day) + " آخر يوم، " + n(h.week) + " آخر أسبوع.");
     }).catch(function () { $("oldHostSeen").textContent = ""; });
   }
   loadOldHost();
