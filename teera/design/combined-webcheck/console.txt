@@ -8,7 +8,12 @@ warning: WebGL: INVALID_ENUM: getParameter: invalid parameter name, WEBGL_debug_
 warning: WebGL: INVALID_ENUM: getParameter: invalid parameter name, WEBGL_debug_renderer_info not enabled @{"url":"http://localhost:8102/teera.js","lineNumber":1,"columnNumber":0}
 error: Exception
 
-=== teera-test
+=== teera-test-1280x800
+warning: WebGL: INVALID_ENUM: getParameter: invalid parameter name, WEBGL_debug_renderer_info not enabled @{"url":"https://teera-test.onrender.com/play/teera.js","lineNumber":1,"columnNumber":0}
+warning: WebGL: INVALID_ENUM: getParameter: invalid parameter name, WEBGL_debug_renderer_info not enabled @{"url":"https://teera-test.onrender.com/play/teera.js","lineNumber":1,"columnNumber":0}
+error: Exception
+
+=== teera-test-430x900
 warning: WebGL: INVALID_ENUM: getParameter: invalid parameter name, WEBGL_debug_renderer_info not enabled @{"url":"https://teera-test.onrender.com/play/teera.js","lineNumber":1,"columnNumber":0}
 warning: WebGL: INVALID_ENUM: getParameter: invalid parameter name, WEBGL_debug_renderer_info not enabled @{"url":"https://teera-test.onrender.com/play/teera.js","lineNumber":1,"columnNumber":0}
 error: Exception
