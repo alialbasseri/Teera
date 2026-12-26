@@ -195,8 +195,9 @@ class FullScreenRender {
                 }
                 tick(1500)
                 fun top(screen: String) {
-                    onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), 3f)) }
-                    tick(700)
+                    // In from below, as a hand moves it, then the top edge.
+                    onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), 200f)); moveTo(Offset(size.first.toFloat(), 3f)) }
+                    tick(300); tick(300); tick(600)
                     check("the pill shows at the top of $screen ($name)", has("fullscreen-pill"))
                     shot("edge-$name-$screen")
                     onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), size.second.toFloat())) }

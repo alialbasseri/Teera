@@ -325,6 +325,11 @@ private fun jsOnNextGesture(onGesture: () -> Unit): Unit = js(
         const once = (e) => { if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11')) return; names.forEach(n => window.removeEventListener(n, once, true)); onGesture(); };
         names.forEach(n => window.addEventListener(n, once, true)); }""",
 )
+private fun jsWatchMouse(onMove: (Double) -> Unit): JsAny = js(
+    "(() => { const f = (e) => { if (e.pointerType === 'mouse') onMove(e.clientY); }; window.addEventListener('pointermove', f, true); return f; })()",
+)
+private fun jsUnwatchMouse(f: JsAny): Unit = js("{ window.removeEventListener('pointermove', f, true); }")
+
 private fun jsOnVisible(onVisible: () -> Unit): Unit =
     js("{ document.addEventListener('visibilitychange', () => { if (!document.hidden) onVisible(); }); }")
 
@@ -386,6 +391,13 @@ object FullScreen {
     private fun keep(full: Boolean) {
         wanted = full
         prefs?.edit()?.putBoolean(KEY, full)?.apply()
+    }
+
+    /** Every move of the mouse over the page, its height from the top in dp (CSS pixels); returns how to stop. */
+    fun watchMouse(onMove: (Float) -> Unit): () -> Unit {
+        if (!supported) return {}
+        val f = jsWatchMouse { y -> onMove(y.toFloat()) }
+        return { jsUnwatchMouse(f) }
     }
 
     private const val KEY = "fullScreen"

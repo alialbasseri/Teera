@@ -267,6 +267,9 @@ object FullScreen {
         }
     }
 
+    /** A phone has no mouse to watch. */
+    fun watchMouse(onMove: (Float) -> Unit): () -> Unit = {}
+
     private const val KEY = "fullScreen"
 }
 

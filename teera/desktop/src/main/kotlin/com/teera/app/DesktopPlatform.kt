@@ -301,6 +301,22 @@ object FullScreen {
         prefs?.edit()?.putBoolean(KEY, full)?.apply()
     }
 
+    /**
+     * Every move of the mouse over the window, its height from the window's top in dp; seen by
+     * the window itself, so menus, notices and anything else drawn over the game cannot hide it.
+     * Returns how to stop.
+     */
+    fun watchMouse(onMove: (Float) -> Unit): () -> Unit {
+        val listener = java.awt.event.AWTEventListener { event ->
+            if (event is java.awt.event.MouseEvent) {
+                val top = runCatching { DesktopWindow.current?.locationOnScreen?.y }.getOrNull() ?: return@AWTEventListener
+                onMove((event.yOnScreen - top).toFloat())
+            }
+        }
+        java.awt.Toolkit.getDefaultToolkit().addAWTEventListener(listener, java.awt.AWTEvent.MOUSE_MOTION_EVENT_MASK)
+        return { java.awt.Toolkit.getDefaultToolkit().removeAWTEventListener(listener) }
+    }
+
     private const val KEY = "fullScreen"
 }
 

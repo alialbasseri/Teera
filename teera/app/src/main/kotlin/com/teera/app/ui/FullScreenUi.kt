@@ -62,6 +62,13 @@ fun FullScreenEdge(enabled: Boolean = FullScreen.supported, content: @Composable
     LaunchedEffect(near) {
         if (near) shown = true else { delay(900); shown = false }
     }
+    // The window's (or page's) own view of the mouse, under every menu and notice drawn over
+    // the game; the watch below covers the rest.
+    val currentShown by androidx.compose.runtime.rememberUpdatedState(shown)
+    androidx.compose.runtime.DisposableEffect(enabled) {
+        val stop = if (enabled) FullScreen.watchMouse { y -> near = y <= (if (currentShown) 64f else 10f) } else ({})
+        onDispose { stop() }
+    }
     Box(
         Modifier.fillMaxSize().let { box ->
             if (!enabled) box else box.pointerInput(Unit) {

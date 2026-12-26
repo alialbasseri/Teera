@@ -269,6 +269,7 @@ object FullScreen {
     const val note = ""
     val on = false
     fun toggle() = Unit
+    fun watchMouse(onMove: (Float) -> Unit): () -> Unit = {}
 }
 
 /** The screen stays lit while this is shown (the table): a turn can take a while to come round. */
