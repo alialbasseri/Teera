@@ -266,6 +266,13 @@ fun ProfileScreen(
                     Spacer(Modifier.height(14.dp))
                     },
                     {
+                    // Item 17: full screen, on the computer, the browser and Android; kept for next time.
+                    if (com.teera.app.FullScreen.supported) {
+                        FullScreenSetting()
+                        Spacer(Modifier.height(14.dp))
+                    }
+                    },
+                    {
                     AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn, onGoogle, onFacebook, onApple)
                     },
                     {
