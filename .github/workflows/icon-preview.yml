@@ -20,7 +20,7 @@ on:
         default: 'macos-15-intel'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   preview:
@@ -116,6 +116,19 @@ jobs:
           for APP in build/apps/*.app; do xcrun simctl install "$SMALL" "$APP"; done
           sleep 20
           xcrun simctl io "$SMALL" screenshot "shots/3-light-$SMALL_NAME.png"
+
+      # Into the branch too (teera/design/item19/), where the pictures are easy to read.
+      - name: Commit the pictures to the branch
+        if: always()
+        run: |
+          mkdir -p teera/design/item19/simulator
+          cp shots/*.png teera/design/item19/simulator/ 2>/dev/null || true
+          for o in ${OPTS//,/ }; do cp "build/opt-$o/Assets.xcassets/AppIcon.appiconset/icon-1024.png" "teera/design/item19/icon-$o-1024.png"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teera/design/item19
+          git commit -m "Icon preview pictures (simulator home screens)" || exit 0
+          for t in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
 
       - uses: actions/upload-artifact@v4
         if: always()
