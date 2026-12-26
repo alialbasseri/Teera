@@ -18,7 +18,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -54,6 +58,8 @@ object UpdateTourNow {
     var tour by mutableStateOf<UpdateTour?>(null)
     /** [read] is true when the player went through to the last page, false when they skipped. */
     var onDone: (read: Boolean) -> Unit = { tour = null }
+    /** Phones have home-screen widgets (item 28); Windows and the browser do not. */
+    val HAS_WIDGETS: Boolean get() = com.teera.app.AppInfo.PLATFORM == "android" || com.teera.app.AppInfo.PLATFORM == "ios"
 }
 
 /**
@@ -71,8 +77,11 @@ fun UpdateTourScreen(tour: UpdateTour, onDone: (read: Boolean) -> Unit) {
     var listOpen by remember { mutableStateOf(false) }
     val last = page >= pages.lastIndex
     WalnutRoom(Modifier.testTag("update-tour")) {
+      // On a wide screen (a tablet, Windows, the browser) the pages keep a phone's width in the
+      // middle, so the buttons and lines do not stretch across it (item 7 idea 5).
+      Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+            Modifier.fillMaxHeight().widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -121,6 +130,7 @@ fun UpdateTourScreen(tour: UpdateTour, onDone: (read: Boolean) -> Unit) {
                 else GoldButton("التالي", { forward = true; page++ }, Modifier.weight(1f).testTag("tour-next"))
             }
         }
+      }
     }
     if (listOpen) ChangelogDialog(onClose = { listOpen = false })
 }
@@ -183,7 +193,38 @@ private fun TourArt(page: TourPage, modifier: Modifier = Modifier) {
         TourPicture.STICKERS -> Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(Emote.STK_SNOWBALL, Emote.STK_TEA, Emote.STK_SNOWMAN).forEachIndexed { i, e -> Settling(i) { StickerArt(e, Modifier.size(68.dp)) } }
         }
+        TourPicture.WIDGET -> Settling(0, modifier) { WidgetCard() }
         else -> return
+    }
+}
+
+/**
+ * The widget's page picture (item 28): a home-screen card in the game's own walnut and brass,
+ * with the rose, the dinar and three friends' pictures. Only the game's drawn pieces are used;
+ * item 28 can swap in a picture of its real widget once it is built.
+ */
+@Composable
+private fun WidgetCard() {
+    Row(
+        Modifier.width(236.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF3A2616), androidx.compose.ui.graphics.Color(0xFF1E1309))))
+            .border(1.5.dp, Felt.Brass.copy(alpha = 0.7f), androidx.compose.foundation.shape.RoundedCornerShape(26.dp))
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        RosetteMedallion(64.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                DinarCoin(Modifier.size(22.dp))
+                Text("5 أيام", color = Felt.GoldLit, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(1, 3, 5).forEach { a ->
+                    Box(Modifier.size(28.dp).clip(CircleShape).border(1.5.dp, androidx.compose.ui.graphics.Color(0xFF1E1309), CircleShape)) { PresetAvatar(a, Modifier.fillMaxSize()) }
+                }
+            }
+        }
     }
 }
 

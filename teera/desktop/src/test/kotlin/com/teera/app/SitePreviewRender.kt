@@ -41,8 +41,17 @@ class SitePreviewRender {
             for ((w, h) in listOf(1920 to 1000, 1366 to 1100, 820 to 1700, 412 to 2000, 360 to 2200, 320 to 2400)) shoot(browser, page, File(dir, "site-news-$w.png"), w, h)
             page.delete()
         }
+        val updates = File(build, "updates-preview.html")
+        if (updates.exists()) {
+            val page = File(dir, "updates.html").apply { writeText(updates.readText().replace("</body>", "<style>*{animation:none!important;transition:none!important}</style></body>")) }
+            for ((w, h) in listOf(1920 to 2400, 1366 to 2400, 820 to 2800, 412 to 3600, 360 to 3800, 320 to 4200)) shoot(browser, page, File(dir, "updates-page-$w.png"), w, h)
+            page.delete()
+        }
         if (admin.exists()) {
-            val html = admin.readText().replace("</body>",
+            // The tour's numbers come from the server; here a made-up answer, as AdminPagePreview's numbers are.
+            val stub = "<script>var _f=window.fetch;window.fetch=function(u,o){if(String(u).indexOf('/admin/api/tour')>=0)" +
+                "return Promise.resolve(new Response('{\"seen\":412,\"skipped\":97}',{headers:{'Content-Type':'application/json'}}));return _f.apply(this,arguments);};</script>"
+            val html = admin.readText().replaceFirst("<head>", "<head>$stub").replace("</body>",
                 "<style>*{animation:none!important;transition:none!important}</style><script>addEventListener('load',function(){var b=document.querySelector('[data-page=updates]');if(b)b.click();});</script></body>")
             val page = File(dir, "admin-updates.html").apply { writeText(html) }
             for ((w, h) in listOf(1920 to 2600, 1366 to 2800, 820 to 3800, 412 to 5600, 360 to 6000, 320 to 6400)) shoot(browser, page, File(dir, "admin-updates-$w.png"), w, h)

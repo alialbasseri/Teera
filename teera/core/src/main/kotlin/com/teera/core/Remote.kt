@@ -337,10 +337,16 @@ object TourPicture {
     const val MEDALS = "medals"
     const val FRAME = "frame"
     const val STICKERS = "stickers"
+    /** The home-screen widget (item 28): its page shows only where widgets exist (Android, iPhone). */
+    const val WIDGET = "widget"
     const val NONE = "none"
-    val ALL = listOf(MEDALLION, TILES, PEOPLE, COIN, MEDALS, FRAME, STICKERS, NONE)
+    val ALL = listOf(MEDALLION, TILES, PEOPLE, COIN, MEDALS, FRAME, STICKERS, WIDGET, NONE)
     fun clean(name: String): String = name.takeIf { it in ALL } ?: NONE
 }
+
+/** The tour's pages this app shows: a widget page only on a phone that has home-screen widgets. */
+fun UpdateTour.pagesFor(hasWidgets: Boolean): List<TourPage> =
+    if (hasWidgets) pages else pages.filter { it.picture != TourPicture.WIDGET }
 
 /**
  * One page of the update tour: a heading, two or three short lines, and its picture. [tiles] is
@@ -390,6 +396,9 @@ data class UpdateTour(
 }
 
 /** "6-6, 6-3" as pairs of spots, each 0 to 6; at most four bones, anything else left out. */
+/** What the developer's page counts one tour under: "tr-" and the end of its id (at most 12 characters, as the books keep). */
+fun tourCampaign(id: String): String = "tr-" + id.filter { it.isLetterOrDigit() }.takeLast(9)
+
 fun tourTiles(text: String): List<Pair<Int, Int>> = text.split(',', '،', ' ').mapNotNull { part ->
     val n = part.trim().split('-', '|').mapNotNull { it.trim().toIntOrNull() }
     if (n.size == 2 && n.all { it in 0..6 }) n[0] to n[1] else null

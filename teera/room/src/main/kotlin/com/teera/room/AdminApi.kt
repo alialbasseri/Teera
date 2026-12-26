@@ -406,6 +406,15 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         return AdsAnswer(Ads.rows(Ads.parse(records.loadSettings()[Ads.KEY]), counts), Ads.inGame(counts))
     }
 
+    // The update tour's numbers (item 7 idea 2): who went through it and who skipped it.
+    get("/tour") {
+        if (!call.allowed()) return@get
+        val campaign = com.teera.core.tourCampaign(call.request.queryParameters["id"].orEmpty().take(40))
+        val counts = records.adCounts().filter { it.campaign == campaign }
+        fun people(kind: String) = counts.firstOrNull { it.kind == kind }?.people ?: 0
+        call.respondText("""{"seen":${people("seen")},"skipped":${people("skip")}}""", ContentType.Application.Json)
+    }
+
     get("/ads") {
         if (!call.allowed()) return@get
         call.json(AdsAnswer.serializer(), adsAnswer())

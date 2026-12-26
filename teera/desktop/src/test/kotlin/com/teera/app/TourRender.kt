@@ -115,4 +115,54 @@ class TourRender {
             render(size, pages = false)
         }
     }
+
+    /**
+     * The five extras Ali picked on 26 Dec: the tour's first page (it keeps a phone's width on a
+     * wide screen), the widget's page, and «شنو الجديد» with its «جديد» dot, at every size.
+     * gradlew :desktop:test --tests '*TourRender.extras*' -Pteera.screens=DIR
+     */
+    @Test
+    fun extras() {
+        if (out == null) return
+        val only = System.getProperty("teera.size")?.takeIf { it.isNotBlank() }
+        val widget = com.teera.core.TourPage(
+            "ويدجت طيرة",
+            listOf("حط طيرة على شاشة تليفونك الرئيسية.", "تشوف سلسلتك ومن فاتح من جماعتك بلمحة، بدون ما تفتح اللعبة."),
+            com.teera.core.TourPicture.WIDGET,
+        )
+        sizes.filter { only == null || it.name.startsWith(only) }.forEach { size ->
+            val dir = out!! // flat: the CI keeps only top-level pictures
+            for ((name, tour) in listOf("extra-tour-1" to UpdateTour(), "extra-widget" to UpdateTour(pages = listOf(widget)))) {
+                runDesktopComposeUiTest((size.w * size.density).toInt(), (size.h * size.density).toInt()) {
+                    setContent {
+                        CompositionLocalProvider(LocalDensity provides Density(size.density, size.font)) {
+                            TeeraTheme(dark = true) { Box(Modifier.fillMaxSize().testTag("screen")) { UpdateTourScreen(tour, onDone = {}) } }
+                        }
+                    }
+                    pass(1_400)
+                    shot(dir, "$name-${size.name}")
+                }
+            }
+            com.teera.app.ui.NewsDot.on = true
+            runDesktopComposeUiTest((size.w * size.density).toInt(), (120 * size.density).toInt()) {
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(size.density, size.font)) {
+                        TeeraTheme(dark = true) {
+                            com.teera.app.ui.WalnutRoom(Modifier.testTag("screen")) {
+                                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                    com.teera.app.ui.HomeFooter(
+                                        listOf("القوانين" to {}, "شنو الجديد" to {}, "بلّغ أو اقترح" to {}),
+                                        compact = size.h < 700,
+                                        dotOn = "شنو الجديد",
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                pass(300)
+                shot(dir, "extra-news-dot-${size.name}")
+            }
+        }
+    }
 }
