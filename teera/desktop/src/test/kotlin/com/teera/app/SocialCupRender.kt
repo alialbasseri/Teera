@@ -20,6 +20,12 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import com.teera.app.ui.SocialNow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onLast
 import com.teera.core.Social
 
 /**
@@ -43,42 +49,44 @@ class SocialCupRender {
     private val friday = java.time.ZonedDateTime.of(2026, 12, 25, 21, 0, 0, 0, java.time.ZoneId.of("Asia/Baghdad")).toInstant().toEpochMilli()
     private val stream = Social(live = "https://www.youtube.com/@playteera/live")
 
+    private fun DesktopComposeUiTest.shotLast(name: String) {
+        // A dialog is a root of its own: the newest root is the open dialog.
+        ImageIO.write(onAllNodes(androidx.compose.ui.test.isRoot()).onLast().captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+    }
+
+    /**
+     * The cup's card as the home draws it (the home itself puts other cards first on this branch),
+     * on a strip of the café walnut the width of each phone, and its details dialog.
+     */
     @Test
     fun liveCup() {
         if (out == null) return
-        val sizes = listOf("realme-1080x2400" to (360 to 800), "small-320x568" to (320 to 568), "iphone-15" to (393 to 852), "windows-1366x768" to (1366 to 768))
-        for ((name, size) in sizes) {
-            val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-cup-live").toFile()))
-            val open = CupView("W20261225", "بطولة الأسبوع 25/12", CupPhase.OPEN, friday, pairs = 3, waiting = 1, teams = 8, winnerDinars = 500, runnerUpDinars = 200)
-            javax.swing.SwingUtilities.invokeAndWait {
-                model.setName("علي البصري")
-                model.hearForTest(ServerMessage.Wallet(730))
-                model.hearForTest(ServerMessage.Cup(open))
-                SocialNow.social = stream
-            }
-            runDesktopComposeUiTest(size.first * 2, size.second * 2) {
+        val open = CupView("W20261225", "بطولة الأسبوع 25/12", CupPhase.OPEN, friday, pairs = 3, waiting = 1, teams = 8, winnerDinars = 500, runnerUpDinars = 200)
+        val running = open.copy(phase = CupPhase.RUNNING, tournamentId = "W20261225", pairs = 8, waiting = 0)
+        val sizes = listOf("realme-1080x2400" to 360, "small-320x568" to 320, "iphone-15" to 393, "windows-1366x768" to 600)
+        for ((name, width) in sizes) {
+            var view by androidx.compose.runtime.mutableStateOf(open)
+            SocialNow.social = stream
+            runDesktopComposeUiTest(width * 2, 760 * 2) {
                 setContent {
                     CompositionLocalProvider(LocalDensity provides Density(2f)) {
                         TeeraTheme(dark = true) {
-                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().testTag("screen")) {
-                                TeeraApp(sound = null, viewModel = model)
+                            com.teera.app.ui.CafeTable {
+                                androidx.compose.foundation.layout.Box(
+                                    androidx.compose.ui.Modifier.fillMaxSize().testTag("screen").padding(horizontal = 16.dp, vertical = 24.dp),
+                                ) { com.teera.app.ui.WeeklyCupBanner(com.teera.app.ui.CupCard(view)) }
                             }
                         }
                     }
                 }
-                pass(600)
-                SocialNow.social = stream
+                pass(400)
                 onNodeWithTag("weekly-cup").performClick(); pass(400)
-                shot("cup-live-$name-1-details")
-                // Not in the cup, while it plays: the gold button is «البث».
-                javax.swing.SwingUtilities.invokeAndWait {
-                    model.hearForTest(ServerMessage.Cup(open.copy(phase = CupPhase.RUNNING, tournamentId = "W20261225", pairs = 8, waiting = 0)))
-                    SocialNow.social = stream
-                }
-                pass(500)
+                shotLast("cup-live-$name-1-details")
+                // Not in the cup, while it plays: «🔴 مباشر» and the gold button «البث».
+                view = running
+                pass(400)
                 shot("cup-live-$name-2-running")
             }
-            model.close()
         }
         SocialNow.social = Social()
     }
