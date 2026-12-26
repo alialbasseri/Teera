@@ -85,7 +85,8 @@ class SeasonRender {
         val button = onNodeWithTag("eventPlay").fetchSemanticsNode().boundsInRoot
         // The switcher under the stops is the lowest thing of the road: it must end above the button.
         val dots = onAllNodesWithTag("pages", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
-        assertTrue(dots.any { it.height > 0f }, "$name: the switcher is not drawn")
+        // Drawn whole: the switcher's row is 40 tall (a squeezed one shows only its middle).
+        assertTrue(dots.any { it.height >= 39f * 2f }, "$name: the switcher is squeezed or not drawn")
         dots.forEach { assertTrue(it.bottom <= button.top + 1f, "$name: the switcher reaches under the play button (${it.bottom} > ${button.top})") }
         // And the stops end above the switcher.
         val dotsTop = dots.filter { it.height > 0f }.minOf { it.top }
@@ -118,7 +119,13 @@ class SeasonRender {
                         }
                     }
                     mainClock.advanceTimeBy(1500)
-                    if (explain) { shot("winter-$name-3-how"); return@runDesktopComposeUiTest }
+                    if (explain) {
+                        val button = onNodeWithTag("eventPlay").fetchSemanticsNode().boundsInRoot
+                        onAllNodesWithTag("how-line", useUnmergedTree = true).fetchSemanticsNodes().forEach {
+                            assertTrue(it.boundsInRoot.bottom <= button.top + 1f, "$name: a line of «شلون؟» runs under the play button")
+                        }
+                        shot("winter-$name-3-how"); return@runDesktopComposeUiTest
+                    }
                     clearOfButton(name)
                     shot("winter-$name-1-ticket")
                     // The next page of stops, through the switcher.

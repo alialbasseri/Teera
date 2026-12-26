@@ -599,6 +599,8 @@ fun WinterEventPage(
             // Room for words at the phone's text size: the 320 phone, or big text on a small phone.
             val wordsRoom = maxWidth / androidx.compose.ui.platform.LocalDensity.current.fontScale
             val cramped = wordsRoom < 300.dp
+            // Big text on a small phone: every line counts, so the dates line goes (the count says it).
+            val bigSmall = cramped && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f && !roomy
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -608,12 +610,12 @@ fun WinterEventPage(
                     ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = Winter.IceLit) }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("موسم الشتاء", color = Winter.Snow, fontSize = if (roomy) 26.sp else 22.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
-                        Text(if (cramped) "لحد 20 كانون الثاني" else "20 كانون الأول إلى 20 كانون الثاني", color = Winter.IceText, fontSize = 13.sp, maxLines = 1)
+                        if (!bigSmall) Text(if (cramped) "لحد 20 كانون الثاني" else "20 كانون الأول إلى 20 كانون الثاني", color = Winter.IceText, fontSize = 13.sp, maxLines = 1)
                     }
                     Spacer(Modifier.width(42.dp))
                 }
                 Spacer(Modifier.height(if (roomy) 14.dp else 6.dp))
-                Countdown(now, roomy, narrow = narrow)
+                Countdown(now, roomy, narrow = narrow || cramped)
                 Spacer(Modifier.height(if (roomy) 16.dp else 8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("تذكرة الموسم", color = Winter.Snow, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -633,7 +635,7 @@ fun WinterEventPage(
                             .clickable { explain = !explain }.padding(horizontal = 10.dp, vertical = 4.dp).testTag("ticketHow"),
                     )
                 }
-                if (explain) TicketExplain(ticket, Modifier.fillMaxWidth().weight(1f))
+                if (explain) TicketExplain(ticket, Modifier.fillMaxWidth().weight(1f), short = cramped)
                 else RewardRoad(stops, onTake, Modifier.fillMaxWidth().weight(1f), oneLinePrize = cramped && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f)
                 GoldSlab(Modifier.fillMaxWidth().height(if (roomy) 58.dp else 52.dp).snowCap().testTag("eventPlay"), onClick = onPlay) {
                     Text("العب هسه وكمّل الطريق", color = Home3.GoldInk, fontSize = if (roomy) 19.sp else 17.sp, fontWeight = FontWeight.Bold)
@@ -719,9 +721,15 @@ private fun Countdown(now: Long, roomy: Boolean, narrow: Boolean = false) {
 
 /** «شلون؟»: how the ticket works, in a few short lines, in the stops' place. */
 @Composable
-private fun TicketExplain(ticket: com.teera.core.ProgressView?, modifier: Modifier) {
+private fun TicketExplain(ticket: com.teera.core.ProgressView?, modifier: Modifier, short: Boolean = false) {
     val night = ticket?.nightName?.ifBlank { null } ?: "ليلة راس السنة"
-    val lines = listOf(
+    // Small screens (and big text) get the same in four lines.
+    val lines = if (short) listOf(
+        "🎯" to "كل محطة إلها شغلة، والشريط يبين وين وصلت.",
+        "🎁" to "توصل للرقم؟ دوس «خذ» وتجيك الجايزة.",
+        "📱" to "يحسب لعبك ويا ناس والبوتات، من أي جهاز.",
+        "🎆" to "$night: من 8 بالليل لـ 4 الصبح.",
+    ) else listOf(
         "🎟️" to "التذكرة مجانية للكل، وتخلص ب20 كانون الثاني.",
         "🎯" to "كل محطة إلها شغلة: العب، اربح، أو العب بأيام مختلفة.",
         "📊" to "الشريط تحت كل جايزة يبين وين وصلت.",
@@ -731,7 +739,7 @@ private fun TicketExplain(ticket: com.teera.core.ProgressView?, modifier: Modifi
     )
     Column(modifier.padding(vertical = 10.dp).testTag("ticketExplain"), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
         lines.forEach { (mark, line) ->
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.testTag("how-line"), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(mark, fontSize = 14.sp)
                 Text(line, color = Winter.IceLit, fontSize = 13.sp, lineHeight = 18.sp)
             }
@@ -748,7 +756,7 @@ private fun RewardRoad(stops: List<SeasonStop>, onTake: (com.teera.core.StepView
     BoxWithConstraints(modifier.testTag("road")) {
         val perPage = (maxWidth / 116.dp).toInt().coerceIn(3, 6)
         // Little height (the 320 wide phone): smaller circles, one line for the prize.
-        val tight = maxHeight < 230.dp
+        val tight = maxHeight < 250.dp
         // Much room (a tablet, a big phone standing): bigger stops, so the page is not empty.
         val large = maxHeight >= 400.dp && maxWidth >= 560.dp
         // A tall tablet takes two rows of stops a page, so the ticket fills its page.
@@ -782,7 +790,7 @@ private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean
     val canTake = stop.step != null && stop.reached && !stop.claimed
     Column(modifier.padding(horizontal = 3.dp).testTag("stop-$number"), horizontalAlignment = Alignment.CenterHorizontally) {
         val size = when {
-            tight -> if (now || canTake) 48.dp else 42.dp
+            tight -> if (now || canTake) 44.dp else 40.dp
             large -> if (now || canTake) 80.dp else 70.dp
             else -> if (now || canTake) 58.dp else 50.dp
         }
@@ -791,7 +799,7 @@ private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean
             now || canTake -> Brush.radialGradient(listOf(Home3.GoldTop, Color(0xFFE8C06A), Home3.GoldDeep))
             else -> Brush.linearGradient(listOf(Winter.Navy, Winter.Navy))
         }
-        Box(Modifier.height(if (tight) 52.dp else if (large) 86.dp else 62.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(if (tight) 48.dp else if (large) 86.dp else 62.dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.size(size).shadow(if (now || canTake) 12.dp else 4.dp, CircleShape).clip(CircleShape).background(fill)
                     .border(2.dp, if (now || canTake) Color(0xFFFFD36B) else Winter.Ice, CircleShape)
