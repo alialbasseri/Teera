@@ -98,11 +98,14 @@ private fun FriendPicker(pals: List<WidgetPal>, k: Float, onPick: (String) -> Un
     Fit(k) { FriendWidgetFace(WidgetFriend(first.name, pictureOf(first.avatar), first.streak, online = false, playedToday = false), WidgetSize.MEDIUM, it) }
     Spacer(Modifier.height(16.dp))
     // The friends in a row that pages sideways (nothing scrolls down, Ali's rule).
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Whole friends only: as many as fit side by side, each in an equal share, the rest one swipe away.
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    val fit = maxOf(1, (maxWidth / 84.dp).toInt())
+    val share = if (pals.size > fit) maxWidth / fit else 84.dp
+    Row(Modifier.horizontalScroll(rememberScrollState())) {
         pals.forEach { pal ->
             Column(
-                Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).clickable { onPick(pal.id) }.padding(6.dp),
+                Modifier.width(share).clip(RoundedCornerShape(16.dp)).clickable { onPick(pal.id) }.padding(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(Modifier.size(64.dp).clip(CircleShape).border(2.dp, Color(0xFFC4923F), CircleShape)) {
