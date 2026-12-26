@@ -8,3 +8,4 @@
 #   pages   *ScreensRender.pages*
 combined-profile   *ProfileRender*
 combined-store12   *StoreRender*
+combined-season    *SeasonRender*
