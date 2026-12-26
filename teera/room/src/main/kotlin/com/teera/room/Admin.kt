@@ -133,8 +133,8 @@ class AdminState {
 object ReleaseNews {
     const val KEY = "announcedVersion"
 
-    /** The words of the notification for [version]: the first of its notes, when version.json has them. */
-    fun words(version: String, notes: List<String> = LatestApp.notes): Pair<String, String> {
+    /** The words of the notification for [version]: the first of its notes, from the game's list or version.json. */
+    fun words(version: String, notes: List<String> = com.teera.core.releaseOf(version)?.notes ?: LatestApp.notes): Pair<String, String> {
         val news = notes.firstOrNull()?.let { "، وبيها: $it" }.orEmpty().take(140)
         return "طيرة $version نزلت! 🎉" to "حدّث هسه من اللعبة$news"
     }
