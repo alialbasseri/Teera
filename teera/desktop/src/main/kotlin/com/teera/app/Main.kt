@@ -30,6 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -65,6 +68,8 @@ fun main() {
     val app = DesktopApp.create()
     val model = GameViewModel(app)
     val sound = SoundEngine(app.prefs)
+    // Full screen as the player left it (F11, the title bar's button or the profile's line).
+    FullScreen.start(app.prefs)
     application {
         // Closing the window keeps Teera in the tray (by the clock), so invitations, «دورك»
         // and the reminders still reach this computer as Windows' own notifications; the
@@ -161,6 +166,7 @@ fun main() {
                 androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(Felt.RailTop)) {
                     if (!full) TitleBar(
                         maximized = windowState.placement == WindowPlacement.Maximized,
+                        onFullScreen = { FullScreen.toggle() },
                         onMinimize = { windowState.isMinimized = true },
                         onMaximize = {
                             windowState.placement =
@@ -168,7 +174,10 @@ fun main() {
                         },
                         onClose = { hide() },
                     )
-                    Box(Modifier.weight(1f)) { TeeraApp(sound, model) }
+                    Box(Modifier.weight(1f)) {
+                        // In full screen there is no bar: the mouse at the top edge shows the way out.
+                        com.teera.app.ui.FullScreenEdge(enabled = full) { TeeraApp(sound, model) }
+                    }
                 }
             }
         }
@@ -183,6 +192,7 @@ fun main() {
 @Composable
 private fun androidx.compose.ui.window.FrameWindowScope.TitleBar(
     maximized: Boolean,
+    onFullScreen: () -> Unit,
     onMinimize: () -> Unit,
     onMaximize: () -> Unit,
     onClose: () -> Unit,
@@ -212,24 +222,52 @@ private fun androidx.compose.ui.window.FrameWindowScope.TitleBar(
                 )
             }
         }
-        TitleButton("—", Color(0x33FFFFFF), onMinimize)
-        TitleButton(if (maximized) "❐" else "☐", Color(0x33FFFFFF), onMaximize)
-        TitleButton("✕", Color(0xFFC42B1C), onClose)
+        TitleButtons(maximized, onFullScreen, onMinimize, onMaximize, onClose)
     }
 }
 
+/**
+ * The bar's buttons, right to left as Windows has them: full screen (F11, on every screen),
+ * minimise, maximise, close.
+ */
 @Composable
-private fun TitleButton(mark: String, hover: Color, onClick: () -> Unit) {
+internal fun TitleButtons(
+    maximized: Boolean,
+    onFullScreen: () -> Unit,
+    onMinimize: () -> Unit,
+    onMaximize: () -> Unit,
+    onClose: () -> Unit,
+) {
+    TitleButton("", Color(0x33FFFFFF), onFullScreen, icon = Icons.Rounded.Fullscreen, tag = "title-fullscreen")
+    TitleButton("—", Color(0x33FFFFFF), onMinimize)
+    TitleButton(if (maximized) "❐" else "☐", Color(0x33FFFFFF), onMaximize)
+    TitleButton("✕", Color(0xFFC42B1C), onClose)
+}
+
+@Composable
+private fun TitleButton(
+    mark: String,
+    hover: Color,
+    onClick: () -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    tag: String? = null,
+) {
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     Box(
         Modifier.width(46.dp).fillMaxSize()
             .background(if (hovered) hover else Color.Transparent)
             .hoverable(source)
-            .clickable(interactionSource = source, indication = null, onClick = onClick),
+            .clickable(interactionSource = source, indication = null, onClick = onClick)
+            .let { if (tag != null) it.testTag(tag) else it },
         contentAlignment = Alignment.Center,
     ) {
-        Text(mark, color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+        if (icon != null) {
+            // The same mark as the game's full screen everywhere (the table's menu, the profile).
+            androidx.compose.material3.Icon(icon, contentDescription = "ملء الشاشة (F11)", tint = Felt.Parchment, modifier = Modifier.size(20.dp))
+        } else {
+            Text(mark, color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+        }
     }
 }
 
