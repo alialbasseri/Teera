@@ -149,10 +149,12 @@ jobs:
           sleep 30
           xcrun simctl io "$PRO" screenshot live-check/app-with-activity.png
           DATA=$(xcrun simctl get_app_container "$PRO" com.teera.ios data)
-          cp "$DATA"/Documents/live-*.png live-check/ 2>/dev/null || echo "no card pictures"
+          cp "$DATA"/Documents/live-* live-check/ 2>/dev/null || echo "no card pictures"
+          ls "$APP/PlugIns" > live-check/plugins.txt 2>&1 || true
           xcrun simctl launch "$PRO" com.apple.Preferences
           sleep 8
           xcrun simctl io "$PRO" screenshot live-check/island-compact.png
+          cp "$DATA"/Documents/live-debug.txt live-check/ 2>/dev/null || true
           ls -la live-check
 
       - name: Upload the Live Activity pictures

@@ -47,8 +47,17 @@ final class LiveActivities: NSObject, LiveActivityBridge {
                 }
             } catch {
                 // Switched off for Teera, or too many at once: the table stays in the app only.
+                LiveActivities.note("request failed: \(error)")
             }
         }
+    }
+
+    /** For the checks (-teeraLiveCheck): what happened, in the app's Documents as live-debug.txt. */
+    static func note(_ line: String) {
+        guard ProcessInfo.processInfo.arguments.contains("-teeraLiveCheck") else { return }
+        let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("live-debug.txt")
+        let old = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+        try? (old + line + "\n").write(to: file, atomically: true, encoding: .utf8)
     }
 
     func clear() {
@@ -95,6 +104,12 @@ final class LiveActivities: NSObject, LiveActivityBridge {
                     try? data.write(to: folder.appendingPathComponent("live-\(part)-\(name).png"))
                 }
             }
+        }
+        if #available(iOS 16.2, *) {
+            LiveActivities.note("enabled=\(ActivityAuthorizationInfo().areActivitiesEnabled) frequentPushes=\(ActivityAuthorizationInfo().frequentPushesEnabled)")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+            LiveActivities.note("activities after 8s: \(Activity<TeeraLiveAttributes>.activities.count)")
         }
         let wait = samples[1].1
         show(kind: wait.kind, us: Int32(wait.us), them: Int32(wait.them), target: Int32(wait.target), name: wait.name,
