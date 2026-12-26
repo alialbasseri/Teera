@@ -263,7 +263,12 @@ fun MenuScreen(
         LaunchedEffect(hiddenTabs) { if (tabPage in hiddenTabs) tabPage = null }
         if (tabPage == HomeTab.QUESTS && HomeTab.QUESTS !in hiddenTabs) QuestsPage(quests, dinars ?: money.dinars, onBack = { tabPage = null }, onLeague = { tabPage = HomeTab.LEAGUE }.takeIf { HomeTab.LEAGUE !in hiddenTabs })
         if (tabPage == HomeTab.LEAGUE && HomeTab.LEAGUE !in hiddenTabs) LeaguePage(quests, myId, onRanking = onRanking, onBack = { tabPage = null })
-        if (eventPage) WinterEventPage(season, onBack = { eventPage = false }, onPlay = { eventPage = false; (onPlayPeople ?: onLive)() })
+        if (eventPage) WinterEventPage(
+            season, onBack = { eventPage = false }, onPlay = { eventPage = false; (onPlayPeople ?: onLive)() },
+            // The server's ticket when it sends one (item 6); asked for as the page opens.
+            ticket = quests.view?.takeIf { HouseAdsNow.features.pass }, onTake = { quests.onTicket(it.at, it.goal) },
+        )
+        if (eventPage) LaunchedEffect(Unit) { quests.onOpen() }
 
         PillNav(
             active = tabPage ?: if (shopPage) HomeTab.SHOP else HomeTab.HOME,

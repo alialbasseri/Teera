@@ -46,9 +46,17 @@ data class Economy(
     val starsLoss: Int = 2,
     val starsBotWin: Map<String, Int> = mapOf("EASY" to 1, "NORMAL" to 2, "HARD" to 3),
     val road: List<RewardStep> = DEFAULT_ROAD,
-    /** The season's free pass: its name, when it ends, and its steps by season points. */
+    /**
+     * «تذكرة الموسم» (Ali, 20 Dec: not «باس»): free for everybody, its name, when it starts and
+     * ends, its one special night (New Year's: 8 in the evening to 4 in the morning, Baghdad),
+     * and its steps, each with its own goal ([SeasonGoal]).
+     */
     val season: String = "شتاء 2026",
+    val seasonStarts: Long = 1_797_714_000_000L, // as WinterSeason.STARTS
     val seasonEnds: Long = 1_800_478_800_000L, // as WinterSeason.ENDS
+    val nightName: String = "ليلة راس السنة",
+    val nightFrom: Long = 1_798_736_400_000L, // as WinterSeason.NIGHT_FROM
+    val nightTo: Long = 1_798_765_200_000L, // as WinterSeason.NIGHT_TO
     val pass: List<RewardStep> = DEFAULT_PASS,
     /**
      * «العب ويا ناس» (Ali, 20 Dec: "very important"): [freeMatchesPerDay] free a day, then each
@@ -144,9 +152,60 @@ val DEFAULT_MISSIONS: List<MissionDef> = listOf(
     MissionDef("v1", MissionKind.WATCH, 1, 20, "تفرّج على طاولة"),
 )
 
-/** A step on the road or the pass: reached at [at] (stars or season points), gives dinars and/or a thing. */
+/**
+ * A step on the road or the season's ticket: reached at [at] of its [goal] (stars on the road;
+ * on the ticket season points, or games, wins, days... as [SeasonGoal] says), gives dinars
+ * and/or a thing. [text] names the prize.
+ */
 @Serializable
-data class RewardStep(val at: Int, val dinars: Int = 0, val item: String = "", val text: String = "")
+data class RewardStep(val at: Int, val dinars: Int = 0, val item: String = "", val text: String = "", val goal: String = "") {
+    /** The step's own name among its road's: its goal and how many ("play:5"; the old ones "" + at). */
+    val key: String get() = if (goal.isEmpty()) "$at" else "$goal:$at"
+}
+
+/**
+ * What a step of the season's ticket asks for, counted by the server from the season's start:
+ * season points ("", the old pass), games played (with people or the bots), matches won
+ * (people or bots), matches won with people, the season's special night, days played, and
+ * games finished with a «طيرة».
+ */
+object SeasonGoal {
+    const val POINTS = ""
+    const val PLAY = "play"
+    const val WIN = "win"
+    const val PEOPLE = "people"
+    const val NIGHT = "night"
+    const val DAYS = "days"
+    const val TAIRA = "taira"
+
+    val ALL = listOf(PLAY, WIN, PEOPLE, DAYS, NIGHT, TAIRA, POINTS)
+
+    /** What the player has to do for a step, as the page writes it. */
+    fun words(goal: String, at: Int, night: String = "ليلة راس السنة"): String = when (goal) {
+        PLAY -> when (at) { 1 -> "العب جيم واحد"; 2 -> "العب جيمين"; else -> "العب $at ${games(at)}" }
+        WIN -> when (at) { 1 -> "اربح مباراة"; 2 -> "اربح مباراتين"; else -> "اربح $at ${matches(at)}" }
+        PEOPLE -> when (at) { 1 -> "اربح مباراة"; 2 -> "اربح مباراتين"; else -> "اربح $at ${matches(at)}" } + " ويا ناس"
+        NIGHT -> "العب $night"
+        DAYS -> when (at) { 1 -> "العب يوم واحد"; 2 -> "العب يومين مختلفين"; else -> "العب $at ${days(at)}" }
+        TAIRA -> when (at) { 1 -> "طيّرها مرة"; 2 -> "طيّرها مرتين"; else -> "طيّرها $at ${if (at in 3..10) "مرات" else "مرة"}" }
+        else -> "اجمع $at نقطة"
+    }
+
+    /** The goal's name for the admin page's list. */
+    fun label(goal: String): String = when (goal) {
+        PLAY -> "يلعب جيمات"
+        WIN -> "يربح مباريات"
+        PEOPLE -> "يربح مباريات ويا ناس"
+        NIGHT -> "يلعب بالليلة الخاصة"
+        DAYS -> "يلعب أيام"
+        TAIRA -> "يطيّرها"
+        else -> "يجمع نقاط الموسم"
+    }
+
+    private fun games(n: Int) = if (n in 3..10) "جيمات" else "جيم"
+    private fun matches(n: Int) = if (n in 3..10) "مباريات" else "مباراة"
+    private fun days(n: Int) = if (n in 3..10) "أيام مختلفة" else "يوم مختلف"
+}
 
 val DEFAULT_ROAD: List<RewardStep> = listOf(
     RewardStep(20, dinars = 100, text = "100 دينار"),
@@ -160,7 +219,32 @@ val DEFAULT_ROAD: List<RewardStep> = listOf(
     RewardStep(1000, item = "frame:diamond", text = "إطار ألماس متحرك"),
 )
 
+/**
+ * The winter ticket (Ali, 20 Dec: four prizes, all in a day, were too few): sixteen stops over
+ * the season, the early ones in the first day, the days played and the wins carrying it to the
+ * end. Every prize is one the game really gives.
+ */
 val DEFAULT_PASS: List<RewardStep> = listOf(
+    RewardStep(1, dinars = 20, text = "ثلج على صورتك + 20 دينار", goal = SeasonGoal.PLAY),
+    RewardStep(5, item = "sticker:snowball", text = "ستيكر طيرة ثلج", goal = SeasonGoal.PLAY),
+    RewardStep(2, dinars = 50, text = "50 دينار", goal = SeasonGoal.DAYS),
+    RewardStep(3, item = "sticker:cold", text = "ستيكر بردا", goal = SeasonGoal.WIN),
+    RewardStep(150, dinars = 75, text = "75 دينار", goal = SeasonGoal.POINTS),
+    RewardStep(20, item = "sticker:snowman", text = "ستيكر رجل الثلج", goal = SeasonGoal.PLAY),
+    RewardStep(4, dinars = 100, text = "100 دينار", goal = SeasonGoal.DAYS),
+    RewardStep(3, item = "sticker:gift", text = "ستيكر هدية", goal = SeasonGoal.PEOPLE),
+    RewardStep(1, item = "frame:fireworks", text = "إطار راس السنة", goal = SeasonGoal.NIGHT),
+    RewardStep(10, item = "frame:snow", text = "إطار الثلج", goal = SeasonGoal.WIN),
+    RewardStep(7, dinars = 150, text = "150 دينار", goal = SeasonGoal.DAYS),
+    RewardStep(3, item = "sticker:fireworks", text = "ستيكر سنة حلوة", goal = SeasonGoal.TAIRA),
+    RewardStep(800, dinars = 200, text = "200 دينار", goal = SeasonGoal.POINTS),
+    RewardStep(60, dinars = 250, text = "250 دينار", goal = SeasonGoal.PLAY),
+    RewardStep(12, dinars = 300, text = "300 دينار", goal = SeasonGoal.DAYS),
+    RewardStep(15, item = "frame:winterchamp", text = "لقب بطل الشتاء", goal = SeasonGoal.WIN),
+)
+
+/** The pass as it was before the ticket's goals: settings saved with it unchanged take the ticket instead. */
+val OLD_PASS: List<RewardStep> = listOf(
     RewardStep(50, dinars = 50, text = "50 دينار"),
     RewardStep(150, item = "sticker:snowman", text = "ستيكر رجل الثلج"),
     RewardStep(300, dinars = 100, text = "100 دينار"),
@@ -196,6 +280,17 @@ data class ProgressView(
     val seasonEnds: Long = 0,
     val seasonXp: Int = 0,
     val pass: List<StepView> = emptyList(),
+    /** How stars come, for the page's own words: a match with people won or lost, a win on the bots by level. */
+    val starsWin: Int = 0,
+    val starsLoss: Int = 0,
+    val starsBot: List<Int> = emptyList(),
+    /** The season so far, counted by the server (every device of the player's alike). */
+    val seasonStarts: Long = 0,
+    val seasonPlayed: Int = 0,
+    val seasonWon: Int = 0,
+    val seasonDays: Int = 0,
+    val seasonNight: Boolean = false,
+    val nightName: String = "",
     val league: LeagueView = LeagueView(),
     /** «ضاعف ربحك»: the dinars a video would pay now for the match just won; 0 none. */
     val doubleWin: Int = 0,
@@ -206,8 +301,24 @@ data class MissionView(val id: String, val text: String, val count: Int, val tar
     val done: Boolean get() = count >= target
 }
 
+/**
+ * A step as the page shows it: [have] of [at] done toward its [goal] (stars on the road), what
+ * it gives, and whether it was taken. [words] says what to do for it.
+ */
 @Serializable
-data class StepView(val at: Int, val text: String, val claimed: Boolean)
+data class StepView(
+    val at: Int,
+    val text: String,
+    val claimed: Boolean,
+    val goal: String = "",
+    val have: Int = 0,
+    val words: String = "",
+    val dinars: Int = 0,
+    val item: String = "",
+) {
+    val reached: Boolean get() = have >= at
+    val key: String get() = if (goal.isEmpty()) "$at" else "$goal:$at"
+}
 
 @Serializable
 data class LeagueView(

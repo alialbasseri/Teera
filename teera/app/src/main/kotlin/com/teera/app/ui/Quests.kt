@@ -65,6 +65,8 @@ data class Quests(
     val onChest: () -> Unit = {},
     val onFreeze: () -> Unit = {},
     val onStep: (at: Int, pass: Boolean) -> Unit = { _, _ -> },
+    /** A stop of the season's ticket taken, by its number and goal (item 6). */
+    val onTicket: (at: Int, goal: String) -> Unit = { at, _ -> onStep(at, true) },
     val onEarn: () -> Unit = {},
     val onEarnDone: (Boolean) -> Unit = {},
     /** A page opened: ask the server where things stand. */
@@ -178,16 +180,14 @@ internal fun QuestsPage(quests: Quests, dinars: Int?, onBack: () -> Unit, onLeag
                 add { FreezeCard(v, quests.onFreeze) }
                 // The league has its own tab; here a line of where you stand, to open it.
                 if (on.league && onLeague != null) add { LeagueLine(v, onLeague) }
+                // Item 6: the stars explained above their road, and the season's ticket with each
+                // stop's goal and progress (SeasonTicket.kt).
                 if (on.road) {
-                    add { Heading("طريق النجوم ⭐ ${v.stars}", "النجوم من الفوز ويا ناس وعلى البوتات") }
-                    add { StepsRow(v.road, v.stars, "⭐", "road") { quests.onStep(it, false) } }
+                    add { Headed("طريق النجوم ⭐", "اجمع نجوم، وكل رقم توصله إله جائزة") { StarsHowCard(v) } }
+                    add { StarsRoadRow(v) { quests.onStep(it, false) } }
                 }
-                if (on.pass) {
-                    add {
-                        val days = ((v.seasonEnds - com.teera.app.nowMillis()) / 86_400_000L).coerceAtLeast(0)
-                        Heading("باس ${v.season} · ${v.seasonXp} نقطة", if (days > 0) "مجاني للكل · يخلص بعد $days يوم" else "خلص الموسم")
-                    }
-                    add { StepsRow(v.pass, v.seasonXp, "✦", "pass") { quests.onStep(it, true) } }
+                if (on.pass && v.pass.isNotEmpty()) {
+                    add { Headed(ticketTitle(v), ticketSub(v)) { TicketRow(v) { step -> quests.onTicket(step.at, step.goal) } } }
                 }
             },
         )
@@ -413,36 +413,6 @@ private fun LeagueLine(v: ProgressView, onLeague: () -> Unit) {
     )
 }
 
-/** A road of steps sideways (Clash-like): each reached step to take, the next to aim for. */
-@Composable
-private fun StepsRow(steps: List<StepView>, have: Int, mark: String, tag: String, onTake: (Int) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(tag),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        steps.forEach { step ->
-            val reached = have >= step.at
-            val shape = RoundedCornerShape(14.dp)
-            Column(
-                Modifier.width(104.dp).height(112.dp).goldCard(shape)
-                    .then(if (reached && !step.claimed) Modifier.border(2.dp, Home3.GoldMid, shape) else Modifier)
-                    .padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text("$mark ${step.at}", color = if (reached) Home3.GoldMid else Felt.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(step.text, color = Felt.Parchment, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                when {
-                    step.claimed -> Text("✓", color = green, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    reached -> GoldSlab(Modifier.fillMaxWidth().height(30.dp).testTag("$tag-${step.at}"), corner = 9.dp, onClick = { onTake(step.at) }) {
-                        Text("خذ", color = Home3.GoldInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                    else -> Text("🔒 باقي ${step.at - have}", color = Felt.Muted, fontSize = 11.sp)
-                }
-            }
-        }
-    }
-}
 
 /** الدوري: this week's group, best first; the top go up, the bottom down, Saturday at midnight. */
 @Composable

@@ -41,7 +41,7 @@ object Frames {
     private const val WALNUT = 0xFF4A2E17L
     private const val IVORY = 0xFFF8F1E2L
 
-    /** The 24 frames, in the order the page shows them. */
+    /** The 25 frames, in the order the page shows them. */
     val ALL: List<FrameDef> = listOf(
         // Free for everybody (5).
         FrameDef("wood", "خشب القهوة", "free", look = FrameLook(listOf(0xFF6B4423, WALNUT)), hint = "مجاني"),
@@ -61,9 +61,10 @@ object Frames {
         FrameDef("silver", "فضي", "item", look = FrameLook(listOf(0xFFE8EDF2, 0xFF9AA4AE), "beads"), hint = "طريق النجوم 250"),
         FrameDef("gold", "ذهبي", "item", look = FrameLook(listOf(0xFFFFE08A, GOLD, GOLD_DEEP), "gems", gem = 0xFFD8433B), hint = "طريق النجوم 500"),
         FrameDef("diamond", "ألماس متحرك", "item", look = FrameLook(listOf(0xFFBFF4FF, 0xFF6FD3FF, 0xFF2B5DA8), "stars", gem = 0xFFFFFFFF, animated = true), hint = "طريق النجوم 1000"),
-        // The seasons (3).
-        FrameDef("snow", "إطار الثلج", "item", look = FrameLook(listOf(0xFFE8F3FF, 0xFF8FC6F0), "snow"), hint = "باس الشتاء"),
-        FrameDef("fireworks", "ألعاب نارية", "item", look = FrameLook(listOf(0xFFFF7FB0, 0xFF6FD3FF, 0xFFFFD36B), "stars", animated = true), hint = "باس الشتاء"),
+        // The seasons (4).
+        FrameDef("snow", "إطار الثلج", "item", look = FrameLook(listOf(0xFFE8F3FF, 0xFF8FC6F0), "snow"), hint = "تذكرة الشتاء"),
+        FrameDef("fireworks", "ألعاب نارية", "item", look = FrameLook(listOf(0xFFFF7FB0, 0xFF6FD3FF, 0xFFFFD36B), "stars", animated = true), hint = "تذكرة الشتاء"),
+        FrameDef("winterchamp", "بطل الشتاء", "item", look = FrameLook(listOf(0xFFFBFDFF, 0xFF9CC4FF, 0xFF2B5DA8), "crown", gem = 0xFFE2B865, animated = true), hint = "تذكرة الشتاء"),
         FrameDef("lantern", "فانوس رمضان", "season:RAMADAN", look = FrameLook(listOf(0xFFE8C06A, 0xFF1E5A4C), "lantern", gem = 0xFFFFD36B), hint = "مع ثيم رمضان"),
         // Bought with dinars (6).
         FrameDef("emerald", "زمرد", "dinar", price = 500, look = FrameLook(listOf(0xFF3FD08A, 0xFF0F6B45), "gems", gem = 0xFF3FD08A), hint = "500 دينار"),
@@ -76,6 +77,14 @@ object Frames {
 
     fun byId(id: String): FrameDef? = ALL.firstOrNull { it.id == id }
 
+    /**
+     * Under the store's locks (review item 12) a newcomer starts with these two of the five free
+     * frames; the other three are bought in the store at [FREE_PRICES]. The players from before
+     * the locks keep all five. The admin page's store table can change both, frame by frame.
+     */
+    val STARTER: Set<String> = setOf("wood", "brass")
+    val FREE_PRICES: Map<String, Int> = mapOf("wood" to 150, "brass" to 150, "ivory" to 250, "lapis" to 300, "olive" to 300)
+
     /** The item name a frame is kept under among the things opened ("frame:gold"). */
     fun item(id: String) = "frame:$id"
 
@@ -85,7 +94,8 @@ object Frames {
     fun opens(frame: FrameDef, facts: FrameFacts): Boolean {
         val how = frame.how
         return when {
-            how == "free" -> true
+            // Free for all with the locks off; under them as the store decides (Store.owns).
+            how == "free" -> Store.owns(item(frame.id), facts.opened, facts.rules)
             how == "dinar" || how == "item" -> item(frame.id) in facts.opened
             how.startsWith("title:") -> how.removePrefix("title:") in facts.titles || item(frame.id) in facts.opened
             how.startsWith("streak:") -> facts.bestStreak >= (how.removePrefix("streak:").toIntOrNull() ?: Int.MAX_VALUE)
@@ -106,6 +116,8 @@ data class FrameFacts(
     val wins: Int = 0,
     val teeras: Int = 0,
     val rank: Int = 0,
+    /** The store's rules, for the free frames under the locks. */
+    val rules: StoreRules = StoreRules(),
 )
 
 /** Training against the bots (point 18): points by how hard the bots were, and the cups they make. */
@@ -122,6 +134,9 @@ object Training {
     const val PER_CUP = 10
     val POINTS = mapOf("EASY" to 1, "NORMAL" to 2, "HARD" to 4)
     val NAMES = mapOf("EASY" to "برونز", "NORMAL" to "فضة", "HARD" to "ذهب")
+
+    /** Wins still needed at [level] for the next cup. */
+    fun toNextCup(training: TrainingCups, level: String): Int = PER_CUP - (training.wins[level] ?: 0) % PER_CUP
 
     fun of(wins: Map<String, Int>): TrainingCups = TrainingCups(
         wins = wins.filterKeys { it in POINTS },
@@ -153,4 +168,8 @@ data class PublicProfile(
     val frames: List<String> = emptyList(),
     /** This is the asker's own profile. */
     val mine: Boolean = false,
+    /** The longest run of days they ever had (review item 12: every stat on the public profile). */
+    val bestStreak: Int = 0,
+    /** Stars of the road (طريق النجوم), won by playing. */
+    val stars: Int = 0,
 )

@@ -108,4 +108,27 @@ class ProfilesTest {
         assertEquals(0, books.likesOf("sara").first)
         assertEquals(0, books.giftsTo("sara"))
     }
+
+    /** Review item 12: under the store's locks a newcomer has two free frames, buys the rest; the profile shows every number. */
+    @Test
+    fun `free frames under the locks, and the profile's numbers`() = kotlinx.coroutines.runBlocking {
+        val books = books()
+        val rules = com.teera.core.StoreRules(lockSince = 1)
+        val desk = com.teera.room.ProfileDesk(books, rules = { rules }, progressOf = { com.teera.room.PlayerProgress(tier = 2, stars = 140) })
+        books.playerSeen("new", "New", "", 99, "test")
+        books.addDinars("new", 1000)
+        books.flush()
+        assertEquals(setOf("wood", "brass"), desk.owned("new").intersect(setOf("wood", "brass", "ivory", "lapis", "olive")))
+        assertEquals("locked", desk.wear("new", "ivory").why)
+        assertTrue(desk.buy("new", "ivory").ok)
+        books.flush()
+        assertTrue("ivory" in desk.owned("new"))
+        assertEquals("ivory", desk.frameOf("new"))
+        assertTrue(books.wallet("new")!!.first < 1000, "the frame cost dinars")
+        // A frame won by playing cannot be bought.
+        assertEquals("locked", desk.buy("new", "streak30").why)
+        val seen = desk.profile("someone", "new", "New")!!
+        assertEquals(2, seen.leagueTier)
+        assertEquals(140, seen.stars)
+    }
 }

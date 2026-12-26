@@ -605,7 +605,7 @@ sealed interface ClientMessage {
 
     /** Takes a reached step on the road of stars ([pass] false) or the season's pass. */
     @Serializable @SerialName("claimStep")
-    data class ClaimStep(val at: Int, val pass: Boolean = false) : ClientMessage
+    data class ClaimStep(val at: Int, val pass: Boolean = false, val goal: String = "") : ClientMessage
 
     /** The player's choices for notifications: kinds, hours, a day's cap. */
     @Serializable @SerialName("notifyPrefs")

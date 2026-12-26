@@ -1117,6 +1117,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun askProfile(playerId: String) {
         com.teera.app.ui.ProfileNow.myId = _state.value.myId
         com.teera.app.ui.ProfileNow.dinars = _state.value.dinars
+        // No link to the server: say so at once rather than wait (review item 12).
+        if (presence == null && !(onInternet && client != null)) {
+            com.teera.app.ui.ProfileNow.failed = "offline"
+            return
+        }
         toPresence(ClientMessage.AskProfile(playerId))
     }
 
@@ -1432,6 +1437,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         onChest = ::claimChest,
         onFreeze = ::buyFreeze,
         onStep = ::claimStep,
+        onTicket = { at, goal -> ask(ClientMessage.ClaimStep(at, pass = true, goal = goal)) },
         onEarn = ::earnWithAd,
         onEarnDone = ::houseEarnDone,
         onOpen = { askProgress(); askDayQuietly() },
@@ -1628,7 +1634,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
             is ServerMessage.Progress -> _state.update {
                 val say = message.note.ifEmpty { message.view.league.note }
-                it.copy(progress = message.view, walletNote = say.ifEmpty { null } ?: it.walletNote)
+                it.copy(progress = message.view, walletNote = say.ifEmpty { null } ?: it.walletNote, season = seasonFrom(message.view, it.season))
             }.also {
                 val double = com.teera.app.ui.DoubleWinNow
                 double.dinars = message.view.doubleWin
@@ -1668,15 +1674,28 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         _state.update { it.copy(emojiSounds = on) }
     }
 
+    /**
+     * The season as the server counts it (every device of the player's, item 6): its matches
+     * won are the ticket's; the games and the night keep whichever count is further along.
+     */
+    private fun seasonFrom(view: com.teera.core.ProgressView, mine: SeasonProgress): SeasonProgress {
+        if (view.seasonStarts <= 0) return mine
+        val next = SeasonProgress(maxOf(mine.played, view.seasonPlayed), view.seasonWon, mine.newYearNight || view.seasonNight)
+        if (next != mine) prefs.edit().putString(KEY_SEASON, "${next.played},${next.won},${next.newYearNight}").apply()
+        return next
+    }
+
     /** A finished game, counted for the season when it is on. */
     private fun countSeason(view: PlayerView) {
         val now = nowMillis()
         if (!WinterSeason.on(now)) return
         val (_, won) = seasonGame(view) ?: return
         val old = _state.value.season
+        // Once the server counts the season, its wins (matches, as the ticket asks) are the ones shown.
+        val serverCounts = (_state.value.progress?.seasonStarts ?: 0L) > 0
         val next = old.copy(
             played = old.played + 1,
-            won = old.won + if (won) 1 else 0,
+            won = old.won + if (won && !serverCounts) 1 else 0,
             newYearNight = old.newYearNight || WinterSeason.newYearNight(now),
         )
         prefs.edit().putString(KEY_SEASON, "${next.played},${next.won},${next.newYearNight}").apply()
