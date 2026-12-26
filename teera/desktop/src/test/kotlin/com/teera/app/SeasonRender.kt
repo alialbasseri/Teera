@@ -85,7 +85,12 @@ class SeasonRender {
         val button = onNodeWithTag("eventPlay").fetchSemanticsNode().boundsInRoot
         // The switcher under the stops is the lowest thing of the road: it must end above the button.
         val dots = onAllNodesWithTag("pages", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
+        assertTrue(dots.any { it.height > 0f }, "$name: the switcher is not drawn")
         dots.forEach { assertTrue(it.bottom <= button.top + 1f, "$name: the switcher reaches under the play button (${it.bottom} > ${button.top})") }
+        // And the stops end above the switcher.
+        val dotsTop = dots.filter { it.height > 0f }.minOf { it.top }
+        (1..6).flatMap { onAllNodesWithTag("stop-$it", useUnmergedTree = true).fetchSemanticsNodes() }.filter { it.layoutInfo.isPlaced && it.boundsInRoot.width > 0f }
+            .forEach { assertTrue(it.boundsInRoot.bottom <= dotsTop + 1f, "$name: a stop runs into the switcher (${it.boundsInRoot.bottom} > $dotsTop)") }
         val top = onNodeWithTag("ticketCount", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         val stops = onAllNodesWithTag("stop-1", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot } +
             onAllNodesWithTag("stop-4", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }

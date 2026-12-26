@@ -596,6 +596,9 @@ fun WinterEventPage(
             // Short screens (the 320 wide phone, phones on their side) get the one-line count.
             val roomy = maxHeight >= 560.dp
             val narrow = maxWidth < 300.dp
+            // Room for words at the phone's text size: the 320 phone, or big text on a small phone.
+            val wordsRoom = maxWidth / androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val cramped = wordsRoom < 300.dp
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -605,7 +608,7 @@ fun WinterEventPage(
                     ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = Winter.IceLit) }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("موسم الشتاء", color = Winter.Snow, fontSize = if (roomy) 26.sp else 22.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
-                        Text("20 كانون الأول إلى 20 كانون الثاني", color = Winter.IceText, fontSize = 13.sp, maxLines = 1)
+                        Text(if (cramped) "لحد 20 كانون الثاني" else "20 كانون الأول إلى 20 كانون الثاني", color = Winter.IceText, fontSize = 13.sp, maxLines = 1)
                     }
                     Spacer(Modifier.width(42.dp))
                 }
@@ -616,7 +619,7 @@ fun WinterEventPage(
                     Text("تذكرة الموسم", color = Winter.Snow, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     val reached = stops.count { it.claimed || it.reached }
                     Text(
-                        "وصلت $reached من ${stops.size}",
+                        if (cramped) "$reached من ${stops.size}" else "وصلت $reached من ${stops.size}",
                         color = Color(0xFFFFE9A8), fontSize = 12.5.sp, maxLines = 1,
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Winter.Night.copy(alpha = 0.7f))
                             .border(1.dp, Winter.Ice.copy(alpha = 0.45f), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
@@ -624,14 +627,14 @@ fun WinterEventPage(
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
-                        if (explain) "الجوائز" else "شلون؟",
+                        if (explain) (if (cramped) "✕" else "الجوائز") else (if (cramped) "؟" else "شلون؟"),
                         color = Winter.IceLit, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                         modifier = Modifier.clip(RoundedCornerShape(12.dp)).border(1.dp, Winter.Ice, RoundedCornerShape(12.dp))
                             .clickable { explain = !explain }.padding(horizontal = 10.dp, vertical = 4.dp).testTag("ticketHow"),
                     )
                 }
                 if (explain) TicketExplain(ticket, Modifier.fillMaxWidth().weight(1f))
-                else RewardRoad(stops, onTake, Modifier.fillMaxWidth().weight(1f))
+                else RewardRoad(stops, onTake, Modifier.fillMaxWidth().weight(1f), oneLinePrize = cramped && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f)
                 GoldSlab(Modifier.fillMaxWidth().height(if (roomy) 58.dp else 52.dp).snowCap().testTag("eventPlay"), onClick = onPlay) {
                     Text("العب هسه وكمّل الطريق", color = Home3.GoldInk, fontSize = if (roomy) 19.sp else 17.sp, fontWeight = FontWeight.Bold)
                 }
@@ -741,24 +744,30 @@ private fun TicketExplain(ticket: com.teera.core.ProgressView?, modifier: Modifi
  * the arrows and dots well under them. Opens on the first stop still to reach or take.
  */
 @Composable
-private fun RewardRoad(stops: List<SeasonStop>, onTake: (com.teera.core.StepView) -> Unit, modifier: Modifier) {
+private fun RewardRoad(stops: List<SeasonStop>, onTake: (com.teera.core.StepView) -> Unit, modifier: Modifier, oneLinePrize: Boolean = false) {
     BoxWithConstraints(modifier.testTag("road")) {
         val perPage = (maxWidth / 116.dp).toInt().coerceIn(3, 6)
         // Little height (the 320 wide phone): smaller circles, one line for the prize.
         val tight = maxHeight < 230.dp
         // Much room (a tablet, a big phone standing): bigger stops, so the page is not empty.
         val large = maxHeight >= 400.dp && maxWidth >= 560.dp
-        val pages = stops.chunked(perPage)
+        // A tall tablet takes two rows of stops a page, so the ticket fills its page.
+        val rows = if (large && maxHeight >= 600.dp) 2 else 1
+        val pages = stops.chunked(perPage * rows)
         val current = stops.indexOfFirst { !it.done }.let { if (it < 0) stops.lastIndex else it }
-        val state = rememberPagerState(initialPage = (current / perPage).coerceAtLeast(0)) { pages.size }
+        val state = rememberPagerState(initialPage = (current / (perPage * rows)).coerceAtLeast(0)) { pages.size }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
             HorizontalPager(state, Modifier.fillMaxWidth().padding(top = if (tight) 4.dp else 10.dp)) { page ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-                    pages[page].forEachIndexed { i, stop ->
-                        val index = page * perPage + i
-                        RoadStop(stop, number = index + 1, now = index == current && !stop.done, tight = tight, large = large, onTake = onTake, modifier = Modifier.weight(1f))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+                    pages[page].chunked(perPage).forEachIndexed { r, line ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
+                            line.forEachIndexed { i, stop ->
+                                val index = page * perPage * rows + r * perPage + i
+                                RoadStop(stop, number = index + 1, now = index == current && !stop.done, tight = tight, large = large, prizeLines = if (oneLinePrize && tight) 1 else 2, onTake = onTake, modifier = Modifier.weight(1f))
+                            }
+                            repeat(perPage - line.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
-                    repeat(perPage - pages[page].size) { Spacer(Modifier.weight(1f)) }
                 }
             }
             // Clear room between the stops and the switcher (Ali, 20 Dec).
@@ -769,7 +778,7 @@ private fun RewardRoad(stops: List<SeasonStop>, onTake: (com.teera.core.StepView
 }
 
 @Composable
-private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean, large: Boolean, onTake: (com.teera.core.StepView) -> Unit, modifier: Modifier) {
+private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean, large: Boolean, prizeLines: Int, onTake: (com.teera.core.StepView) -> Unit, modifier: Modifier) {
     val canTake = stop.step != null && stop.reached && !stop.claimed
     Column(modifier.padding(horizontal = 3.dp).testTag("stop-$number"), horizontalAlignment = Alignment.CenterHorizontally) {
         val size = when {
@@ -798,7 +807,7 @@ private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean
         Text(stop.task, color = Winter.Snow, fontSize = if (large) 16.sp else 12.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = if (large) 21.sp else 16.sp, modifier = Modifier.padding(top = 4.dp))
         Text(
             stop.reward, color = if (now || canTake) Color(0xFFFFE9A8) else Winter.IceText, fontSize = if (large) 14.sp else 11.sp, textAlign = TextAlign.Center,
-            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = if (large) 19.sp else 14.sp,
+            maxLines = prizeLines, overflow = TextOverflow.Ellipsis, lineHeight = if (large) 19.sp else 14.sp,
         )
         Spacer(Modifier.height(5.dp))
         when {
