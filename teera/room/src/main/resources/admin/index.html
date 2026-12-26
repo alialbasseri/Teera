@@ -1759,7 +1759,7 @@ input[type=range]{accent-color:var(--gold)}
   };
   function campOf(a) { var c = a.campaign || ""; return CAMPAIGNS.some(function (x) { return x[0] === c; }) ? c : ""; }
   function picBox(a, i) {
-    if (KIND_NAMES[a.kind]) return KIND_NAMES[a.kind];
+    if (KIND_NAMES[a.kind]) return "<span>" + KIND_NAMES[a.kind] + "</span>";
     if (a.kind === "video") {
       return a.media ? '<span>🎬 فيديو مرفوع<br><small>' + (a.media > 0 ? day(a.media) : "") + "</small><br><small>اضغط حتى تبدّله</small></span>"
         : '<span>🎬<br>اضغط حتى ترفع فيديو<br><small>MP4 عمودي 9:16، يطلع بعد الرفع</small></span>';
