@@ -1,0 +1,37 @@
+name: Teera item 22 iPhone pictures to the branch
+
+# Brings the iPhone Live Activity pictures of an earlier iOS build (artifact teera-live-activity)
+# onto the branch, on Linux, when GitHub's Macs are too busy to run the build again.
+# Drop this file at merge.
+
+on:
+  push:
+    branches: ['item22-*']
+    paths: ['.github/workflows/teera-item22-ios-pics.yml']
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  pics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: teera-live-activity
+          path: /tmp/live
+          run-id: 51912924035
+          github-token: ${{ github.token }}
+      - name: Commit them to teera/design/item22-ios
+        run: |
+          ls -la /tmp/live
+          rm -rf teera/design/item22-ios && mkdir -p teera/design/item22-ios
+          cp /tmp/live/* teera/design/item22-ios/
+          git config user.name teera-ci
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add teera/design/item22-ios
+          git commit -m "Item 22 iPhone Live Activity pictures (iOS build run 51912924035)" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
+          exit 1
