@@ -159,7 +159,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           for d in /tmp/shots/*/; do
-            f=$(basename "$d"); mkdir -p "design/$f"; cp "$d"* "design/$f/"
+            f=$(basename "$d"); mkdir -p "design/$f"; cp -r "$d"* "design/$f/"
           done
           git config user.name "teera-ci"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
