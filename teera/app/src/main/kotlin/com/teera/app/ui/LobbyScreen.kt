@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -85,6 +87,7 @@ fun LobbyScreen(
     // A table the server is filling («العب ويا ناس»): nobody hosts it, it deals by itself.
     @Suppress("NAME_SHADOWING") val isHost = isHost && !room.matchmade
     var renaming by remember { mutableStateOf(false) }
+    var rulesOpen by remember { mutableStateOf(false) }
     if (renaming && onRename != null) RenameDialog(room.name, onRename, onClose = { renaming = false })
     var swapping by remember { mutableStateOf(false) }
     if (swapping && onSwap != null) {
@@ -95,15 +98,12 @@ fun LobbyScreen(
 
     WalnutRoom {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Item 20: on a short phone the plate and the choices close up, so the chairs keep their size;
+        // on a wide screen (an open Fold turned sideways, a tablet) the table goes beside the choices.
+        val wide = maxWidth > maxHeight * 1.15f && maxWidth >= 600.dp
+        val compact = maxHeight < 760.dp
         val roomWidth = maxWidth
-        // One screen, fixed: nothing scrolls. The chairs round the table take whatever
-        // height is left and shrink to fit it, so the buttons are always on screen.
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        val top: @Composable () -> Unit = {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // The code goes on a brass plate, big enough to read across a room.
             Column(
@@ -127,7 +127,7 @@ fun LobbyScreen(
                         .padding(horizontal = 6.dp)
                         .testTag("room-name"),
                 )
-                Text(room.code, fontSize = 40.sp, style = MaterialTheme.typography.headlineLarge, color = Felt.Brass)
+                Text(room.code, fontSize = if (compact) 32.sp else 40.sp, style = MaterialTheme.typography.headlineLarge, color = Felt.Brass)
             }
             val hint = when {
                 offline -> "لعب بدون إنترنت"
@@ -204,12 +204,12 @@ fun LobbyScreen(
                     }
                 }
             }
-
           }
-
-            // The table and its four chairs, laid out in rows so no chair can sit on the
-            // table or run off the edge however narrow the phone; shrunk to the height left.
-            FitHeight(Modifier.weight(1f).fillMaxWidth()) {
+        }
+        // The table and its four chairs, laid out in rows so no chair can sit on the
+        // table or run off the edge however narrow the phone; fitted to the room left.
+        val chairs: @Composable (Modifier) -> Unit = { m ->
+            FitHeight(m) {
             Column(
                 Modifier.fillMaxWidth().padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -225,7 +225,8 @@ fun LobbyScreen(
                 }
             }
             }
-
+        }
+        val bottom: @Composable () -> Unit = {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             RosetteRule(Modifier.padding(horizontal = 40.dp, vertical = 2.dp))
 
@@ -234,6 +235,9 @@ fun LobbyScreen(
                 Text("كل فريق يگعد بالكراسي اللي عليها اسمه", style = MaterialTheme.typography.labelSmall, color = Felt.Muted)
                 Spacer(Modifier.height(6.dp))
             }
+            // On a short phone the match's rules are one line, opened to change (item 20): the chairs get the room.
+            val rulesFull: @Composable () -> Unit = {
+              Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("المباراة لـ", style = MaterialTheme.typography.labelLarge, color = Felt.Brass)
             Spacer(Modifier.height(6.dp))
             // The three boxes take 292 dp; on a phone narrower than that (320 wide) they all
@@ -247,7 +251,7 @@ fun LobbyScreen(
                     Box(
                         Modifier
                             .width((if (target == 0) 104.dp else 84.dp) * fit)
-                            .height(46.dp)
+                            .height(if (compact) 40.dp else 46.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(
                                 if (chosen) Brush.verticalGradient(listOf(Felt.GoldLit, Felt.Brass, Felt.GoldDeep))
@@ -261,7 +265,7 @@ fun LobbyScreen(
                         Text(
                             label,
                             color = if (chosen) Felt.Ink else Felt.Parchment,
-                            style = MaterialTheme.typography.titleLarge.capped(),
+                            style = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).capped(),
                             maxLines = 1,
                             softWrap = false,
                         )
@@ -303,6 +307,30 @@ fun LobbyScreen(
                     }
                 }
             }
+              }
+            }
+            if (compact) {
+                val target = if (room.rules.byGames) "${Rules.GAMES} گيمات" else "${room.rules.target}"
+                Text(
+                    "المباراة لـ $target · الطيرة ${teeraWord(room.rules.teeraLimit)}" + if (isHost) "  ✎" else "",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isHost) Felt.GoldLit else Felt.Parchment,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                        .clickable(enabled = isHost) { rulesOpen = true }
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                        .testTag("rules-line"),
+                )
+                if (rulesOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { rulesOpen = false }) {
+                    Plaque {
+                        rulesFull()
+                        Spacer(Modifier.height(6.dp))
+                        GoldButton("تمام", { rulesOpen = false })
+                    }
+                }
+            } else rulesFull()
             // The host can close the room to everybody but the people they invite.
             if (isHost && onLock != null) {
                 Text(
@@ -336,6 +364,30 @@ fun LobbyScreen(
             }
             TextButton(onClick = onLeave) { Text("اترك الطاولة", color = Felt.Muted) }
           }
+        }
+        if (wide) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                chairs(Modifier.weight(1f).fillMaxHeight())
+                Spacer(Modifier.width(16.dp))
+                Column(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                ) { top(); bottom() }
+            }
+        } else {
+            // One screen, fixed: nothing scrolls. The chairs round the table take whatever
+            // height is left and are fitted to it, so the buttons are always on screen.
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                top()
+                chairs(Modifier.weight(1f).fillMaxWidth())
+                bottom()
+            }
         }
         }
     }
@@ -474,28 +526,33 @@ private fun SeatChair(
 }
 
 /**
- * Lays out its content at full size, then shrinks it (from its top edge, centred) to fit the height
+ * Lays out its content at full size, then shrinks it (from the middle) to fit the height
  * it is given. Taps land where they look, since the shrinking is a drawing layer.
  */
 @Composable
 private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
-        val placeable = measurables.first().measure(
-            constraints.copy(minWidth = 0, minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity),
-        )
+    androidx.compose.ui.layout.SubcomposeLayout(modifier) { constraints ->
         val width = constraints.maxWidth
-        val height = if (constraints.hasBoundedHeight) constraints.maxHeight else placeable.height
-        val k = if (placeable.height > height && placeable.height > 0) height.toFloat() / placeable.height else 1f
-        // Shrunk from its top edge and placed by its shrunk height, so what is drawn is exactly
-        // the box it is given: placing the full-size content above the box and shrinking it
-        // about its middle let the chairs' words hang below, onto the rule (item 18).
-        val drawn = (placeable.height * k).toInt()
+        val tall = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity)
+        // Measured once at phone size, never shown (kept out of what screen readers and tests see).
+        val probe = subcompose("probe") {
+            Box(Modifier.clearAndSetSemantics {}) { content() }
+        }.first().measure(tall)
+        val height = if (constraints.hasBoundedHeight) constraints.maxHeight else probe.height
+        // Shrunk to fit a short phone; grown on a big screen (an open Fold, a tablet), where the chairs
+        // at phone size looked lost in the middle (item 20): at most half again, and never so much
+        // that the chairs' row gets narrower than a phone.
+        var k = if (probe.height > 0) height.toFloat() / probe.height else 1f
+        if (k > 1f) k = minOf(k, MAX_GROW, width.toFloat() / MIN_ROW.roundToPx()).coerceAtLeast(1f)
+        // Laid out again at that size (the screen's density times k), not drawn bigger or smaller
+        // as a picture: every chair then sits exactly where its taps land, and nothing spills out
+        // over the words under the table (item 20: «أنت» ran over the rules on small phones).
+        val here = androidx.compose.ui.unit.Density(density * k, fontScale)
+        val real = subcompose("real") {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides here) { content() }
+        }.first().measure(tall.copy(maxWidth = width))
         layout(width, height) {
-            placeable.placeWithLayer((width - placeable.width) / 2, ((height - drawn) / 2).coerceAtLeast(0)) {
-                scaleX = k
-                scaleY = k
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
-            }
+            real.place((width - real.width) / 2, ((height - real.height) / 2).coerceAtLeast(0))
         }
     }
 }
@@ -517,6 +574,12 @@ private fun androidx.compose.ui.text.TextStyle.capped(max: Float = 1.1f): androi
 }
 
 private val TABLE_SIZE = 132.dp
+
+/** How much bigger than phone size the table and chairs may grow where there is room. */
+private const val MAX_GROW = 1.5f
+
+/** The chairs' row is never laid out narrower than this before it grows. */
+private val MIN_ROW = 380.dp
 
 /** A chair's picture. */
 private val CHAIR_PICTURE = 60.dp

@@ -91,7 +91,10 @@ object Words {
         val memo = cache.getOrPut(language) { HashMap() }
         memo[text]?.let { return it }
         val table = tables.getOrPut(language) { load(language) }
-        val out = translate(text, table, language, 0)
+        // A line kept whole with no-break spaces (item 20) is looked up as its plain-space self first.
+        val plain = text.replace('\u00A0', ' ')
+        val out = (if (plain != text) translate(plain, table, language, 0).takeIf { it != plain } else null)
+            ?: translate(text, table, language, 0)
         missed?.let { if (if (language == Language.EN) hasArabic(out) else out == text) it += text }
         if (memo.size > 4000) memo.clear()
         memo[text] = out
