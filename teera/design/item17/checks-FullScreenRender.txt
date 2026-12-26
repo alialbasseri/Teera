@@ -53,4 +53,4 @@ OK   a press on the line turns it on at windows-1366x768 (line at Rect.fromLTRB(
 OK   the line is on the profile at web-1280x800
 OK   a press on the line turns it on at web-1280x800 (line at Rect.fromLTRB(48.0, 1167.0, 2512.0, 1286.0))
 OK   the line is on the profile at small-320x568
-OK   a press on the line turns it on at small-320x568 (line at Rect.fromLTRB(48.0, 295.0, 592.0, 452.0))
+OK   a press on the line turns it on at small-320x568 (line at Rect.fromLTRB(48.0, 295.0, 592.0, 490.0))
