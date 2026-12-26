@@ -105,6 +105,7 @@ object Audit {
         "minBuilds" to "أقل نسخة تلعب", "gifts" to "الهدايا بين اللاعبين", "weeklyCup" to "بطولة الأسبوع",
         "tableView" to "عرض الطاولة الافتراضي", "words" to "كلام الإشعارات", "store" to "المتجر",
         "names" to "الأسماء", "notifyDefault" to "أوقات الإشعارات الافتراضية",
+        "cityThemes" to "كارت «ثيمات المدن · قريباً»",
     )
 
     private val LEAF = mapOf(
@@ -138,6 +139,9 @@ object Audit {
         "weeklyCup.day" to "يوم البطولة", "weeklyCup.hour" to "ساعة البطولة", "weeklyCup.opensHours" to "يفتح التسجيل قبلها (ساعة)",
         "weeklyCup.teams" to "عدد الفرق", "weeklyCup.winnerDinars" to "جايزة الفايز", "weeklyCup.runnerUpDinars" to "جايزة الثاني",
         "price.WINTER" to "سعر ثيم الشتاء", "unlock.WINTER" to "فتح ثيم الشتاء",
+        "cityThemes.on" to "كارت المدن يطلع",
+        "cityThemes.title.ar" to "اسم كارت المدن بالعربي", "cityThemes.title.ckb" to "اسم كارت المدن بالسوراني", "cityThemes.title.bdn" to "اسم كارت المدن بالباديني", "cityThemes.title.en" to "اسم كارت المدن بالإنگليزي",
+        "cityThemes.line.ar" to "سطر كارت المدن بالعربي", "cityThemes.line.ckb" to "سطر كارت المدن بالسوراني", "cityThemes.line.bdn" to "سطر كارت المدن بالباديني", "cityThemes.line.en" to "سطر كارت المدن بالإنگليزي",
         "notifyDefault.blocks" to "الأوقات", "notifyDefault.cap" to "أكثر شي باليوم",
         "names.unique" to "كل اسم للاعب واحد", "names.renameDays" to "تغيير الاسم كل كم يوم",
         "store.lockSince" to "القفل", "store.veteransGetNew" to "القدامى ياخذون الجديد ببلاش", "store.prices" to "الأسعار",

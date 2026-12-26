@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -285,6 +287,41 @@ private fun ItemTile(item: StoreItem, width: Dp, height: Dp) {
     }
 }
 
+/**
+ * Item 31: «ثيمات المدن · قريباً» as a tile of the store's themes, drawn like every tile (the gold
+ * card, the picture, the name, the line where a price goes), with the theme picker's lock on
+ * the classic's walnut for its picture. Nothing to tap yet.
+ */
+@Composable
+private fun CitiesSoonTile(soon: com.teera.core.ComingSoon, width: Dp, height: Dp) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.size(width, height).goldCard(shape)
+            .padding(horizontal = 6.dp, vertical = 8.dp)
+            .testTag("store-cities-soon"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        val size = (width * 0.6f).coerceAtMost(64.dp)
+        Box(
+            Modifier.size(size).clip(RoundedCornerShape(size * 0.24f))
+                .background(Brush.verticalGradient(listOf(Color(0xFF4A2E16), Color(0xFF1E1309))))
+                .border(1.dp, Felt.Brass.copy(alpha = 0.55f), RoundedCornerShape(size * 0.24f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(
+                Icons.Rounded.Lock, contentDescription = null,
+                tint = com.teera.app.ui.theme.Winter.Corner, modifier = Modifier.size(size * 0.44f),
+            )
+        }
+        Text(
+            soon.titleIn(Lang.current.code), color = Felt.Parchment, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center, lineHeight = 14.sp, maxLines = 2,
+        )
+        Text(com.teera.core.ComingSoon.SOON, color = Home3.Cream, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1)
+    }
+}
+
 /** A small mark in a tile's corner: «جديد», or the days left in a season. */
 @Composable
 private fun CornerChip(text: String, modifier: Modifier, color: Color) {
@@ -501,10 +538,14 @@ internal fun ShopPage(money: Money, quests: Quests, onLooks: () -> Unit, modifie
                         .filter { it.section != StoreSection.FRAMES || HouseAdsNow.features.frames }
                         .filter { it.section != StoreSection.STICKERS || HouseAdsNow.features.stickers }
                     add { ShopHeading(StoreSection.nameOf(chosen), sectionLine(chosen, items)) }
-                    items.chunked(cols).forEach { row ->
+                    val tiles = items.map<StoreItem, @Composable () -> Unit> { item -> { ItemTile(item, tileW, tileH) } }.toMutableList()
+                    // Item 31: the city themes on their way, as the themes' last tile.
+                    val soon = money.config.cityThemes
+                    if (chosen == StoreSection.THEMES && soon.on) tiles.add { CitiesSoonTile(soon, tileW, tileH) }
+                    tiles.chunked(cols).forEach { row ->
                         add {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                                row.forEach { ItemTile(it, tileW, tileH) }
+                                row.forEach { it() }
                             }
                         }
                     }

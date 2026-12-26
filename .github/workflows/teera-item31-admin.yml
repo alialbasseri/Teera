@@ -1,0 +1,28 @@
+name: Item 31 admin pictures
+
+# Pictures of the admin page's «ثيمات المدن · قريباً» card. Only on item 31's branch; deploys nothing.
+on:
+  push:
+    branches: ['item31-*']
+    paths: ['teera/design/item31/admin-src/**', 'teera/room/src/main/resources/admin/index.html', '.github/workflows/teera-item31-admin.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fonts and Pillow
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-core fonts-noto-color-emoji >/dev/null && pip install -q pillow
+      - name: Pictures
+        run: bash teera/design/item31/admin-src/shots.sh
+      - name: Commit the pictures
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add teera/design/item31/admin
+          git commit -q -m "CI pictures: item 31 admin card" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+          exit 1

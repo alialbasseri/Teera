@@ -743,6 +743,11 @@ input[type=range]{accent-color:var(--gold)}
         <div class="note">اللي يبدي بيها كل لاعب. اللاعب يكدر يغيّرها من قائمة ⋮ بالطاولة، واختياره يبقى عنده.</div>
         <div class="toolbar"><label class="mini" style="flex:1">العرض الافتراضي<select class="field" id="tableView"><option value="row">اللاعبين بصف فوق (B)</option><option value="edges">اللاعبين على الحافات (A)</option><option value="camera">كاميرا تقرّب على الأطراف (C)</option><option value="old">الطاولة القديمة (D)</option></select></label></div>
       </div>
+      <div class="card" style="margin-top:14px"><h3>ثيمات المدن: «قريباً» 🏙️</h3>
+        <div class="note">كارت «قريباً» بآخر صفحة «اختار الثيم» وبقسم الثيمات بالمتجر، لحد ما تنزل ثيمات المدن. الخانة الفاضية تبقي كلام اللعبة (مكتوب بلونه الخفيف).</div>
+        <div class="feature"><div style="flex:1"><div class="t">يطلع للاعبين</div></div><label class="switch"><input type="checkbox" id="citySoonOn"><span></span></label></div>
+        <div id="citySoonRows"></div>
+      </div>
       <div class="card" style="margin-top:14px"><h3>الهدايا بين اللاعبين 🎁</h3>
         <div class="toolbar"><label class="mini" style="flex:1">المبالغ (فاريزة)<input class="field" id="giftChoices" dir="ltr"></label><label class="mini" style="width:200px">أكثر شي يهدي باليوم<input class="field" id="giftDay" type="number" min="0"></label></div>
       </div>
@@ -2145,6 +2150,7 @@ input[type=range]{accent-color:var(--gold)}
         '</div><label class="switch"><input type="checkbox" data-feature="' + x[0] + '"' + (f[x[0]] === false ? "" : " checked") + "><span></span></label></div>";
     }).join("");
     $("tableView").value = a.tableView || "row";
+    drawCitySoon(a.cityThemes || {});
     var g = a.gifts || {};
     $("giftChoices").value = (g.choices || [50, 100, 250, 500]).join(", "); $("giftDay").value = g.perDay == null ? 1000 : g.perDay;
     var c = a.weeklyCup || {};
@@ -2153,6 +2159,31 @@ input[type=range]{accent-color:var(--gold)}
     $("cupWin").value = c.winnerDinars == null ? 500 : c.winnerDinars; $("cupSecond").value = c.runnerUpDinars == null ? 200 : c.runnerUpDinars;
   }
   $("featureList").addEventListener("change", function () { featureDirty = true; });
+  // Item 31: «ثيمات المدن · قريباً», its words in each language; empty keeps the game's own.
+  var CITY_LANGS = [
+    ["ar", "العربي", "rtl", "ثيمات المدن", "نينوى · بابل · كردستان"],
+    ["ckb", "سوراني", "rtl", "ڕووکاری شارەکان", "نەینەوا · بابل · کوردستان"],
+    ["bdn", "باديني", "rtl", "ڕووکارێن باژێران", "نەینەوا · بابل · کوردستان"],
+    ["en", "English", "ltr", "City themes", "Nineveh · Babylon · Kurdistan"]
+  ];
+  function drawCitySoon(c) {
+    var t = c.title || {}, l = c.line || {};
+    $("citySoonOn").checked = c.on !== false;
+    $("citySoonRows").innerHTML = CITY_LANGS.map(function (x) {
+      return '<div class="toolbar" style="flex-wrap:wrap"><span class="mini" style="width:70px;align-self:center">' + x[1] + "</span>" +
+        '<label class="mini" style="flex:1 1 150px">الاسم<input class="field" maxlength="24" dir="' + x[2] + '" data-city-title="' + x[0] + '" placeholder="' + esc(x[3]) + '" value="' + esc(t[x[0]] || "") + '"></label>' +
+        '<label class="mini" style="flex:2 1 200px">السطر اللي تحته<input class="field" maxlength="34" dir="' + x[2] + '" data-city-line="' + x[0] + '" placeholder="' + esc(x[4]) + '" value="' + esc(l[x[0]] || "") + '"></label></div>';
+    }).join("");
+  }
+  function readCitySoon() {
+    var t = {}, l = {};
+    document.querySelectorAll("[data-city-title]").forEach(function (x) { if (x.value.trim()) t[x.dataset.cityTitle] = x.value.trim(); });
+    document.querySelectorAll("[data-city-line]").forEach(function (x) { if (x.value.trim()) l[x.dataset.cityLine] = x.value.trim(); });
+    return { on: $("citySoonOn").checked, title: t, line: l };
+  }
+  $("citySoonOn").addEventListener("change", function () { featureDirty = true; });
+  $("citySoonRows").addEventListener("input", function () { featureDirty = true; });
+
   ["giftChoices", "giftDay", "tableView", "cupDay", "cupHour", "cupOpens", "cupTeams", "cupWin", "cupSecond"].forEach(function (id) { $(id).addEventListener("input", function () { featureDirty = true; }); });
   $("featureSave").addEventListener("click", function () {
     saveApp(function (app) {
@@ -2160,6 +2191,7 @@ input[type=range]{accent-color:var(--gold)}
       document.querySelectorAll("[data-feature]").forEach(function (x) { f[x.dataset.feature] = x.checked; });
       app.features = f;
       app.tableView = $("tableView").value;
+      app.cityThemes = readCitySoon();
       app.gifts = { choices: $("giftChoices").value.split(/[,،\s]+/).filter(Boolean).map(function (v) { return Math.max(1, parseInt(v, 10) || 0); }), perDay: int("giftDay") };
       app.weeklyCup = {
         day: parseInt($("cupDay").value, 10) || 5, hour: Math.min(23, int("cupHour")), opensHours: Math.max(1, int("cupOpens")),

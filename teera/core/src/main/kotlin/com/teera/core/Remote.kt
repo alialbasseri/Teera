@@ -352,6 +352,41 @@ data class TourPage(
 )
 
 /**
+ * Item 31 (Ali, 20 Dec): the city themes are on their way (Nineveh, Babylon, Kurdistan), so the
+ * themes pages show a «قريباً» card for them: the last card of the theme picker and the last
+ * tile of the store's themes. Nothing to buy or tap yet. The admin page switches it off and can
+ * change its words in each language ([LANGUAGES]); a language left empty keeps the game's own
+ * words, translated.
+ */
+@Serializable
+data class ComingSoon(
+    val on: Boolean = true,
+    /** The card's name, by language code. */
+    val title: Map<String, String> = emptyMap(),
+    /** The line under it, by language code. */
+    val line: Map<String, String> = emptyMap(),
+) {
+    /** The name for [code]; empty or unset is the game's own [TITLE]. */
+    fun titleIn(code: String): String = title[code]?.takeIf { it.isNotBlank() } ?: TITLE
+
+    /** The line for [code]; empty or unset is the game's own [LINE]. */
+    fun lineIn(code: String): String = line[code]?.takeIf { it.isNotBlank() } ?: LINE
+
+    /** Within sense: only the game's languages, trimmed, short enough for the card. */
+    fun clean(): ComingSoon = copy(title = keep(title, 24), line = keep(line, 34))
+
+    companion object {
+        const val TITLE = "ثيمات المدن"
+        const val LINE = "نينوى · بابل · كردستان"
+        const val SOON = "قريباً"
+        val LANGUAGES = listOf("ar", "ckb", "bdn", "en")
+
+        private fun keep(words: Map<String, String>, max: Int): Map<String, String> =
+            words.filterKeys { it in LANGUAGES }.mapValues { it.value.trim().take(max) }.filterValues { it.isNotEmpty() }
+    }
+}
+
+/**
  * What a new version brought, shown once to a player who already knew the game, the first time
  * the new version opens (item 7, Ali 20 Dec): page by page like the lesson for somebody new, not
  * a list. Set from the admin page; [id] is what a phone remembers having seen, so a new id shows

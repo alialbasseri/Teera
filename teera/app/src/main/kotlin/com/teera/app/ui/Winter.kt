@@ -425,6 +425,7 @@ fun ThemePicker(
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("themes"),
                 ) {
                     items(Skin.entries.filter { it.ready }) { skin -> ThemeCard(skin, onPick, config) }
+                    if (config.cityThemes.on) item { CitiesSoonCard(config.cityThemes) }
                 }
                 Row(
                     Modifier.fillMaxWidth().padding(top = 16.dp),
@@ -432,7 +433,8 @@ fun ThemePicker(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val first = list.firstVisibleItemIndex
-                    Skin.entries.filter { it.ready }.indices.forEach { i ->
+                    val cards = Skin.entries.count { it.ready } + if (config.cityThemes.on) 1 else 0
+                    (0 until cards).forEach { i ->
                         Box(Modifier.size(if (i == first) 18.dp else 5.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(if (i == first) Winter.Corner else Color(0xFF6B5333)))
                     }
                     Spacer(Modifier.width(6.dp))
@@ -486,9 +488,39 @@ private fun ThemeCard(skin: Skin, onPick: (Skin) -> Unit, config: com.teera.core
     }
 }
 
+/**
+ * Item 31: the city themes on their way, as the last card of the picker. It is a theme card
+ * as the game draws one that is not ready yet (the classic's picture under the dark veil and
+ * the lock), with «قريباً» where the button would be; nothing to tap.
+ */
+@Composable
+private fun CitiesSoonCard(soon: com.teera.core.ComingSoon) {
+    val edge = Color(0xFF6B5333)
+    Column(
+        Modifier
+            .width(150.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF3A2614), Color(0xFF1E1309))))
+            .border(1.5.dp, edge, RoundedCornerShape(18.dp))
+            .padding(11.dp)
+            .testTag("theme-cities-soon"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ThemePreview(Skin.CLASSIC, Modifier.fillMaxWidth().height(156.dp), locked = true)
+        Text(soon.titleIn(Lang.current.code), color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(soon.lineIn(Lang.current.code), color = Color(0xFFBFA67A), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val shape = RoundedCornerShape(12.dp)
+        Box(
+            Modifier.fillMaxWidth().height(34.dp).clip(shape).background(Color(0xFF1E1309)).border(1.dp, edge, shape),
+            contentAlignment = Alignment.Center,
+        ) { Text(com.teera.core.ComingSoon.SOON, color = Winter.Corner, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+    }
+}
+
 /** A small picture of a look: its wall, the rosette, a little table. */
 @Composable
-private fun ThemePreview(skin: Skin, modifier: Modifier) {
+private fun ThemePreview(skin: Skin, modifier: Modifier, locked: Boolean = !skin.ready) {
     val (wall, accent, felt) = when (skin) {
         Skin.CLASSIC -> Triple(Color(0xFF4A2E16), Color(0xFFC4923F), Color(0xFF1F5C3A))
         Skin.WINTER -> Triple(Color(0xFF16233A), Winter.Ice, Winter.Felt)
@@ -513,10 +545,10 @@ private fun ThemePreview(skin: Skin, modifier: Modifier) {
                 val r = kotlin.random.Random(4)
                 repeat(22) { drawCircle(Winter.Snow.copy(alpha = 0.75f), 1.2.dp.toPx(), Offset(r.nextFloat() * size.width, r.nextFloat() * size.height)) }
             }
-            if (!skin.ready) drawRect(Color.Black.copy(alpha = 0.45f))
+            if (locked) drawRect(Color.Black.copy(alpha = 0.45f))
         }
         if (skin == Skin.WINTER) Box(Modifier.fillMaxWidth().padding(top = 0.dp).snowCap(6.dp, 6.dp).height(4.dp))
-        if (!skin.ready) Icon(Icons.Rounded.Lock, contentDescription = null, tint = Winter.Corner, modifier = Modifier.align(Alignment.Center).size(28.dp))
+        if (locked) Icon(Icons.Rounded.Lock, contentDescription = null, tint = Winter.Corner, modifier = Modifier.align(Alignment.Center).size(28.dp))
     }
 }
 

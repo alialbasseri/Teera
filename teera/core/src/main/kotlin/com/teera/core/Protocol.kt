@@ -1237,6 +1237,8 @@ data class AppConfig(
     val adTesters: List<String> = emptyList(),
     /** What the new version brought, shown once after an update, page by page (item 7). */
     val updateTour: UpdateTour = UpdateTour(),
+    /** «ثيمات المدن · قريباً» on the themes pages (item 31). */
+    val cityThemes: ComingSoon = ComingSoon(),
 ) {
     /** Whether [playerId] is one of [adTesters]. */
     fun isAdTester(playerId: String): Boolean {
