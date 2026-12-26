@@ -162,7 +162,7 @@ jobs:
         run: |
           for d in /tmp/shots/*/; do
             [ -n "$(ls -A "$d")" ] || continue  # a render that wrote nothing here
-            f=$(basename "$d"); mkdir -p "design/$f"; cp "$d"* "design/$f/"
+            f=$(basename "$d"); mkdir -p "design/$f"; cp -r "$d"* "design/$f/"
           done
           git config user.name "teera-ci"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
