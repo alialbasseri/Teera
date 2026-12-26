@@ -88,6 +88,20 @@ class SeatOptionsRender {
         // The word that comes when a player leaves, as the app shows it while the table is up.
         com.teera.app.ui.NoticeSpot.message = if (notice) "عبدالرحمن طلع من الطاولة، يلعب بوت بكرسيه لحد ما يرجع" else null
         println("SHOT start ${file.name} ${System.currentTimeMillis()}")
+        val watch = Thread {
+            try {
+                Thread.sleep(45_000)
+                println("SHOT STUCK ${file.name}")
+                Thread.getAllStackTraces().forEach { (t, st) ->
+                    if (t.name.contains("AWT") || t.name.contains("Test worker") || t.name.contains("main")) {
+                        println("THREAD ${t.name} ${t.state}")
+                        st.take(60).forEach { println("    at $it") }
+                    }
+                }
+                System.out.flush()
+                Runtime.getRuntime().halt(3)
+            } catch (_: InterruptedException) {}
+        }.apply { isDaemon = true; start() }
         val scene = onUi {
             androidx.compose.ui.ImageComposeScene((w * scale).toInt(), (h * scale).toInt(), Density(scale)) {
                 TeeraTheme(dark = true) {
@@ -110,6 +124,7 @@ class SeatOptionsRender {
         val image = onUi { scene.render(System.nanoTime()) }
         file.writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
         onUi { scene.close() }
+        watch.interrupt()
         println("SHOT done ${file.name} ${System.currentTimeMillis()}")
     }
 
