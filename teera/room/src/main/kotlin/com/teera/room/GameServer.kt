@@ -370,8 +370,6 @@ fun Application.gameServer(
             // The build as the books keep it, platform included (see [IOS_BUILD_BASE]).
             var bookedVersion = 0
             var wrongPasswords = 0
-            // This device's own key, from its hello: a sign-in adds it to the account's player.
-            var deviceKey = ""
             var device = ""
             var platform = ""
             // When this connection said hello, for the length of the sitting (the developer's numbers).
@@ -388,9 +386,10 @@ fun Application.gameServer(
                 "نسختك قديمة وما تشتغل بعد. نزّل النسخة الجديدة (${LatestApp.name}) من: ${call.request.host()}/download",
             )
 
-            val voiceAllowance = VoiceAllowance()
-            // Item 25: one connection cannot flood the server with messages.
-            val messageAllowance = MessageAllowance()
+            // The line's allowances (voice, and item 25's message limit) and this device's key, in one
+            // object: every value kept across the whole connection is saved again at each of this
+            // handler's many waits, and the handler sits near the JVM's 64 KB limit for one method.
+            val line = LineGuard()
 
             /** One line on the developer's sign-in page (SignInRow). */
             fun logSignIn(method: String, account: String, ok: Boolean, note: String = "") = records.signedIn(
@@ -417,7 +416,7 @@ fun Application.gameServer(
                 when {
                     // Kept already, on this device or another: be that player.
                     kept != null -> {
-                        playerKeys.addDevice(kept.playerId, deviceKey)
+                        playerKeys.addDevice(kept.playerId, line.deviceKey)
                         logSignIn(provider, who.shown, true, "رجع لحسابه")
                         trySend(
                             ServerMessage.AccountAnswer(
@@ -444,12 +443,12 @@ fun Application.gameServer(
                 incoming.consumeEach { frame ->
                     // Table talk: binary, passed straight on without being opened.
                     if (frame is Frame.Binary) {
-                        relayVoice(holder, playerId, frame.data, voiceAllowance)
+                        relayVoice(holder, playerId, frame.data, line.voice)
                         return@consumeEach
                     }
                     val text = (frame as? Frame.Text)?.readText() ?: return@consumeEach
-                    if (!messageAllowance.take()) {
-                        if (messageAllowance.flooding) close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "too fast"))
+                    if (!line.messages.take()) {
+                        if (line.messages.flooding) close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "too fast"))
                         return@consumeEach
                     }
                     val message = try {
@@ -497,7 +496,7 @@ fun Application.gameServer(
                                 return@consumeEach
                             }
                             playerId = who.id
-                            deviceKey = message.key
+                            line.deviceKey = message.key
                             who.words?.let { fail(ErrorCode.INTERNAL, it) }
                             name = message.name.trim().take(24).ifEmpty { "Player" }
                             avatar = message.avatar.take(12).filter { it.isLetterOrDigit() || it == ':' }
@@ -819,7 +818,7 @@ fun Application.gameServer(
                                 logSignIn("email", email ?: message.email.take(60), false, if (kept == null) "ماكو حساب بهذا الإيميل" else "رمز غلط")
                                 trySend(ServerMessage.AccountAnswer(false, "الإيميل أو الرمز غلط"))
                             } else {
-                                playerKeys.addDevice(kept.playerId, deviceKey)
+                                playerKeys.addDevice(kept.playerId, line.deviceKey)
                                 signInGuard.right(email!!)
                                 logSignIn("email", email!!, true, "رجع لحسابه")
                                 trySend(
@@ -1161,6 +1160,14 @@ private const val MAX_VOICE_BYTES = 2_048
  * About 25 voice packets a second is a person talking. Allows a burst after a stall,
  * and stops a broken or hostile client from flooding the table.
  */
+/** One connection's allowances and its device's key (item 25), held together (see the handler). */
+private class LineGuard {
+    val voice = VoiceAllowance()
+    val messages = MessageAllowance()
+    /** This device's own key, from its hello: a sign-in adds it to the account's player. */
+    var deviceKey = ""
+}
+
 private class VoiceAllowance(private val perSecond: Double = 40.0, private val burst: Double = 60.0) {
     private var tokens = burst
     private var last = System.nanoTime()
