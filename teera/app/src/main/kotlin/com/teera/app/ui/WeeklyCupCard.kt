@@ -97,7 +97,7 @@ internal fun WeeklyCupBanner(card: CupCard, modifier: Modifier = Modifier) {
                 pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = Home3.GoldTop))
                 append("بطولة الأسبوع")
                 pop()
-                append(if (running) " · تلعب هسه" else " · ${cupStartWords(v.startsAt)}")
+                append(if (running) (if (SocialNow.social.liveUrl() != null) " · 🔴 مباشر" else " · تلعب هسه") else " · ${cupStartWords(v.startsAt)}")
                 if (v.winnerDinars > 0) append(" · 🏆 ${grouped(v.winnerDinars)}")
             },
             color = Home3.Cream,
@@ -113,7 +113,11 @@ internal fun WeeklyCupBanner(card: CupCard, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(Home3.Cream).padding(horizontal = 7.dp, vertical = 1.dp),
         )
+        val stream = SocialNow.social.liveUrl()
+        val openUri = androidx.compose.ui.platform.LocalUriHandler.current
         val (label, act) = when {
+            // Those not playing watch the stream (item 30); the row itself still opens the bracket.
+            running && !v.mine && stream != null -> "البث" to { HouseAdsNow.tap("cup", "open"); runCatching { openUri.openUri(stream) }; Unit }
             running -> "الجدول" to card.onOpen
             v.mine -> "انسحب" to card.onLeave
             else -> "سجّل" to { card.onSignUp("") }
@@ -145,6 +149,16 @@ private fun CupDetails(card: CupCard, onClose: () -> Unit) {
                 }
             }
             lines.forEach { Text(it, color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
+            SocialNow.social.liveUrl()?.let { stream ->
+                val openUri = androidx.compose.ui.platform.LocalUriHandler.current
+                Text(
+                    "🔴 البطولة تنبث مباشر · تفرّج على البث",
+                    color = Felt.GoldLit,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { runCatching { openUri.openUri(stream) } }.padding(8.dp).testTag("weekly-cup-live"),
+                )
+            }
             if (v.mine) {
                 GoldButton("انسحب من البطولة", { card.onLeave(); onClose() }, Modifier.testTag("weekly-cup-leave"))
             } else {

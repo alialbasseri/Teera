@@ -801,6 +801,10 @@ input[type=range]{accent-color:var(--gold)}
           <label class="mini" style="flex:2">السطر تحته<input class="field" id="socialLine" maxlength="90" placeholder="صفحاتنا الرسمية: الأخبار والتحديات ولقطات الطيرات"></label>
         </div>
       </div>
+      <div class="card" style="margin-top:14px"><h3>بث بطولة الأسبوع 🔴 <span class="note">رابط البث المباشر (YouTube أو TikTok أو Facebook أو Twitch أو Kick). يطلع بكارت البطولة: اللي مو لاعب يشوف زر «البث» وقت البطولة، وتفاصيل البطولة تكول إنها تنبث. فارغ = ماكو بث.</span></h3>
+        <label class="mini">رابط البث<input class="field" id="socialLive" dir="ltr" placeholder="https://www.youtube.com/@playteera/live"></label>
+        <p class="note">البث من وضع التفرّج باللعبة: افتح البطولة بكمبيوتر أو تلفون ثاني، ادخل تفرّج، وابثّ الشاشة (OBS أو تطبيق المنصة).</p>
+      </div>
       <div class="card" style="margin-top:14px"><h3>الصفحات <span class="note">الترتيب هنا هو ترتيبها باللعبة. الرابط لازم يبدي بـ https:// ويكون على موقع المنصة نفسها.</span></h3>
         <div id="socialList"></div>
       </div>
@@ -2241,14 +2245,14 @@ input[type=range]{accent-color:var(--gold)}
     var s = (a && a.social) || {}, given = (s.links || []).filter(function (l) { return SOCIAL[l.id]; });
     var seen = {}; given = given.filter(function (l) { if (seen[l.id]) return false; seen[l.id] = 1; return true; });
     SOCIAL_ORDER.forEach(function (id) { if (!seen[id]) given.push({ id: id, url: "", on: false }); });
-    return { on: s.on !== false, title: s.title || "", line: s.line || "", links: given.map(function (l) { return { id: l.id, url: l.url || "", on: !!l.on }; }) };
+    return { on: s.on !== false, title: s.title || "", line: s.line || "", live: s.live || "", links: given.map(function (l) { return { id: l.id, url: l.url || "", on: !!l.on }; }) };
   }
   function socialTaps(id) {
     return (tallies || []).filter(function (t) { return t.name === "tap" && t.dim === "social:" + id + "|click"; });
   }
   function drawSocial(a) {
     var s = socialFrom(a);
-    $("socialOn").checked = s.on; $("socialTitle").value = s.title; $("socialLine").value = s.line;
+    $("socialOn").checked = s.on; $("socialTitle").value = s.title; $("socialLine").value = s.line; $("socialLive").value = s.live;
     socialRows = s.links; drawSocialRows();
   }
   function drawSocialRows() {
@@ -2285,14 +2289,20 @@ input[type=range]{accent-color:var(--gold)}
     if (i < 0 || j < 0 || j >= socialRows.length) return;
     var t = socialRows[i]; socialRows[i] = socialRows[j]; socialRows[j] = t; socialDirty = true; drawSocialRows();
   });
-  ["socialOn", "socialTitle", "socialLine"].forEach(function (id) { $(id).addEventListener("input", function () { socialDirty = true; }); $(id).addEventListener("change", drawSocialRows); });
+  function socialLiveOk(url) {
+    var h = socialHost(url);
+    return !!h && ["youtube.com", "youtu.be", "tiktok.com", "facebook.com", "fb.watch", "twitch.tv", "kick.com"].some(function (d) { return h === d || h.slice(-(d.length + 1)) === "." + d; });
+  }
+  ["socialOn", "socialTitle", "socialLine", "socialLive"].forEach(function (id) { $(id).addEventListener("input", function () { socialDirty = true; }); $(id).addEventListener("change", drawSocialRows); });
   $("socialSave").addEventListener("click", function () {
     var bad = socialRows.filter(function (l) { return l.url.trim() && !socialFits(l.id, l.url); });
     if (bad.length) return toast("رابط " + SOCIAL[bad[0].id][0] + " لازم يبدي بـ https:// ويكون على موقعه");
     var empty = socialRows.filter(function (l) { return l.on && !l.url.trim(); });
     if (empty.length) return toast(SOCIAL[empty[0].id][0] + " مشغلة بدون رابط");
+    var live = $("socialLive").value.trim();
+    if (live && !socialLiveOk(live)) return toast("رابط البث لازم يبدي بـ https:// ويكون على YouTube أو TikTok أو Facebook أو Twitch أو Kick");
     saveApp(function (app) {
-      app.social = { on: $("socialOn").checked, title: $("socialTitle").value.trim(), line: $("socialLine").value.trim(),
+      app.social = { on: $("socialOn").checked, title: $("socialTitle").value.trim(), line: $("socialLine").value.trim(), live: live,
         links: socialRows.map(function (l) { return { id: l.id, url: l.url.trim(), on: l.on }; }) };
     }, function () { socialDirty = false; drawSocialRows(); });
   });

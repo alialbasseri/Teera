@@ -446,7 +446,7 @@ fun shareCard(profile: PublicProfile): String {
         if (profile.code.isNotBlank()) add("ضيفني برمز: ${profile.code}")
         add(ProfileNow.link)
     }
-    return lines.joinToString("\n")
+    return lines.joinToString("\n") + SocialNow.channelLine()
 }
 
 @Composable

@@ -7,3 +7,4 @@
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
 item30   *SocialRender*
+item30-cup   *SocialCupRender*

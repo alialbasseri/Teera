@@ -2378,7 +2378,7 @@ private fun GameSummary(
                         val how = if (result.end == GameEnd.TEERA) "طيّر بـ $pips 🕊️" else "خلّص وأخذ اكس ❌"
                         val score = "إحنا ${view.scores.getOrElse(view.yourTeam) { 0 }} · هم ${view.scores.getOrElse(1 - view.yourTeam) { 0 }}"
                         val words = "🁫 لقطة الضربة بطيرة!\n$winner $how\n$score\n" +
-                            "تعال العب ويا جماعتك: ${ProfileNow.link}"
+                            "تعال العب ويا جماعتك: ${ProfileNow.link}" + SocialNow.channelLine()
                         // The finished table as a picture, the same words under it; the words alone if it cannot be drawn.
                         // The picture's line has no emoji: not every computer's fonts draw them.
                         val shot = finishShotPicture(

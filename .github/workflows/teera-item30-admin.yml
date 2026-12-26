@@ -5,7 +5,7 @@ name: Teera item 30 admin pictures
 
 on:
   push:
-    branches: ['item30-social-links']
+    branches: ['item30-social-links', 'item30-extras']
     paths-ignore:
       - 'teera/design/**'
       - '**/*.md'

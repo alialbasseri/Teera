@@ -26,7 +26,15 @@ data class Social(
     val line: String = "",
     /** In the order the card shows them. */
     val links: List<SocialLink> = SocialPlatforms.ALL.map { SocialLink(it) },
+    /**
+     * Where «بطولة الأسبوع» is streamed live (YouTube, TikTok, Facebook, Twitch or Kick), from the
+     * game's spectator view; empty: no stream. The cup's card and details offer it (item 30).
+     */
+    val live: String = "",
 ) {
+    /** The cup's stream, when one is set on a streaming site. */
+    fun liveUrl(): String? = live.trim().takeIf { SocialPlatforms.isLive(it) }
+
     /** What the card shows now: switched on, a known platform, and an address on its own site. */
     fun shown(): List<SocialLink> =
         if (!on) emptyList() else links.filter { it.on && SocialPlatforms.fits(it.id, it.url) }.distinctBy { it.id }
@@ -87,6 +95,14 @@ object SocialPlatforms {
         TWITCH to setOf("twitch.tv"),
     )
 
+    /** The sites a cup can be streamed on. */
+    private val LIVE_HOSTS = setOf("youtube.com", "youtu.be", "tiktok.com", "facebook.com", "fb.watch", "twitch.tv", "kick.com")
+
+    fun isLive(url: String): Boolean {
+        val host = hostOf(url) ?: return false
+        return LIVE_HOSTS.any { host == it || host.endsWith(".$it") }
+    }
+
     /** The host of an https address, lower case, or null. */
     fun hostOf(url: String): String? {
         val u = url.trim()
@@ -114,6 +130,9 @@ object SocialPlatforms {
             SocialLink(l.id, url, l.on && url.isNotEmpty())
         }
         val missing = ALL.filter { id -> given.none { it.id == id } }.map { SocialLink(it) }
-        return Social(on = s.on, title = s.title.trim().take(40), line = s.line.trim().take(90), links = given + missing)
+        return Social(
+            on = s.on, title = s.title.trim().take(40), line = s.line.trim().take(90), links = given + missing,
+            live = s.live.trim().takeIf { isLive(it) }.orEmpty(),
+        )
     }
 }

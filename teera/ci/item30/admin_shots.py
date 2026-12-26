@@ -11,7 +11,7 @@ os.makedirs(out, exist_ok=True)
 html = open(src, encoding="utf-8").read()
 
 app = {
-    "social": {"on": True, "title": "", "line": "", "links": [
+    "social": {"on": True, "title": "", "line": "", "live": "https://www.youtube.com/@playteera/live", "links": [
         {"id": "instagram", "url": "https://www.instagram.com/teera.game", "on": True},
         {"id": "tiktok", "url": "https://www.tiktok.com/@teera.game", "on": True},
         {"id": "facebook", "url": "https://www.facebook.com/teera.game", "on": True},
