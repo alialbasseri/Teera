@@ -182,7 +182,7 @@ input[type=range]{accent-color:var(--gold)}
 .sprev{font-size:12px;color:var(--gold-hi);margin-top:2px;flex-basis:100%}
 .stars3{display:flex;flex-wrap:wrap;gap:10px}
 .stars3 label{width:130px}
-@media (max-width:760px){.srow .grow{flex-basis:100%}.stars3 label{width:calc(50% - 6px)}}
+@media (max-width:760px){.srow .grow,.srow label.sel{flex:1 1 100%}.srow label.n{width:74px!important}.srow .num{order:-1}.stars3 label{width:calc(50% - 6px)}}
 .feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .audit-lines{margin:4px 0 0;padding-inline-start:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
 .audit-lines bdi{word-break:break-all}
@@ -2140,12 +2140,12 @@ input[type=range]{accent-color:var(--gold)}
   function goalWords(goal, at, night) {
     var plural = function (n, one, many) { return n >= 3 && n <= 10 ? many : one; };
     switch (goal) {
-      case "play": return at === 1 ? "العب جيم واحد" : "العب " + at + " " + plural(at, "جيم", "جيمات");
-      case "win": return at === 1 ? "اربح مباراة" : "اربح " + at + " " + plural(at, "مباراة", "مباريات");
-      case "people": return at === 1 ? "اربح مباراة ويا ناس" : "اربح " + at + " " + plural(at, "مباراة", "مباريات") + " ويا ناس";
+      case "play": return at === 1 ? "العب جيم واحد" : at === 2 ? "العب جيمين" : "العب " + at + " " + plural(at, "جيم", "جيمات");
+      case "win": return at === 1 ? "اربح مباراة" : at === 2 ? "اربح مباراتين" : "اربح " + at + " " + plural(at, "مباراة", "مباريات");
+      case "people": return (at === 1 ? "اربح مباراة" : at === 2 ? "اربح مباراتين" : "اربح " + at + " " + plural(at, "مباراة", "مباريات")) + " ويا ناس";
       case "night": return "العب " + (night || "الليلة الخاصة");
-      case "days": return at === 1 ? "العب يوم واحد" : "العب " + at + " " + plural(at, "يوم", "أيام") + " مختلفة";
-      case "taira": return at === 1 ? "طيّرها مرة" : "طيّرها " + at + " مرات";
+      case "days": return at === 1 ? "العب يوم واحد" : at === 2 ? "العب يومين مختلفين" : "العب " + at + " " + plural(at, "يوم مختلف", "أيام مختلفة");
+      case "taira": return at === 1 ? "طيّرها مرة" : at === 2 ? "طيّرها مرتين" : "طيّرها " + at + " " + plural(at, "مرة", "مرات");
       default: return "اجمع " + at + " نقطة";
     }
   }
@@ -2181,9 +2181,9 @@ input[type=range]{accent-color:var(--gold)}
     $("seasonMissions").innerHTML = list.map(function (m, i) {
       return '<div class="srow" data-i="' + i + '"><span class="num">' + (i + 1) + "</span>" +
         '<label class="grow">النص اللي يشوفه اللاعب<input class="field" data-f="text" value="' + esc(m.text || "") + '"></label>' +
-        '<label>الشغلة<select class="field" data-f="kind">' + options(KINDS, m.kind) + "</select></label>" +
-        '<label style="width:80px">كم مرة<input class="field" data-f="target" type="number" min="1" dir="ltr" value="' + (m.target || 1) + '"></label>' +
-        '<label style="width:90px">دينار<input class="field" data-f="reward" type="number" min="0" dir="ltr" value="' + (m.reward || 0) + '"></label>' +
+        '<label class="sel">الشغلة<select class="field" data-f="kind">' + options(KINDS, m.kind) + "</select></label>" +
+        '<label class="n" style="width:80px">كم مرة<input class="field" data-f="target" type="number" min="1" dir="ltr" value="' + (m.target || 1) + '"></label>' +
+        '<label class="n" style="width:90px">دينار<input class="field" data-f="reward" type="number" min="0" dir="ltr" value="' + (m.reward || 0) + '"></label>' +
         tools(i, list.length) + "</div>";
     }).join("") || '<div class="note">ماكو مهام. اضغط «+ مهمة».</div>';
   }
@@ -2191,9 +2191,9 @@ input[type=range]{accent-color:var(--gold)}
     var list = draft.road;
     $("seasonRoad").innerHTML = list.map(function (st, i) {
       return '<div class="srow" data-i="' + i + '"><span class="num">' + (i + 1) + "</span>" +
-        '<label style="width:90px">النجوم ⭐<input class="field" data-f="at" type="number" min="1" dir="ltr" value="' + st.at + '"></label>' +
-        '<label style="width:90px">دينار<input class="field" data-f="dinars" type="number" min="0" dir="ltr" value="' + (st.dinars || 0) + '"></label>' +
-        '<label class="grow">وياها شي من المتجر' + prizeSelect(st) + "</label>" +
+        '<label class="n" style="width:90px">النجوم ⭐<input class="field" data-f="at" type="number" min="1" dir="ltr" value="' + st.at + '"></label>' +
+        '<label class="n" style="width:90px">دينار<input class="field" data-f="dinars" type="number" min="0" dir="ltr" value="' + (st.dinars || 0) + '"></label>' +
+        '<label class="grow sel">وياها شي من المتجر' + prizeSelect(st) + "</label>" +
         '<label class="grow">اسم الجائزة<input class="field" data-f="text" value="' + esc(st.text || "") + '" placeholder="' + esc(prizeWords(st)) + '"></label>' +
         '<span class="tools"><button class="btn red" data-del="' + i + '" title="امسح">✕</button></span>' +
         '<div class="sprev">اللاعب يشوف: «' + esc(st.at + " ⭐") + "» ← " + esc(st.text || prizeWords(st)) + "</div></div>";
@@ -2206,10 +2206,10 @@ input[type=range]{accent-color:var(--gold)}
     $("seasonPass").innerHTML = list.map(function (st, i) {
       var g = st.goal || "";
       return '<div class="srow" data-i="' + i + '"><span class="num">' + (i + 1) + "</span>" +
-        '<label>الشغلة<select class="field" data-f="goal">' + options(GOALS, g) + "</select></label>" +
-        '<label style="width:80px">كم<input class="field" data-f="at" type="number" min="1" dir="ltr" value="' + st.at + '"' + (g === "night" ? " disabled" : "") + "></label>" +
-        '<label style="width:90px">دينار<input class="field" data-f="dinars" type="number" min="0" dir="ltr" value="' + (st.dinars || 0) + '"></label>' +
-        '<label class="grow">وياها شي من المتجر' + prizeSelect(st) + "</label>" +
+        '<label class="sel">الشغلة<select class="field" data-f="goal">' + options(GOALS, g) + "</select></label>" +
+        '<label class="n" style="width:80px">كم<input class="field" data-f="at" type="number" min="1" dir="ltr" value="' + st.at + '"' + (g === "night" ? " disabled" : "") + "></label>" +
+        '<label class="n" style="width:90px">دينار<input class="field" data-f="dinars" type="number" min="0" dir="ltr" value="' + (st.dinars || 0) + '"></label>' +
+        '<label class="grow sel">وياها شي من المتجر' + prizeSelect(st) + "</label>" +
         '<label class="grow">اسم الجائزة<input class="field" data-f="text" value="' + esc(st.text || "") + '" placeholder="' + esc(prizeWords(st)) + '"></label>' +
         tools(i, list.length) +
         '<div class="sprev">اللاعب يشوف: «' + esc(goalWords(g, st.at, night)) + "» ← " + esc(st.text || prizeWords(st)) + "</div></div>";

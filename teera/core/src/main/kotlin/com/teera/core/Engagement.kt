@@ -182,12 +182,12 @@ object SeasonGoal {
 
     /** What the player has to do for a step, as the page writes it. */
     fun words(goal: String, at: Int, night: String = "ليلة راس السنة"): String = when (goal) {
-        PLAY -> if (at == 1) "العب جيم واحد" else "العب $at ${games(at)}"
-        WIN -> if (at == 1) "اربح مباراة" else "اربح $at ${matches(at)}"
-        PEOPLE -> if (at == 1) "اربح مباراة ويا ناس" else "اربح $at ${matches(at)} ويا ناس"
+        PLAY -> when (at) { 1 -> "العب جيم واحد"; 2 -> "العب جيمين"; else -> "العب $at ${games(at)}" }
+        WIN -> when (at) { 1 -> "اربح مباراة"; 2 -> "اربح مباراتين"; else -> "اربح $at ${matches(at)}" }
+        PEOPLE -> when (at) { 1 -> "اربح مباراة"; 2 -> "اربح مباراتين"; else -> "اربح $at ${matches(at)}" } + " ويا ناس"
         NIGHT -> "العب $night"
-        DAYS -> if (at == 1) "العب يوم واحد" else "العب $at ${days(at)} مختلفة"
-        TAIRA -> if (at == 1) "طيّرها مرة" else "طيّرها $at مرات"
+        DAYS -> when (at) { 1 -> "العب يوم واحد"; 2 -> "العب يومين مختلفين"; else -> "العب $at ${days(at)}" }
+        TAIRA -> when (at) { 1 -> "طيّرها مرة"; 2 -> "طيّرها مرتين"; else -> "طيّرها $at ${if (at in 3..10) "مرات" else "مرة"}" }
         else -> "اجمع $at نقطة"
     }
 
@@ -204,7 +204,7 @@ object SeasonGoal {
 
     private fun games(n: Int) = if (n in 3..10) "جيمات" else "جيم"
     private fun matches(n: Int) = if (n in 3..10) "مباريات" else "مباراة"
-    private fun days(n: Int) = if (n in 3..10) "أيام" else "يوم"
+    private fun days(n: Int) = if (n in 3..10) "أيام مختلفة" else "يوم مختلف"
 }
 
 val DEFAULT_ROAD: List<RewardStep> = listOf(

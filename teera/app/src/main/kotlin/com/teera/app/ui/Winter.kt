@@ -69,6 +69,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -594,7 +595,7 @@ fun WinterEventPage(
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 30.dp, bottom = NAV_HEIGHT)) {
             // Short screens (the 320 wide phone, phones on their side) get the one-line count.
             val roomy = maxHeight >= 560.dp
-            Column(Modifier.fillMaxSize().widthIn(max = 720.dp).align(Alignment.TopCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(42.dp).clip(CircleShape).background(Winter.Navy).border(1.5.dp, Winter.Ice, CircleShape)
@@ -608,7 +609,7 @@ fun WinterEventPage(
                     Spacer(Modifier.width(42.dp))
                 }
                 Spacer(Modifier.height(if (roomy) 14.dp else 6.dp))
-                Countdown(now, roomy)
+                Countdown(now, roomy, narrow = maxWidth < 300.dp)
                 Spacer(Modifier.height(if (roomy) 16.dp else 8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("تذكرة الموسم", color = Winter.Snow, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -639,7 +640,7 @@ fun WinterEventPage(
 }
 
 @Composable
-private fun Countdown(now: Long, roomy: Boolean) {
+private fun Countdown(now: Long, roomy: Boolean, narrow: Boolean = false) {
     val (days, hours, minutes) = WinterSeason.countdown(now)
     val past = now >= WinterSeason.NEW_YEAR
     val shape = RoundedCornerShape(if (roomy) 20.dp else 16.dp)
@@ -656,6 +657,17 @@ private fun Countdown(now: Long, roomy: Boolean) {
     ) {
         if (past) {
             Text("سنة حلوة! 🎆 الجوائز لحد 20 كانون الثاني", color = Winter.IceLit, fontSize = 14.sp, textAlign = TextAlign.Center)
+            return@Column
+        }
+        if (!roomy && narrow) {
+            // The narrowest phones (320 wide): one line of words, the numbers in gold.
+            val words = androidx.compose.ui.text.buildAnnotatedString {
+                append("باقي على راس السنة ")
+                val gold = androidx.compose.ui.text.SpanStyle(color = Color(0xFFFFE9A8), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                withStyle(gold) { append("$days") }; append(" يوم و")
+                withStyle(gold) { append("$hours") }; append(" ساعة")
+            }
+            Text(words, color = Winter.IceLit, fontSize = 13.sp, maxLines = 1, textAlign = TextAlign.Center)
             return@Column
         }
         if (!roomy) {
@@ -733,6 +745,8 @@ private fun RewardRoad(stops: List<SeasonStop>, onTake: (com.teera.core.StepView
         val perPage = (maxWidth / 116.dp).toInt().coerceIn(3, 6)
         // Little height (the 320 wide phone): smaller circles, one line for the prize.
         val tight = maxHeight < 230.dp
+        // Much room (a tablet, a big phone standing): bigger stops, so the page is not empty.
+        val large = maxHeight >= 400.dp && maxWidth >= 560.dp
         val pages = stops.chunked(perPage)
         val current = stops.indexOfFirst { !it.done }.let { if (it < 0) stops.lastIndex else it }
         val state = rememberPagerState(initialPage = (current / perPage).coerceAtLeast(0)) { pages.size }
@@ -741,7 +755,7 @@ private fun RewardRoad(stops: List<SeasonStop>, onTake: (com.teera.core.StepView
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
                     pages[page].forEachIndexed { i, stop ->
                         val index = page * perPage + i
-                        RoadStop(stop, number = index + 1, now = index == current && !stop.done, tight = tight, onTake = onTake, modifier = Modifier.weight(1f))
+                        RoadStop(stop, number = index + 1, now = index == current && !stop.done, tight = tight, large = large, onTake = onTake, modifier = Modifier.weight(1f))
                     }
                     repeat(perPage - pages[page].size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -754,11 +768,12 @@ private fun RewardRoad(stops: List<SeasonStop>, onTake: (com.teera.core.StepView
 }
 
 @Composable
-private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean, onTake: (com.teera.core.StepView) -> Unit, modifier: Modifier) {
+private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean, large: Boolean, onTake: (com.teera.core.StepView) -> Unit, modifier: Modifier) {
     val canTake = stop.step != null && stop.reached && !stop.claimed
     Column(modifier.padding(horizontal = 3.dp).testTag("stop-$number"), horizontalAlignment = Alignment.CenterHorizontally) {
         val size = when {
             tight -> if (now || canTake) 48.dp else 42.dp
+            large -> if (now || canTake) 80.dp else 70.dp
             else -> if (now || canTake) 58.dp else 50.dp
         }
         val fill = when {
@@ -766,7 +781,7 @@ private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean
             now || canTake -> Brush.radialGradient(listOf(Home3.GoldTop, Color(0xFFE8C06A), Home3.GoldDeep))
             else -> Brush.linearGradient(listOf(Winter.Navy, Winter.Navy))
         }
-        Box(Modifier.height(if (tight) 52.dp else 62.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(if (tight) 52.dp else if (large) 86.dp else 62.dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.size(size).shadow(if (now || canTake) 12.dp else 4.dp, CircleShape).clip(CircleShape).background(fill)
                     .border(2.dp, if (now || canTake) Color(0xFFFFD36B) else Winter.Ice, CircleShape)
@@ -775,27 +790,27 @@ private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean
             ) {
                 Text(
                     when { stop.done -> "✓"; canTake -> "🎁"; else -> "$number" },
-                    color = if (stop.done || now || canTake) Winter.Night else Winter.IceText, fontSize = if (tight) 18.sp else 21.sp, fontWeight = FontWeight.Bold,
+                    color = if (stop.done || now || canTake) Winter.Night else Winter.IceText, fontSize = if (tight) 18.sp else if (large) 28.sp else 21.sp, fontWeight = FontWeight.Bold,
                 )
             }
         }
-        Text(stop.task, color = Winter.Snow, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp))
+        Text(stop.task, color = Winter.Snow, fontSize = if (large) 16.sp else 12.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = if (large) 21.sp else 16.sp, modifier = Modifier.padding(top = 4.dp))
         Text(
-            stop.reward, color = if (now || canTake) Color(0xFFFFE9A8) else Winter.IceText, fontSize = 11.sp, textAlign = TextAlign.Center,
-            maxLines = if (tight) 1 else 2, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp,
+            stop.reward, color = if (now || canTake) Color(0xFFFFE9A8) else Winter.IceText, fontSize = if (large) 14.sp else 11.sp, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = if (large) 19.sp else 14.sp,
         )
         Spacer(Modifier.height(5.dp))
         when {
-            stop.claimed -> Text("أخذتها ✓", color = Color(0xFF8DE8A8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            stop.claimed -> Text("أخذتها ✓", color = Color(0xFF8DE8A8), fontSize = if (large) 14.sp else 11.sp, fontWeight = FontWeight.Bold)
             canTake -> Box(
                 Modifier.clip(RoundedCornerShape(10.dp)).background(Brush.verticalGradient(listOf(Home3.GoldTop, Home3.GoldDeep)))
-                    .clickable { stop.step?.let(onTake) }.padding(horizontal = 14.dp, vertical = 3.dp).testTag("take-$number"),
+                    .clickable { stop.step?.let(onTake) }.padding(horizontal = if (large) 20.dp else 14.dp, vertical = if (large) 6.dp else 3.dp).testTag("take-$number"),
                 contentAlignment = Alignment.Center,
-            ) { Text("خذ", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+            ) { Text("خذ", color = Home3.GoldInk, fontSize = if (large) 16.sp else 13.sp, fontWeight = FontWeight.Bold) }
             stop.done -> Text("وصلتها ✓", color = Color(0xFF8DE8A8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
             else -> Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 StepBar(stop.have, stop.target, Modifier.fillMaxWidth(), track = Winter.Night, fill = Color(0xFFE8C06A))
-                Text("${stop.have} / ${stop.target}", color = Winter.IceText, fontSize = 10.5.sp, maxLines = 1)
+                Text(ofWords(stop.have, stop.target), color = Winter.IceText, fontSize = if (large) 13.sp else 10.5.sp, maxLines = 1)
             }
         }
     }

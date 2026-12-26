@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -63,8 +64,9 @@ internal fun starsWays(v: ProgressView): String {
     val win = v.starsWin.takeIf { it > 0 } ?: 10
     val loss = v.starsLoss.takeIf { it > 0 } ?: 2
     val bots = v.starsBot.takeIf { it.size == 3 } ?: listOf(1, 2, 3)
-    val botWords = if (bots.distinct().size == 1) "+${bots[0]}" else "+${bots.min()} إلى +${bots.max()}"
-    return "فوز ويا ناس +$win · خسارة ويا ناس +$loss · فوز على البوتات $botWords"
+    // Words, not "+10": a plus sign beside a number turns round in right-to-left text.
+    val botWords = if (bots.distinct().size == 1) "${bots[0]}" else "من ${bots.min()} لـ ${bots.max()}"
+    return "الفوز ويا ناس يجيب $win، الخسارة ويا ناس $loss، والفوز على البوتات $botWords حسب صعوبتها."
 }
 
 /** Above the road: how many stars, that they stay, and how they come. */
@@ -81,7 +83,7 @@ internal fun StarsHowCard(v: ProgressView) {
             Text("${v.stars}", color = Home3.GoldMid, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("نجومك تتجمع وما تنصرف", color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("نجومك تتجمع وما تنصرف", color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 20.sp)
             Text("كل رقم توصله تاخذ جائزته ببلاش.", color = Felt.Muted, fontSize = 12.sp, lineHeight = 17.sp)
             Text(starsWays(v), color = Home3.Cream, fontSize = 12.sp, lineHeight = 17.sp)
         }
@@ -155,17 +157,20 @@ private fun StepCard(ask: String, prize: String, have: Int, step: StepView, tag:
             }
             else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 StepBar(have, step.at, Modifier.fillMaxWidth())
-                Text("$have / ${step.at}", color = Felt.Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Clip)
+                Text(ofWords(have, step.at), color = Felt.Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Clip)
             }
         }
     }
 }
 
+/** «7 من 20»: how far along, read the right way round (Ali read «20 / 7» backwards). */
+internal fun ofWords(have: Int, target: Int): String = "${have.coerceAtMost(target)} من $target"
+
 /** How far along: gold, green once full. */
 @Composable
 internal fun StepBar(have: Int, target: Int, modifier: Modifier = Modifier, track: Color = Color(0x55000000), fill: Color = Home3.GoldMid) {
     val part = if (target <= 0) 1f else (have.toFloat() / target).coerceIn(0f, 1f)
-    Box(modifier.height(7.dp).clip(RoundedCornerShape(4.dp)).background(track)) {
+    Box(modifier.widthIn(max = 110.dp).height(7.dp).clip(RoundedCornerShape(4.dp)).background(track)) {
         if (part > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(part).clip(RoundedCornerShape(4.dp)).background(if (part >= 1f) done else fill))
     }
 }
