@@ -69,9 +69,10 @@ class SwitcherRender {
     }
 
     // Screens with endless motion (snow, steam) never go idle, so the clock is driven by hand.
-    private fun one(name: String, size: Pair<Int, Int>, density: Density, content: @Composable () -> Unit, steps: DesktopComposeUiTest.() -> Unit) =
+    // Screens that do rest (profile, rules) keep the real clock, so a press turns the page.
+    private fun one(name: String, size: Pair<Int, Int>, density: Density, content: @Composable () -> Unit, still: Boolean = false, steps: DesktopComposeUiTest.() -> Unit) =
         runDesktopComposeUiTest(size.first * 2, size.second * 2) {
-            mainClock.autoAdvance = false
+            mainClock.autoAdvance = still
             setContent {
                 CompositionLocalProvider(LocalDensity provides density) {
                     TeeraTheme(dark = true) {
@@ -79,25 +80,34 @@ class SwitcherRender {
                     }
                 }
             }
-            mainClock.advanceTimeBy(1500)
+            if (still) pass(800) else mainClock.advanceTimeBy(1500)
             steps()
         }
 
-    private fun DesktopComposeUiTest.hasNext() = onAllNodesWithTag("page-next").fetchSemanticsNodes().isNotEmpty()
+    private fun DesktopComposeUiTest.pass(millis: Long) {
+        var left = millis
+        while (left > 0) { Thread.sleep(minOf(left, 50)); left -= 50; waitForIdle() }
+    }
+
+    private fun DesktopComposeUiTest.next() {
+        if (onAllNodesWithTag("page-next").fetchSemanticsNodes().isEmpty()) return
+        onAllNodesWithTag("page-next").onFirst().performClick(); pass(900)
+    }
+
 
     @Test
     fun everySize() {
         if (out == null) return
         for ((name, size, density) in sizes) {
-            one(name, size, density, { com.teera.app.ui.ProfileScreen("علي البصري", "p:1", null, {}, {}, {}, {}) }) {
+            one(name, size, density, { com.teera.app.ui.ProfileScreen("علي البصري", "p:1", null, {}, {}, {}, {}) }, still = true) {
                 shot("switch-$name-1-profile")
-                if (hasNext()) {
-                    onAllNodesWithTag("page-next").onFirst().performClick(); mainClock.advanceTimeBy(1200)
-                }
+                next()
                 shot("switch-$name-2-profile-next")
             }
-            one(name, size, density, { com.teera.app.ui.RulesScreen(onClose = {}) }) {
+            one(name, size, density, { com.teera.app.ui.RulesScreen(onClose = {}) }, still = true) {
                 shot("switch-$name-3-rules")
+                next()
+                shot("switch-$name-5-rules-next")
             }
             one(name, size, density, { com.teera.app.ui.WinterEventPage(com.teera.app.SeasonProgress(played = 1), onBack = {}, onPlay = {}) }) {
                 shot("switch-$name-4-winter")
