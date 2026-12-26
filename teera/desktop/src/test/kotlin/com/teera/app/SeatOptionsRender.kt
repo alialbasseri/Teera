@@ -83,7 +83,7 @@ class SeatOptionsRender {
         return result!!.getOrThrow()
     }
 
-    private fun shot(view: PlayerView, w: Int, h: Int, file: File, scale: Float = 2f, notice: Boolean = true) {
+    private fun shot(view: PlayerView, w: Int, h: Int, file: File, scale: Float = 2f, notice: Boolean = true, settleSeconds: Long? = null) {
         // The word that comes when a player leaves, as the app shows it while the table is up.
         com.teera.app.ui.NoticeSpot.message = if (notice) "عبدالرحمن طلع من الطاولة، يلعب بوت بكرسيه لحد ما يرجع" else null
         val scene = onUi {
@@ -103,7 +103,7 @@ class SeatOptionsRender {
             }
         }
         // The scene only moves on when drawn: draw it for six seconds (the deal and the last bone landing), then keep the last.
-        val end = System.nanoTime() + if (w >= 800) 10_000_000_000L else 6_000_000_000L
+        val end = System.nanoTime() + (settleSeconds?.let { it * 1_000_000_000L } ?: if (w >= 800) 10_000_000_000L else 6_000_000_000L)
         while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
         val image = onUi { scene.render(System.nanoTime()) }
         file.writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
@@ -140,10 +140,9 @@ class SeatOptionsRender {
         for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA, "old" to com.teera.core.TableViews.OLD)) {
             com.teera.app.ui.TableViewNow.chosen = look
             for ((when_, view) in games) for ((name, size) in sizes) {
-                val folder = File(dir, "$tag-$when_").apply { mkdirs() }
                 // Early in the game the table is quiet (tea and coffee in the corners); late, a
-                // player has left and the word about it shows.
-                shot(view, size.first, size.second, File(folder, "$name.png"), if (size.first > 1000) 1f else 2f, notice = when_ == "late")
+                // player has left and the word about it shows. One folder, named for the sheets.
+                shot(view, size.first, size.second, File(dir, "$tag-$when_-$name.png"), if (size.first > 1000) 1f else 2f, notice = when_ == "late")
             }
         }
         com.teera.app.ui.TableViewNow.chosen = null
@@ -238,15 +237,20 @@ class SeatOptionsRender {
         )
         val base = table(5)
         val looks = listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA, "old" to com.teera.core.TableViews.OLD)
+        // TEERA_GAMES and TEERA_VIEWS (comma lists) split the pictures over several runs.
+        val onlyGames = System.getenv("TEERA_GAMES")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        val onlyViews = System.getenv("TEERA_VIEWS")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
         for ((game, laid) in testBoards()) {
+            if (onlyGames.isNotEmpty() && game !in onlyGames) continue
             val (board, last) = laid
             // The last bone just laid, by the player across, so it is seen arriving and lit.
             val view = base.copy(board = board, events = listOf(com.teera.core.GameEvent.Played(2, last.first, last.second)), legalMoves = emptyList())
             for ((tag, look) in looks) {
+                if (onlyViews.isNotEmpty() && tag !in onlyViews) continue
                 com.teera.app.ui.TableViewNow.chosen = look
                 for ((name, size) in sizes) {
-                    val folder = File(dir, "$tag-$game").apply { mkdirs() }
-                    shot(view, size.first, size.second, File(folder, "$name.png"), if (size.first > 1000) 1f else 2f, notice = false)
+                    // Three seconds: the last bone has flown in, knocked and the table glided to fit.
+                    shot(view, size.first, size.second, File(dir, "$tag-$game-$name.png"), if (size.first > 1000) 1f else 2f, notice = false, settleSeconds = 3)
                 }
             }
         }
