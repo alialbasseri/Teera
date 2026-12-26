@@ -170,16 +170,19 @@ abstract class PlatformViewModel(app: PlatformApp) : AndroidViewModel(app) {
      * [caption] as its words. Gives "" once the share sheet is up, or null if it could not
      * be (the caller then shares the words alone).
      */
-    fun sharePicture(png: ByteArray, caption: String): String? = runCatching {
+    fun sharePicture(png: ByteArray, caption: String): String? = shareFile(png, caption, "image/png", "png")
+
+    /** Any file ([bytes], of [mime], ending [ext]) to the share sheet, as [sharePicture] does a PNG (the cup's GIF, item 29). */
+    fun shareFile(bytes: ByteArray, caption: String, mime: String, ext: String): String? = runCatching {
         val app = getApplication<PlatformApp>()
         // In the cache, under the folder res/xml/share_paths.xml hands out; old ones are cleared
         // once the app they went to has long since read them.
         val folder = java.io.File(app.cacheDir, "shares").apply { mkdirs() }
         folder.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 3_600_000L }?.forEach { it.delete() }
-        val file = java.io.File(folder, "teera-${System.currentTimeMillis()}.png").apply { writeBytes(png) }
+        val file = java.io.File(folder, "teera-${System.currentTimeMillis()}.$ext").apply { writeBytes(bytes) }
         val uri = androidx.core.content.FileProvider.getUriForFile(app, "${app.packageName}.pictures", file)
         val send = android.content.Intent(android.content.Intent.ACTION_SEND)
-            .setType("image/png")
+            .setType(mime)
             .putExtra(android.content.Intent.EXTRA_STREAM, uri)
             .putExtra(android.content.Intent.EXTRA_TEXT, caption)
             .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)

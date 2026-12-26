@@ -759,6 +759,15 @@ input[type=range]{accent-color:var(--gold)}
           <label class="mini" style="flex:1">جايزة الثاني (لكل لاعب، دينار)<input class="field" id="cupSecond" type="number" min="0"></label>
         </div>
       </div>
+      <div class="card" style="margin-top:14px" id="celebrationCard"><h3>احتفال الكؤوس بعد المباراة 🏆</h3>
+        <div class="note">بعد ما تخلص المباراة كلها (أبد مو بنصها): كل كاس ربحه اللاعب إله صفحة، الكاس يصعد ويطير ذهب، ويقدر يشاركه. دوسة وحدة تعبّر الحركة.</div>
+        <div class="toolbar">
+          <label class="mini" style="width:220px">الشكل<select class="field" id="celLook"><option value="cafe">المقهى (A)</option><option value="felt">الجوخ والبولات (B)</option><option value="spin">الكاس يدور (C)</option></select></label>
+          <label class="mini" style="width:220px">كامل لأول كم مرة (بعدها مختصر)<input class="field" id="celFull" type="number" min="0" max="50"></label>
+          <label class="mini" style="width:220px">سلسلة الفوز تنحسب رقم من<input class="field" id="celStreak" type="number" min="2" max="50"></label>
+        </div>
+        <div id="celSwitches"></div>
+      </div>
       <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="featureSave">احفظ</button></div>
     </section>
 
@@ -2137,8 +2146,23 @@ input[type=range]{accent-color:var(--gold)}
     ["stickers", "الستيكرات الجديدة"], ["liveActivity", "الدور بالـ Dynamic Island والإشعار المستمر"], ["widget", "ويدجت الشاشة الرئيسية"], ["seasonIcon", "أيقونة الموسم (أيقونة الشتاء بالشتاء)"],
     ["letBack", "ترجيع اللي انطرد من داخل اللعبة"], ["friendsOnline", "إشعار «صديقك أونلاين»"], ["weeklyCup", "بطولة الأسبوع"]
   ];
+  var CELEBRATION = [
+    ["on", "الاحتفال كله"], ["summary", "«حصيلة المباراة» قبل الكؤوس", "الدنانير تنعد والنجوم تمشي بطريق النجوم والمهام اللي خلصت"],
+    ["training", "كؤوس التدريب ويا البوتات"], ["weekly", "بطولة الأسبوع (الأول والثاني)", "اسم الشريك يطلع ويا اسم اللاعب"],
+    ["days", "كاس الأيام", "يطلع بعد أول مباراة باليوم، مو وكت فتح اللعبة"],
+    ["records", "الأرقام الشخصية", "أول فوز، أول طيرة، أطول سلسلة فوز، صعود بالدوري"],
+    ["spinTap", "الكاس يندار باللمس", "ورا الكاس اسم اللاعب محفور"], ["share", "زر «شارك الكاس»"],
+    ["story", "الصورة بحجم الستوري", "طفيه حتى تطلع الصورة العمودية 1080×1350"], ["shareMotion", "صورة متحركة ويا الصورة", "GIF قصير يشتغل بالواتساب مثل فيديو"],
+    ["sound", "صوت الكاس"], ["buzz", "هزة خفيفة لما ينزل الكاس"], ["shelf", "رف الكؤوس بالبروفايل", "كل كاس بتاريخه، يدوس عليه يعيد الاحتفال"]
+  ];
   var featureDirty = false;
   function drawFeatures(a) {
+    var cel = a.celebration || {};
+    $("celLook").value = cel.look || "cafe"; $("celFull").value = cel.fullTimes == null ? 3 : cel.fullTimes; $("celStreak").value = cel.streakFrom || 3;
+    $("celSwitches").innerHTML = CELEBRATION.map(function (x) {
+      return '<div class="feature"><div style="flex:1"><div class="t">' + x[1] + "</div>" + (x[2] ? '<div class="note">' + x[2] + "</div>" : "") +
+        '</div><label class="switch"><input type="checkbox" data-celebration="' + x[0] + '"' + (cel[x[0]] === false ? "" : " checked") + "><span></span></label></div>";
+    }).join("");
     var f = a.features || {};
     $("featureList").innerHTML = FEATURES.map(function (x) {
       return '<div class="feature"><div style="flex:1"><div class="t">' + x[1] + "</div>" + (x[2] ? '<div class="note">' + x[2] + "</div>" : "") +
@@ -2153,6 +2177,8 @@ input[type=range]{accent-color:var(--gold)}
     $("cupWin").value = c.winnerDinars == null ? 500 : c.winnerDinars; $("cupSecond").value = c.runnerUpDinars == null ? 200 : c.runnerUpDinars;
   }
   $("featureList").addEventListener("change", function () { featureDirty = true; });
+  $("celSwitches").addEventListener("change", function () { featureDirty = true; });
+  ["celLook", "celFull", "celStreak"].forEach(function (id) { $(id).addEventListener("input", function () { featureDirty = true; }); });
   ["giftChoices", "giftDay", "tableView", "cupDay", "cupHour", "cupOpens", "cupTeams", "cupWin", "cupSecond"].forEach(function (id) { $(id).addEventListener("input", function () { featureDirty = true; }); });
   $("featureSave").addEventListener("click", function () {
     saveApp(function (app) {
@@ -2165,6 +2191,10 @@ input[type=range]{accent-color:var(--gold)}
         day: parseInt($("cupDay").value, 10) || 5, hour: Math.min(23, int("cupHour")), opensHours: Math.max(1, int("cupOpens")),
         teams: parseInt($("cupTeams").value, 10) || 8, winnerDinars: int("cupWin"), runnerUpDinars: int("cupSecond")
       };
+      var cel = Object.assign({}, app.celebration || {});
+      document.querySelectorAll("[data-celebration]").forEach(function (x) { cel[x.dataset.celebration] = x.checked; });
+      cel.look = $("celLook").value; cel.fullTimes = Math.max(0, int("celFull")); cel.streakFrom = Math.max(2, int("celStreak") || 3);
+      app.celebration = cel;
     }, function () { featureDirty = false; });
   });
 

@@ -2283,6 +2283,10 @@ private fun GameSummary(
     if (reviewing) StepsDialog(view, steps, onClose = { reviewing = false })
     val matchOver = view.phase == Phase.MATCH_OVER
     val weLost = view.losingTeam == view.yourTeam
+    // Closing a whole match's result plays its cups first (item 29), then goes on; the result
+    // steps aside while they are up, as a dialog would cover them.
+    if (CelebrationNow.showing != null) return
+    val closing: (() -> Unit) -> () -> Unit = { go -> if (matchOver && !view.spectating) ({ CelebrationNow.matchClosed(go) }) else go }
 
     Dialog(
         onDismissRequest = {},
@@ -2350,7 +2354,7 @@ private fun GameSummary(
             }
             val again = onBackToLobby.takeIf { matchOver }
             Button(
-                onClick = again ?: if (matchOver) onLeave else onNextGame,
+                onClick = closing(again ?: if (matchOver) onLeave else onNextGame),
                 colors = ButtonDefaults.buttonColors(containerColor = Felt.Brass, contentColor = Felt.Ink),
                 modifier = Modifier.fillMaxWidth().testTag("summary-go"),
             ) {
@@ -2368,7 +2372,7 @@ private fun GameSummary(
                     "اطلع من الغرفة",
                     color = Felt.Muted,
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onLeave).padding(8.dp),
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = closing(onLeave)).padding(8.dp),
                 )
             }
             // «لقطة الضربة» (point 22): a game our side ended, sent to the group with the game's link.
