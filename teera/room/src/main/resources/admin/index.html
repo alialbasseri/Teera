@@ -1645,7 +1645,7 @@ textarea{min-height:90px;resize:vertical}
         '<label class="switch"><input type="checkbox" data-on="' + i + '"' + (l.on ? " checked" : "") + "><span></span></label></div>";
     }).join("");
     var live = socialRows.filter(function (l) { return l.on && socialFits(l.id, l.url); }).length;
-    $("socialNote").textContent = $("socialOn").checked ? (live ? live + " صفحة تطلع للاعبين" : "ولا صفحة تطلع هسه: حط رابط وشغّلها") : "القسم كله طافي";
+    $("socialNote").textContent = $("socialOn").checked ? (live ? (live === 1 ? "صفحة وحدة تطلع للاعبين" : live + (live <= 10 ? " صفحات" : " صفحة") + " تطلع للاعبين") : "ولا صفحة تطلع هسه: حط رابط وشغّلها") : "القسم كله طافي";
     var all = SOCIAL_ORDER.reduce(function (a, id) { return a + socialTaps(id).reduce(function (b, t) { return b + t.times; }, 0); }, 0);
     var people = SOCIAL_ORDER.reduce(function (a, id) { return a + socialTaps(id).reduce(function (b, t) { return b + t.people; }, 0); }, 0);
     $("socialCards").innerHTML = [[n(live), "صفحات تطلع باللعبة"], [n(all), "ضغطات آخر 30 يوم"], [n(people), "لاعبين ضغطوا"]]
