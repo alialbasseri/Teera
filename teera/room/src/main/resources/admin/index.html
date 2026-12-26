@@ -1609,9 +1609,9 @@ textarea{min-height:90px;resize:vertical}
   var socialRows = [], socialDirty = false;
   function socialHost(url) {
     var u = String(url || "").trim();
-    if (u.indexOf("https://") !== 0 || /[\s\\@]/.test(u)) return null;
+    if (u.indexOf("https://") !== 0 || /[\s\\]/.test(u)) return null;
     var h = u.slice(8).split(/[\/?#]/)[0].toLowerCase();
-    return h && h.indexOf(":") < 0 ? h : null;
+    return h && h.indexOf(":") < 0 && h.indexOf("@") < 0 ? h : null;
   }
   function socialFits(id, url) {
     var h = socialHost(url), own = (SOCIAL[id] || [])[2] || [];

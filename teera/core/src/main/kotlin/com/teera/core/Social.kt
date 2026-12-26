@@ -87,9 +87,10 @@ object SocialPlatforms {
     /** The host of an https address, lower case, or null. */
     fun hostOf(url: String): String? {
         val u = url.trim()
-        if (!u.startsWith("https://") || u.length > 300 || u.any { it.isWhitespace() || it == '\\' || it == '@' }) return null
+        if (!u.startsWith("https://") || u.length > 300 || u.any { it.isWhitespace() || it == '\\' }) return null
         val host = u.removePrefix("https://").substringBefore('/').substringBefore('?').substringBefore('#').lowercase()
-        return host.takeIf { it.isNotEmpty() && ':' !in it }
+        // "@" is fine in the path (tiktok.com/@name) but never before the host (user@site).
+        return host.takeIf { it.isNotEmpty() && ':' !in it && '@' !in it }
     }
 
     /** True when [url] is an https address on the platform's own site (or one of its subdomains). */
