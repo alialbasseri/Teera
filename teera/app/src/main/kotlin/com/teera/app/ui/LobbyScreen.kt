@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.teera.app.ui.theme.Felt
 import com.teera.core.Domino
@@ -256,7 +257,9 @@ fun LobbyScreen(
                         Text(
                             label,
                             color = if (chosen) Felt.Ink else Felt.Parchment,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleLarge.capped(),
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
@@ -289,7 +292,9 @@ fun LobbyScreen(
                         Text(
                             teeraWord(limit),
                             color = if (chosen) Felt.Ink else Felt.Parchment,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge.capped(),
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
@@ -489,6 +494,22 @@ private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> 
             }
         }
     }
+}
+
+/**
+ * The rule buttons are fixed boxes: their words grow with the phone's text size only up to
+ * [max] (1.1x), so «10 گيمات» is never cut and «بثلاثة» never breaks in two (item 18).
+ * At the usual text size nothing changes.
+ */
+@Composable
+private fun androidx.compose.ui.text.TextStyle.capped(max: Float = 1.1f): androidx.compose.ui.text.TextStyle {
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    if (scale <= max) return this
+    val k = max / scale
+    return copy(
+        fontSize = if (fontSize.isSpecified) fontSize * k else fontSize,
+        lineHeight = if (lineHeight.isSpecified) lineHeight * k else lineHeight,
+    )
 }
 
 private val TABLE_SIZE = 132.dp
