@@ -13,8 +13,11 @@ private val adminTemplate: String by lazy {
     val extra = listOf("/admin/guide.html", "/admin/cards.html").joinToString("\n") { path ->
         LiveNow::class.java.getResourceAsStream(path)?.use { it.readBytes().decodeToString() }.orEmpty()
     }
-    val end = page.lastIndexOf("</body>")
-    if (extra.isBlank() || end < 0) page else page.substring(0, end) + extra + "\n" + page.substring(end)
+    // «التحليلات» lives in its own file, put in where the page leaves room for it (item 2).
+    val analytics = LiveNow::class.java.getResourceAsStream("/admin/analytics.html")?.use { it.readBytes().decodeToString() }.orEmpty()
+    val withAnalytics = page.replace("<!--ANALYTICS-->", analytics)
+    val end = withAnalytics.lastIndexOf("</body>")
+    if (extra.isBlank() || end < 0) withAnalytics else withAnalytics.substring(0, end) + extra + "\n" + withAnalytics.substring(end)
 }
 
 /**

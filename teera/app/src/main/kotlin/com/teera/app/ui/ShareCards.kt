@@ -310,3 +310,27 @@ private fun DrawScope.boardBones(board: Board, quarterTurns: Int, area: Rect) {
         }
     }
 }
+
+/**
+ * «شهرك بطيرة»: the month's card to share, on the same felt and rail as the profile's card:
+ * the game's mark, the month, its four numbers, what the player said most and the link.
+ */
+fun monthPicture(card: com.teera.core.MonthCard, measurer: TextMeasurer): ImageBitmap? = picture {
+    tableGround()
+    var y = teeraMark(measurer, top = 56f)
+    y = words(measurer, "شهري بطيرة", style(70f, bold = true), top = y + 30f, colour = Felt.Parchment)
+    y = words(measurer, InsightNow.monthName(card.month), style(44f), top = y, colour = Felt.GoldLit)
+    val tiles = listOf("${card.games}" to "جيم", "${card.winRate}%" to "فوز", "${card.teeras}" to "طيرة")
+    val gap = 26f
+    val tileWidth = (size.width - 2 * 100f - gap * 2) / 3f
+    val tileTop = y + 50f
+    var tileBottom = tileTop
+    tiles.forEachIndexed { i, (value, label) ->
+        val left = size.width - 100f - (i + 1) * tileWidth - i * gap
+        tileBottom = statTile(measurer, value, label, left, tileTop, tileWidth)
+    }
+    y = tileBottom + 40f
+    y = words(measurer, "${card.matches} مباراة · ${card.xs} اكس", style(44f, bold = true), top = y, colour = RailGold)
+    InsightNow.emoteWords(card.favouriteEmote).takeIf { it.isNotBlank() }?.let { y = words(measurer, "أكثر شي گلته: «$it»", style(40f), top = y + 10f, colour = Felt.Parchment) }
+    words(measurer, ProfileNow.link, style(30f), top = y + 24f, colour = Felt.Muted)
+}

@@ -26,6 +26,8 @@ object Tallies {
     const val SPENT = "spent"
     /** A match played with people, against bots, quick play (dim: kind). */
     const val PLAYED = "played"
+    /** A sound or sticker sent at a table (dim: its name, "GULP"). */
+    const val EMOTE = "emote"
 
     private val WHAT = Regex("[a-z]{2,12}(:[A-Za-z0-9_-]{1,24})?")
     private val STEPS = setOf("seen", "click", "close", "full", "done", "open", "share", "skip", "join")

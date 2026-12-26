@@ -508,6 +508,10 @@ sealed interface ClientMessage {
     @Serializable @SerialName("buyFrame")
     data class BuyFrame(val frame: String) : ClientMessage
 
+    /** «تحليل لعبك»: the month's card, and the analysis once it is opened ([INSIGHT_ITEM]); answered by [ServerMessage.Insight]. */
+    @Serializable @SerialName("askInsight")
+    data object AskInsight : ClientMessage
+
     /** Opens [item] (a look: "WINTER") with dinars, at the price the developer set; answered by [ServerMessage.Wallet]. */
     @Serializable @SerialName("unlock")
     data class Unlock(val item: String) : ClientMessage
@@ -926,6 +930,9 @@ sealed interface ServerMessage {
     @Serializable @SerialName("profileAnswer")
     data class ProfileAnswer(val what: String, val ok: Boolean, val why: String = "", val playerId: String = "") : ServerMessage
 
+    @Serializable @SerialName("insight")
+    data class Insight(val answer: InsightAnswer) : ServerMessage
+
     @Serializable @SerialName("config")
     data class Config(val config: AppConfig) : ServerMessage
 
@@ -1147,6 +1154,8 @@ data class SoloGame(
     val theirScore: Int = 0,
     val difficulty: String = "",
     val target: Int = 0,
+    /** What the player did at those games, counted on the phone («تحليل لعبك»); newer apps send it. */
+    val insight: InsightCounts? = null,
 )
 
 /** Why a player can be reported, by key, with what the app shows. */

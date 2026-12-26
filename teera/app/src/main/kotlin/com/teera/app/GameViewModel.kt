@@ -777,8 +777,11 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             ) }
         val newlyEnded = (view.phase == com.teera.core.Phase.GAME_OVER || over) &&
             before?.let { it.gameNumber == view.gameNumber && it.phase == view.phase } != true
+        // What the player did at the games just finished («تحليل لعبك»), counted on this phone.
+        val counted = if (newlyEnded) (client as? com.teera.app.net.LocalGameClient)?.drainInsight() else null
+        val withCounts = if (counted == null || counted.isEmpty) open else open.copy(insight = (open.insight ?: com.teera.core.InsightCounts()) + counted)
         // Written down when it starts and after every game, so a dead app loses little.
-        if (was == null || newlyEnded) keepSoloOpen(open) else soloOpen = open
+        if (was == null || newlyEnded) keepSoloOpen(withCounts) else soloOpen = withCounts
         if (over) finishSolo(if (view.losingTeam == team) "lost" else "won")
     }
 
@@ -975,7 +978,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             }
             // The answer to the games against the bots comes on the presence line (onPresence).
             is ServerMessage.SoloSaved, is ServerMessage.Config, is ServerMessage.Wallet, is ServerMessage.InviteAnswer, is ServerMessage.Progress, is ServerMessage.HouseAdPicture,
-            is ServerMessage.Profile, is ServerMessage.ProfileAnswer, is ServerMessage.NameCheck, is ServerMessage.NameSet, is ServerMessage.NameTaken, is ServerMessage.MatchPrice, is ServerMessage.Cup -> Unit
+            is ServerMessage.Profile, is ServerMessage.ProfileAnswer, is ServerMessage.NameCheck, is ServerMessage.NameSet, is ServerMessage.NameTaken, is ServerMessage.MatchPrice, is ServerMessage.Cup, is ServerMessage.Insight -> Unit
 
             is ServerMessage.AccountAnswer -> onAccount(message)
             is ServerMessage.SignInKeys -> _state.update { it.copy(signInKeys = message) }
@@ -1541,6 +1544,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                     )
                 }
                 com.teera.app.ui.ProfileNow.dinars = message.dinars
+                com.teera.app.ui.InsightNow.wallet(message.dinars, com.teera.core.INSIGHT_ITEM in message.opened, message.note)
             }
             is ServerMessage.InviteAnswer -> _state.update { it.copy(inviteAnswer = message) }
             is ServerMessage.MatchPrice -> {
@@ -1607,6 +1611,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             is ServerMessage.Cup -> _state.update {
                 it.copy(cup = message.cup, walletNote = message.note.ifEmpty { null } ?: it.walletNote)
             }
+            // «تحليل لعبك» and «شهرك بطيرة» (ui/Insight.kt).
+            is ServerMessage.Insight -> com.teera.app.ui.InsightNow.heard(message.answer)
             else -> return false
         }
         return true
@@ -1868,6 +1874,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.ProfileNow.gift = { id, dinars -> toPresence(ClientMessage.Gift(id, dinars)) }
         com.teera.app.ui.ProfileNow.wear = { frame -> toPresence(ClientMessage.SetFrame(frame)) }
         com.teera.app.ui.ProfileNow.buy = { frame -> toPresence(ClientMessage.BuyFrame(frame)) }
+        com.teera.app.ui.InsightNow.ask = { toPresence(ClientMessage.AskInsight) }
+        com.teera.app.ui.InsightNow.buy = { toPresence(ClientMessage.Unlock(com.teera.core.INSIGHT_ITEM)) }
         com.teera.app.ui.HouseAdsNow.onCall = ::callTapped
         com.teera.app.ui.HouseAdsNow.onCallClosed = ::callClosed
         com.teera.app.ui.HouseAdsNow.onCallGroup = ::callGroupTapped

@@ -573,6 +573,7 @@ class SqlRecords(
             run("DELETE FROM devices WHERE player_id = ?")
             run("DELETE FROM solo_runs WHERE player_id = ?")
             run("DELETE FROM tallies WHERE player_id = ?")
+            run("DELETE FROM solo_insights WHERE player_id = ?")
             run("DELETE FROM likes WHERE liker = ?")
             run("DELETE FROM likes WHERE target = ?")
             run("UPDATE gifts SET giver = '' WHERE giver = ?")
@@ -737,6 +738,8 @@ class SqlRecords(
             it.setString(11, run.difficulty.take(8)); it.setInt(12, run.target); it.setLong(13, run.sentAt)
             it.executeUpdate()
         }
+        // «تحليل لعبك»: what the phone counted at this match, kept once with it.
+        com.teera.room.Insights.sane(run.insight)?.let { AnalyticsSql.saveSolo(db, run.playerId, run.startedAt, com.teera.room.GameClock.day(run.startedAt), it) }
     }
 
     override suspend fun soloRuns(limit: Int): List<SoloRun> = read(emptyList()) { db ->
@@ -1011,6 +1014,22 @@ class SqlRecords(
             }
         }
     }
+
+    // «التحليلات» and «تحليل لعبك» (AnalyticsSql.kt).
+    override suspend fun insightGames(since: Long, playerId: String?): List<com.teera.room.InsightGame> =
+        read(emptyList()) { db -> AnalyticsSql.games(db, since, playerId = playerId) }
+
+    override fun saveSoloInsight(playerId: String, startedAt: Long, day: String, counts: com.teera.core.InsightCounts) =
+        write("solo insight") { db -> AnalyticsSql.saveSolo(db, playerId, startedAt, day, counts) }
+
+    override suspend fun soloInsights(sinceDay: String, playerId: String?): Map<String, com.teera.core.InsightCounts> =
+        read(emptyMap()) { db -> AnalyticsSql.solos(db, sinceDay, playerId) }
+
+    override suspend fun playerTallies(playerId: String, sinceDay: String): List<com.teera.room.RawTally> =
+        read(emptyList()) { db -> AnalyticsSql.playerTallies(db, playerId, sinceDay) }
+
+    override suspend fun analyticsRaw(fromDay: String, toDay: String): com.teera.room.AnalyticsRaw? =
+        read(null) { db -> AnalyticsSql.raw(db, fromDay, toDay, clock()) }
 
     override suspend fun tallies(days: Int): List<com.teera.room.Tally> = read(emptyList()) { db ->
         val from = com.teera.room.GameClock.day(clock() - days.coerceIn(1, 400) * 24L * 3600_000L)
@@ -1978,6 +1997,7 @@ class SqlRecords(
                         product VARCHAR(40) NOT NULL,
                         at_ms BIGINT NOT NULL)""",
                 )
+                sql.execute(AnalyticsSql.CREATE_SOLO_INSIGHTS)
                 sql.execute(
                     """CREATE TABLE IF NOT EXISTS solo_runs (
                         player_id VARCHAR(64) NOT NULL,

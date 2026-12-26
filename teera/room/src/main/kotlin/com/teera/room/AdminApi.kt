@@ -197,6 +197,9 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.json(ListSerializer(AdminLogin.serializer()), context.auth.logins())
     }
 
+    // «التحليلات» (AnalyticsApi.kt).
+    analyticsApi(context)
+
     get("/overview") {
         if (!call.allowed()) return@get
         call.json(
