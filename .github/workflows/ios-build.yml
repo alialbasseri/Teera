@@ -164,6 +164,22 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      # The same pictures on the item 22 branch itself, so they can be looked at without the download.
+      - name: Commit the Live Activity pictures to the branch (item 22 only)
+        if: always() && startsWith(github.ref, 'refs/heads/item22')
+        continue-on-error: true
+        run: |
+          [ -d live-check ] && [ -n "$(ls -A live-check)" ] || exit 0
+          rm -rf teera/design/item22-ios && mkdir -p teera/design/item22-ios
+          cp live-check/* teera/design/item22-ios/
+          [ -f simulator.png ] && cp simulator.png teera/design/item22-ios/app-opened.png || true
+          git config user.name teera-ci
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add teera/design/item22-ios
+          git commit -m "Item 22 iPhone Live Activity pictures (from ${GITHUB_SHA::8})" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
+          exit 1
+
       - name: Attach the picture to the release
         if: always() && github.ref == 'refs/heads/claude/android-domino-multiplayer-0drvhg'
         env:
