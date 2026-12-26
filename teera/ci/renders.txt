@@ -6,4 +6,4 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-item23-oldbend *SeatOptionsRender.doublesView*
+item23-oldbend *SeatOptionsRender.oldBendView*

@@ -98,8 +98,6 @@ jobs:
         if: env.PARTS != 'build'
         env:
           RENDERS: ${{ inputs.renders }}
-          TEERA_GAMES: 'longest,doubles,turn-double'
-          TEERA_VIEWS: 'old'
         run: |
           if [ -n "$RENDERS" ]; then echo "$RENDERS" | tr ';' '\n' > /tmp/renders.txt
           else grep -v '^\s*#' ci/renders.txt 2>/dev/null > /tmp/renders.txt || true; fi
