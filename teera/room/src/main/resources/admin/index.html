@@ -173,6 +173,7 @@ textarea{min-height:90px;resize:vertical}
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
     <button class="nav" data-page="stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6"/></svg>المتاجر والمختبرين</button>
     <button class="nav" data-page="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="6"/><circle cx="15" cy="12" r="3"/></svg>المزايا</button>
+    <button class="nav" data-page="social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>صفحاتنا</button>
     <button class="nav" data-page="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>السجل</button>
     <button class="nav" data-page="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>الرسائل</button>
     <button class="nav" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
@@ -492,6 +493,23 @@ textarea{min-height:90px;resize:vertical}
         </div>
       </div>
       <div class="toolbar" style="margin-top:12px"><span class="spacer"></span><button class="btn gold" id="featureSave">احفظ</button></div>
+    </section>
+
+    <!-- ================= Teera's social pages (item 30) ================= -->
+    <section class="page" id="page-social">
+      <div class="head"><h1>صفحاتنا</h1><span class="note">صفحات طيرة بالسوشيال ميديا. تطلع للاعبين داخل اللعبة بصفحة البروفايل (مو بالرئيسية)، وتوصل بدون تحديث.</span></div>
+      <div class="grid kpis" id="socialCards"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="feature"><div style="flex:1"><div class="t">«تابع طيرة» بالبروفايل</div><div class="note">إذا طافي، ما يطلع شي حتى لو الروابط موجودة. ولا صفحة تطلع إلا إذا إلها رابط ومشغلة.</div></div><label class="switch"><input type="checkbox" id="socialOn"><span></span></label></div>
+        <div class="toolbar">
+          <label class="mini" style="flex:1">العنوان<input class="field" id="socialTitle" maxlength="40" placeholder="تابع طيرة"></label>
+          <label class="mini" style="flex:2">السطر تحته<input class="field" id="socialLine" maxlength="90" placeholder="صفحاتنا الرسمية: الأخبار والتحديات ولقطات الطيرات"></label>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>الصفحات <span class="note">الترتيب هنا هو ترتيبها باللعبة. الرابط لازم يبدي بـ https:// ويكون على موقع المنصة نفسها.</span></h3>
+        <div id="socialList"></div>
+      </div>
+      <div class="toolbar" style="margin-top:12px"><span class="note" id="socialNote"></span><span class="spacer"></span><button class="btn gold" id="socialSave">احفظ</button></div>
     </section>
 
     <!-- ================= audit ================= -->
@@ -1573,6 +1591,92 @@ textarea{min-height:90px;resize:vertical}
     }, function () { featureDirty = false; });
   });
 
+  // ---- Teera's social pages (item 30) ------------------------------------------------
+  var SOCIAL = {
+    instagram: ["انستغرام", "https://www.instagram.com/teera.game", ["instagram.com", "instagr.am"]],
+    tiktok: ["تيك توك", "https://www.tiktok.com/@teera.game", ["tiktok.com"]],
+    facebook: ["فيسبوك", "https://www.facebook.com/teera.game", ["facebook.com", "fb.com", "fb.me"]],
+    youtube: ["يوتيوب", "https://www.youtube.com/@teera.game", ["youtube.com", "youtu.be"]],
+    snapchat: ["سناب شات", "https://www.snapchat.com/add/teera.game", ["snapchat.com"]],
+    telegram: ["تيليگرام", "https://t.me/teeragame", ["t.me", "telegram.me"]],
+    whatsapp: ["قناة واتساب", "https://whatsapp.com/channel/...", ["whatsapp.com", "wa.me"]],
+    discord: ["ديسكورد", "https://discord.gg/...", ["discord.gg", "discord.com"]],
+    x: ["X (تويتر)", "https://x.com/teeragame", ["x.com", "twitter.com"]],
+    threads: ["ثريدز", "https://www.threads.net/@teera.game", ["threads.net", "threads.com"]],
+    twitch: ["تويتش (بث مباشر)", "https://www.twitch.tv/teeragame", ["twitch.tv"]]
+  };
+  var SOCIAL_ORDER = Object.keys(SOCIAL);
+  var socialRows = [], socialDirty = false;
+  function socialHost(url) {
+    var u = String(url || "").trim();
+    if (u.indexOf("https://") !== 0 || /[\s\\@]/.test(u)) return null;
+    var h = u.slice(8).split(/[\/?#]/)[0].toLowerCase();
+    return h && h.indexOf(":") < 0 ? h : null;
+  }
+  function socialFits(id, url) {
+    var h = socialHost(url), own = (SOCIAL[id] || [])[2] || [];
+    return !!h && own.some(function (d) { return h === d || h.slice(-(d.length + 1)) === "." + d; });
+  }
+  function socialFrom(a) {
+    var s = (a && a.social) || {}, given = (s.links || []).filter(function (l) { return SOCIAL[l.id]; });
+    var seen = {}; given = given.filter(function (l) { if (seen[l.id]) return false; seen[l.id] = 1; return true; });
+    SOCIAL_ORDER.forEach(function (id) { if (!seen[id]) given.push({ id: id, url: "", on: false }); });
+    return { on: s.on !== false, title: s.title || "", line: s.line || "", links: given.map(function (l) { return { id: l.id, url: l.url || "", on: !!l.on }; }) };
+  }
+  function socialTaps(id) {
+    return (tallies || []).filter(function (t) { return t.name === "tap" && t.dim === "social:" + id + "|click"; });
+  }
+  function drawSocial(a) {
+    var s = socialFrom(a);
+    $("socialOn").checked = s.on; $("socialTitle").value = s.title; $("socialLine").value = s.line;
+    socialRows = s.links; drawSocialRows();
+  }
+  function drawSocialRows() {
+    $("socialList").innerHTML = socialRows.map(function (l, i) {
+      var p = SOCIAL[l.id], bad = l.url.trim() && !socialFits(l.id, l.url);
+      var taps = socialTaps(l.id).reduce(function (a, t) { return a + t.times; }, 0);
+      return '<div class="feature" data-row="' + i + '"><div style="display:flex;flex-direction:column;gap:2px">' +
+        '<button class="btn" data-up="' + i + '" title="فوق"' + (i === 0 ? " disabled" : "") + '>▲</button>' +
+        '<button class="btn" data-down="' + i + '" title="جوه"' + (i === socialRows.length - 1 ? " disabled" : "") + '>▼</button></div>' +
+        '<div style="flex:1;min-width:0"><div class="t">' + esc(p[0]) + (taps ? ' <span class="tag gold">' + n(taps) + " ضغطة</span>" : "") + "</div>" +
+        '<input class="field" dir="ltr" data-url="' + i + '" placeholder="' + esc(p[1]) + '" value="' + esc(l.url) + '" style="width:100%">' +
+        (bad ? '<div class="note" style="color:#ff8a75">هذا الرابط مو على موقع ' + esc(p[0]) + "، ما يطلع باللعبة</div>" : "") + "</div>" +
+        '<label class="switch"><input type="checkbox" data-on="' + i + '"' + (l.on ? " checked" : "") + "><span></span></label></div>";
+    }).join("");
+    var live = socialRows.filter(function (l) { return l.on && socialFits(l.id, l.url); }).length;
+    $("socialNote").textContent = $("socialOn").checked ? (live ? live + " صفحة تطلع للاعبين" : "ولا صفحة تطلع هسه: حط رابط وشغّلها") : "القسم كله طافي";
+    var all = SOCIAL_ORDER.reduce(function (a, id) { return a + socialTaps(id).reduce(function (b, t) { return b + t.times; }, 0); }, 0);
+    var people = SOCIAL_ORDER.reduce(function (a, id) { return a + socialTaps(id).reduce(function (b, t) { return b + t.people; }, 0); }, 0);
+    $("socialCards").innerHTML = [[n(live), "صفحات تطلع باللعبة"], [n(all), "ضغطات آخر 30 يوم"], [n(people), "لاعبين ضغطوا"]]
+      .map(function (c) { return '<div class="kpi"><b>' + c[0] + "</b><span>" + c[1] + "</span></div>"; }).join("");
+  }
+  $("socialList").addEventListener("input", function (e) {
+    var i = e.target.dataset.url; if (i == null) return;
+    socialRows[+i].url = e.target.value; socialDirty = true;
+  });
+  $("socialList").addEventListener("change", function (e) {
+    var on = e.target.dataset.on, url = e.target.dataset.url;
+    if (on != null) { socialRows[+on].on = e.target.checked; socialDirty = true; drawSocialRows(); }
+    if (url != null) drawSocialRows();
+  });
+  $("socialList").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
+    var up = b.dataset.up, down = b.dataset.down, i = up != null ? +up : down != null ? +down : -1, j = up != null ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= socialRows.length) return;
+    var t = socialRows[i]; socialRows[i] = socialRows[j]; socialRows[j] = t; socialDirty = true; drawSocialRows();
+  });
+  ["socialOn", "socialTitle", "socialLine"].forEach(function (id) { $(id).addEventListener("input", function () { socialDirty = true; }); $(id).addEventListener("change", drawSocialRows); });
+  $("socialSave").addEventListener("click", function () {
+    var bad = socialRows.filter(function (l) { return l.url.trim() && !socialFits(l.id, l.url); });
+    if (bad.length) return toast("رابط " + SOCIAL[bad[0].id][0] + " لازم يبدي بـ https:// ويكون على موقعه");
+    var empty = socialRows.filter(function (l) { return l.on && !l.url.trim(); });
+    if (empty.length) return toast(SOCIAL[empty[0].id][0] + " مشغلة بدون رابط");
+    saveApp(function (app) {
+      app.social = { on: $("socialOn").checked, title: $("socialTitle").value.trim(), line: $("socialLine").value.trim(),
+        links: socialRows.map(function (l) { return { id: l.id, url: l.url.trim(), on: l.on }; }) };
+    }, function () { socialDirty = false; drawSocialRows(); });
+  });
+
   // ---- the notifications' words ----------------------------------------------------
   var wordRows = [];
   function drawWords(a) {
@@ -1609,6 +1713,7 @@ textarea{min-height:90px;resize:vertical}
     if (!rulesDirty) drawRules(a.adRules);
     if (!storeDirty) drawStore(a);
     if (!featureDirty) drawFeatures(a);
+    if (!socialDirty) drawSocial(a);
     if (!wordsDirty && wordRows.length) drawWords(a);
   });
   var first = T.app();

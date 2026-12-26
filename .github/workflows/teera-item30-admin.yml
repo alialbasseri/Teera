@@ -1,0 +1,53 @@
+name: Teera item 30 admin pictures
+
+# Item 30 only: the admin's «صفحاتنا» page in Chrome (made-up pages and taps) at desktop and phone
+# widths, committed to teera/design/item30-admin/. Drop this file when item 30 is merged. It deploys nothing.
+
+on:
+  push:
+    branches: ['item30-social-links']
+    paths-ignore:
+      - 'teera/design/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teera-item30-admin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: teera
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pictures in Chrome
+        run: |
+          pip install -q pillow
+          python3 ci/item30/admin_shots.py room/src/main/resources/admin/index.html /tmp/admin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teera-item30-admin
+          path: /tmp/admin/
+          retention-days: 30
+      - name: Commit the pictures to the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          mkdir -p design/item30-admin && cp /tmp/admin/*.png design/item30-admin/
+          git config user.name "teera-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design/item30-admin
+          if git diff --cached --quiet; then echo "Pictures unchanged."; exit 0; fi
+          git commit -q -m "CI admin pictures (from ${GITHUB_SHA::8})"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            sleep 10
+          done
+          exit 1

@@ -1303,6 +1303,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 decideCall(message.config)
                 pickHomeAd(message.config)
                 com.teera.app.ui.HouseAdsNow.features = message.config.features
+                com.teera.app.ui.SocialNow.social = message.config.social
                 com.teera.app.ui.TableViewNow.adminDefault = com.teera.core.TableViews.valid(message.config.tableView)
                 com.teera.app.ui.ProfileNow.giftChoices = message.config.gifts.choices
                 // One's own frame, for the picture on the home page.

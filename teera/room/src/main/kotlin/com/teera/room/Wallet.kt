@@ -94,6 +94,7 @@ object AppSettings {
         ),
         weeklyCup = c.weeklyCup.clean(),
         words = c.words.filterKeys { it in com.teera.core.Words.KEYS }.mapValues { (_, v) -> v.trim().take(200) }.filterValues { it.isNotEmpty() },
+        social = com.teera.core.SocialPlatforms.clean(c.social),
     )
 
     /** A web address the app may open: https only, short enough; anything else is dropped. */

@@ -1,0 +1,9 @@
+# Which render pictures GitHub Actions makes on a push of this branch (teera/ci/README.md).
+# One line per run:  <folder under teera/design>  <gradle --tests filter>  [more -P options]
+# The pictures and their sheets go to teera/design/<folder>/ and are committed to the branch.
+# With no lines here, a push only builds and tests (pictures can still be asked for by hand).
+# Examples:
+#   item5   *NotifyRender*
+#   item15  *OnlineFourRender.botLineOnEverySize*
+#   pages   *ScreensRender.pages*
+item30   *SocialRender*
