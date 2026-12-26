@@ -1,21 +1,27 @@
-== On screen: text="Sat, Dec 26" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="طيرة" 
-== On screen: text="Sat, Dec 26" text="Gmail" text="Photos" text="YouTube" text="Phone" text="Messages" text="Chrome" text="طيرة" 
+== On screen: text="طيرة" text="ادخل حسابك" text="إذا لعبت قبل، يرجعلك اسمك وسجلّك وترتيبك وكؤوسك. وإذا جديد، ينحفظ لاعبك حتى ما يضيع إذا بدلت التليفون." text="ادخل بـ Google" text="ادخل بـ Facebook" text="بإيميل ورمز" text="أنا جديد، بعدين" 
+== Reached the table: 0
+== On screen: text="شنو اسمك؟" text="حتى جماعتك يعرفونك بالطاولة وبالترتيب" text="CiCCi065717Ci065" text="اسمك" text="نشوف إذا الاسم متوفر…" text="يلا" 
 == Phone now turns its screen off after 15000 ms untouched
 == Teera's window flags (KEEP_SCREEN_ON must be there):
+fl=DIM_BEHIND SPLIT_TOUCH HARDWARE_ACCELERATED
+fl=USE_BLAST INSET_PARENT_FRAME_BY_IME
 == At the table, untouched for 45 s (the phone's timeout is 15 s)...
 == Screen after 45 s at the table: mWakefulness=Asleep  (Awake = kept on)
 == Android's game state and game modes for Teera:
  No intervention found for package com.teera.app.debug
 == Launcher entries now (WinterIcon through the winter season):
-    com.teera.app.debug/com.teera.app.DefaultIcon
+    com.teera.app.debug/com.teera.app.WinterIcon
 == Enabled and disabled entries:
+      disabledComponents:
+        com.teera.app.DefaultIcon
       enabledComponents:
+        com.teera.app.WinterIcon
         androidx.work.impl.background.systemjob.SystemJobService
 
-Queries:
-== Teera on top after the second open:     topResumedActivity=ActivityRecord{17cd92 u0 com.teera.app.debug/com.teera.app.DefaultIcon t9}
-== On screen: text="طيرة" text="ادخل حسابك" text="إذا لعبت قبل، يرجعلك اسمك وسجلّك وترتيبك وكؤوسك. وإذا جديد، ينحفظ لاعبك حتى ما يضيع إذا بدلت التليفون." text="ادخل بـ Google" text="ادخل بـ Facebook" text="بإيميل ورمز" text="أنا جديد، بعدين" 
+== Teera on top after the second open:     topResumedActivity=ActivityRecord{2709824 u0 com.teera.app.debug/com.teera.app.WinterIcon t9}
+== On screen: text="شنو اسمك؟" text="حتى جماعتك يعرفونك بالطاولة وبالترتيب" text="اسمك" text="اكتب اسمك" 
 == On screen: text="شنو اسمك؟" text="حتى جماعتك يعرفونك بالطاولة وبالترتيب" text="اسمك" text="اكتب اسمك" 
 == Phone now turns its screen off after 15000 ms untouched
 == On the home page, untouched for 35 s...
 == Screen after 35 s on the home page: mWakefulness=Asleep  (Asleep or Dozing = went off as it should)
+== Crashes, if any:
