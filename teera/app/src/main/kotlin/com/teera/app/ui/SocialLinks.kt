@@ -69,10 +69,12 @@ fun SocialCard(modifier: Modifier = Modifier) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
         )
+        // With large text the names grow, so each page's column grows with them (no "Instagr…").
+        val slot = SLOT * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // Each page takes a column of SLOT; at most five to a row.
             // Rows as even as can be (six on a phone: three and three, not five and a lonely one).
-            val fit = ((maxWidth / SLOT).toInt()).coerceIn(1, 5)
+            val fit = ((maxWidth / slot).toInt()).coerceIn(1, 5)
             val rows = (shown.size + fit - 1) / fit
             val perRow = (shown.size + rows - 1) / rows
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -81,7 +83,7 @@ fun SocialCard(modifier: Modifier = Modifier) {
                         row.forEach { link ->
                             Column(
                                 Modifier
-                                    .width(SLOT)
+                                    .width(slot)
                                     .clip(RoundedCornerShape(10.dp))
                                     .clickable {
                                         HouseAdsNow.tap("social:${link.id}", "click")
