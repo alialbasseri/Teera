@@ -251,18 +251,13 @@ object HomeWidgets {
             setContentDescription(R.id.widget_picture, com.teera.app.ui.widgetWords(news).let { "${it.first}. ${it.second}" })
             setOnClickPendingIntent(R.id.widget_root, open(context, TeeraWidget.ACTION_MAIN + ":" + moment.face.name.lowercase(), 1))
             val dm = context.resources.displayMetrics
-            val wide = w.toFloat() / h >= 1.5f
             setViewVisibility(R.id.widget_main, View.GONE)
             setViewVisibility(R.id.widget_people, View.GONE)
-            if (wide) {
-                // The buttons' places, as WidgetCanvas lays them (the gold on the right, «ويا ناس» on the left).
-                val pad = if (style == WidgetStyle.FELT) 22f else 14f
-                val colLeft = pad
-                val colRight = if (style == WidgetStyle.FELT) w - 22f else w - 14f - (if (style == WidgetStyle.CAFE) 96f else 100f) - 12f
-                val top = if (style == WidgetStyle.FELT) h - 18f - 38f else (line?.let { it.top + it.height + 8f } ?: (h - 52f))
-                val half = (colRight - colLeft - 8f) / 2f
-                place(R.id.widget_main_frame, R.id.widget_main, dm, colLeft + half + 8f, top, colRight, top + 38f, w.toFloat(), h.toFloat())
-                place(R.id.widget_people_frame, R.id.widget_people, dm, colLeft, top, colLeft + half, top + 38f, w.toFloat(), h.toFloat())
+            // The buttons' tap places are where WidgetCanvas drew them.
+            val gold = line?.main
+            if (gold != null) {
+                place(R.id.widget_main_frame, R.id.widget_main, dm, gold.left, gold.top, gold.right, gold.bottom, w.toFloat(), h.toFloat())
+                line?.people?.let { p -> place(R.id.widget_people_frame, R.id.widget_people, dm, p.left, p.top, p.right, p.bottom, w.toFloat(), h.toFloat()) }
                 val mainAction = when (moment.face) {
                     WidgetFace.GIFT -> broadcast(context, WidgetTick.ACTION_VISIT, 9)
                     WidgetFace.FRIENDS -> open(context, TeeraWidget.ACTION_PEOPLE, 4)

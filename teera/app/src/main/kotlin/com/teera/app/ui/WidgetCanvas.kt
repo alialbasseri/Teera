@@ -52,7 +52,11 @@ import com.teera.core.Emote
  */
 
 /** Where the line of words sits, for a phone that lays a live countdown over it. */
-data class WidgetLine(val left: Float, val top: Float, val width: Float, val height: Float, val centred: Boolean)
+data class WidgetLine(
+    val left: Float, val top: Float, val width: Float, val height: Float, val centred: Boolean,
+    /** Where the gold button and «ويا ناس» were drawn, in dp, for the phone's tap places (null when not drawn). */
+    val main: Rect? = null, val people: Rect? = null,
+)
 
 /**
  * Draws one widget over this whole canvas: [style] and [news], the small layout when the
@@ -66,7 +70,8 @@ fun DrawScope.drawTeeraWidget(
     corner: Dp = 22.dp,
     liveLine: Boolean = true,
 ): WidgetLine {
-    val wide = size.width / size.height >= 1.5f
+    // The wide layout from 300 dp across (a 4×2, a 4×3, the Fold's 5×2) or when it is long and low.
+    val wide = size.width >= 300.dp.toPx() || size.width / size.height >= 1.5f
     val r = corner.toPx()
     val card = RoundRect(Rect(Offset.Zero, size), CornerRadius(r))
     val clip = Path().apply { addRoundRect(card) }
@@ -167,22 +172,26 @@ private fun DrawScope.logo(m: TextMeasurer, rightEdge: Float, top: Float, sp: Fl
 // -- buttons ------------------------------------------------------------------------------------
 
 /** GoldSlab at 38 dp (its foot showing 5 dp under it) and the quiet walnut button beside it. */
-private fun DrawScope.buttons(m: TextMeasurer, main: String, left: Float, top: Float, width: Float) {
+private fun DrawScope.buttons(m: TextMeasurer, main: String, left: Float, top: Float, width: Float, one: Boolean = false): Pair<Rect, Rect?> {
     val gap = 8.dp.toPx()
-    val w = (width - gap) / 2f
+    val w = if (one) width else (width - gap) / 2f
     val h = 33.dp.toPx()
     val cr = CornerRadius(12.dp.toPx())
     // In right-to-left the first button (the main one) is on the right.
-    val goldLeft = left + w + gap
+    val goldLeft = if (one) left else left + w + gap
     drawRoundRect(Home3.GoldFoot, Offset(goldLeft, top + 5.dp.toPx()), Size(w, h), cr)
     drawRoundRect(Brush.verticalGradient(0f to Home3.GoldTop, 0.38f to Home3.GoldMid, 0.78f to Home3.GoldLow, 1f to Home3.GoldDeep, startY = top, endY = top + h), Offset(goldLeft, top), Size(w, h), cr)
     drawRoundRect(Color(0x80FFF8DD), Offset(goldLeft, top), Size(w, h), cr, style = Stroke(1.dp.toPx()))
     val mt = words(m, main, w, 14f, true, align = TextAlign.Center)
     put(mt, goldLeft, top + (h - mt.size.height) / 2f, Home3.GoldInk)
+    val dp = 1.dp.toPx()
+    val gold = Rect(goldLeft / dp, top / dp, (goldLeft + w) / dp, (top + h + 5.dp.toPx()) / dp)
+    if (one) return gold to null
     drawRoundRect(Color(0x991E1309), Offset(left, top), Size(w, h), cr)
     drawRoundRect(Felt.Brass.copy(alpha = 0.6f), Offset(left, top), Size(w, h), cr, style = Stroke(1.dp.toPx()))
     val qt = words(m, "ويا ناس", w, 14f, true, align = TextAlign.Center)
     put(qt, left, top + (h - qt.size.height) / 2f, Felt.GoldLit)
+    return gold to Rect(left / dp, top / dp, (left + w) / dp, (top + h + 5.dp.toPx()) / dp)
 }
 
 // -- the mood's picture (look A) ---------------------------------------------------------------
@@ -292,35 +301,40 @@ private fun DrawScope.ringedMedallion(news: WidgetNews, c: Offset, box: Float) {
 // -- layouts ------------------------------------------------------------------------------------
 
 private fun DrawScope.drawWide(style: WidgetStyle, news: WidgetNews, m: TextMeasurer, liveLine: Boolean): WidgetLine {
-    val (title, lineText, main) = widgetWords(news)
-    val accent = widgetAccent(news.mood)
     val dp = 1.dp.toPx()
+    // Under 300 dp across (a 3×2) the words are the short ones and only the gold button shows.
+    val compact = size.width < 300 * dp
+    val main = widgetWords(news).third
+    val (title, lineText) = if (compact) widgetWordsShort(news) else widgetWords(news).let { it.first to it.second }
+    val accent = widgetAccent(news.mood)
     var line = WidgetLine(0f, 0f, 0f, 0f, false)
     when (style) {
         WidgetStyle.CAFE, WidgetStyle.MEDALLION -> {
             val pad = 14 * dp
-            val art = (if (style == WidgetStyle.CAFE) 96 else 100) * dp
+            val art = (if (compact) 72 else if (style == WidgetStyle.CAFE) 96 else 100) * dp
             val artLeft = size.width - pad - art
             val artTop = (size.height - art) / 2f
             if (style == WidgetStyle.CAFE) drawWidgetMoodArt(news, artLeft, artTop, art, m)
             else ringedMedallion(news, Offset(artLeft + art / 2f, artTop + art / 2f), art)
             val colRight = artLeft - 12 * dp
-            val colW = colRight - pad
+            // On a wide launcher (the Fold open) the words and buttons stay beside the picture, not stretched.
+            val colW = minOf(colRight - pad, 300 * dp)
+            val colLeft = colRight - colW
             val t = words(m, title, colW, 16f, true)
             val l = words(m, lineText, colW, 13f, false)
             val logoH = m.measure("طيرة", TextStyle(fontFamily = Ruqaa, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = (18 * 1.1f).sp), density = this).size.height
             val total = logoH + t.size.height + l.size.height + 8 * dp + 38 * dp
             var y = (size.height - total) / 2f
             logo(m, colRight, y); y += logoH
-            put(t, pad, y, accent); y += t.size.height
-            if (liveLine) put(l, pad, y, Home3.Cream)
-            line = WidgetLine(pad / dp, y / dp, colW / dp, l.size.height / dp, false)
+            put(t, colLeft, y, accent); y += t.size.height
+            if (liveLine) put(l, colLeft, y, Home3.Cream)
+            val lineAt = y
             y += l.size.height + 8 * dp
-            buttons(m, main, pad, y, colW)
+            val (gold, people) = buttons(m, main, colLeft, y, colW, one = compact)
+            line = WidgetLine(colLeft / dp, lineAt / dp, colW / dp, l.size.height / dp, false, gold, people)
         }
         WidgetStyle.FELT -> {
             val padH = 22 * dp
-            val padV = 18 * dp
             val innerW = size.width - 2 * padH
             val logoW = m.measure("طيرة", TextStyle(fontFamily = Ruqaa, fontWeight = FontWeight.Bold, fontSize = 18.sp), density = this).size.width
             val textW = innerW - logoW
@@ -328,15 +342,20 @@ private fun DrawScope.drawWide(style: WidgetStyle, news: WidgetNews, m: TextMeas
             val l = words(m, lineText, textW, 13f, false)
             val headH = t.size.height + l.size.height
             val right = size.width - padH
+            val tileW = minOf(38 * dp, (innerW - 6 * 3 * dp) / 7f)
+            // The usual height keeps the agreed places; a taller widget (a 4×3) centres the whole block.
+            val block = headH + 12 * dp + tileW / 2f + 10 * dp + 38 * dp
+            val padV = if (size.height <= 200 * dp) 18 * dp else (size.height - block) / 2f
             put(t, padH + logoW, padV, accent)
             if (liveLine) put(l, padH + logoW, padV + t.size.height, Felt.Parchment.copy(alpha = 0.9f))
-            line = WidgetLine((padH + logoW) / dp, (padV + t.size.height) / dp, textW / dp, l.size.height / dp, false)
             val logoH = m.measure("طيرة", TextStyle(fontFamily = Ruqaa, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = (18 * 1.1f).sp), density = this).size.height
             logo(m, padH + logoW, padV + (headH - logoH) / 2f)
-            val btnTop = size.height - padV - 38 * dp
-            val chainTop = btnTop - 10 * dp - 19 * dp
-            weekChain(news, right, chainTop, 38 * dp)
-            buttons(m, main, padH, btnTop, innerW)
+            val btnTop = if (size.height <= 200 * dp) size.height - padV - 38 * dp else padV + block - 38 * dp
+            val chainTop = btnTop - 10 * dp - tileW / 2f
+            weekChain(news, right, chainTop, tileW)
+            val bw = minOf(innerW, 340 * dp)
+            val (gold, people) = buttons(m, main, right - bw, btnTop, bw, one = compact)
+            line = WidgetLine((padH + logoW) / dp, (padV + t.size.height) / dp, textW / dp, l.size.height / dp, false, gold, people)
         }
     }
     return line
@@ -406,7 +425,7 @@ fun DrawScope.drawFriendWidget(friend: WidgetFriend, measurer: TextMeasurer, cor
     val r = corner.toPx()
     clipPath(Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(r))) }) {
         cafeGround()
-        val wide = size.width / size.height >= 1.5f
+        val wide = size.width >= 300 * dp || size.width / size.height >= 1.5f
         val pad = 14 * dp
         val d = (if (wide) 92 else 64) * dp
         val left = size.width - pad - d
@@ -429,14 +448,15 @@ fun DrawScope.drawFriendWidget(friend: WidgetFriend, measurer: TextMeasurer, cor
         }
         if (wide) {
             val colRight = left - 12 * dp
-            val colW = colRight - pad
+            val colW = minOf(colRight - pad, 300 * dp)
+            val colLeft = colRight - colW
             val n = words(measurer, friend.name, colW, 17f, true)
             val s = words(measurer, "🔥 ${friend.streak} يوم · $status", colW, 13f, false)
             val total = n.size.height + s.size.height + 8 * dp + 38 * dp
             var y = (size.height - total) / 2f
-            put(n, pad, y, Felt.Parchment); y += n.size.height
-            put(s, pad, y, if (friend.online) Home3.Online else Home3.Cream); y += s.size.height + 8 * dp
-            buttons(measurer, "تحداه", pad, y, colW)
+            put(n, colLeft, y, Felt.Parchment); y += n.size.height
+            put(s, colLeft, y, if (friend.online) Home3.Online else Home3.Cream); y += s.size.height + 8 * dp
+            buttons(measurer, "تحداه", colLeft, y, colW)
         } else {
             val w = size.width - 2 * pad
             val s = words(measurer, "🔥 ${friend.streak} · $status", w, 12f, false)
