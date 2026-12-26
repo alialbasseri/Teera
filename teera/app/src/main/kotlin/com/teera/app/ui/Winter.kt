@@ -509,7 +509,13 @@ private fun CitiesSoonCard(soon: com.teera.core.ComingSoon) {
     ) {
         ThemePreview(Skin.CLASSIC, Modifier.fillMaxWidth().height(156.dp), locked = true)
         Text(soon.titleIn(Lang.current.code), color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(soon.lineIn(Lang.current.code), color = Color(0xFFBFA67A), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // A longer line (English, or the admin's own words) steps its size down a little to fit, never under 9 sp.
+        val line = soon.lineIn(Lang.current.code)
+        var lineSize by androidx.compose.runtime.remember(line, Lang.current) { androidx.compose.runtime.mutableFloatStateOf(11f) }
+        Text(
+            line, color = Color(0xFFBFA67A), fontSize = lineSize.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.hasVisualOverflow && lineSize > 9f) lineSize -= 0.5f },
+        )
         val shape = RoundedCornerShape(12.dp)
         Box(
             Modifier.fillMaxWidth().height(34.dp).clip(shape).background(Color(0xFF1E1309)).border(1.dp, edge, shape),

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -79,6 +80,7 @@ class CityThemesRender {
                 val tag = "${language.code}-$name"
                 shot("$tag-1-picker")
                 onNodeWithTag("themes").performScrollToNode(hasTestTag("theme-cities-soon"))
+                onNodeWithTag("themes").performScrollToIndex(com.teera.app.ui.theme.Skin.entries.count { it.ready })
                 waitForIdle()
                 shot("$tag-2-picker-end")
             }

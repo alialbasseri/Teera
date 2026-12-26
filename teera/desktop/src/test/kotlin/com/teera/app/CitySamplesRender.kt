@@ -3,6 +3,7 @@ package com.teera.app
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -179,16 +180,18 @@ class CitySamplesRender {
                     Text("🏆 42 كاس · نينوى بـ 60", color = Color(0xFFFFE9A8), fontSize = 13.sp)
                 }
                 // Three stops a page, joined by the road; the rest slide in sideways.
-                Box(Modifier.fillMaxWidth().weight(1f)) {
-                    Canvas(Modifier.fillMaxWidth().height(if (roomy) 120.dp else 100.dp)) {
-                        val y = size.height * 0.45f
+                val stop = if (roomy) 96.dp else 80.dp
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                  Box(Modifier.fillMaxWidth()) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val y = stop.toPx() / 2
                         drawLine(Felt.Brass.copy(alpha = 0.7f), Offset(size.width * 0.12f, y), Offset(size.width * 0.88f, y), 3.dp.toPx(),
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 9f)))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         cities.take(3).forEachIndexed { i, city ->
                             Column(Modifier.width(104.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Stop(if (roomy) 96.dp else 80.dp, locked = i == 2)
+                                Stop(stop, locked = i == 2)
                                 Text(city.name, color = Felt.Parchment, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                 Text(city.sub, color = Color(0xFFBFA67A), fontSize = 11.sp, maxLines = 1)
                                 FeltSwatch(city.felt, if (roomy) 56.dp else 46.dp, locked = i == 2)
@@ -200,6 +203,7 @@ class CitySamplesRender {
                             }
                         }
                     }
+                  }
                 }
                 Dots(4, 0)
                 GoldSlab(Modifier.fillMaxWidth().height(58.dp), onClick = {}) {
@@ -221,7 +225,7 @@ class CitySamplesRender {
                     Stop(if (roomy) 72.dp else 60.dp, locked = false)
                     Column(Modifier.weight(1f)) {
                         Text("ابني بابل", color = Felt.GoldLit, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        Text("كل فوز يعطيك نجمة، والنجوم تبني معالم المدينة", color = Home3.Cream, fontSize = 13.sp)
+                        Text("كل فوز نجمة، والنجوم تبني المدينة", color = Home3.Cream, fontSize = 13.sp)
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -322,7 +326,7 @@ class CitySamplesRender {
                 Box(Modifier.padding(top = 10.dp).size(44.dp, 5.dp).background(Color(0xFF6B5333), RoundedCornerShape(3.dp)).align(Alignment.CenterHorizontally))
                 Text("اختار الثيم", color = Felt.Parchment, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
                 Text("ثيمات المدن: تنفتح بالرحلة، أو بالدنانير", color = Color(0xFFBFA67A), fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 20.dp))
-                Row(Modifier.fillMaxWidth().padding(top = 16.dp, start = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(top = 16.dp, start = 20.dp, end = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     listOf(cities[1] to 0, cities[2] to 1, cities[3] to 2).forEach { (city, state) -> CityCard(city, state) }
                 }
                 Spacer(Modifier.height(16.dp))
