@@ -26,7 +26,7 @@ for b in sorted(glob.glob(os.path.join(HERE, 'batches', '*.txt'))):
             raise SystemExit(f'{os.path.basename(b)}:{n}: needs id|en|ckb|bdn, got {len(parts)} parts')
         i = int(parts[0]) - 1
         k = keys[i]
-        vals = [parts[1], parts[2].translate(DIG), parts[3].translate(DIG)]
+        vals = [p.replace('¦', '|') for p in (parts[1], parts[2].translate(DIG), parts[3].translate(DIG))]
         if not any(vals):
             continue
         # the {n} slots must match the Arabic's
