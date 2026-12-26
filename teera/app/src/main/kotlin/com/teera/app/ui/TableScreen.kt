@@ -376,14 +376,19 @@ fun TableScreen(
         val tableView = TableViewNow.current
         val inRow = tableView == com.teera.core.TableViews.ROW
         val camera = tableView == com.teera.core.TableViews.CAMERA
+        // The table as it was before the three views (D): bigger players at the edges and the
+        // line of play straight, the whole cross shrinking so every bone stays on the felt.
+        val old = tableView == com.teera.core.TableViews.OLD
+        val sideColumn = if (old) OLD_COLUMN else EDGE_COLUMN
         @Composable
         fun Seated(offset: Int, side: Side, modifier: Modifier = Modifier) {
             val seat = seatAt(offset)
             SeatAtTable(
                 view, seat, side, speaking = seat in speaking, modifier = modifier,
                 avatar = { size -> avatarFor(seat, size) },
-                // At the edges the players sit smaller, so the felt is the bones'.
-                faceSize = EDGE_FACE, stacked = false, sideWidth = EDGE_COLUMN,
+                // At the edges the players sit smaller, so the felt is the bones'; the old table
+                // keeps them at the size they always had, the same card as the other views.
+                faceSize = if (old) OLD_FACE else EDGE_FACE, stacked = old, sideWidth = sideColumn,
             )
         }
         @Composable
@@ -413,9 +418,14 @@ fun TableScreen(
         // for the picture beside the name, so there they stand one under the other.
         val rowSlot = (maxWidth - (12.dp + FELT_LINE_CLEAR) * 2 - ROW_GAP * 2) / 3
         val rowStacked = rowSlot < ROW_WIDE_SLOT
-        val topRoomAcross = maxWidth - (12.dp + FELT_LINE_CLEAR + EDGE_COLUMN + 4.dp) * 2
+        val topRoomAcross = maxWidth - (12.dp + FELT_LINE_CLEAR + sideColumn + 4.dp) * 2
         val noticeAcross = maxWidth - (12.dp + FELT_LINE_CLEAR) * 2
-        val sideSeatHeight = if (view.spectating) SIDE_SEAT_HEIGHT_WATCHING else SIDE_SEAT_HEIGHT
+        val sideSeatHeight = when {
+            old && view.spectating -> OLD_SIDE_SEAT_HEIGHT_WATCHING
+            old -> OLD_SIDE_SEAT_HEIGHT
+            view.spectating -> SIDE_SEAT_HEIGHT_WATCHING
+            else -> SIDE_SEAT_HEIGHT
+        }
         val roomForCups = maxHeight >= CUPS_MIN_FELT
         RailedPanel(look, radius = 30.dp, rail = 12.dp, modifier = Modifier.fillMaxSize()) {
             FeltBed(Modifier.fillMaxSize())
@@ -425,15 +435,16 @@ fun TableScreen(
                 // Clear of the chairs on the felt: the line of play never runs under anyone.
                 modifier = Modifier.fillMaxSize().padding(
                     top = when {
+                        old -> OLD_TOP_ROOM
                         !inRow -> EDGE_TOP_ROOM
                         rowStacked -> ROW_ROOM_STACKED
                         else -> ROW_ROOM
                     },
                     // A player's own edge holds the turn line (below), so the bones stop short of it.
-                    bottom = if (view.spectating) EDGE_TOP_ROOM else 54.dp,
+                    bottom = if (view.spectating) (if (old) OLD_TOP_ROOM else EDGE_TOP_ROOM) else 54.dp,
                     // A little air between the side players and the bones.
-                    start = if (inRow) FELT_LINE_CLEAR else FELT_LINE_CLEAR + EDGE_COLUMN + 4.dp,
-                    end = if (inRow) FELT_LINE_CLEAR else FELT_LINE_CLEAR + EDGE_COLUMN + 4.dp,
+                    start = if (inRow) FELT_LINE_CLEAR else FELT_LINE_CLEAR + sideColumn + 4.dp,
+                    end = if (inRow) FELT_LINE_CLEAR else FELT_LINE_CLEAR + sideColumn + 4.dp,
                 ),
                 unitsAcross = when {
                     camera -> CAMERA_UNITS_ACROSS
@@ -441,6 +452,7 @@ fun TableScreen(
                     else -> EDGE_UNITS_ACROSS
                 },
                 focusEnds = camera,
+                straight = old,
                 liveArms = selected?.let { armsFor(view, it).toSet() } ?: emptySet(),
                 onArmTapped = tapArm,
                 arrival = arrivalOf(view, inRow),
@@ -570,7 +582,7 @@ fun TableScreen(
         Dialog(onDismissRequest = { pickingView = false }) {
             Plaque {
                 Text("طريقة عرض الطاولة", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
-                Text("الأحجار تكبر بالثلاثة؛ اللي يتغير مكان اللاعبين وحجمهم.", color = Felt.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                Text("بالعروض الثلاثة الأولى الأحجار تبقى كبيرة والخط ينلف بحافة الطاولة؛ بالطاولة القديمة الخط يمشي مستقيم ويصغر حتى يبين كله.", color = Felt.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                 com.teera.core.TableViews.ALL.forEach { v ->
                     val on = v == TableViewNow.current
                     OutlinedButton(
@@ -782,6 +794,16 @@ private val CUP_INSET = 36.dp
 private val CUPS_MIN_FELT = 300.dp
 /** Above the bones: the partner's row at the head of the felt. */
 private val EDGE_TOP_ROOM = 68.dp
+/**
+ * The old table (D): the players larger than in A, as they sat before the three views (50 dp
+ * then), in the same card as the other views: 40 dp is the most the partner's card holds.
+ */
+private val OLD_FACE = 40.dp
+private val OLD_COLUMN = 64.dp
+private val OLD_SIDE_SEAT_HEIGHT = 150.dp
+private val OLD_SIDE_SEAT_HEIGHT_WATCHING = 180.dp
+/** Above the bones in the old table: the partner's card, as tall as in A. */
+private val OLD_TOP_ROOM = 68.dp
 /**
  * The tray's buttons, centred, ten apart where there is room; where there is not (a very
  * small phone), closer, down to two, so every button shows whole.
