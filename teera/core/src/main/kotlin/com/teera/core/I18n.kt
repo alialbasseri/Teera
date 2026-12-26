@@ -48,27 +48,36 @@ object I18n {
     fun known(text: String, language: String): String? {
         if (language == "ar" || language !in CODES || text.isEmpty() || !hasArabic(text)) return text
         val table = tables.getOrPut(language) { load(language) }
-        return full(text, table, 0)
+        return full(text, table, true) ?: full(text, table, false)
     }
 
-    private fun full(text: String, table: Table, depth: Int): String? {
+    /**
+     * The line when all of it is known. [strict]: every Arabic name or word that a pattern
+     * leaves in it must be known too (so "{0} يوم" never swallows a whole sentence); not
+     * strict: a pattern's Arabic values stay as they are (a player's name).
+     */
+    private fun full(text: String, table: Table, strict: Boolean, depth: Int = 0, seps: Int = 0): String? {
+        if (text.isEmpty() || !hasArabic(text)) return text
         table.exact[text]?.let { return it }
         val trimmed = text.trim()
         if (trimmed != text) table.exact[trimmed]?.let { return text.replace(trimmed, it) }
         if (depth < 2) for ((regex, parts) in table.patterns) {
             val m = regex.matchEntire(text) ?: continue
-            return buildString {
-                for (p in parts) when (p) {
-                    is Part.Lit -> append(p.s)
-                    is Part.Slot -> {
-                        val v = m.groupValues.getOrElse(p.n + 1) { "" }
-                        append(if (hasArabic(v)) full(v, table, depth + 1) ?: v else v)
-                    }
+            val out = StringBuilder()
+            var ok = true
+            for (p in parts) when (p) {
+                is Part.Lit -> out.append(p.s)
+                is Part.Slot -> {
+                    val v = m.groupValues.getOrElse(p.n + 1) { "" }
+                    val done = full(v, table, strict, depth + 1, seps)
+                    if (done == null && strict) { ok = false; break }
+                    out.append(done ?: v)
                 }
             }
+            if (ok) return out.toString()
         }
-        if (depth < 3) for (sep in SEPARATORS) if (text.contains(sep)) {
-            val done = text.split(sep).map { full(it, table, depth + 1) ?: return null }
+        if (seps < 2) for (sep in SEPARATORS) if (text.contains(sep)) {
+            val done = text.split(sep).map { full(it, table, strict, depth, seps + 1) ?: return null }
             return done.joinToString(sep)
         }
         return null
@@ -78,6 +87,8 @@ object I18n {
 
     private fun translate(text: String, table: Table, language: String, depth: Int): String {
         table.exact[text]?.let { return it }
+        // Known whole, every piece of it: that first.
+        if (depth == 0) full(text, table, true)?.let { return it }
         val trimmed = text.trim()
         if (trimmed != text) table.exact[trimmed]?.let { return text.replace(trimmed, it) }
         if (depth < 2) {
