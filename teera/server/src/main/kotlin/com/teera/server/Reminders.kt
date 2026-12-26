@@ -108,26 +108,52 @@ class Reminders(
 
 /** What the reminders say. Ninety of them, and some about the person themselves. */
 object ReminderLines {
+    /** Item 4: the four lists on the admin page's «الكلام», with these as the game's own lines. */
+    fun register() {
+        fun def(id: String, name: String, about: String, tokens: List<String>, lines: List<Pair<String, String>>, brief: String) =
+            com.teera.room.TextLists.register(com.teera.room.TextDef(id, "reminders", name, about, tokens = tokens,
+                game = lines.map { (t, b) -> com.teera.room.TextLine(t, b, from = "game") }, brief = brief))
+        def("rem.lines", "تذكيرات «يلا نلعب»", "التذكير العادي للي ما فتح اللعبة. كل لاعب يمشي بيها بترتيبه.", listOf("name"), LINES,
+            "The everyday «let's play» reminder to a player who has not opened the game today. {name} is their first name.")
+        def("rem.title", "تذكير صاحب اللقب", "للي عنده لقب: يحافظ عليه.", listOf("title", "name"), TITLE,
+            "To a player who holds a title ({title}): keep it, others are catching up.")
+        def("rem.rank", "تذكير العشرة الأوائل", "للي بالعشرة الأوائل: مركزه.", listOf("rank", "name"), RANK,
+            "To a player in the top ten, at place {rank}: hold or climb.")
+        def("rem.live", "تذكير اللعب الماشي", "من أكو لعبات ماشية يتفرج عليها.", listOf("live"), LIVE,
+            "When {live} games are being played now that anyone may watch.")
+    }
+
+    /** The lines that are on: the page's choice (game's and own), never an empty list. */
+    private fun on(id: String, game: List<Pair<String, String>>): List<Pair<String, String>> =
+        com.teera.room.TextLists.live(id).map { it.title to it.body }.ifEmpty { game }
+
     /** Picks the [count]th line for this person: their own order through the lines, and a personal one now and then. */
     fun pick(playerId: String, count: Int, name: String, title: String?, rank: Int?, live: Int): Pair<Int, Pair<String, String>> {
         val first = name.trim().split(" ").firstOrNull().orEmpty().ifBlank { "حبيبي" }
+        val titles = on("rem.title", TITLE)
+        val ranks = on("rem.rank", RANK)
+        val lives = on("rem.live", LIVE)
+        val lines = on("rem.lines", LINES)
+        // Every {x} filled in both the title and the body (the old code missed {rank} in a title).
+        val values = mapOf("name" to first, "title" to title.orEmpty(), "rank" to "${rank ?: ""}", "live" to "$live")
+        fun fill(p: Pair<String, String>) = com.teera.core.Words.fill(p.first, values) to com.teera.core.Words.fill(p.second, values)
         when {
             title != null && count % 5 == 2 -> {
-                val i = (count / 5) % TITLE.size
-                return 1000 + i to TITLE[i].let { (t, b) -> t.replace("{title}", title) to b.replace("{title}", title).replace("{name}", first) }
+                val i = (count / 5) % titles.size
+                return 1000 + i to fill(titles[i])
             }
             rank != null && count % 5 == 4 -> {
-                val i = (count / 5) % RANK.size
-                return 2000 + i to RANK[i].let { (t, b) -> t to b.replace("{rank}", "$rank").replace("{name}", first) }
+                val i = (count / 5) % ranks.size
+                return 2000 + i to fill(ranks[i])
             }
             live > 0 && count % 7 == 6 -> {
-                val i = (count / 7) % LIVE.size
-                return 3000 + i to LIVE[i].let { (t, b) -> t to b.replace("{live}", "$live") }
+                val i = (count / 7) % lives.size
+                return 3000 + i to fill(lives[i])
             }
         }
-        val order = LINES.indices.shuffled(kotlin.random.Random(playerId.hashCode()))
-        val i = order[count % LINES.size]
-        return i to LINES[i].let { (t, b) -> t.replace("{name}", first) to b.replace("{name}", first) }
+        val order = lines.indices.shuffled(kotlin.random.Random(playerId.hashCode()))
+        val i = order[count % lines.size]
+        return i to fill(lines[i])
     }
 
     val LINES: List<Pair<String, String>> = listOf(

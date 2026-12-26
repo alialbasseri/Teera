@@ -94,6 +94,9 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         records.saveBlob(Audit.KEY, Audit.encode((listOf(AuditRow(System.currentTimeMillis(), what.take(200))) + list).take(300)))
     }
 
+    // Item 4: every list of words the players see, with «ولّد» (TextLists.kt).
+    adminTexts(context)
+
     get("/audit") {
         if (!call.allowed()) return@get
         call.json(ListSerializer(AuditRow.serializer()), Audit.parse(records.loadBlob(Audit.KEY)))
