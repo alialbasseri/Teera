@@ -209,7 +209,7 @@ object Store {
     /** The road's and the pass's prizes, by item id, in words for the store («طريق النجوم 160»). */
     private fun prizeOf(id: String): String {
         DEFAULT_ROAD.firstOrNull { it.item == id }?.let { return "طريق النجوم ${it.at}" }
-        DEFAULT_PASS.firstOrNull { it.item == id }?.let { return "تذكرة الموسم ${it.at}" }
+        DEFAULT_PASS.firstOrNull { it.item == id }?.let { return "تذكرة الموسم" }
         return ""
     }
 

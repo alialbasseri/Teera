@@ -8,6 +8,10 @@ import com.teera.room.Deed
 import com.teera.room.GameClock
 import com.teera.room.ProgressBook
 import com.teera.room.ProgressRules
+import com.teera.room.SeasonDeed
+import com.teera.core.SeasonGoal
+import com.teera.core.DEFAULT_PASS
+import com.teera.core.OLD_PASS
 import com.teera.room.dailyDinars
 import java.util.UUID
 import kotlin.test.Test
@@ -204,6 +208,66 @@ class ProgressTest {
         assertEquals(30, book.doubleWin("ali", e), "a new day")
         books.flush()
         assertEquals(90, books.wallet("ali")?.first)
+    }
+
+    @Test
+    fun `the season's ticket counts games, wins, days and the night, each stop once`() = runBlocking {
+        val books = books()
+        val book = ProgressBook(books) { now }
+        val e = economy.copy(
+            pass = listOf(
+                RewardStep(1, dinars = 20, text = "ثلج", goal = SeasonGoal.PLAY),
+                RewardStep(2, dinars = 50, text = "50", goal = SeasonGoal.DAYS),
+                RewardStep(1, item = "frame:fireworks", text = "راس السنة", goal = SeasonGoal.NIGHT),
+                RewardStep(2, item = "frame:snow", text = "ثلج", goal = SeasonGoal.WIN),
+                RewardStep(1, dinars = 30, text = "ويا ناس", goal = SeasonGoal.PEOPLE),
+            ),
+        )
+        // Before the season (17 Dec) nothing counts.
+        book.did("ali", "Ali", "", e, emptyList(), season = SeasonDeed(played = 3, won = 1))
+        assertEquals(0, book.view("ali", e).seasonPlayed)
+        now += 8 * day // 25 Dec, inside the season
+        assertNull(book.claimStep("ali", 1, true, e, SeasonGoal.PLAY), "nothing played yet")
+        book.did("ali", "Ali", "", e, emptyList(), season = SeasonDeed(played = 2))
+        book.did("ali", "Ali", "", e, emptyList(), season = SeasonDeed(won = 1))
+        val v = book.view("ali", e)
+        assertEquals(2, v.seasonPlayed)
+        assertEquals(1, v.seasonWon)
+        assertEquals(1, v.seasonDays, "one day however many games")
+        assertEquals(listOf(2, 1, 0, 1, 0), v.pass.map { it.have })
+        assertEquals("العب جيم واحد", v.pass[0].words)
+        assertEquals(20, book.claimStep("ali", 1, true, e, SeasonGoal.PLAY)?.dinars)
+        assertNull(book.claimStep("ali", 1, true, e, SeasonGoal.PLAY), "once")
+        assertNull(book.claimStep("ali", 2, true, e, SeasonGoal.DAYS), "one day so far")
+        assertNull(book.claimStep("ali", 1, true, e, SeasonGoal.PEOPLE), "a win on the bots is not with people")
+        assertNull(book.claimStep("ali", 1, true, e), "an old app asks for a points step that is not there")
+        now += day
+        book.did("ali", "Ali", "", e, emptyList(), season = SeasonDeed(played = 1, won = 1, people = 1))
+        assertEquals(50, book.claimStep("ali", 2, true, e, SeasonGoal.DAYS)?.dinars)
+        assertEquals("frame:snow", book.claimStep("ali", 2, true, e, SeasonGoal.WIN)?.item)
+        assertEquals(30, book.claimStep("ali", 1, true, e, SeasonGoal.PEOPLE)?.dinars)
+        assertNull(book.claimStep("ali", 1, true, e, SeasonGoal.NIGHT), "not the night yet")
+        now = e.nightFrom + 3_600_000L // New Year's Eve, 9 in the evening
+        book.did("ali", "Ali", "", e, emptyList(), season = SeasonDeed(played = 1))
+        assertTrue(book.view("ali", e).seasonNight)
+        assertEquals("frame:fireworks", book.claimStep("ali", 1, true, e, SeasonGoal.NIGHT)?.item)
+        assertTrue(book.view("ali", e).pass.all { it.claimed })
+        // A new season starts the counts again.
+        val next = e.copy(season = "ربيع 2027", seasonEnds = e.seasonEnds + 100 * day)
+        assertEquals(0, book.view("ali", next).seasonPlayed)
+        assertFalse(book.view("ali", next).pass.any { it.claimed })
+        books.flush()
+        assertEquals(100 to listOf("frame:snow", "frame:fireworks"), books.wallet("ali")?.let { it.first to it.second.filter { s -> s.startsWith("frame:") } })
+    }
+
+    @Test
+    fun `the winter ticket has many stops spread over the season, and the old pass gives way to it`() {
+        assertTrue(DEFAULT_PASS.size >= 12)
+        assertEquals(DEFAULT_PASS.size, DEFAULT_PASS.map { it.key }.distinct().size, "each stop its own")
+        assertTrue(DEFAULT_PASS.count { it.goal == SeasonGoal.DAYS } >= 3, "days played carry it over the season")
+        assertTrue(DEFAULT_PASS.all { it.dinars > 0 || it.item.isNotEmpty() }, "every stop gives something")
+        assertEquals(DEFAULT_PASS, com.teera.room.AppSettings.cleanEconomy(Economy(pass = OLD_PASS)).pass)
+        assertEquals(DEFAULT_PASS, com.teera.room.AppSettings.cleanEconomy(Economy()).pass, "kept in its order")
     }
 
     @Test

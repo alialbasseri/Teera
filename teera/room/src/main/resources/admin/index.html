@@ -180,6 +180,19 @@ input[type=range]{accent-color:var(--gold)}
 .news-ver{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin:8px 0 4px}
 .news-list{margin:0;padding-inline-start:20px}
 .news-list li{margin:3px 0}
+/* المهام والمواسم (item 6): each mission, road stop and ticket stop a row of plain fields. */
+.srows{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.srow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.srow .num{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1008;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12.5px;align-self:center}
+.srow label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+.srow .field{padding:6px 8px}
+.srow .grow{flex:1 1 180px}
+.srow .tools{display:flex;gap:4px;align-self:center}
+.srow .tools .btn{padding:4px 8px}
+.sprev{font-size:12px;color:var(--gold-hi);margin-top:2px;flex-basis:100%}
+.stars3{display:flex;flex-wrap:wrap;gap:10px}
+.stars3 label{width:130px}
+@media (max-width:760px){.srow .grow,.srow label.sel{flex:1 1 100%}.srow label.n{width:74px!important}.srow .num{order:-1}.stars3 label{width:calc(50% - 6px)}}
 .feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .audit-lines{margin:4px 0 0;padding-inline-start:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
 .audit-lines bdi{word-break:break-all}
@@ -288,6 +301,7 @@ input[type=range]{accent-color:var(--gold)}
     <button class="nav" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>الإبلاغات<span class="count" id="reportCount" hidden></span></button>
     <button class="nav" data-page="stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6"/></svg>المتاجر والمختبرين</button>
     <button class="nav" data-page="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></svg>المتجر</button>
+    <button class="nav" data-page="season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM14 6v12"/></svg>المهام والمواسم</button>
     <button class="nav" data-page="features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="6"/><circle cx="15" cy="12" r="3"/></svg>المزايا</button>
     <button class="nav" data-page="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.6L20 9.3l-4.5 3.9L17 19l-5-3.1L7 19l1.5-5.8L4 9.3l5.8-.7z"/></svg>التحديثات</button>
     <button class="nav" data-page="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>السجل</button>
@@ -674,6 +688,49 @@ input[type=range]{accent-color:var(--gold)}
     </section>
 
     <!-- ================= feature switches ================= -->
+    <!-- ================= missions, stars road, season ticket (item 6) ================= -->
+    <section class="page" id="page-season">
+      <div class="head"><h1>المهام والمواسم</h1><span class="note">المهام اليومية، طريق النجوم، وتذكرة الموسم. كلشي هنا يوصل للاعبين بدون تحديث.</span></div>
+      <div class="card">
+        <h3 style="margin:0 0 4px">المهام اليومية 🎯</h3>
+        <div class="note">كل يوم السيرفر يختار لكل لاعب كم مهمة من هالقائمة (العدد من «الإعدادات»). كل مهمة: شنو يسوي، كم مرة، وكم دينار ياخذ.</div>
+        <div class="srows" id="seasonMissions"></div>
+        <div class="toolbar" style="margin-top:8px"><button class="btn" id="seasonAddMission">+ مهمة</button></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 4px">طريق النجوم ⭐</h3>
+        <div class="note">النجوم ما تنصرف: تتجمع، وكل رقم يوصله اللاعب ياخذ جائزته. اللاعب يشوف هالأرقام بنفسه فوك الطريق.</div>
+        <div class="stars3" style="margin-top:8px">
+          <label class="mini">فوز ويا ناس<input class="field" id="starsWin" type="number" min="0" dir="ltr"></label>
+          <label class="mini">خسارة ويا ناس<input class="field" id="starsLoss" type="number" min="0" dir="ltr"></label>
+          <label class="mini">فوز على بوتات سهلة<input class="field" id="starsEasy" type="number" min="0" dir="ltr"></label>
+          <label class="mini">بوتات عادية<input class="field" id="starsNormal" type="number" min="0" dir="ltr"></label>
+          <label class="mini">بوتات صعبة<input class="field" id="starsHard" type="number" min="0" dir="ltr"></label>
+        </div>
+        <div class="note" id="starsHint" style="margin-top:4px"></div>
+        <div class="srows" id="seasonRoad"></div>
+        <div class="toolbar" style="margin-top:8px"><button class="btn" id="seasonAddRoad">+ محطة</button></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 4px">تذكرة الموسم 🎟️</h3>
+        <div class="note">مجانية للكل. كل محطة إلها شغلة (يلعب، يربح، يلعب أيام…) وجائزة. السيرفر يحسب من بداية الموسم، ويا ناس وويا البوتات، من أي جهاز. الأوقات بتوقيت بغداد.</div>
+        <div class="toolbar" style="flex-wrap:wrap">
+          <label class="mini" style="flex:1 1 180px">اسم الموسم<input class="field" id="seasonName" type="text"></label>
+          <label class="mini" style="flex:1 1 180px">يبدي<input class="field" id="seasonStarts" type="datetime-local"></label>
+          <label class="mini" style="flex:1 1 180px">يخلص<input class="field" id="seasonEnds" type="datetime-local"></label>
+        </div>
+        <div class="toolbar" style="flex-wrap:wrap">
+          <label class="mini" style="flex:1 1 180px">الليلة الخاصة<input class="field" id="nightName" type="text"></label>
+          <label class="mini" style="flex:1 1 180px">من<input class="field" id="nightFrom" type="datetime-local"></label>
+          <label class="mini" style="flex:1 1 180px">لحد<input class="field" id="nightTo" type="datetime-local"></label>
+        </div>
+        <div class="note" style="color:var(--red)">تغيير اسم الموسم يبدي موسم جديد: تقدّم كل اللاعبين بالتذكرة يرجع صفر.</div>
+        <div class="srows" id="seasonPass"></div>
+        <div class="toolbar" style="margin-top:8px"><button class="btn" id="seasonAddPass">+ محطة</button></div>
+      </div>
+      <div class="toolbar" style="margin-top:12px"><span class="note" id="seasonDirty"></span><span class="spacer"></span><button class="btn gold" id="seasonSave">احفظ</button></div>
+    </section>
+
     <section class="page" id="page-features">
       <div class="head"><h1>المزايا</h1><span class="note">كل ميزة بهالتحديث تكدر تطفيها أو تشغلها من هنا بدون تحديث.</span></div>
       <div class="card" id="featureList"></div>
@@ -821,15 +878,7 @@ input[type=range]{accent-color:var(--gold)}
         <div class="setting"><div style="flex:1"><div class="t">الدوري الأسبوعي</div><div class="note">حجم المجموعة، كم يصعد، كم ينزل، وجوائز المراكز (فاريزة).</div></div><input class="field" id="ecoLeagueSize" type="number" style="width:60px" dir="ltr"> <input class="field" id="ecoLeagueUp" type="number" style="width:55px" dir="ltr"> <input class="field" id="ecoLeagueDown" type="number" style="width:55px" dir="ltr"> <input class="field" id="ecoPrizes" type="text" style="width:120px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">«العب ويا ناس»</div><div class="note">ثواني الانتظار قبل البوتات، وسعر اللعبة بالدينار بعد الألعاب المجانية لليوم (0 = مجاني دائماً). عدد المجانية من صفحة «المتجر».</div></div><input class="field" id="ecoWait" type="number" style="width:70px" dir="ltr"> <input class="field" id="ecoMatchPrice" type="number" style="width:80px" dir="ltr"></div>
         <div class="setting"><div style="flex:1"><div class="t">التوزيع حسب المستوى</div><div class="note">طافي: الكل ويا الكل.</div></div><label class="switch"><input type="checkbox" id="ecoByLevel"><span></span></label></div>
-        <div class="setting"><div style="flex:1"><div class="t">اسم الموسم (الباس)</div><div class="note">تغيير الاسم يبدي موسم جديد من الصفر.</div></div><input class="field" id="ecoSeason" type="text" style="width:180px"></div>
-        <div class="t" style="margin-top:10px">المهام (JSON)</div>
-        <div class="note">id, kind (game / win / match / bots / botwin / taira / invite / watch / ad), target, reward, text</div>
-        <textarea id="ecoMissions" dir="ltr" style="min-height:140px;font-family:monospace;font-size:12px"></textarea>
-        <div class="t" style="margin-top:10px">طريق النجوم (JSON)</div>
-        <div class="note">at = النجوم، dinars، item (frame:gold أو sticker:tea)، text</div>
-        <textarea id="ecoRoad" dir="ltr" style="min-height:110px;font-family:monospace;font-size:12px"></textarea>
-        <div class="t" style="margin-top:10px">باس الموسم (JSON)</div>
-        <textarea id="ecoPass" dir="ltr" style="min-height:110px;font-family:monospace;font-size:12px"></textarea>
+        <div class="note" style="margin-top:8px">المهام، طريق النجوم، وتذكرة الموسم صارت بصفحة «المهام والمواسم».</div>
         <div class="toolbar" style="margin-top:10px"><span class="spacer"></span><button class="btn gold" id="saveEconomy">احفظ</button></div>
       </div>
     </section>
@@ -1523,30 +1572,21 @@ input[type=range]{accent-color:var(--gold)}
     $("ecoPrizes").value = (e.leaguePrizes || []).join(", ");
     $("ecoWait").value = a.matchWaitSeconds; $("ecoMatchPrice").value = (e.matchPrice == null ? 100 : e.matchPrice);
     $("ecoByLevel").checked = !!a.matchByLevel;
-    $("ecoSeason").value = e.season || "";
-    $("ecoMissions").value = JSON.stringify(e.missions || [], null, 1);
-    $("ecoRoad").value = JSON.stringify(e.road || [], null, 1);
-    $("ecoPass").value = JSON.stringify(e.pass || [], null, 1);
   }
   ["ecoDaily", "ecoPriceWinter", "ecoFreezePrice", "ecoFreezeMax", "ecoPerDay", "ecoChestNeeds", "ecoChestDinars",
-   "ecoWin", "ecoLeagueSize", "ecoLeagueUp", "ecoLeagueDown", "ecoPrizes", "ecoWait", "ecoMatchPrice", "ecoByLevel", "ecoSeason",
-   "ecoMissions", "ecoRoad", "ecoPass"].forEach(function (id) {
+   "ecoWin", "ecoLeagueSize", "ecoLeagueUp", "ecoLeagueDown", "ecoPrizes", "ecoWait", "ecoMatchPrice", "ecoByLevel"].forEach(function (id) {
     $(id).addEventListener("input", function () { ecoDirty = true; });
     $(id).addEventListener("change", function () { ecoDirty = true; });
   });
   $("saveEconomy").addEventListener("click", function () {
     if (!lastApp) return toast("انتظر لحد ما تنزل الإعدادات");
-    var missions, road, pass;
-    try { missions = JSON.parse($("ecoMissions").value); road = JSON.parse($("ecoRoad").value); pass = JSON.parse($("ecoPass").value); }
-    catch (err) { return toast("بالـ JSON غلط: " + err.message); }
     function n(id) { return Math.max(0, parseInt($(id).value, 10) || 0); }
     var e = Object.assign({}, lastApp.economy || {}, {
       dailyDinars: nums($("ecoDaily").value),
       freezePrice: n("ecoFreezePrice"), freezeMax: n("ecoFreezeMax"),
       missionsPerDay: n("ecoPerDay"), chestNeeds: n("ecoChestNeeds"), chestDinars: n("ecoChestDinars"), winDinars: n("ecoWin"),
       leagueSize: n("ecoLeagueSize"), leagueUp: n("ecoLeagueUp"), leagueDown: n("ecoLeagueDown"), leaguePrizes: nums($("ecoPrizes").value),
-      matchPrice: n("ecoMatchPrice"), season: $("ecoSeason").value.trim() || (lastApp.economy || {}).season,
-      missions: missions, road: road, pass: pass
+      matchPrice: n("ecoMatchPrice")
     });
     var app = Object.assign({}, lastApp, {
       economy: e, matchWaitSeconds: n("ecoWait") || 20, matchByLevel: $("ecoByLevel").checked,
@@ -1942,7 +1982,7 @@ input[type=range]{accent-color:var(--gold)}
   // ---- feature switches and gifts --------------------------------------------------
   var FEATURES = [
     ["quickPlay", "«العب سريع» ويا ناس", "يدور ناس، وإذا ماكو يكمل ببوتات ويبدلهم بلاعبين"],
-    ["missions", "المهام اليومية والصندوق"], ["league", "الدوري الأسبوعي"], ["road", "طريق النجوم"], ["pass", "باس الموسم"],
+    ["missions", "المهام اليومية والصندوق"], ["league", "الدوري الأسبوعي"], ["road", "طريق النجوم"], ["pass", "تذكرة الموسم"],
     ["likes", "اللايكات على البروفايل"], ["gifts", "الهدايا بالدينار"], ["frames", "إطارات الصور"],
     ["trainingCups", "كؤوس التدريب ويا البوتات", "تطلع بالبروفايل العام"],
     ["shareCard", "صورة المشاركة للستوري"], ["finishShot", "«لقطة الضربة»", "صورة آخر حجرة بالگيم بعلامة طيرة"],
@@ -2572,6 +2612,235 @@ input[type=range]{accent-color:var(--gold)}
   document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { T.show(b.dataset.go); load(true); }); });
   if ($("page-texts").classList.contains("on")) load(true);
   window.teeraTexts = { load: load, open: function (id) { openId = id; draw(); } };
+})();
+</script>
+<script>
+/* المهام والمواسم (review item 6, Ali 20 Dec): the missions, the road of stars and the season's
+   ticket as plain rows of fields instead of JSON boxes. Saved with the rest of the app's settings. */
+(function () {
+  "use strict";
+  var A = window.teeraAdmin; if (!A) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = A.esc;
+  var KINDS = [["game", "يلعب جيمات ويا ناس"], ["win", "يربح مباريات ويا ناس"], ["match", "يكمّل مباريات لآخرها"], ["bots", "يلعب جيمات ويا البوتات"],
+    ["botwin", "يربح مباريات على البوتات"], ["taira", "يطيّرها"], ["invite", "يبعث رابطه لصديق"], ["watch", "يتفرج على طاولة"], ["ad", "يتفرج إعلان"]];
+  var GOALS = [["play", "يلعب جيمات"], ["win", "يربح مباريات"], ["people", "يربح مباريات ويا ناس"], ["days", "يلعب أيام مختلفة"], ["night", "يلعب بالليلة الخاصة"],
+    ["taira", "يطيّرها"], ["", "يجمع نقاط الموسم"]];
+  var catalog = [], draft = null, dirty = false;
+  var nameOf = {};
+
+  // Baghdad time (UTC+3, no summer time) <-> the date boxes.
+  var BAGHDAD = 3 * 3600000;
+  function toBox(ms) { return ms ? new Date(ms + BAGHDAD).toISOString().slice(0, 16) : ""; }
+  function fromBox(text) { var t = Date.parse(text + ":00Z"); return isNaN(t) ? 0 : t - BAGHDAD; }
+  function int(v) { return Math.max(0, parseInt(v, 10) || 0); }
+
+  function goalWords(goal, at, night) {
+    var plural = function (n, one, many) { return n >= 3 && n <= 10 ? many : one; };
+    switch (goal) {
+      case "play": return at === 1 ? "العب جيم واحد" : at === 2 ? "العب جيمين" : "العب " + at + " " + plural(at, "جيم", "جيمات");
+      case "win": return at === 1 ? "اربح مباراة" : at === 2 ? "اربح مباراتين" : "اربح " + at + " " + plural(at, "مباراة", "مباريات");
+      case "people": return (at === 1 ? "اربح مباراة" : at === 2 ? "اربح مباراتين" : "اربح " + at + " " + plural(at, "مباراة", "مباريات")) + " ويا ناس";
+      case "night": return "العب " + (night || "الليلة الخاصة");
+      case "days": return at === 1 ? "العب يوم واحد" : at === 2 ? "العب يومين مختلفين" : "العب " + at + " " + plural(at, "يوم مختلف", "أيام مختلفة");
+      case "taira": return at === 1 ? "طيّرها مرة" : at === 2 ? "طيّرها مرتين" : "طيّرها " + at + " " + plural(at, "مرة", "مرات");
+      default: return "اجمع " + at + " نقطة";
+    }
+  }
+  // What a stop gives, in words, when nobody wrote any: «100 دينار» or the thing's name.
+  function prizeWords(st) {
+    if (st.item) return nameOf[st.item] || st.item;
+    return st.dinars ? st.dinars + " دينار" : "";
+  }
+  function options(list, chosen) {
+    return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === chosen ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("");
+  }
+  // Prizes: dinars, or a thing the store knows (frames and stickers first, then the rest).
+  function prizeSelect(st) {
+    var order = ["frames", "stickers", "avatars", "felts", "bones", "voices", "themes"];
+    var groups = order.map(function (sec) {
+      var items = catalog.filter(function (i) { return i.section === sec; });
+      if (!items.length) return "";
+      return '<optgroup label="' + esc(sec === "frames" ? "إطارات" : sec === "stickers" ? "ستيكرات" : sec === "avatars" ? "صور" : sec === "felts" ? "قماش" : sec === "bones" ? "بولات" : sec === "voices" ? "أصوات" : "ثيمات") + '">' +
+        items.map(function (i) { return '<option value="' + esc(i.id) + '"' + (i.id === st.item ? " selected" : "") + ">" + esc(i.name) + "</option>"; }).join("") + "</optgroup>";
+    }).join("");
+    var known = !st.item || catalog.some(function (i) { return i.id === st.item; });
+    var unknown = known ? "" : '<option value="' + esc(st.item) + '" selected>' + esc(st.item) + "</option>";
+    return '<select class="field" data-f="item"><option value=""' + (st.item ? "" : " selected") + ">دنانير بس</option>" + unknown + groups + "</select>";
+  }
+  function tools(i, len) {
+    return '<span class="tools"><button class="btn" data-up="' + i + '"' + (i === 0 ? " disabled" : "") + ' title="لفوك">↑</button>' +
+      '<button class="btn" data-down="' + i + '"' + (i === len - 1 ? " disabled" : "") + ' title="لجوه">↓</button>' +
+      '<button class="btn red" data-del="' + i + '" title="امسح">✕</button></span>';
+  }
+
+  function drawMissions() {
+    var list = draft.missions;
+    $("seasonMissions").innerHTML = list.map(function (m, i) {
+      return '<div class="srow" data-i="' + i + '"><span class="num">' + (i + 1) + "</span>" +
+        '<label class="grow">النص اللي يشوفه اللاعب<input class="field" data-f="text" value="' + esc(m.text || "") + '"></label>' +
+        '<label class="sel">الشغلة<select class="field" data-f="kind">' + options(KINDS, m.kind) + "</select></label>" +
+        '<label class="n" style="width:80px">كم مرة<input class="field" data-f="target" type="number" min="1" dir="ltr" value="' + (m.target || 1) + '"></label>' +
+        '<label class="n" style="width:90px">دينار<input class="field" data-f="reward" type="number" min="0" dir="ltr" value="' + (m.reward || 0) + '"></label>' +
+        tools(i, list.length) + "</div>";
+    }).join("") || '<div class="note">ماكو مهام. اضغط «+ مهمة».</div>';
+  }
+  function drawRoad() {
+    var list = draft.road;
+    $("seasonRoad").innerHTML = list.map(function (st, i) {
+      return '<div class="srow" data-i="' + i + '"><span class="num">' + (i + 1) + "</span>" +
+        '<label class="n" style="width:90px">النجوم ⭐<input class="field" data-f="at" type="number" min="1" dir="ltr" value="' + st.at + '"></label>' +
+        '<label class="n" style="width:90px">دينار<input class="field" data-f="dinars" type="number" min="0" dir="ltr" value="' + (st.dinars || 0) + '"></label>' +
+        '<label class="grow sel">وياها شي من المتجر' + prizeSelect(st) + "</label>" +
+        '<label class="grow">اسم الجائزة<input class="field" data-f="text" value="' + esc(st.text || "") + '" placeholder="' + esc(prizeWords(st)) + '"></label>' +
+        '<span class="tools"><button class="btn red" data-del="' + i + '" title="امسح">✕</button></span>' +
+        '<div class="sprev">اللاعب يشوف: «' + esc(st.at + " ⭐") + "» ← " + esc(st.text || prizeWords(st)) + "</div></div>";
+    }).join("") || '<div class="note">ماكو محطات.</div>';
+    var w = int($("starsWin").value), b = int($("starsNormal").value);
+    $("starsHint").textContent = w > 0 && list.length ? "مثلاً: آخر محطة (" + list[list.length - 1].at + " ⭐) تحتاج تقريباً " + Math.ceil(list[list.length - 1].at / w) + " فوز ويا ناس، أو " + Math.ceil(list[list.length - 1].at / Math.max(1, b)) + " فوز على بوتات عادية." : "";
+  }
+  function drawPass() {
+    var list = draft.pass, night = $("nightName").value.trim();
+    $("seasonPass").innerHTML = list.map(function (st, i) {
+      var g = st.goal || "";
+      return '<div class="srow" data-i="' + i + '"><span class="num">' + (i + 1) + "</span>" +
+        '<label class="sel">الشغلة<select class="field" data-f="goal">' + options(GOALS, g) + "</select></label>" +
+        '<label class="n" style="width:80px">كم<input class="field" data-f="at" type="number" min="1" dir="ltr" value="' + st.at + '"' + (g === "night" ? " disabled" : "") + "></label>" +
+        '<label class="n" style="width:90px">دينار<input class="field" data-f="dinars" type="number" min="0" dir="ltr" value="' + (st.dinars || 0) + '"></label>' +
+        '<label class="grow sel">وياها شي من المتجر' + prizeSelect(st) + "</label>" +
+        '<label class="grow">اسم الجائزة<input class="field" data-f="text" value="' + esc(st.text || "") + '" placeholder="' + esc(prizeWords(st)) + '"></label>' +
+        tools(i, list.length) +
+        '<div class="sprev">اللاعب يشوف: «' + esc(goalWords(g, st.at, night)) + "» ← " + esc(st.text || prizeWords(st)) + "</div></div>";
+    }).join("") || '<div class="note">ماكو محطات.</div>';
+  }
+  function drawAll() { drawMissions(); drawRoad(); drawPass(); $("seasonDirty").textContent = dirty ? "عندك تغييرات ما محفوظة" : ""; }
+
+  function load() {
+    var a = A.app(); if (!a) return;
+    var e = a.economy || {};
+    var clone = function (x) { return JSON.parse(JSON.stringify(x || [])); };
+    draft = { missions: clone(e.missions), road: clone(e.road), pass: clone(e.pass) };
+    $("starsWin").value = e.starsWin == null ? 10 : e.starsWin;
+    $("starsLoss").value = e.starsLoss == null ? 2 : e.starsLoss;
+    var bot = e.starsBotWin || {};
+    $("starsEasy").value = bot.EASY == null ? 1 : bot.EASY;
+    $("starsNormal").value = bot.NORMAL == null ? 2 : bot.NORMAL;
+    $("starsHard").value = bot.HARD == null ? 3 : bot.HARD;
+    $("seasonName").value = e.season || "";
+    $("seasonStarts").value = toBox(e.seasonStarts);
+    $("seasonEnds").value = toBox(e.seasonEnds);
+    $("nightName").value = e.nightName || "";
+    $("nightFrom").value = toBox(e.nightFrom);
+    $("nightTo").value = toBox(e.nightTo);
+    dirty = false;
+    drawAll();
+  }
+
+  // Typing changes the draft; a new prize or goal redraws its row's words.
+  function listOf(box) { return box.id === "seasonMissions" ? draft.missions : box.id === "seasonRoad" ? draft.road : draft.pass; }
+  ["seasonMissions", "seasonRoad", "seasonPass"].forEach(function (id) {
+    var box = $(id);
+    function edit(ev, redraw) {
+      var el = ev.target, row = el.closest(".srow"), f = el.getAttribute("data-f");
+      if (!row || !f || !draft) return;
+      var it = listOf(box)[parseInt(row.getAttribute("data-i"), 10)];
+      if (el.type === "number") it[f] = int(el.value); else it[f] = el.value;
+      if (f === "goal" && it.goal === "night") it.at = 1;
+      dirty = true; $("seasonDirty").textContent = "عندك تغييرات ما محفوظة";
+      if (redraw) drawAll();
+    }
+    box.addEventListener("input", function (ev) {
+      edit(ev, false);
+      var row = ev.target.closest(".srow"), prev = row && row.querySelector(".sprev");
+      if (prev && draft) {
+        var it = listOf(box)[parseInt(row.getAttribute("data-i"), 10)];
+        prev.textContent = "اللاعب يشوف: «" + (box.id === "seasonRoad" ? it.at + " ⭐" : goalWords(it.goal || "", it.at, $("nightName").value.trim())) + "» ← " + (it.text || prizeWords(it));
+      }
+    });
+    box.addEventListener("change", function (ev) { edit(ev, ev.target.tagName === "SELECT"); });
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button"); if (!b || !draft) return;
+      var list = listOf(box), i;
+      if (b.hasAttribute("data-del")) { i = int(b.getAttribute("data-del")); if (!confirm("تمسح هاي؟")) return; list.splice(i, 1); }
+      else if (b.hasAttribute("data-up")) { i = int(b.getAttribute("data-up")); if (i > 0) list.splice(i - 1, 0, list.splice(i, 1)[0]); }
+      else if (b.hasAttribute("data-down")) { i = int(b.getAttribute("data-down")); if (i < list.length - 1) list.splice(i + 1, 0, list.splice(i, 1)[0]); }
+      else return;
+      dirty = true; drawAll();
+    });
+  });
+  ["starsWin", "starsLoss", "starsEasy", "starsNormal", "starsHard", "seasonName", "seasonStarts", "seasonEnds", "nightName", "nightFrom", "nightTo"].forEach(function (id) {
+    $(id).addEventListener("input", function () { dirty = true; if (draft) { if (id === "nightName") drawPass(); if (id.indexOf("stars") === 0) drawRoad(); } $("seasonDirty").textContent = "عندك تغييرات ما محفوظة"; });
+  });
+  $("seasonAddMission").addEventListener("click", function () {
+    if (!draft) return;
+    var n = 1; while (draft.missions.some(function (m) { return m.id === "m" + n; })) n++;
+    draft.missions.push({ id: "m" + n, kind: "game", target: 3, reward: 40, text: "العب 3 جيمات ويا ناس" });
+    dirty = true; drawAll();
+  });
+  $("seasonAddRoad").addEventListener("click", function () {
+    if (!draft) return;
+    var last = draft.road.length ? draft.road[draft.road.length - 1].at : 0;
+    draft.road.push({ at: last + 100, dinars: 100, item: "", text: "" });
+    dirty = true; drawAll();
+  });
+  $("seasonAddPass").addEventListener("click", function () {
+    if (!draft) return;
+    draft.pass.push({ at: 5, dinars: 50, item: "", text: "", goal: "play" });
+    dirty = true; drawAll();
+  });
+
+  $("seasonSave").addEventListener("click", function () {
+    var a = A.app(); if (!a || !draft) return A.toast("انتظر لحد ما تنزل الإعدادات");
+    // Every mission needs words and a goal; ids stay the ones the players' days already hold.
+    var used = {};
+    var missions = draft.missions.filter(function (m) { return (m.text || "").trim() && int(m.target) > 0; }).map(function (m, i) {
+      var id = (m.id || "").trim() || ("m" + (i + 1));
+      while (used[id]) id = id + "x";
+      used[id] = true;
+      return { id: id, kind: m.kind || "game", target: int(m.target), reward: int(m.reward), text: m.text.trim() };
+    });
+    function step(st, withGoal) {
+      var out = { at: withGoal && st.goal === "night" ? 1 : Math.max(1, int(st.at)), dinars: int(st.dinars), item: st.item || "", text: (st.text || "").trim() || prizeWords(st) };
+      if (withGoal) out.goal = st.goal || "";
+      return out;
+    }
+    var road = draft.road.map(function (st) { return step(st, false); }).filter(function (st) { return st.dinars || st.item; }).sort(function (x, y) { return x.at - y.at; });
+    var pass = draft.pass.map(function (st) { return step(st, true); }).filter(function (st) { return st.dinars || st.item || st.text; });
+    var seen = {}, twice = null;
+    pass.forEach(function (st) { var k = st.goal + ":" + st.at; if (seen[k]) twice = goalWords(st.goal, st.at, ""); seen[k] = true; });
+    if (twice) return A.toast("محطتين بنفس الشغلة: «" + twice + "». غيّر الرقم بوحدة منهن");
+    var roadSeen = {}, roadTwice = null;
+    road.forEach(function (st) { if (roadSeen[st.at]) roadTwice = st.at; roadSeen[st.at] = true; });
+    if (roadTwice) return A.toast("محطتين بطريق النجوم على " + roadTwice + " ⭐");
+    var e = a.economy || {};
+    var starts = fromBox($("seasonStarts").value) || e.seasonStarts, ends = fromBox($("seasonEnds").value) || e.seasonEnds;
+    if (ends <= starts) return A.toast("نهاية الموسم لازم تكون بعد بدايته");
+    var name = $("seasonName").value.trim() || e.season;
+    if (name !== e.season && !confirm("تغيير اسم الموسم يبدي موسم جديد، وتقدّم كل اللاعبين بالتذكرة يرجع صفر. أكيد؟")) return;
+    var next = Object.assign({}, e, {
+      missions: missions, road: road, pass: pass,
+      starsWin: int($("starsWin").value), starsLoss: int($("starsLoss").value),
+      starsBotWin: { EASY: int($("starsEasy").value), NORMAL: int($("starsNormal").value), HARD: int($("starsHard").value) },
+      season: name, seasonStarts: starts, seasonEnds: ends,
+      nightName: $("nightName").value.trim() || e.nightName,
+      nightFrom: fromBox($("nightFrom").value) || e.nightFrom, nightTo: fromBox($("nightTo").value) || e.nightTo
+    });
+    var app = Object.assign({}, a, { economy: next });
+    A.api("/settings", A.body(app)).then(function () { A.saved(app); dirty = false; load(); A.toast("انحفظ، ووصل للتطبيقات المفتوحة"); });
+  });
+
+  // Drawn when the page opens (with the store's things for the prize lists); kept while edited.
+  document.querySelectorAll('.nav[data-page="season"]').forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (dirty) return;
+      if (catalog.length) return load();
+      A.api("/store/catalog").then(function (list) {
+        catalog = list || []; catalog.forEach(function (i) { nameOf[i.id] = i.name; }); load();
+      }).catch(load);
+    });
+  });
+  window.addEventListener("teera-overview", function () { if (!dirty && document.getElementById("page-season").classList.contains("on")) load(); });
+  if (document.getElementById("page-season").classList.contains("on")) document.querySelector('.nav[data-page="season"]').click();
 })();
 </script>
 </body>
