@@ -226,10 +226,10 @@ private val TeeraTypography = Typography(
 
 @Composable
 fun TeeraTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    // The game is Arabic through and through, so it reads right to left on every phone,
-    // whatever language the phone itself is set to.
+    // The game reads right to left on every phone, whatever language the phone is set to,
+    // in Arabic and in Kurdish (Arabic letters); English, picked in the game, reads left to right.
     androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+        androidx.compose.ui.platform.LocalLayoutDirection provides com.teera.app.ui.Lang.current.direction,
     ) {
         MaterialTheme(
             colorScheme = if (dark) DarkScheme else LightScheme,

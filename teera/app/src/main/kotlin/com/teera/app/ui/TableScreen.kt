@@ -72,7 +72,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -208,6 +207,9 @@ fun TableScreen(
     /** What happened this game, move by move; only shown once the game is over. */
     steps: List<GameEvent> = emptyList(),
 ) {
+    // The table is the same in every language (agreed 19-20 Dec): seats, chain and tray keep
+    // their right-to-left places in English too; only the words change (item 24).
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
     // These two state holders live for the whole table and are never swapped out. Keying
     // them on the board, as this screen once did, handed a fresh holder to each new frame
     // while a click handler remembered from an earlier one kept writing to the old one —
@@ -759,6 +761,7 @@ fun TableScreen(
             view.targetVote?.takeIf { view.alertVote == null }?.let { vote -> TargetVotePanel(view, vote, onVoteTarget, Modifier) }
             if (onChat != null) ChatToast(chat, Modifier)
         }
+    }
     }
 }
 

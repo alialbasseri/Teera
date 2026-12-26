@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.teera.app.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -333,6 +333,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
             viewModel.linkFor("")?.substringBefore("/j/")?.let { com.teera.app.ui.ProfileNow.link = "$it/download" }
             com.teera.app.ui.ProfileLayer(Modifier.zIndex(5f))
             com.teera.app.ui.InsightLayer(Modifier.zIndex(5f))
+            // The language picker (item 24): on the very first open, and from the profile page.
+            com.teera.app.ui.LanguageLayer(Modifier.zIndex(8f))
             // The store's buy card, over everything, from wherever a locked thing was tapped.
             Box(Modifier.zIndex(6f)) { com.teera.app.ui.StoreOffer(); com.teera.app.ui.GiftPicker() }
             androidx.compose.runtime.SideEffect { com.teera.app.ui.Shelf.myAvatar = state.avatar; com.teera.app.ui.Shelf.myName = state.playerName; com.teera.app.ui.Shelf.friends = state.friends.map { it.id to it.name } }
