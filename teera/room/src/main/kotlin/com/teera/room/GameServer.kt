@@ -681,7 +681,7 @@ fun Application.gameServer(
                         }
                         is ClientMessage.ClaimStep -> launch {
                             val economy = admin.settings.app.economy
-                            val step = progress.claimStep(me!!, message.at, message.pass, economy)
+                            val step = progress.claimStep(me!!, message.at, message.pass, economy, message.goal)
                             tellProgress(progress, registry, records, me!!, economy, wallet = true, note = step?.let { "وصلتك: ${it.text} 🎉" }.orEmpty())
                         }
                         // Its handling lives outside: this handler is near the JVM's 64 KB method limit.
@@ -1410,7 +1410,9 @@ private fun kotlinx.coroutines.CoroutineScope.soloGames(
             Deed(com.teera.core.MissionKind.BOT_WIN, wins.size).takeIf { wins.isNotEmpty() },
         )
         val stars = wins.sumOf { economy.starsBotWin[it.difficulty.uppercase()] ?: 1 }
-        if (progress.did(me, name, avatar, economy, deeds, stars = stars)) tellProgress(progress, registry, records, me, economy)
+        // The season's ticket counts the bots' games and wins too (not «طيرة»s: the phone does not say).
+        val season = SeasonDeed(played = games, won = wins.size)
+        if (progress.did(me, name, avatar, economy, deeds, stars = stars, season = season)) tellProgress(progress, registry, records, me, economy)
     }
     // Even the ones refused: the phone has no reason to keep sending them.
     return ServerMessage.SoloSaved(message.games.take(SOLO_GAMES_AT_ONCE).map { it.startedAt })

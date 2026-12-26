@@ -167,7 +167,7 @@ class SmartNudges(
             ) once("league", "راح تنزل من دوري ${LEAGUE_TIERS[league.tier]}", "مركزك ${league.rank}، جيمين ويا ناس يصعدوك", mapOf("tier" to LEAGUE_TIERS[league.tier], "rank" to "${league.rank}"))
             // The season's last three days, for whoever came this week.
             if (v.seasonEnds - now in 1..3 * 24 * 3600_000L && seen >= time.toLocalDate().minusDays(7).toString() && hour in 17..21) {
-                once("season", "موسم ${v.season} يخلص قريب ⏳", "خذ جوائز الباس قبل ما يخلص", mapOf("season" to v.season))
+                once("season", "موسم ${v.season} يخلص قريب ⏳", "خذ جوائز التذكرة قبل ما تخلص", mapOf("season" to v.season))
             }
         }
         return count

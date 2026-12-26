@@ -134,8 +134,17 @@ object AppSettings {
         leagueDown = e.leagueDown.coerceIn(0, 20),
         leaguePrizes = e.leaguePrizes.take(10).map(::money),
         road = e.road.filter { it.at > 0 }.distinctBy { it.at }.sortedBy { it.at }.take(60).map { it.copy(dinars = money(it.dinars), item = it.item.take(30), text = it.text.take(40)) },
-        pass = e.pass.filter { it.at > 0 }.distinctBy { it.at }.sortedBy { it.at }.take(60).map { it.copy(dinars = money(it.dinars), item = it.item.take(30), text = it.text.take(40)) },
+        // The ticket keeps the page's order: its stops mix goals, so they are not sorted by number.
+        pass = (if (e.pass == com.teera.core.OLD_PASS) com.teera.core.DEFAULT_PASS else e.pass).filter { it.at > 0 && it.goal in com.teera.core.SeasonGoal.ALL }.distinctBy { it.key }.take(60)
+            .map { it.copy(at = if (it.goal == com.teera.core.SeasonGoal.NIGHT) 1 else it.at.coerceAtMost(100_000), dinars = money(it.dinars), item = it.item.take(30), text = it.text.take(40)) },
         season = e.season.take(30),
+        nightName = e.nightName.take(30),
+        seasonStarts = e.seasonStarts.coerceIn(0, e.seasonEnds),
+        nightFrom = e.nightFrom.coerceAtLeast(0),
+        nightTo = e.nightTo.coerceAtLeast(e.nightFrom),
+        starsWin = e.starsWin.coerceIn(0, 1000),
+        starsLoss = e.starsLoss.coerceIn(0, 1000),
+        starsBotWin = listOf("EASY", "NORMAL", "HARD").associateWith { (e.starsBotWin[it] ?: 1).coerceIn(0, 1000) },
         matchPrice = money(e.matchPrice),
         freeMatchesPerDay = e.freeMatchesPerDay.coerceIn(0, 50),
     )
