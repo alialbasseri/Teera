@@ -220,7 +220,11 @@ object Store {
             add(
                 StoreItem(
                     Frames.item(f.id), StoreSection.FRAMES, f.name,
-                    price = if (f.how == "dinar") f.price else 0,
+                    price = when (f.how) { "dinar" -> f.price; "free" -> Frames.FREE_PRICES[f.id] ?: 0; else -> 0 },
+                    // The five free frames: everybody's with the locks off; under them the old players
+                    // keep them, a newcomer has the two starters and buys the rest (review item 12).
+                    starter = f.how == "free" && f.id in Frames.STARTER,
+                    legacy = f.how == "free",
                     earned = if (f.how == "dinar" || f.how == "free") "" else f.hint,
                 ),
             )
@@ -348,7 +352,10 @@ object Store {
     fun owns(id: String, opened: Collection<String>, rules: StoreRules): Boolean {
         val item = byId[id] ?: return true
         if (id in opened) return true
-        if (item.section == StoreSection.FRAMES || item.section == StoreSection.THEMES) return false
+        if (item.section == StoreSection.THEMES) return false
+        // Frames won by playing or bought with dinars are their own rules' (Profiles.kt); only the
+        // five free ones go by the locks like the store's other old things.
+        if (item.section == StoreSection.FRAMES && !item.legacy) return false
         if (item.legacy && rules.lockSince <= 0L) return true
         if (id in (rules.starter ?: defaultStarter)) return true
         if (VETERAN in opened && (item.legacy || rules.veteransGetNew)) return true

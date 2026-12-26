@@ -644,7 +644,7 @@ input[type=range]{accent-color:var(--gold)}
     <section class="page" id="page-shop">
       <div class="head"><h1>المتجر</h1><span class="note">الأسعار بالدينار، وكلشي يوصل للاعبين بدون تحديث. الدينار من الإعلانات والمهام والدخول اليومي بس.</span></div>
       <div class="card"><h3>القفل <span class="note" id="shopLockNote"></span></h3>
-        <p class="note">طافي: كل الأصوات والستيكرات والصور والقماش والبولات القديمة مفتوحة للكل مثل قبل. من تشغّله: كل لاعب موجود هسه ياخذ القديم كله للأبد، واللاعب الجديد يبدي بالبداية بس (المعلّمة تحت) والباقي من المتجر.</p>
+        <p class="note">طافي: كل الأصوات والستيكرات والصور والقماش والبولات القديمة مفتوحة للكل مثل قبل. من تشغّله: كل لاعب موجود هسه ياخذ القديم كله للأبد، واللاعب الجديد يبدي بالبداية بس (المعلّمة تحت) والباقي من المتجر. الإطارات: الجديد ياخذ إطارين (خشب القهوة والنحاس) والثلاثة المجانية الباقية يشتريها، وإطارات الألقاب والطريق والمواسم تبقى تنفتح باللعب.</p>
         <div class="toolbar"><label class="mini" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="shopVetNew"> اللاعبين القدامى ياخذون الأشياء الجديدة هم ببلاش</label><span class="spacer"></span><button class="btn gold" id="shopLock">شغّل القفل من هسه</button></div>
       </div>
       <div class="card" style="margin-top:14px"><h3>العب ويا ناس وعرض اليوم</h3>
@@ -2129,13 +2129,14 @@ input[type=range]{accent-color:var(--gold)}
     var starter = draft.starter || catalog.filter(function (i) { return i.starter; }).map(function (i) { return i.id; });
     $("shopTable").querySelector("tbody").innerHTML = catalog.filter(function (i) { return !f.value || i.section === f.value; }).map(function (i) {
       var price = draft.prices[i.id];
-      var earned = i.earned || (i.section === "frames" && !i.price ? "مجاني أو باللعب" : "");
+      // The five free frames (legacy) go by the locks like the rest (review item 12): price and starter mark work.
+      var earned = i.earned || (i.section === "frames" && !i.price && !i.legacy ? "مجاني أو باللعب" : "");
       return "<tr><td>" + A.esc(i.name) + (i.fresh ? ' <span class="note">جديد</span>' : "") + "</td><td>" + NAMES[i.section] + "</td><td>" + (i.price || 0) +
         '</td><td><input class="field" type="number" min="0" style="width:80px" dir="ltr" data-price="' + A.esc(i.id) + '" value="' + (price == null ? "" : price) + '"' + (earned ? " disabled" : "") + "></td>" +
         '<td><select class="field" data-rarity="' + A.esc(i.id) + '">' + RARITY.map(function (n, v) { var cur = draft.rarity[i.id] == null ? 0 : draft.rarity[i.id] + 1; return '<option value="' + v + '"' + (cur === v ? " selected" : "") + ">" + n + "</option>"; }).join("") + "</select></td>" +
         '<td><select class="field" data-set="' + A.esc(i.id) + '"><option value="">-</option>' + draft.sets.map(function (s, k) { return '<option value="' + k + '"' + ((s.items || []).indexOf(i.id) >= 0 ? " selected" : "") + ">" + A.esc(s.name) + "</option>"; }).join("") + "</select></td>" +
         '<td><select class="field" data-season="' + A.esc(i.id) + '"><option value="">-</option>' + draft.seasons.map(function (s, k) { return '<option value="' + k + '"' + ((s.items || []).indexOf(i.id) >= 0 ? " selected" : "") + ">" + A.esc(s.name) + "</option>"; }).join("") + "</select></td>" +
-        '<td><input type="checkbox" data-starter="' + A.esc(i.id) + '"' + (starter.indexOf(i.id) >= 0 ? " checked" : "") + (i.section === "frames" || i.section === "themes" ? " disabled" : "") + "></td>" +
+        '<td><input type="checkbox" data-starter="' + A.esc(i.id) + '"' + (starter.indexOf(i.id) >= 0 ? " checked" : "") + (i.section === "themes" || (i.section === "frames" && !i.legacy) ? " disabled" : "") + "></td>" +
         '<td><input type="checkbox" data-sell="' + A.esc(i.id) + '"' + (draft.off.indexOf(i.id) < 0 ? " checked" : "") + "></td><td class=\"note\">" + A.esc(earned) + "</td></tr>";
     }).join("");
   }

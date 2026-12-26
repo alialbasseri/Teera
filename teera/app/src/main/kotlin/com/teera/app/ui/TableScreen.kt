@@ -1809,7 +1809,14 @@ private fun Watchers(view: PlayerView, speaking: Set<Int>) {
         Text("يتفرجون:", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.width(6.dp))
         view.spectators.take(6).forEach { watcher ->
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 3.dp)) {
+            // A watcher's picture opens their profile too, like a seat's (review item 12).
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.padding(horizontal = 3.dp).then(
+                    if (!watcher.isBot && watcher.playerId.isNotBlank()) Modifier.clip(CircleShape).clickable(onClickLabel = "بروفايل ${watcher.name}") { ProfileNow.show(watcher.playerId, watcher.name, watcher.avatar) }
+                    else Modifier,
+                ),
+            ) {
                 if (watcher.seat in speaking) SpeakingHalo(32.dp)
                 Box(Modifier.size(26.dp).clip(CircleShape).border(1.dp, Felt.Brass.copy(alpha = 0.6f), CircleShape)) {
                     Avatar(watcher.avatar.takeIf { it != "photo" }.orEmpty(), watcher.name, 26.dp)

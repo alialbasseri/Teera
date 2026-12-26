@@ -114,4 +114,38 @@ class StoreTest {
         assertTrue(Store.setsToPay(babylon.items + Store.setDone("babylon"), lockOn).none { it.id == "babylon" })
         assertTrue(Store.hasTicket(listOf(Store.ticketFor(7)), 7))
     }
+
+    @Test
+    fun `under the locks a newcomer has two free frames and buys the other three, the old players keep all five`() {
+        val free = Frames.ALL.filter { it.how == "free" }.map { it.id }
+        assertEquals(5, free.size)
+        // Locks off: all five for everybody, as before.
+        assertEquals(free.toSet(), Frames.owned(FrameFacts()).intersect(free.toSet()))
+        // A newcomer under the locks: the starters only; the rest are for sale at the store's price.
+        val newcomer = Frames.owned(FrameFacts(rules = locked))
+        assertEquals(Frames.STARTER, newcomer.intersect(free.toSet()))
+        (free - Frames.STARTER).forEach { id ->
+            val item = Store.item(Frames.item(id))!!
+            assertTrue(Store.forSale(item, locked), "$id is sold")
+            assertTrue(Store.priceOf(item, locked) > 0)
+        }
+        // Bought, it is theirs; a player from before the locks has all five.
+        assertTrue("ivory" in Frames.owned(FrameFacts(opened = setOf("frame:ivory"), rules = locked)))
+        assertEquals(free.toSet(), Frames.owned(FrameFacts(opened = setOf(Store.VETERAN), rules = locked)).intersect(free.toSet()))
+        // The admin page decides: another starter set, or a price of 0 makes one free again.
+        assertTrue("olive" in Frames.owned(FrameFacts(rules = locked.copy(starter = setOf("frame:olive")))))
+        assertTrue("lapis" in Frames.owned(FrameFacts(rules = locked.copy(prices = mapOf("frame:lapis" to 0)))))
+        // The frames won by playing stay won, never bought, locks or not.
+        assertFalse("streak30" in Frames.owned(FrameFacts(opened = setOf(Store.VETERAN), rules = locked)))
+        assertFalse(Store.forSale(Store.item("frame:streak30")!!, locked))
+    }
+
+    @Test
+    fun `training cups say how many wins the next one needs`() {
+        val t = Training.of(mapOf("EASY" to 13, "HARD" to 10))
+        assertEquals(7, Training.toNextCup(t, "EASY"))
+        assertEquals(10, Training.toNextCup(t, "HARD"))
+        assertEquals(10, Training.toNextCup(t, "NORMAL"))
+        assertEquals(13 + 40, t.points)
+    }
 }

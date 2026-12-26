@@ -184,7 +184,7 @@ fun FriendsScreen(
                     }
                 }
                 items(friends.sortedByDescending { it.id in online }, key = { it.id }) { friend ->
-                    FriendRow(friend, friend.id in online) {
+                    FriendRow(friend, friend.id in online, onOpen = { ProfileNow.show(friend.id, friend.name, friend.avatar) }) {
                         if (onReport != null || onBlock != null) {
                             IconButton(onClick = { flagged = friend }, modifier = Modifier.testTag("flag-${friend.id}")) {
                                 Icon(Icons.Rounded.Flag, contentDescription = "بلّغ أو احظر", tint = Felt.Muted)
@@ -202,7 +202,7 @@ fun FriendsScreen(
 
 /** One person: picture with a green dot when online, name, and whatever action fits. */
 @Composable
-fun FriendRow(friend: Friend, online: Boolean, action: @Composable () -> Unit) {
+fun FriendRow(friend: Friend, online: Boolean, onOpen: (() -> Unit)? = null, action: @Composable () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -211,6 +211,11 @@ fun FriendRow(friend: Friend, online: Boolean, action: @Composable () -> Unit) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // The picture and the name open the friend's profile, where there is one to open.
+        Row(
+            Modifier.weight(1f).then(if (onOpen != null) Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "بروفايل ${friend.name}", onClick = onOpen).testTag("friend-open-${friend.id}") else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
         Box {
             Box(Modifier.size(44.dp).clip(CircleShape).border(1.dp, Felt.Brass, CircleShape)) {
                 Avatar(friend.avatar.takeIf { it != "photo" }.orEmpty(), friend.name, 44.dp)
@@ -234,6 +239,7 @@ fun FriendRow(friend: Friend, online: Boolean, action: @Composable () -> Unit) {
                 color = if (online) Felt.Playable else Felt.Muted,
                 style = MaterialTheme.typography.labelSmall,
             )
+        }
         }
         action()
     }
