@@ -6,7 +6,8 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-combined/screens   *ScreensRender*
-combined/store     *StoreRender*
-combined/missions  *QuestsRender*
-combined/dailyhub  *DailyHubRender*
+combined/reminders *NotifyRender*
+combined/names     *NamesRender*
+combined/adreward  *AdRewardRender*
+combined/double    *DoubleWinRender*
+combined/insight   *InsightRender*
