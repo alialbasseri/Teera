@@ -93,6 +93,8 @@ fun main() {
             registry = registry,
             records = records,
             latestFrom = com.teera.room.versionUrl(System.getenv("RENDER_GIT_BRANCH")),
+            // Item 25: the cloud never lists waiting rooms; that is for a phone's Wi-Fi table.
+            listRooms = false,
             pusher = pusher,
             adminKey = System.getenv("ADMIN_KEY"),
             // The developer's door: Google for ADMIN_EMAILS, or ADMIN_USER + ADMIN_PASSWORD_HASH;
