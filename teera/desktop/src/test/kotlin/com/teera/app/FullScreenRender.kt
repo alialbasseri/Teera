@@ -263,10 +263,15 @@ class FullScreenRender {
     fun titleBar() {
         if (out == null) return
         for (maximized in listOf(true, false)) {
-            runDesktopComposeUiTest(1366 * 2, 34 * 2) {
+            runDesktopComposeUiTest(1366 * 2, 160 * 2) {
                 setContent {
                     CompositionLocalProvider(LocalDensity provides Density(2f)) {
-                        TeeraTheme(dark = true) { Bar(maximized) }
+                        TeeraTheme(dark = true) {
+                            // The bar over the top of the game, as the window shows it.
+                            Column(Modifier.fillMaxSize().background(Felt.Rail).testTag("screen")) {
+                                Bar(maximized)
+                            }
+                        }
                     }
                 }
                 pass(400)
@@ -279,7 +284,7 @@ class FullScreenRender {
     @Composable
     private fun Bar(maximized: Boolean) {
         Row(
-            Modifier.fillMaxWidth().height(34.dp).background(Brush.verticalGradient(listOf(Felt.RailTop, Felt.Rail))).testTag("screen"),
+            Modifier.fillMaxWidth().height(34.dp).background(Brush.verticalGradient(listOf(Felt.RailTop, Felt.Rail))),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(Modifier.weight(1f).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -29,12 +29,19 @@ $script:p = Open
 # The first-open sign-in card: «أنا جديد، بعدين».
 Click 512 545
 Shot 'win-1-open'
+# The mouse over the bar's full screen button: it lights as Windows' own buttons do.
+foreach ($x in 400, 250, 170, 161) { [Mouse]::mouse_event(0x8001, [int]($x * 65535 / 1023), [int](17 * 65535 / 767), 0, 0); Start-Sleep -Milliseconds 300 }
+Start-Sleep 1
+Shot 'win-1b-mouse-on-full-screen-button'
+$log += "cursor on the button: $([System.Windows.Forms.Cursor]::Position)"
 Key '{F11}'
 Shot 'win-2-after-F11'
 $log += "after F11: $(Kept)"
 # A real mouse move (as a hand on the mouse makes), down the middle and up to the top edge.
 foreach ($y in 400, 200, 60, 20, 2) { [Mouse]::mouse_event(0x8001, 32768, [int]($y * 65535 / 767), 0, 0); Start-Sleep -Milliseconds 250 }
+foreach ($x in 500, 506, 512) { [Mouse]::mouse_event(0x8001, [int]($x * 65535 / 1023), 170, 0, 0); Start-Sleep -Milliseconds 300 }
 Start-Sleep 2
+$log += "cursor at the top: $([System.Windows.Forms.Cursor]::Position)"
 Shot 'win-3-mouse-at-top-in-full-screen'
 Stop-Process -Id $script:p.Id -Force; Start-Sleep 4
 $script:p = Open
@@ -45,6 +52,10 @@ $log += "opened again: $(Kept)"
 Key '{ESC}'
 Shot 'win-5-after-Esc'
 $log += "after Esc: $(Kept)"
+# The bar's button, pressed with the mouse.
+Click 161 17
+Shot 'win-6-after-pressing-the-bar-button'
+$log += "after the bar's button: $(Kept)"
 Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
 $log | Set-Content (Join-Path $out 'win-log.txt')
 $log
