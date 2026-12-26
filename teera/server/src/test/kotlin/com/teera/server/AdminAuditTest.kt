@@ -69,6 +69,7 @@ class AdminAuditTest {
         fun log(text: String) = Protocol.json.decodeFromString(ListSerializer(AuditRow.serializer()), text)
 
         client.post("/admin/api/settings") { header("X-Admin-Key", key); setBody("""{"minAppVersion":25,"remindersOn":true}""") }
+        books.flush() // the log is written in the background
         val first = log(client.get("/admin/api/audit") { header("X-Admin-Key", key) }.bodyAsText()).first()
         assertEquals("الإعدادات: أقل نسخة أندرويد (الإعدادات)", first.what)
         assertEquals("ADMIN_KEY", first.who)
@@ -76,6 +77,7 @@ class AdminAuditTest {
 
         // Changed again after: the undo asks first, then goes on when told.
         client.post("/admin/api/settings") { header("X-Admin-Key", key); setBody("""{"minAppVersion":30,"remindersOn":true}""") }
+        books.flush() // the log is written in the background
         val asked = client.post("/admin/api/audit/undo") { header("X-Admin-Key", key); setBody("""{"at":${first.at}}""") }.bodyAsText()
         assertTrue("\"why\":\"moved\"" in asked && "أقل نسخة أندرويد" in asked, asked)
         val done = client.post("/admin/api/audit/undo") { header("X-Admin-Key", key); setBody("""{"at":"${first.at}","force":true}""") }.bodyAsText()
