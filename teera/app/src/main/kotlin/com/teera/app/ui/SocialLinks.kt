@@ -36,6 +36,14 @@ import com.teera.core.SocialPlatforms
 /** Teera's pages as the admin page last set them (item 30); the card hides itself while none is on. */
 object SocialNow {
     var social by mutableStateOf(Social())
+
+    /**
+     * A line for the words that go with a shared picture (the finish shot, the profile card, the
+     * cup): the game's WhatsApp channel, where most of these shares land. Empty while the admin
+     * page has no channel switched on.
+     */
+    fun channelLine(): String =
+        social.shown().firstOrNull { it.id == SocialPlatforms.WHATSAPP }?.let { "\n📣 تابع قناة طيرة على واتساب: ${it.url.trim()}" }.orEmpty()
 }
 
 /**
