@@ -11,12 +11,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.teera.app.ui.ProfileNow
@@ -102,18 +102,18 @@ class ProfileRender {
 
     private fun DesktopComposeUiTest.case(name: String, case: String) {
         mainClock.advanceTimeBy(900)
+        // Semantics actions only: the moving frames never let the test wait for a quiet screen.
         if (case == "3-mine-buy") {
-            onNodeWithTag("frames").performScrollToNode(hasTestTag("frame-ivory"))
-            onNodeWithTag("frame-ivory").performClick()
+            onNodeWithTag("frame-ivory").performSemanticsAction(SemanticsActions.OnClick)
             mainClock.advanceTimeBy(500)
         }
         shot("$name-$case-a")
         if (case == "5-failed") return
         // The card slides on a small phone: its middle and its end too.
-        onNodeWithTag("profile-card").performScrollToNode(hasTestTag("profile-training"))
+        onNodeWithTag("profile-card").performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 700f) }
         mainClock.advanceTimeBy(400)
         shot("$name-$case-b")
-        onNodeWithTag("profile-card").performScrollToNode(hasTestTag("profile-share"))
+        onNodeWithTag("profile-card").performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 5000f) }
         mainClock.advanceTimeBy(400)
         shot("$name-$case-c")
     }
