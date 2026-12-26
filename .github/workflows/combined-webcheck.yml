@@ -34,9 +34,9 @@ jobs:
           cat > /tmp/w/shot.mjs <<'JS'
           import { chromium } from 'playwright';
           const out = process.argv[2];
-          const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-          for (const [name, url] of [['old-local', 'http://localhost:8101/'], ['new-local', 'http://localhost:8102/'], ['teera-test', 'https://teera-test.onrender.com/play/']]) {
-            const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+          const b = await chromium.launch({ headless: true, args: ['--window-size=1280,800', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+          for (const [name, url, w, h] of [['old-local', 'http://localhost:8101/index.html', 1280, 800], ['new-local', 'http://localhost:8102/index.html', 1280, 800], ['teera-test-1280x800', 'https://teera-test.onrender.com/play/', 1280, 800], ['teera-test-430x900', 'https://teera-test.onrender.com/play/', 430, 900]]) {
+            const p = await b.newPage({ viewport: { width: w, height: h } });
             const logs = [];
             p.on('console', c => logs.push(c.type() + ': ' + c.text() + ' @' + JSON.stringify(c.location())));
             p.on('pageerror', e => logs.push('error: ' + e.message + '\n' + (e.stack || '')));
@@ -48,7 +48,7 @@ jobs:
           }
           await b.close();
           JS
-          cd /tmp/w && node shot.mjs "$GITHUB_WORKSPACE/teera/design/combined-webcheck" | tee "$GITHUB_WORKSPACE/teera/design/combined-webcheck/console.txt"
+          sudo apt-get install -y -qq xvfb > /dev/null; cd /tmp/w && xvfb-run -a -s "-screen 0 1280x900x24" node shot.mjs "$GITHUB_WORKSPACE/teera/design/combined-webcheck" | tee "$GITHUB_WORKSPACE/teera/design/combined-webcheck/console.txt"
       - name: Commit
         run: |
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
