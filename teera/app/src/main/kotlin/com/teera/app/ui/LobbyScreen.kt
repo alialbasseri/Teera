@@ -87,6 +87,7 @@ fun LobbyScreen(
     // A table the server is filling («العب ويا ناس»): nobody hosts it, it deals by itself.
     @Suppress("NAME_SHADOWING") val isHost = isHost && !room.matchmade
     var renaming by remember { mutableStateOf(false) }
+    var rulesOpen by remember { mutableStateOf(false) }
     if (renaming && onRename != null) RenameDialog(room.name, onRename, onClose = { renaming = false })
     var swapping by remember { mutableStateOf(false) }
     if (swapping && onSwap != null) {
@@ -233,6 +234,9 @@ fun LobbyScreen(
                 Text("كل فريق يگعد بالكراسي اللي عليها اسمه", style = MaterialTheme.typography.labelSmall, color = Felt.Muted)
                 Spacer(Modifier.height(6.dp))
             }
+            // On a short phone the match's rules are one line, opened to change (item 20): the chairs get the room.
+            val rulesFull: @Composable () -> Unit = {
+              Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("المباراة لـ", style = MaterialTheme.typography.labelLarge, color = Felt.Brass)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -295,6 +299,30 @@ fun LobbyScreen(
                     }
                 }
             }
+              }
+            }
+            if (compact) {
+                val target = if (room.rules.byGames) "${Rules.GAMES} گيمات" else "${room.rules.target}"
+                Text(
+                    "المباراة لـ $target · الطيرة ${teeraWord(room.rules.teeraLimit)}" + if (isHost) "  ✎" else "",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isHost) Felt.GoldLit else Felt.Parchment,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                        .clickable(enabled = isHost) { rulesOpen = true }
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                        .testTag("rules-line"),
+                )
+                if (rulesOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { rulesOpen = false }) {
+                    Plaque {
+                        rulesFull()
+                        Spacer(Modifier.height(6.dp))
+                        GoldButton("تمام", { rulesOpen = false })
+                    }
+                }
+            } else rulesFull()
             // The host can close the room to everybody but the people they invite.
             if (isHost && onLock != null) {
                 Text(

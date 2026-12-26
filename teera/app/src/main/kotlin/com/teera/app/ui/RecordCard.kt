@@ -150,7 +150,7 @@ private fun Filled(record: PlayerRecord, now: Long, onOpenMatch: (String, Int) -
 }
 
 /** The width one number and its word need, side by side with five more. */
-private val STAT_ROOM = 50.dp
+private val STAT_ROOM = 44.dp
 
 @Composable
 private fun Stat(value: String, label: String, colour: Color = Felt.Parchment, small: Boolean = false) {

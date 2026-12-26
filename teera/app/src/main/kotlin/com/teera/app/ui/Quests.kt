@@ -339,7 +339,7 @@ internal fun adsCount(n: Int): String = when {
 @Composable
 internal fun FreezeCard(v: ProgressView, onFreeze: () -> Unit) {
     ActionCard(
-        "❄️", "تجميد ${v.freezes}/${v.freezeMax}", "يحفظ سلسلتك إذا فاتك يوم", "freeze",
+        "❄️", "تجميد ${v.freezes}/${v.freezeMax}", "يحفظ سلسلتك إذا\u00A0فاتك\u00A0يوم", "freeze",
         action = { if (v.freezes < v.freezeMax) ActionButton("${v.freezePrice} 🪙", "freeze-buy", onFreeze) else ActionState("مليان") },
         // Whole words on a narrow phone: the line wraps rather than ends in «…».
         subLines = 2,
