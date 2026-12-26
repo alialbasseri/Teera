@@ -98,6 +98,22 @@ object TextLists {
     private val random = java.util.Random()
     private val TOKEN = Regex("\\{([a-z]+)\\}")
 
+    /** What each notification is, for the page. */
+    private val NOTIFY_ABOUT = mapOf(
+        "turn" to "يوصل من يجي دوره والتطبيق مسكّر.",
+        "room" to "من صديق يعزمه على طاولته.",
+        "match" to "من ناس ينتظرون رابع بـ«العب ويا ناس».",
+        "friend" to "من صديق يفتح اللعبة.",
+        "claim" to "خلص مهام وما أخذ دنانيرها.",
+        "rest" to "باقيله مهام اليوم.",
+        "streak" to "سلسلة أيامه راح تنقطع الليلة.",
+        "league" to "راح ينزل من دوريه هالأسبوع.",
+        "season" to "الموسم يخلص قريب.",
+        "invitePaid" to "صديق عزمه لعب أول لعبة وأخذ دنانير.",
+        "gift" to "لاعب دزله دنانير هدية.",
+        "like" to "لاعب حط لايك على بروفايله.",
+    )
+
     /** English notes for the writer on each notification. */
     private val NOTIFY_BRIEF = mapOf(
         "turn" to "It is the player's turn at a table while the app is closed; they must come back within seconds.",
@@ -120,7 +136,7 @@ object TextLists {
             register(
                 TextDef(
                     id = "n.$key", group = "notify", name = about,
-                    about = "إشعار «$about». اللعبة تختار وحدة من المشغّلة كل مرة.",
+                    about = NOTIFY_ABOUT[key] ?: "إشعار «$about».",
                     tokens = tokensIn(title + " " + body), game = listOf(TextLine(title, body, from = "game")),
                     brief = NOTIFY_BRIEF[key].orEmpty(),
                 )
@@ -145,7 +161,9 @@ object TextLists {
     }
 
     fun def(id: String): TextDef? = defs[id]
-    fun all(): List<TextDef> = order.mapNotNull { defs[it] }
+    /** Reminders first (the ones that go out most), then notifications, the page's own, missions. */
+    fun all(): List<TextDef> = order.mapNotNull { defs[it] }.sortedBy { GROUPS.indexOf(it.group).let { i -> if (i < 0) 99 else i } }
+    private val GROUPS = listOf("reminders", "notify", "page", "missions")
 
     /** The lines that are on now: the game's not switched off, and the page's own switched on. */
     fun live(id: String): List<TextLine> {

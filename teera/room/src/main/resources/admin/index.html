@@ -1808,8 +1808,8 @@ textarea{min-height:90px;resize:vertical}
     var d = l.def, w = work[d.id], open = openId === d.id, two = d.twoParts;
     var gameOn = d.game.filter(function (g, i) { return w.off.indexOf(i) < 0; }).length;
     var cnt = d.keeps
-      ? (d.game.length ? '<span class="tag">' + gameOn + " من " + d.game.length + " من اللعبة</span>" : "") +
-        '<span class="tag gold">' + w.own.length + " إلك</span>" + (w.dirty ? '<span class="tag red">ما انحفظ</span>' : "")
+      ? (d.game.length ? '<span class="tag" title="سطور اللعبة الشغّالة">اللعبة: ' + (gameOn === d.game.length ? gameOn : gameOn + " من " + d.game.length) + "</span>" : "") +
+        '<span class="tag gold" title="سطورك">إلك: ' + w.own.length + "</span>" + (w.dirty ? '<span class="tag red">ما انحفظ</span>' : "")
       : '<span class="tag">يملي الصندوق بس</span>';
     var html = '<div class="tx' + (open ? " open" : "") + '" data-id="' + d.id + '">' +
       '<button class="tx-head" data-act="open"><span class="txt"><span class="nm">' + esc(d.name) + '</span><span class="ab">' + esc(d.about) + "</span></span>" +

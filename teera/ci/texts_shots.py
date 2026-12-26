@@ -21,13 +21,13 @@ def shot(name, w, h, frag):
     print(name, os.path.exists(target))
 for v in [
     ("1-texts-1440", 1440, 1500, "all"), ("1-texts-1366-light", 1366, 1500, "all,light"),
-    ("2-gift-1440", 1440, 1300, "n.gift"), ("3-reminders-generate-1440", 1440, 2300, "rem.lines,gen"),
-    ("3-reminders-generate-1366", 1366, 2300, "rem.lines,gen"), ("4-push-generate-1440", 1440, 1500, "page.push,gen"),
+    ("2-gift-1440", 1440, 1300, "n.gift"), ("3-reminders-generate-1440", 1440, 1900, "rem.lines,gen"),
+    ("3-reminders-generate-1366", 1366, 1900, "rem.lines,gen"), ("4-push-generate-1440", 1440, 1500, "page.push,gen"),
     ("5-testers-generate-1440", 1440, 1300, "page.testers,gen"), ("6-messages-1440", 1440, 1300, "messages"),
     ("6-stores-1440", 1440, 1500, "stores"),
     ("7-tablet-768-generate", 768, 2400, "rem.lines,gen"),
     ("8-phone-390-all", 390, 2600, "all"), ("8-phone-390-gift", 390, 2000, "n.gift"),
-    ("8-phone-390-generate", 390, 3600, "rem.lines,gen"), ("8-phone-390-messages", 390, 2000, "messages"),
+    ("8-phone-390-generate", 390, 3400, "rem.lines,gen"), ("8-phone-390-messages", 390, 2000, "messages"),
     ("9-phone-360-generate", 360, 3800, "rem.lines,gen"), ("9-phone-320-generate", 320, 4000, "rem.lines,gen"),
     ("9-phone-320-gift", 320, 2200, "n.gift"),
 ]:

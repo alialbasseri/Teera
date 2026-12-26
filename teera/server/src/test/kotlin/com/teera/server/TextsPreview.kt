@@ -77,6 +77,8 @@ class TextsPreview {
               if (id === "messages" || id === "stores") { document.querySelectorAll('.txq [data-q="gen"]').forEach(function (b) { b.click(); }); return; }
               if (id && id !== "all" && id !== "light" && window.teeraTexts) {
                 window.teeraTexts.load().then(function () {
+                  var g = id.indexOf("n.") === 0 ? "notify" : id.indexOf("rem.") === 0 ? "reminders" : id.indexOf("page.") === 0 ? "page" : "missions";
+                  var chip = document.querySelector('#txGroups [data-g="' + g + '"]'); if (chip) chip.click();
                   window.teeraTexts.open(id);
                   if (h.indexOf("gen") >= 0) setTimeout(function () { var b = document.querySelector('.tx.open [data-act="gen"]'); if (b) b.click(); }, 200);
                   if (h.indexOf("add") >= 0) setTimeout(function () { var c = document.querySelector('.tx.open [data-new="body"]'); if (c) { c.value = "اكتب كلامك هنا"; } }, 200);
