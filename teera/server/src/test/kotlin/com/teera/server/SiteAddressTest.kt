@@ -8,6 +8,8 @@ import com.teera.room.SITE_UPDATED
 import com.teera.room.gameServer
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.server.testing.testApplication
@@ -75,6 +77,22 @@ class SiteAddressTest {
         assertEquals(200, client.get("/health") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
         // The new address is untouched.
         assertEquals(200, client.get("/rooms") { header(HttpHeaders.Host, SITE_HOST) }.status.value)
+    }
+
+    @Test
+    fun `the settings page locks the old host, and other saves leave the lock alone`() = testApplication {
+        application { gameServer(adminKey = "k27") }
+        val client = createClient { followRedirects = false }
+        assertEquals(200, client.get("/rooms") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
+        client.post("/admin/api/settings") { header("X-Admin-Key", "k27"); setBody("""{"minAppVersion":0,"remindersOn":true,"oldHostLocked":true}""") }
+        assertEquals(410, client.get("/rooms") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
+        // Another card's save sends no lock: it stays on.
+        client.post("/admin/api/settings") { header("X-Admin-Key", "k27"); setBody("""{"minAppVersion":0,"remindersOn":false}""") }
+        assertEquals(410, client.get("/rooms") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
+        val state = client.get("/admin/api/old-host") { header("X-Admin-Key", "k27") }.bodyAsText()
+        assertTrue("\"locked\":true" in state && OLD_HOST in state, state)
+        client.post("/admin/api/settings") { header("X-Admin-Key", "k27"); setBody("""{"minAppVersion":0,"remindersOn":true,"oldHostLocked":false}""") }
+        assertEquals(200, client.get("/rooms") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
     }
 
     @Test

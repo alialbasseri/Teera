@@ -130,10 +130,12 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val clean = back.copy(minAppVersion = back.minAppVersion.coerceIn(0, 100_000), app = app)
         val changes = Audit.diff(admin.settings, clean)
         val changedApp = clean.app != admin.settings.app
+        // The old-address lock is written only when it moves, so the books hold it only once it was used.
+        val lockMoved = clean.oldHostLocked != admin.settings.oldHostLocked
         admin.settings = clean
         records.saveSetting("minAppVersion", clean.minAppVersion.toString())
         records.saveSetting("remindersOn", clean.remindersOn.toString())
-        records.saveSetting("oldHostLocked", clean.oldHostLocked.toString())
+        if (lockMoved) records.saveSetting("oldHostLocked", clean.oldHostLocked.toString())
         records.saveSetting(AppSettings.KEY, AppSettings.encode(clean.app))
         if (changedApp) {
             val words = ServerMessage.Config(clean.app)
@@ -542,10 +544,12 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         val clean = next.copy(minAppVersion = next.minAppVersion.coerceIn(0, 100_000), oldHostLocked = lock, app = app)
         val changedApp = clean.app != admin.settings.app
         Audit.diff(admin.settings, clean).let { call.audit(Audit.summary(it), it) }
+        // The old-address lock is written only when it moves, so the books hold it only once it was used.
+        val lockMoved = clean.oldHostLocked != admin.settings.oldHostLocked
         admin.settings = clean
         records.saveSetting("minAppVersion", clean.minAppVersion.toString())
         records.saveSetting("remindersOn", clean.remindersOn.toString())
-        records.saveSetting("oldHostLocked", clean.oldHostLocked.toString())
+        if (lockMoved) records.saveSetting("oldHostLocked", clean.oldHostLocked.toString())
         records.saveSetting(AppSettings.KEY, AppSettings.encode(clean.app))
         // Apps open now hear of it at once; the rest on their next hello.
         if (changedApp) {
