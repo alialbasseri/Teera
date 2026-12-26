@@ -10,6 +10,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -306,7 +308,9 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
                 .background(Brush.verticalGradient(listOf(Color(0xFF3A2616), Color(0xFF1E1309))))
                 .border(1.5.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(26.dp))
                 .testTag("profile-card")
-                .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                // A tap on the card stays on it (the dark around it closes); without clickable's
+                // merging, so each line of it reads on its own to a screen reader.
+                .pointerInput(Unit) { detectTapGestures {} }
                 // More numbers than a small phone holds: the card slides.
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 16.dp),
