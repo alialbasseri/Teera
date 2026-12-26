@@ -271,7 +271,7 @@ private fun ShareChoice(award: CupAward, measurer: TextMeasurer, onClose: () -> 
 
 /** The words that go with a cup's picture. */
 fun shareWords(award: CupAward): String =
-    "🏆 ${award.title} بطيرة!\n${award.line}\nتعال العب ويانا: ${ProfileNow.link}"
+    "🏆 ${award.title} بطيرة!\n${award.line}\nتعال العب ويانا: ${ProfileNow.link}" + SocialNow.channelLine()
 
 private fun shareStill(award: CupAward, measurer: TextMeasurer) {
     val name = CelebrationNow.playerName
