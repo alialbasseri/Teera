@@ -300,6 +300,35 @@ class SeatOptionsRender {
         com.teera.app.ui.TableViewNow.adminDefaultBig = ""
     }
 
+    /**
+     * The old table (D) in long games, where it now bends once its bones would get too small
+     * (AppConfig.oldBendUnits), on the eleven sizes:
+     * gradlew :desktop:test --tests '*SeatOptionsRender.oldBendView*' -Pteera.options=<dir>
+     */
+    @Test
+    fun oldBendView() {
+        val dir = out ?: return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
+        )
+        val base = table(5)
+        val games = testBoards().filter { it.first in setOf("longest", "doubles", "turn-double") }
+        // One table drawn first and thrown away, as the other renders start with B.
+        com.teera.app.ui.TableViewNow.chosen = com.teera.core.TableViews.ROW
+        shot(base, 360, 800, File(dir, "warmup.png"), 2f, notice = false, settleSeconds = 2)
+        File(dir, "warmup.png").delete()
+        com.teera.app.ui.TableViewNow.chosen = com.teera.core.TableViews.OLD
+        for ((game, laid) in games) {
+            val (board, last) = laid
+            val view = base.copy(board = board, events = listOf(com.teera.core.GameEvent.Played(2, last.first, last.second)), legalMoves = emptyList())
+            for ((name, size) in sizes) shot(view, size.first, size.second, File(dir, "oldbend-$game-$name.png"), if (size.first > 1000) 1f else 2f, notice = false, settleSeconds = 3)
+        }
+        com.teera.app.ui.TableViewNow.chosen = null
+    }
+
     /** Whole games laid at random, every bone of each in turn, and the tables picked from them. */
     private fun testBoards(): List<Pair<String, Pair<com.teera.core.Board, Pair<com.teera.core.Domino, com.teera.core.Arm>>>> {
         data class Laid(val board: com.teera.core.Board, val last: com.teera.core.Domino, val arm: com.teera.core.Arm, val seed: Int)
