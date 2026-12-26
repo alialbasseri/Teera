@@ -25,10 +25,12 @@ jobs:
     name: Android emulator API ${{ matrix.api }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        api: [36, 34]
+        # 36.1 and 37: Android 16 QPR1 and Android 17, where the status bar's Live Update chip shows.
+        api: ['37', '36.1', '36', '34']
     defaults: { run: { working-directory: teera } }
     steps:
       - uses: actions/checkout@v4

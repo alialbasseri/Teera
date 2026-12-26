@@ -177,7 +177,7 @@ object Words {
         }
         flush()
         if (slots == 0) return null
-        val bare = key.replace(Regex("\\{\\d+}"), "")
+        val bare = key.replace(Regex("\\{\\d+\\}"), "")
         if (!hasArabic(bare)) return null
         return runCatching { Regex(sb.toString()) }.getOrNull()
     }

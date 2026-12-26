@@ -11,6 +11,8 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 adb install -r app/build/outputs/apk/debug/*.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell dumpsys package $PKG | grep -iE "POST_PROMOTED|POST_NOTIFICATIONS" > "$OUT/api$API-permissions.txt" || true
+adb shell getprop ro.build.version.release_or_codename >> "$OUT/api$API-permissions.txt" || true
+adb shell getprop ro.build.version.sdk_full >> "$OUT/api$API-permissions.txt" || true
 adb shell am start -n $PKG/com.teera.app.MainActivity
 sleep 35
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
@@ -23,6 +25,12 @@ for kind in mine wait lobby over; do
   adb shell input keyevent KEYCODE_HOME
   sleep 4
   adb exec-out screencap -p > "$OUT/api$API-$kind-1-home.png"
+  # The lock screen too (power off and on: the screen locks with no PIN on an emulator).
+  if [ "$kind" = "mine" ] || [ "$kind" = "wait" ]; then
+    adb shell input keyevent KEYCODE_SLEEP; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 3
+    adb exec-out screencap -p > "$OUT/api$API-$kind-4-lock.png"
+    adb shell wm dismiss-keyguard || true; sleep 2
+  fi
   adb shell cmd statusbar expand-notifications
   sleep 3
   adb exec-out screencap -p > "$OUT/api$API-$kind-2-shade.png"
