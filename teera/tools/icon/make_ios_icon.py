@@ -60,18 +60,21 @@ def layers(tile):
     return bg, make_icon.foreground()
 
 
-def draw(size, opt, square=True):
-    """One icon, size x size px, opaque (iOS icons must have no alpha)."""
+def draw(size, opt, dark=False):
+    """One icon, size x size px. Light: opaque (iOS icons must have no alpha). Dark (iOS 18
+    and later, the phone in dark mode): the same ring, rosette and tile with no background,
+    so the iPhone lays them on its own dark ground, as Apple asks for dark icons."""
     o = OPTIONS[opt]
     bg, fg = layers(o["tile"])
     surface = skia.Surface(size, size)
     c = surface.getCanvas()
-    c.clear(skia.ColorBLACK)
+    c.clear(skia.ColorTRANSPARENT if dark else skia.ColorBLACK)
     c.save()
     v = o["view"]
     c.scale(size / v, size / v)
     c.translate(-(108 - v) / 2, -(108 - v) / 2)
-    draw_vector(c, bg)
+    if not dark:
+        draw_vector(c, bg)
     if o["ring"]:
         r = o["ring"]
         ring = skia.Path()
@@ -87,14 +90,14 @@ def draw(size, opt, square=True):
     return surface.makeImageSnapshot()
 
 
-def save(img, path):
+def save(img, path, alpha=False):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Skia writes RGBA; iOS wants no alpha channel in the 1024 icon.
+    # Skia writes RGBA; iOS wants no alpha channel in the light 1024 icon.
     from PIL import Image
     tmp = path.with_suffix(".rgba.png")
     img.save(str(tmp))
-    Image.open(tmp).convert("RGB").save(path, optimize=True)
+    Image.open(tmp).convert("RGBA" if alpha else "RGB").save(path, optimize=True)
     tmp.unlink()
 
 
@@ -102,6 +105,18 @@ CONTENTS = """{
   "images": [
     {
       "filename": "icon-1024.png",
+      "idiom": "universal",
+      "platform": "ios",
+      "size": "1024x1024"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "icon-1024-dark.png",
       "idiom": "universal",
       "platform": "ios",
       "size": "1024x1024"
@@ -122,11 +137,14 @@ def catalog(opt, out):
     (d / "Contents.json").write_text('{"info": {"author": "xcode", "version": 1}}\n')
     (d / "AppIcon.appiconset/Contents.json").write_text(CONTENTS)
     save(draw(1024, opt), d / "AppIcon.appiconset/icon-1024.png")
+    save(draw(1024, opt, dark=True), d / "AppIcon.appiconset/icon-1024-dark.png", alpha=True)
 
 
 def write(opt):
-    big = draw(1024, opt)
-    save(big, REPO / "ios/Teera/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
+    icons = REPO / "ios/Teera/Assets.xcassets/AppIcon.appiconset"
+    save(draw(1024, opt), icons / "icon-1024.png")
+    save(draw(1024, opt, dark=True), icons / "icon-1024-dark.png", alpha=True)
+    (icons / "Contents.json").write_text(CONTENTS)
     # Safari's "Add to Home Screen" on the iPhone: opaque, or iOS fills the corners black.
     touch = draw(180, opt)
     for d in (ROOT / "room/src/main/resources/site", ROOT / "room/src/main/resources/play"):
@@ -139,6 +157,7 @@ if __name__ == "__main__":
         out = Path(sys.argv[2])
         for k in OPTIONS:
             save(draw(1024, k), out / f"icon-{k}-1024.png")
+            save(draw(1024, k, dark=True), out / f"icon-{k}-1024-dark.png", alpha=True)
         print("wrote", out)
     elif sys.argv[1] == "catalog":
         catalog(sys.argv[2], sys.argv[3])

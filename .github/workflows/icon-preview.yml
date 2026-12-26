@@ -14,7 +14,7 @@ on:
     inputs:
       options:
         description: 'Icon options, comma separated (see make_ios_icon.py)'
-        default: 'now,1,2,3'
+        default: '2'
       runner:
         description: 'Mac to use (macos-latest is arm64, macos-15-intel is Intel)'
         default: 'macos-15-intel'
@@ -33,7 +33,7 @@ jobs:
       - name: Draw the icon options
         run: |
           python3 -m pip install --quiet --break-system-packages skia-python pillow numpy || python3 -m pip install --quiet skia-python pillow numpy
-          OPTS="${{ github.event.inputs.options || 'now,1,2,3' }}"
+          OPTS="${{ github.event.inputs.options || '2' }}"
           echo "OPTS=$OPTS" >> "$GITHUB_ENV"
           for o in ${OPTS//,/ }; do python3 teera/tools/icon/make_ios_icon.py catalog "$o" "build/opt-$o"; done
 
@@ -45,7 +45,7 @@ jobs:
           i=0
           for o in $OPTS; do
             i=$((i+1))
-            case "$o" in now) NAME="الحالية";; *) NAME="خيار $o";; esac
+            case "$o" in now) NAME="الحالية";; 2) NAME="طيرة";; *) NAME="خيار $o";; esac
             APP="build/apps/Option$i.app"; mkdir -p "$APP"
             xcrun -sdk iphonesimulator swiftc -parse-as-library -target $ARCH-apple-ios17.0-simulator \
               teera/tools/icon/preview/PreviewApp.swift -o "$APP/PreviewApp"
@@ -99,10 +99,14 @@ jobs:
           set -x
           xcrun simctl bootstatus "$BIG" -b
           xcrun simctl status_bar "$BIG" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          # Dark first, set before the apps go in, so the home screen draws their dark icons.
+          xcrun simctl ui "$BIG" appearance dark || true
           for APP in build/apps/*.app; do xcrun simctl install "$BIG" "$APP"; done
+          sleep 25
+          xcrun simctl io "$BIG" screenshot "shots/2-dark-$BIG_NAME.png"
+          xcrun simctl ui "$BIG" appearance light || true
           sleep 20
           xcrun simctl io "$BIG" screenshot "shots/1-light-$BIG_NAME.png"
-          xcrun simctl ui "$BIG" appearance dark && sleep 10 && xcrun simctl io "$BIG" screenshot "shots/2-dark-$BIG_NAME.png"
           xcrun simctl shutdown "$BIG" || true
 
       - name: Small iPhone home screen
@@ -116,14 +120,18 @@ jobs:
           for APP in build/apps/*.app; do xcrun simctl install "$SMALL" "$APP"; done
           sleep 20
           xcrun simctl io "$SMALL" screenshot "shots/3-light-$SMALL_NAME.png"
+          xcrun simctl ui "$SMALL" appearance dark || true
+          sleep 20
+          xcrun simctl io "$SMALL" screenshot "shots/4-dark-$SMALL_NAME.png"
 
       # Into the branch too (teera/design/item19/), where the pictures are easy to read.
       - name: Commit the pictures to the branch
         if: always()
         run: |
           mkdir -p teera/design/item19/simulator
+          rm -f teera/design/item19/simulator/*.png
           cp shots/*.png teera/design/item19/simulator/ 2>/dev/null || true
-          for o in ${OPTS//,/ }; do cp "build/opt-$o/Assets.xcassets/AppIcon.appiconset/icon-1024.png" "teera/design/item19/icon-$o-1024.png"; done
+          for o in ${OPTS//,/ }; do cp "build/opt-$o/Assets.xcassets/AppIcon.appiconset/icon-1024.png" "teera/design/item19/icon-$o-1024.png"; cp "build/opt-$o/Assets.xcassets/AppIcon.appiconset/icon-1024-dark.png" "teera/design/item19/icon-$o-1024-dark.png"; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add teera/design/item19
