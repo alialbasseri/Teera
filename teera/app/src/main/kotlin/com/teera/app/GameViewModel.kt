@@ -1977,7 +1977,29 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             photo = if (_state.value.avatar == "photo") myPhotoBase64 else null,
         )
         presence = link
-        presencePump = scope.launch { link.incoming.collect(::onPresence) }
+        presencePump = scope.launch {
+            launch {
+                // A line that never got through (the phone woke with no internet, or the server slept
+                // through the wake) stops trying for good. Let it go, so the next thing that needs the
+                // server - «سجلّي», the friends, the day's missions - opens a fresh one instead of
+                // queueing on a dead line until the app is closed (item 20: «سجلّي» showed only sometimes).
+                link.link.collect { state ->
+                    if (state == Link.UNREACHABLE && presence === link) {
+                        stopPresence()
+                        _state.update { if (it.recordLoading) it.copy(recordLoading = false) else it }
+                        // And try again in a while by itself, asking for the record again if it is on screen.
+                        scope.launch {
+                            delay(PRESENCE_RETRY_MS)
+                            if (presence == null && _state.value.hasInternetServer) {
+                                startPresence()
+                                if (_state.value.screen == Screen.Profile) askForRecord()
+                            }
+                        }
+                    }
+                }
+            }
+            link.incoming.collect(::onPresence)
+        }
         // Where to reach this phone with the app closed, for invitations and "your turn".
         pushToken { token -> presence?.send(ClientMessage.PushToken(token)) }
         // The server keeps this player's choice about reminders; say it on every connection.
@@ -2483,6 +2505,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         /** How long a chosen name waits on the server before the phone keeps it anyway. */
         const val NAME_WAIT_MS = 8_000L
         const val RECORD_WAIT_MS = 75_000L
+        /** How long after a line to the server gave up before another is tried. */
+        const val PRESENCE_RETRY_MS = 45_000L
         const val LIVE_POLL_MS = 8_000L
         const val KEY_TUTORIAL_SEEN = "tutorialSeen"
         /** The id of the last update tour this phone showed (UpdateTour.id). */

@@ -160,7 +160,11 @@ fun ProfileScreen(
                     Spacer(Modifier.height(14.dp))
                     },
                     {
-                    RecordCard(record, recordLoading, recordKept, onOpenMatch = onOpenMatch, onRanking = onRanking)
+                    RecordCard(record, recordLoading, recordKept, onOpenMatch = onOpenMatch, onRanking = onRanking, withRecent = false)
+                    },
+                    {
+                    // The latest matches in their own card, so «سجلّي» itself keeps its place on the first page.
+                    RecentMatchesCard(record, onOpenMatch = onOpenMatch)
                     },
                     {
                     // «تحليل لعبك» (opened with dinars) and «شهرك بطيرة» (free), from the admin's switches.

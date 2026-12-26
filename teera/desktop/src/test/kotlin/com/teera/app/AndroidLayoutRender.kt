@@ -115,6 +115,13 @@ class AndroidLayoutRender {
                     onNodeWithTag("tab:$tab").performClick(); lift()
                     mainClock.advanceTimeBy(900); fill(); mainClock.advanceTimeBy(600)
                     shot(File(dir, "$n-${tab.lowercase()}-${p.name}.png"))
+                    // The missions' later pages too (the freeze card, the ad card).
+                    if (tab == "QUESTS") for (more in listOf("b", "c")) {
+                        val next = onAllNodesWithTag("page-next").fetchSemanticsNodes()
+                        if (next.isEmpty() || androidx.compose.ui.semantics.SemanticsProperties.Disabled in next.first().config) break
+                        onAllNodesWithTag("page-next")[0].performClick(); lift(); mainClock.advanceTimeBy(900)
+                        shot(File(dir, "$n$more-quests-${p.name}.png"))
+                    }
                 }
                 onNodeWithTag("tab:HOME").performClick(); lift(); mainClock.advanceTimeBy(900)
                 onNodeWithTag("playFriends").performClick(); lift(); mainClock.advanceTimeBy(900)

@@ -36,20 +36,28 @@ fun RecordCard(
     now: Long = com.teera.app.nowMillis(),
     onOpenMatch: (String, Int) -> Unit = { _, _ -> },
     onRanking: () -> Unit = {},
+    /** The latest matches inside this card; the profile shows them in a card of their own ([RecentMatchesCard]). */
+    withRecent: Boolean = true,
 ) {
     Column(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
-            .padding(14.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
             .testTag("record"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("سجلّي", color = Felt.Brass, style = MaterialTheme.typography.titleLarge)
+        // Item 20: the name of the card and the player's place share one line, and the six numbers
+        // one row where the phone is wide enough, so «سجلّي» fits on the profile's first page with
+        // the name over it, loaded or not, rather than jumping to the next page once it fills.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("سجلّي", color = Felt.Brass, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (record != null) RankPill(record, onRanking)
+        }
         when {
-            record != null -> Filled(record, now, onOpenMatch, onRanking)
+            record != null -> Filled(record, now, onOpenMatch, withRecent)
             loading -> Note("دا نجيب سجلّك من السيرفر…")
             !kept -> Note("السيرفر بعد ما يحفظ الگيمات")
             else -> Note("سجلّك يبين هنا من تكون متصل بالنت")
@@ -57,34 +65,68 @@ fun RecordCard(
     }
 }
 
+/** The latest matches, in a card of their own under «سجلّي» on the profile. */
+@Composable
+fun RecentMatchesCard(record: PlayerRecord?, modifier: Modifier = Modifier, now: Long = com.teera.app.nowMillis(), onOpenMatch: (String, Int) -> Unit = { _, _ -> }) {
+    if (record == null) return
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .testTag("recent-matches"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("آخر المباريات", color = Felt.Brass, style = MaterialTheme.typography.titleSmall)
+        if (record.recent.isEmpty()) Note("بعدك ما لعبت أونلاين. أول مباراة تلعبها تنحفظ هنا")
+        else record.recent.forEach { match -> MatchLine(match, now) { onOpenMatch(match.id, match.seat) } }
+    }
+}
+
 @Composable
 private fun Note(text: String) =
     Text(text, color = Felt.Muted, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** Their place in the ranking, which opens it. */
 @Composable
-private fun Filled(record: PlayerRecord, now: Long, onOpenMatch: (String, Int) -> Unit, onRanking: () -> Unit) {
-    // Their place in the ranking, which opens it.
+private fun RankPill(record: PlayerRecord, onRanking: () -> Unit) {
     Text(
         if (record.rank != null) "المركز ${record.rank} · ${record.rating} نقطة" else "الترتيب",
         color = Felt.GoldLit,
         style = MaterialTheme.typography.labelLarge,
+        maxLines = 1,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
             .clickable(onClick = onRanking)
-            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 5.dp)
             .testTag("my-rank"),
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        Stat("${record.matches}", "مباريات")
-        Stat("${record.wins}", "فزت", Felt.Playable)
-        Stat("${record.losses}", "خسرت", Felt.Danger)
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        Stat("${record.games}", "گيمات")
-        Stat("${record.finishes}", "خلّصت")
-        Stat("${record.teeras}", "طيّرت")
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun Filled(record: PlayerRecord, now: Long, onOpenMatch: (String, Int) -> Unit, withRecent: Boolean) {
+    val stats = listOf(
+        Triple("${record.matches}", "مباريات", Felt.Parchment),
+        Triple("${record.wins}", "فزت", Felt.Playable),
+        Triple("${record.losses}", "خسرت", Felt.Danger),
+        Triple("${record.games}", "گيمات", Felt.Parchment),
+        Triple("${record.finishes}", "خلّصت", Felt.Parchment),
+        Triple("${record.teeras}", "طيّرت", Felt.Parchment),
+    )
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Six across when each has room for its word; else two rows of three, as before.
+        val perRow = if (maxWidth / 6 >= STAT_ROOM) 6 else 3
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            stats.chunked(perRow).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    row.forEach { (value, label, colour) -> Stat(value, label, colour, small = perRow == 6) }
+                }
+            }
+        }
     }
     // Titles held, then badges earned.
     if (record.titles.isNotEmpty() || record.badges.isNotEmpty()) {
@@ -97,6 +139,7 @@ private fun Filled(record: PlayerRecord, now: Long, onOpenMatch: (String, Int) -
             record.badges.forEach { Badge(it, Felt.Parchment) }
         }
     }
+    if (!withRecent) return
     if (record.recent.isEmpty()) {
         Note("بعدك ما لعبت أونلاين. أول مباراة تلعبها تنحفظ هنا")
         return
@@ -106,11 +149,14 @@ private fun Filled(record: PlayerRecord, now: Long, onOpenMatch: (String, Int) -
     record.recent.forEach { match -> MatchLine(match, now) { onOpenMatch(match.id, match.seat) } }
 }
 
+/** The width one number and its word need, side by side with five more. */
+private val STAT_ROOM = 50.dp
+
 @Composable
-private fun Stat(value: String, label: String, colour: Color = Felt.Parchment) {
+private fun Stat(value: String, label: String, colour: Color = Felt.Parchment, small: Boolean = false) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = colour, style = MaterialTheme.typography.headlineSmall)
-        Text(label, color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+        Text(value, color = colour, style = if (small) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall, maxLines = 1)
+        Text(label, color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 

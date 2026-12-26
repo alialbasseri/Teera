@@ -285,7 +285,7 @@ private fun ActionState(text: String, color: Color = Home3.Cream) {
 private fun ChestCard(v: ProgressView, onChest: () -> Unit) {
     val ready = v.weekDone >= v.chestNeeds
     ActionCard(
-        "🎁", "صندوق الأسبوع", "${v.chestNeeds} مهمة بالأسبوع = ${v.chestDinars} 🪙", "chest",
+        "🎁", "صندوق الأسبوع", "${v.chestNeeds} مهمة بالأسبوع =\u00A0${v.chestDinars}\u00A0🪙", "chest",
         action = {
             when {
                 v.chestClaimed -> ActionState("✓ انفتح", green)

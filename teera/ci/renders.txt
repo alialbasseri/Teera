@@ -6,6 +6,6 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-item20-before  *AndroidLayoutRender.app*
-item20-before  *AndroidLayoutRender.table*
-item20-before  *AndroidLayoutRender.wifiRoom*
+item20-after  *AndroidLayoutRender.app*
+item20-after  *AndroidLayoutRender.table*
+item20-after  *AndroidLayoutRender.wifiRoom*

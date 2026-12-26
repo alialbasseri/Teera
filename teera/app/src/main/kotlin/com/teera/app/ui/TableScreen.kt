@@ -86,6 +86,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -306,7 +308,9 @@ fun TableScreen(
     val standingIn = !view.spectating && view.seatInfo(view.yourSeat)?.standIn != null
 
     val look = TableLook.current()
-    Box(Modifier.fillMaxSize().background(Brush.radialGradient(look.screen, radius = 1400f))) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.radialGradient(look.screen, radius = 1400f))) {
+    // A watcher on a short phone gets a smaller tray, so the felt keeps room for the bones (item 20).
+    val shortScreen = maxHeight < SHORT_SCREEN
     Column(Modifier.fillMaxSize()) {
 
         // Watchers choose whose shoulder to look over, or take a dropped player's chair;
@@ -332,26 +336,26 @@ fun TableScreen(
                 MenuOption(if (locked) "الغرفة مقفولة لجماعتك" else "اقفل الغرفة على جماعتك", lit = locked) { lock(!locked) }
             },
             onKick?.takeIf { isHost && onChat != null && view.others(myId).isNotEmpty() }?.let {
-                MenuOption("طلّع واحد…") { picking = PeopleAction.KICK }
+                MenuOption("طلّع واحد…", short = "طلّع") { picking = PeopleAction.KICK }
             },
             onLetBack?.takeIf { isHost && onChat != null && sentOut.isNotEmpty() }?.let {
-                MenuOption("رجّع واحد طلّعته…") { picking = PeopleAction.LET_BACK }
+                MenuOption("رجّع واحد طلّعته…", short = "رجّع") { picking = PeopleAction.LET_BACK }
             },
             onSwap?.takeIf { isHost && onChat != null && view.spectators.isNotEmpty() && !over }?.let {
-                MenuOption("بدّل لاعب ويا متفرج…") { picking = PeopleAction.SWAP }
+                MenuOption("بدّل لاعب ويا متفرج…", short = "بدّل") { picking = PeopleAction.SWAP }
             },
             onMute?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let {
-                MenuOption("اكتم واحد…") { picking = PeopleAction.MUTE }
+                MenuOption("اكتم واحد…", short = "اكتم") { picking = PeopleAction.MUTE }
             },
             onBlock?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let {
-                MenuOption("احظر واحد…") { picking = PeopleAction.BLOCK }
+                MenuOption("احظر واحد…", short = "احظر") { picking = PeopleAction.BLOCK }
             },
             onReport?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let {
-                MenuOption("بلّغ على واحد…") { picking = PeopleAction.REPORT }
+                MenuOption("بلّغ على واحد…", short = "بلّغ") { picking = PeopleAction.REPORT }
             },
             // Everybody this phone has blocked, here or not, can be let back in from the table.
             onBlock?.takeIf { blocked.isNotEmpty() }?.let {
-                MenuOption("شيل الحظر عن واحد…") { picking = PeopleAction.UNBLOCK }
+                MenuOption("شيل الحظر عن واحد…", short = "شيل الحظر") { picking = PeopleAction.UNBLOCK }
             },
             onListed?.takeIf { !view.spectating && onChat != null }?.let { set ->
                 MenuOption(if (view.listed) "لعبتنا تبين للكل" else "خلي لعبتنا تبين للكل", lit = view.listed) { set(!view.listed) }
@@ -564,6 +568,7 @@ fun TableScreen(
             avatar = { size -> avatarFor(view.yourSeat, size) },
             onReport = onReport?.takeIf { onChat != null && view.others(myId).isNotEmpty() }?.let { { picking = PeopleAction.REPORT } },
             speaking = speaking,
+            compact = view.spectating && shortScreen,
         )
 
     if (pickingView) {
@@ -924,6 +929,7 @@ internal fun spotOf(view: PlayerView, seat: Int, inRow: Boolean = false): SeatSp
 
 // -- the rail ----------------------------------------------------------------
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ScoreRail(
     view: PlayerView,
@@ -994,50 +1000,88 @@ private fun ScoreRail(
                 DropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
-                    modifier = Modifier.background(Felt.Rail),
+                    // Item 20: the menu was a long list of tall lines, bigger than a phone's screen once a
+                    // table of people had all its choices. Now the sounds are one row of round switches,
+                    // the people choices small chips, and the rest short lines; same colours and icons.
+                    modifier = Modifier.background(Felt.Rail).widthIn(min = 220.dp, max = 292.dp).testTag("table-menu-list"),
                 ) {
+                    // The words keep their size on a phone set to big text, as on the home.
+                    val here = LocalDensity.current
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalDensity provides androidx.compose.ui.unit.Density(here.density, here.fontScale.coerceAtMost(1.15f)),
+                    ) {
                     @Composable
                     fun Entry(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, lit: Boolean = true, action: () -> Unit) =
-                        DropdownMenuItem(
-                            text = { Text(label, color = if (lit) Felt.Parchment else Felt.Muted, style = MaterialTheme.typography.bodyLarge) },
-                            leadingIcon = { Icon(icon, contentDescription = null, tint = if (lit) Felt.Brass else Felt.Muted) },
-                            onClick = action,
-                        )
-                    Entry(
-                        if (sound.musicOn) "الموسيقى شغّالة" else "الموسيقى طافية",
-                        if (sound.musicOn) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff,
-                        sound.musicOn,
-                    ) { sound.onMusic(!sound.musicOn) }
-                    Entry(
-                        if (sound.effectsOn) "أصوات اللعب شغّالة" else "أصوات اللعب طافية",
-                        if (sound.effectsOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
-                        sound.effectsOn,
-                    ) { sound.onEffects(!sound.effectsOn) }
-                    Entry(
-                        if (sound.cafeOn) "جو المقهى شغّال" else "جو المقهى طافي",
-                        Icons.Rounded.LocalCafe,
-                        sound.cafeOn,
-                    ) { sound.onCafe(!sound.cafeOn) }
-                    sound.onEmoji?.let { set ->
-                        Entry(
-                            if (sound.emojiOn) "أصوات الإيموجي شغّالة" else "أصوات الإيموجي طافية",
-                            Icons.Rounded.EmojiEmotions,
-                            sound.emojiOn,
-                        ) { set(!sound.emojiOn) }
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(onClick = action).padding(horizontal = 14.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(icon, contentDescription = null, tint = if (lit) Felt.Brass else Felt.Muted, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Text(label, color = if (lit) Felt.Parchment else Felt.Muted, fontSize = 15.sp, lineHeight = 20.sp, maxLines = 2)
+                        }
+                    @Composable
+                    fun Switch(word: String, said: String, icon: androidx.compose.ui.graphics.vector.ImageVector, on: Boolean, tag: String, action: () -> Unit) =
+                        Column(
+                            Modifier.width(54.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = action).padding(vertical = 4.dp)
+                                .semantics(mergeDescendants = true) { contentDescription = said }.testTag(tag),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(
+                                Modifier.size(38.dp).clip(CircleShape)
+                                    .background(if (on) Felt.Brass.copy(alpha = 0.18f) else Color.Transparent)
+                                    .border(1.5.dp, if (on) Felt.Brass else Felt.Muted.copy(alpha = 0.55f), CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(icon, contentDescription = null, tint = if (on) Felt.Brass else Felt.Muted, modifier = Modifier.size(20.dp)) }
+                            Text(word, color = if (on) Felt.Parchment else Felt.Muted, fontSize = 10.5.sp, lineHeight = 13.sp, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
+                        }
+                    androidx.compose.foundation.layout.FlowRow(
+                        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Switch("الموسيقى", if (sound.musicOn) "الموسيقى شغّالة" else "الموسيقى طافية",
+                            if (sound.musicOn) Icons.Rounded.MusicNote else Icons.Rounded.MusicOff, sound.musicOn, "menu-music") { sound.onMusic(!sound.musicOn) }
+                        Switch("الأصوات", if (sound.effectsOn) "أصوات اللعب شغّالة" else "أصوات اللعب طافية",
+                            if (sound.effectsOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, sound.effectsOn, "menu-effects") { sound.onEffects(!sound.effectsOn) }
+                        Switch("المقهى", if (sound.cafeOn) "جو المقهى شغّال" else "جو المقهى طافي",
+                            Icons.Rounded.LocalCafe, sound.cafeOn, "menu-cafe") { sound.onCafe(!sound.cafeOn) }
+                        sound.onEmoji?.let { set ->
+                            Switch("الإيموجي", if (sound.emojiOn) "أصوات الإيموجي شغّالة" else "أصوات الإيموجي طافية",
+                                Icons.Rounded.EmojiEmotions, sound.emojiOn, "menu-emoji") { set(!sound.emojiOn) }
+                        }
+                        if (talk != null) {
+                            Switch("جماعتي", if (talk.hearing) "أسمع جماعتي" else "جماعتي مكتومين",
+                                if (talk.hearing) Icons.Rounded.RecordVoiceOver else Icons.Rounded.VoiceOverOff, talk.hearing, "menu-hearing") { talk.onHearing() }
+                        }
                     }
-                    if (talk != null) {
-                        Entry(
-                            if (talk.hearing) "أسمع جماعتي" else "جماعتي مكتومين",
-                            if (talk.hearing) Icons.Rounded.RecordVoiceOver else Icons.Rounded.VoiceOverOff,
-                            talk.hearing,
-                        ) { talk.onHearing() }
+                    HorizontalDivider(color = Felt.Brass.copy(alpha = 0.25f), modifier = Modifier.padding(vertical = 2.dp))
+                    // Doing something about one of the people: small chips, the name is picked after.
+                    val people = options.filter { it.short != null }
+                    if (people.isNotEmpty()) {
+                        Text("واحد من الناس", color = Felt.Muted, fontSize = 11.sp, lineHeight = 14.sp, modifier = Modifier.padding(start = 14.dp, top = 2.dp))
+                        androidx.compose.foundation.layout.FlowRow(
+                            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            people.forEach { option ->
+                                Text(
+                                    option.short!!, color = Felt.Parchment, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1,
+                                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                                        .clickable { menuOpen = false; option.action() }.padding(horizontal = 12.dp, vertical = 5.dp),
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = Felt.Brass.copy(alpha = 0.25f), modifier = Modifier.padding(vertical = 2.dp))
                     }
-                    options.forEach { option ->
+                    options.filter { it.short == null }.forEach { option ->
                         Entry(option.label, Icons.Rounded.Visibility, option.lit) { menuOpen = false; option.action() }
                     }
                     Entry("القوانين", Icons.AutoMirrored.Rounded.MenuBook) { menuOpen = false; onRules() }
                     HorizontalDivider(color = Felt.Brass.copy(alpha = 0.4f))
                     Entry("اطلع من الطاولة", Icons.AutoMirrored.Rounded.ExitToApp) { menuOpen = false; onLeave() }
+                    }
                 }
             }
         }
@@ -1058,6 +1102,9 @@ private fun SideScore(label: String, value: Int, labelColour: Color, modifier: M
 }
 
 internal val SCOREBOARD_HEIGHT = 92.dp
+
+/** Below this the screen is short: a watcher's tray closes up (item 20). */
+private val SHORT_SCREEN = 640.dp
 
 /** Lapis and gold, as the home's rosette: the score the match is played to, and a «گيم N» pill under it. */
 @Composable
@@ -1416,6 +1463,8 @@ private fun Hand(
     onReport: (() -> Unit)? = null,
     /** Seats talking now, to ring the watchers who are. */
     speaking: Set<Int> = emptySet(),
+    /** A watcher on a short phone: the backs of the bones smaller and the lines closer. */
+    compact: Boolean = false,
 ) {
     // Which tray is up over the hand: the faces or the sounds; null for neither.
     var trayOpen by remember { mutableStateOf<Boolean?>(null) }
@@ -1486,11 +1535,11 @@ private fun Hand(
             // A watcher sees who else is watching with them, as the mockup's spectator tray.
             // A watcher has six buttons in the head row; whose shoulder they look over goes under it.
             if (view.spectating) {
-                Box(Modifier.fillMaxWidth().padding(top = 8.dp, start = 12.dp, end = 12.dp)) {
+                Box(Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 8.dp, start = 12.dp, end = 12.dp)) {
                     TurnPill(status, lit = false, modifier = Modifier.testTag("turn-pill"))
                 }
             }
-            if (view.spectators.isNotEmpty()) Box(Modifier.padding(top = 6.dp)) { Watchers(view, speaking) }
+            if (view.spectators.isNotEmpty()) Box(Modifier.padding(top = if (compact) 2.dp else 6.dp)) { Watchers(view, speaking) }
             // The tray floats above the hand rather than pushing it down, so the bones stay
             // exactly where the thumb expects them.
             if (trayOpen != null) {
@@ -1531,7 +1580,7 @@ private fun Hand(
 
             // Bones sized to the hand: seven sit comfortably, and a hand swollen by tiles
             // pushed onto it still fits on one row without scrolling.
-            BoxWithConstraints(Modifier.fillMaxWidth().height(112.dp).padding(horizontal = 10.dp)) {
+            BoxWithConstraints(Modifier.fillMaxWidth().height(if (compact) 78.dp else 112.dp).padding(horizontal = 10.dp)) {
                 // The ledge the bones stand on.
                 Box(
                     Modifier
@@ -1544,7 +1593,7 @@ private fun Hand(
                 )
                 val count = (if (view.spectating && view.hand.isEmpty()) view.handCounts.getOrElse(view.yourSeat) { 0 } else view.hand.size).coerceAtLeast(1)
                 val gap = 5.dp
-                val tileWidth = ((maxWidth - gap * (count - 1)) / count).coerceIn(30.dp, 48.dp)
+                val tileWidth = ((maxWidth - gap * (count - 1)) / count).coerceIn(if (compact) 24.dp else 30.dp, if (compact) 32.dp else 48.dp)
 
                 // The player's own arrangement of their bones: press, hold and slide one to
                 // move it. Kept for the whole game; tiles that arrive go on the end.
@@ -1796,7 +1845,8 @@ private fun TrayButton(
 }
 
 /** One more line in the table's ⋮ menu. */
-data class MenuOption(val label: String, val lit: Boolean = true, val action: () -> Unit)
+/** [short] makes it one of the chips for doing something about one of the people («اكتم», «احظر»…). */
+data class MenuOption(val label: String, val lit: Boolean = true, val short: String? = null, val action: () -> Unit)
 
 /** Who is watching: small pictures under the partner's seat, ringed while they talk. */
 @Composable
