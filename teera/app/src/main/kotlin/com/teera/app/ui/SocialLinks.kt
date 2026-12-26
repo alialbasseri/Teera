@@ -70,8 +70,11 @@ fun SocialCard(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
         )
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // Each page takes a column of SLOT; as many as fit go on a row, never more than five.
-            val perRow = ((maxWidth / SLOT).toInt()).coerceIn(1, 5)
+            // Each page takes a column of SLOT; at most five to a row.
+            // Rows as even as can be (six on a phone: three and three, not five and a lonely one).
+            val fit = ((maxWidth / SLOT).toInt()).coerceIn(1, 5)
+            val rows = (shown.size + fit - 1) / fit
+            val perRow = (shown.size + rows - 1) / rows
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 shown.chunked(perRow).forEach { row ->
                     Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Top) {

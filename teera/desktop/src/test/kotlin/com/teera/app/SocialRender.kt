@@ -77,6 +77,8 @@ class SocialRender {
                 SocialNow.social = s
                 onNodeWithTag("page-next").performClick(); mainClock.advanceTimeBy(900); page++
             }
+            // Let the sideways page come fully to rest before the picture (it was caught mid-swipe).
+            repeat(6) { SocialNow.social = s; mainClock.advanceTimeBy(500) }
             if (onAllNodesWithTag("social").fetchSemanticsNodes().isNotEmpty()) {
                 shot("screen", "social-$name")
                 shot("social", "card-$name")
