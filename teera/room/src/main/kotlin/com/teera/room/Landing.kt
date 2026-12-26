@@ -41,7 +41,7 @@ fun landingPage(base: String, live: LiveCount): String {
         live.online >= 2 -> "<div class=\"live\"><i></i>هسه ${live.online} فاتحين اللعبة</div>"
         else -> ""
     }
-    val notes = LatestApp.notes
+    val notes = siteNotes()
     val news = if (notes.isEmpty()) "" else buildString {
         append("<div class=\"news\"><span class=\"ver\">نسخة ").append(esc(LatestApp.name)).append("</span>")
         append("<h2 style=\"font-size:24px\">شنو الجديد</h2><ul>")
@@ -55,6 +55,14 @@ fun landingPage(base: String, live: LiveCount): String {
         .replace("{{LIVE}}", liveLine)
         .replace("{{NEWS}}", news)
 }
+
+/**
+ * What the page says the newest version brought: the game's own list (com.teera.core.CHANGELOG)
+ * for the version the server knows is newest, so every release updates the page by itself;
+ * the version file's lines only for a build newer than this server's list.
+ */
+internal fun siteNotes(): List<String> =
+    com.teera.core.releaseOf(LatestApp.name)?.notes ?: LatestApp.notes.ifEmpty { com.teera.core.CHANGELOG.first().notes }
 
 private val iosTemplate: String by lazy {
     LatestApp::class.java.getResourceAsStream("/site/ios.html")!!.use { it.readBytes().decodeToString() }

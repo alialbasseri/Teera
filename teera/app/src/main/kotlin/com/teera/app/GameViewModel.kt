@@ -1532,6 +1532,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         when (message) {
             is ServerMessage.Config -> {
                 _state.update { it.copy(config = message.config) }
+                tourHeard = true
+                considerTour(message.config.updateTour)
                 decideCall(message.config)
                 pickHomeAd(message.config)
                 com.teera.app.ui.HouseAdsNow.features = message.config.features
@@ -1695,8 +1697,36 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun showTutorial() = _state.update { it.copy(screen = Screen.Tutorial) }
 
     fun closeTutorial() {
-        prefs.edit().putBoolean(KEY_TUTORIAL_SEEN, true).apply()
+        // Somebody new has just learnt the game as it is now: this version's tour tells them nothing.
+        prefs.edit().putBoolean(KEY_TUTORIAL_SEEN, true).putString(KEY_TOUR_SEEN, _state.value.config.updateTour.id).apply()
         _state.update { if (it.screen == Screen.Tutorial) it.copy(screen = Screen.Menu) else it }
+    }
+
+    // -- the update tour (item 7) ------------------------------------------------------------
+
+    /** The server's tour came (or its time to come passed); later words change nothing shown. */
+    private var tourHeard = false
+
+    /**
+     * Shows [tour] over the home if this player knew the game before (they have had the lesson),
+     * this build is at least the version it tells of, and they have not seen this one yet.
+     */
+    private fun considerTour(tour: com.teera.core.UpdateTour) {
+        if (testMode() || !prefs.getBoolean(KEY_TUTORIAL_SEEN, false)) return
+        val now = com.teera.app.ui.UpdateTourNow.tour
+        when {
+            tour.dueFor(AppInfo.VERSION_NAME, prefs.getString(KEY_TOUR_SEEN, null).orEmpty()) -> if (now == null || now.id == tour.id) com.teera.app.ui.UpdateTourNow.tour = tour
+            // Switched off from the admin page while it was waiting: it goes.
+            now != null && now.id == tour.id -> com.teera.app.ui.UpdateTourNow.tour = null
+        }
+    }
+
+    /** The tour ends, read through or skipped: it is not shown again until the admin page asks. */
+    private fun tourDone(read: Boolean) {
+        val tour = com.teera.app.ui.UpdateTourNow.tour ?: return
+        prefs.edit().putString(KEY_TOUR_SEEN, tour.id).apply()
+        com.teera.app.ui.UpdateTourNow.tour = null
+        appEvent(if (read) "tour_done" else "tour_skipped")
     }
 
     /** From the lesson's last page: a first game, against easy bots. */
@@ -1910,6 +1940,13 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.DoubleWinNow.onDouble = ::doubleWin
         com.teera.app.ui.DoubleWinNow.onPlayed = ::doubleWinDone
         com.teera.app.ui.HouseAdsNow.onHomeClosed = { homeClosed = true; com.teera.app.ui.HouseAdsNow.home = null }
+        com.teera.app.ui.UpdateTourNow.onDone = ::tourDone
+        // No word from the server in a while (no internet, or it is asleep): the tour this build
+        // carries, so somebody who updated still hears what is new.
+        scope.launch {
+            delay(TOUR_FALLBACK_MS)
+            if (!tourHeard) considerTour(com.teera.core.UpdateTour())
+        }
         // Somebody new starts with the lesson (never in a test, which drives the menu itself).
         // Asked to sign in first: a player coming back on a new phone gets their own back
         // before any lesson; the lesson follows for somebody new.
@@ -2448,6 +2485,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         const val RECORD_WAIT_MS = 75_000L
         const val LIVE_POLL_MS = 8_000L
         const val KEY_TUTORIAL_SEEN = "tutorialSeen"
+        /** The id of the last update tour this phone showed (UpdateTour.id). */
+        const val KEY_TOUR_SEEN = "tourSeen"
+        /** How long to wait for the server's tour before showing the one the build carries. */
+        const val TOUR_FALLBACK_MS = 12_000L
         const val KEY_BLOCKED = "blocked"
         const val KEY_REMINDERS = "reminders"
         const val KEY_NOTIFY = "notifyPrefs"
