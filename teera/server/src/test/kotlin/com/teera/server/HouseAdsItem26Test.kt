@@ -125,7 +125,10 @@ class HouseAdsItem26Test {
         val fresh = AppSettings.parse("")
         write("admin-house-new", fresh)
         // After Ali uploads the pack's video and two pictures.
-        val uploaded = fresh.copy(houseAds = fresh.houseAds.map { if (it.uploaded) it.copy(media = 1_766_700_000_000) else it })
+        val uploaded = fresh.copy(
+            houseAds = fresh.houseAds.map { if (it.uploaded) it.copy(media = 1_766_700_000_000) else it },
+            houseBoost = mapOf("tv-poster" to 1.4f, "tv-card" to 0.7f, "silencer-poster" to 1.2f),
+        )
         write("admin-house-uploaded", uploaded)
         val page = File("../room/src/main/resources/admin/index.html").readText()
         assertTrue("data-cplat" in page && "videoToPack" in page && "/video\"" in page)
