@@ -6,7 +6,3 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-combined-picker *SeatOptionsRender.pickerView*
-combined-oldbend *SeatOptionsRender.oldBendView*
-combined-tour *TourRender.extras*
-combined-site *SitePreviewRender*
