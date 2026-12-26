@@ -49,7 +49,7 @@ fun WidgetSetupScreen(friendWidget: Boolean, state: WidgetState, now: Long, onLo
         Box(Modifier.fillMaxSize().background(Color(0x99000000)))
         BoxWithConstraints(Modifier.fillMaxSize().padding(20.dp)) {
         // Three widgets one under the other must fit the smallest phone with nothing scrolled (Ali's rule).
-        val k = minOf(1f, maxWidth / WidgetSize.MEDIUM.w, (maxHeight - 60.dp - 3 * 46.dp) / (WidgetSize.MEDIUM.h * 3))
+        val k = minOf(1f, maxWidth / WidgetSize.MEDIUM.w, (maxHeight - 60.dp - 46.dp * 3) / (WidgetSize.MEDIUM.h * 3))
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 if (friendWidget) "اختار الصديق" else "اختار شكل الودجت",

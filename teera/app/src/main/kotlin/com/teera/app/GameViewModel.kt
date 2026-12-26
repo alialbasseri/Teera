@@ -1387,7 +1387,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                 _state.update { it.copy(cup = message.cup, walletNote = message.note.ifEmpty { null } ?: it.walletNote) }
                 // The widget celebrates a cup won (item 28 extra 8, with item 29), once per cup.
                 val cup = message.cup
-                if (cup.mine && cup.champion.isNotBlank() && _state.value.playerName.isNotBlank() && cup.champion.contains(_state.value.playerName)) {
+                if (cup != null && cup.mine && cup.champion.isNotBlank() && _state.value.playerName.isNotBlank() && cup.champion.contains(_state.value.playerName)) {
                     widgetFeed { w -> if (w.cupName == cup.name && nowMillis() - w.cupAt < 24 * 3_600_000L) w else w.copy(cupAt = nowMillis(), cupName = cup.name, cupDinars = cup.winnerDinars) }
                 }
             }

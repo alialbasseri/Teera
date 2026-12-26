@@ -111,7 +111,6 @@ private fun DrawScope.feltGround(mood: WidgetMood) {
 
 // -- words ------------------------------------------------------------------------------------
 
-private const val COIN = "🪙"
 
 /**
  * Measures [text] for a box [width] wide, right to left, El Messiri (or [family]); the
@@ -216,7 +215,7 @@ fun DrawScope.drawWidgetMoodArt(news: WidgetNews, x: Float, y: Float, box: Float
             tile(null, null, c + Offset(0f, -box * 0.08f), box * 0.26f, box * 0.52f, -6f, faceUp = false)
         }
         WidgetMood.FROZEN -> {
-            val t = words(measurer, "❄️", box, box / density.density / fontScale * 0.55f, false, align = TextAlign.Center, lineHeight = 1.1f)
+            val t = words(measurer, "❄️", box, box / density / fontScale * 0.55f, false, align = TextAlign.Center, lineHeight = 1.1f)
             drawText(t, topLeft = Offset(x, c.y - t.size.height / 2f))
         }
         WidgetMood.FRIENDS -> news.friends.take(2).forEachIndexed { i, (_, picture) ->
