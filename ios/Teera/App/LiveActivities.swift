@@ -16,15 +16,16 @@ final class LiveActivities: NSObject, LiveActivityBridge {
     }
 
     func show(kind: String, us: Int32, them: Int32, target: Int32, name: String, endsAt: Double,
-              seated: Int32, won: Bool, room: String) {
+              seated: Int32, won: Bool, room: String, label: String, teamA: String, teamB: String) {
         guard #available(iOS 16.2, *) else { return }
         let state = TeeraLiveAttributes.ContentState(
             kind: kind, us: Int(us), them: Int(them), target: Int(target), name: name,
-            endsAt: endsAt, seated: Int(seated), won: won)
+            endsAt: endsAt, seated: Int(seated), won: won,
+            label: label.isEmpty ? nil : label, teamA: teamA.isEmpty ? nil : teamA, teamB: teamB.isEmpty ? nil : teamB)
         let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(15 * 60))
         Task {
             if let current = Activity<TeeraLiveAttributes>.activities.first(where: { $0.attributes.room == room }) {
-                if kind == "over" {
+                if kind == "over" || kind == "watched" {
                     await current.end(content, dismissalPolicy: .after(Date().addingTimeInterval(10 * 60)))
                 } else {
                     await current.update(content)
@@ -35,7 +36,7 @@ final class LiveActivities: NSObject, LiveActivityBridge {
             for old in Activity<TeeraLiveAttributes>.activities {
                 await old.end(nil, dismissalPolicy: .immediate)
             }
-            guard kind != "over", ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+            guard kind != "over", kind != "watched", ActivityAuthorizationInfo().areActivitiesEnabled else { return }
             do {
                 let activity = try Activity.request(
                     attributes: TeeraLiveAttributes(room: room), content: content, pushType: .token)
@@ -93,6 +94,9 @@ final class LiveActivities: NSObject, LiveActivityBridge {
             ("wait", .init(kind: "wait", us: 87, them: 60, target: 151, name: "سارة", endsAt: 0, seated: 0, won: false)),
             ("lobby", .init(kind: "lobby", us: 0, them: 0, target: 0, name: "", endsAt: 0, seated: 3, won: false)),
             ("over", .init(kind: "over", us: 151, them: 120, target: 151, name: "", endsAt: 0, seated: 0, won: true)),
+            ("streak", .init(kind: "streak", us: 12, them: 0, target: 0, name: "", endsAt: Date().addingTimeInterval(3 * 3600 + 1200).timeIntervalSince1970, seated: 0, won: false)),
+            ("watch", .init(kind: "watch", us: 96, them: 74, target: 151, name: "", endsAt: 0, seated: 0, won: false,
+                            label: "بطولة الأسبوع · النهائي", teamA: "علي وسارة", teamB: "عمر ونور")),
         ]
         let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         for (name, state) in samples {
@@ -113,6 +117,6 @@ final class LiveActivities: NSObject, LiveActivityBridge {
         }
         let wait = samples[1].1
         show(kind: wait.kind, us: Int32(wait.us), them: Int32(wait.them), target: Int32(wait.target), name: wait.name,
-             endsAt: 0, seated: 0, won: false, room: "KHAN")
+             endsAt: 0, seated: 0, won: false, room: "KHAN", label: "", teamA: "", teamB: "")
     }
 }

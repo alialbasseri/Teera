@@ -163,7 +163,11 @@ abstract class PlatformViewModel(app: PlatformApp) : AndroidViewModel(app) {
         java.io.File(filesDir, name).writeBytes(bytes)
     }
     protected val platformApp: PlatformApp get() = getApplication()
-    protected fun pushToken(onToken: (String) -> Unit) = Push.token(getApplication(), onToken)
+    /**
+     * The phone's address for notifications, as "fcmlive:" and Firebase's address: the server
+     * then knows this app draws the table in the status bar from its quiet pushes (item 22).
+     */
+    protected fun pushToken(onToken: (String) -> Unit) = Push.token(getApplication()) { onToken("fcmlive:$it") }
 
     /**
      * A shared picture ([png]) to WhatsApp, Telegram or whatever the phone offers, with

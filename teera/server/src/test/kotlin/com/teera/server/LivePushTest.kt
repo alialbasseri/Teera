@@ -5,6 +5,7 @@ import com.teera.core.Room
 import com.teera.room.ANDROID_PUSH
 import com.teera.room.Pusher
 import com.teera.room.RoomRegistry
+import com.teera.room.liveFinal
 import com.teera.room.livePushes
 import com.teera.room.pushAddress
 import java.util.concurrent.CopyOnWriteArrayList
@@ -65,11 +66,45 @@ class LivePushTest {
     }
 
     @Test
-    fun `an Android phone's address is marked, a browser's and an iPhone's are not`() {
-        assertEquals(ANDROID_PUSH + "abc:APA91b", pushAddress("abc:APA91b", "android"))
+    fun `an Android app that draws the status bar says so, older apps and browsers are left as they are`() {
+        assertEquals(ANDROID_PUSH + "abc:APA91b", pushAddress("fcmlive:abc:APA91b", "android"))
+        assertEquals("abc:APA91b", pushAddress("abc:APA91b", "android"), "an older app: no quiet pushes for it")
         assertEquals("abc:APA91b", pushAddress("abc:APA91b", "web"))
         assertEquals("apns:00ff", pushAddress("apns:00ff", "ios"))
         assertEquals("apnsla:00ff", pushAddress("apnsla:00ff", "ios"))
-        assertEquals(ANDROID_PUSH + "abc", pushAddress(ANDROID_PUSH + "abc", "android"), "never marked twice")
+    }
+
+    @Test
+    fun `the cup's final goes to the cup's other players when the score changes`() {
+        val room = Room("FINL", hostId = "a", clock = { now }).apply {
+            listOf("a" to "Ali", "b" to "Sara", "c" to "Omar", "d" to "Noor").forEach { (id, name) -> join(id, name) }
+            teamNames = listOf("علي وعمر", "سارة ونور")
+            tournamentLabel = "بطولة الأسبوع · النهائي"
+            start("a", seed = 7)
+        }
+        val holder = RoomRegistry.Holder(room)
+        val heard = Heard()
+        var asked = 0
+        val followers: suspend (String) -> List<String> = { asked++; listOf("a", "x", "y") }
+        kotlinx.coroutines.runBlocking {
+            liveFinal(holder, heard, on = true, followersOf = followers)
+            liveFinal(holder, heard, on = true, followersOf = followers)
+        }
+        assertEquals(1, asked, "the cup's players are worked out once")
+        assertEquals(listOf("x", "y"), heard.live.map { it.first }, "not to a player at the table, and once for the same score")
+        val state = LiveState.fromMap(heard.live.first().second)!!
+        assertEquals(LiveState.WATCH, state.kind)
+        assertEquals("علي وعمر", state.teamA)
+        assertTrue(state.title.startsWith("بطولة الأسبوع · النهائي"))
+
+        // Not a final: nothing.
+        val semi = Room("SEMI", hostId = "a", clock = { now }).apply {
+            listOf("a" to "Ali", "b" to "Sara", "c" to "Omar", "d" to "Noor").forEach { (id, name) -> join(id, name) }
+            tournamentLabel = "بطولة الأسبوع · نص النهائي"
+            start("a", seed = 7)
+        }
+        val before = heard.live.size
+        kotlinx.coroutines.runBlocking { liveFinal(RoomRegistry.Holder(semi), heard, on = true, followersOf = followers) }
+        assertEquals(before, heard.live.size)
     }
 }

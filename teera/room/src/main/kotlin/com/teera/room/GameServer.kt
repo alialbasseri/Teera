@@ -221,6 +221,7 @@ fun Application.gameServer(
                     }
                     // The status bar of whoever left the app at this table (item 22).
                     livePushes(holder, pusher, admin.settings.app.features.liveActivity)
+                    liveFinal(holder, pusher, admin.settings.app.features.let { it.liveActivity && it.weeklyCup }) { code -> cups.followersOfFinal(code, tournaments) }
                 } finally {
                     holder.lock.unlock()
                 }

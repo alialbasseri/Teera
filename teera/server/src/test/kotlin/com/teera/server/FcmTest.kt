@@ -153,6 +153,11 @@ class FcmTest {
             noor.notify("noor", "x", "y")
             noor.flush()
             assertEquals(beforeIos + 2, sent.size, "the phone and the browser, not the Live Activity")
+            // The run of days drawn as the status bar's countdown: the marked phone gets no second notification.
+            val beforeStreak = sent.size
+            noor.notify("noor", "سلسلتك بخطر", "ادخل قبل نص الليل", mapOf("nudge" to "streak", "liveToo" to "1"))
+            noor.flush()
+            assertEquals(beforeStreak + 1, sent.size, "the browser only")
         } finally {
             google.stop(0)
         }

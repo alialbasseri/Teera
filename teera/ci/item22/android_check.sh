@@ -28,7 +28,7 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 # The first-open sign-in card: «أنا جديد، بعدين».
 adb shell input tap 540 1712
 sleep 4
-for kind in mine wait lobby over; do
+for kind in mine wait lobby over streak watch watched; do
   adb shell am start -n $PKG/com.teera.app.MainActivity --es teeraLive $kind
   sleep 4
   adb shell input keyevent KEYCODE_HOME

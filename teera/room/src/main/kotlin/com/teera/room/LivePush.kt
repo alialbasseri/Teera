@@ -30,20 +30,51 @@ fun livePushes(holder: RoomRegistry.Holder, pusher: Pusher, on: Boolean) {
 }
 
 /**
- * How the server keeps a phone's address (item 22): an Android phone's Firebase address is
- * kept with [ANDROID_PUSH] in front, so the quiet push goes to phones and never to a browser,
- * where a push with nothing to show would make the browser show a note of its own.
+ * Item 22: the weekly cup's final, for the cup's players who are not at that table: the two
+ * pairs' score in their status bar while it is played, and who won once it is over. Sent when
+ * the score changes, not at every move. Called once a tick, under the room's lock.
  */
-fun pushAddress(token: String, platform: String): String = when {
-    platform != "android" -> token
-    KNOWN_PREFIXES.any { token.startsWith(it) } -> token
-    else -> ANDROID_PUSH + token
+suspend fun liveFinal(holder: RoomRegistry.Holder, pusher: Pusher, on: Boolean, followersOf: suspend (String) -> List<String>) {
+    val room = holder.room
+    if (!on || !LiveState.isFinal(room.tournamentLabel)) return
+    val state = room.game ?: return
+    val followers = holder.finalFollowers ?: followersOf(room.code).also { holder.finalFollowers = it }
+    if (followers.isEmpty()) return
+    val seated = room.info().seats.map { it.playerId }.toSet()
+    val live = LiveState.watch(
+        room.tournamentLabel.orEmpty(), room.teamNames, state.scores, room.rules.target,
+        state.phase == com.teera.core.Phase.MATCH_OVER, state.losingTeam, room.code,
+    )
+    val key = "${live.kind}|${live.us}|${live.them}"
+    if (holder.finalSent == key) return
+    holder.finalSent = key
+    for (id in followers) if (id !in seated) pusher.live(id, live.toMap())
 }
 
-/** An Android phone's Firebase address, as the server keeps it. */
+/**
+ * How the server keeps a phone's address (item 22). An Android app that can draw the table
+ * in the status bar says so by sending its Firebase address as "fcmlive:" and the address;
+ * the server keeps that as [ANDROID_PUSH] and the address, so the quiet push goes to those
+ * phones only: never to an older app, nor to a browser, where a push with nothing to show
+ * would make the browser show a note of its own.
+ */
+fun pushAddress(token: String, platform: String): String = when {
+    token.startsWith(LIVE_CAPABLE) -> ANDROID_PUSH + token.removePrefix(LIVE_CAPABLE)
+    else -> token
+}
+
+/** How an Android app that draws the status bar's table sends its address. */
+const val LIVE_CAPABLE = "fcmlive:"
+
+/** An Android phone's Firebase address, as the server keeps it (from [LIVE_CAPABLE]). */
 const val ANDROID_PUSH = "android:"
+
+/**
+ * In a notification's data: the phones that take the quiet push drew this already (the run
+ * of days), so they get no notification of it; every other address still does.
+ */
+const val LIVE_TOO = "liveToo"
 
 /** An iPhone Live Activity's own push address: "apnsla:" and Apple's token in hex. */
 const val LIVE_ACTIVITY_PUSH = "apnsla:"
 
-private val KNOWN_PREFIXES = listOf(ANDROID_PUSH, LIVE_ACTIVITY_PUSH, "apns:", "poll:")

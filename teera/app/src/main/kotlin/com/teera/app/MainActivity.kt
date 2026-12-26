@@ -161,7 +161,8 @@ class MainActivity : ComponentActivity() {
                     val view = s.view
                     val room = s.room
                     when {
-                        s.screen == Screen.Table && view != null && !view.spectating -> LiveTable.show(applicationContext, view)
+                        // A watcher only at a cup's final (item 22); a player at any table.
+                        s.screen == Screen.Table && view != null -> LiveTable.show(applicationContext, view, room)
                         // Waiting for the table to fill (item 22): the chairs taken and the time so far.
                         s.screen == Screen.Lobby && room != null && !room.started -> LiveTable.show(applicationContext, com.teera.core.LiveState.lobby(room))
                         else -> LiveTable.clear(applicationContext)

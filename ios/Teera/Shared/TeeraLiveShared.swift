@@ -21,6 +21,10 @@ struct TeeraLiveAttributes: ActivityAttributes {
         /// The lobby: chairs taken, out of four.
         var seated: Int
         var won: Bool
+        /// The cup's final (kinds "watch" and "watched"): the cup and round, and the two pairs.
+        var label: String? = nil
+        var teamA: String? = nil
+        var teamB: String? = nil
     }
 
     /// The room's code, so a tap opens that table.
@@ -59,6 +63,9 @@ extension TeeraLiveAttributes.ContentState {
         case "between": return "بين اللعبات"
         case "over": return won ? "فزنا! مبروك" : "خلصت اللعبة"
         case "lobby": return "ننتظر اللاعبين · \(seated) من 4"
+        case "streak": return "سلسلتك \(us) يوم بخطر 🔥"
+        case "watch": return ((label ?? "").isEmpty ? "النهائي" : label!) + " · لايف"
+        case "watched": return ((won ? teamA : teamB) ?? "الفائزين") + " فازوا بالنهائي 🏆"
         default: return "طيرة"
         }
     }
@@ -67,6 +74,9 @@ extension TeeraLiveAttributes.ContentState {
         switch kind {
         case "lobby": return "أول ما تكمل الطاولة تبدي اللعبة"
         case "over": return "إحنا \(us) · هم \(them)"
+        case "streak": return "ادخل قبل نص الليل حتى ما تنقطع"
+        case "watch": return "\(teamA ?? "الأولى") \(us) · \(teamB ?? "الثانية") \(them) · لـ \(target)"
+        case "watched": return "\(teamA ?? "الأولى") \(us) · \(teamB ?? "الثانية") \(them)"
         default: return "إحنا \(us) · هم \(them) · لـ \(target)"
         }
     }
@@ -76,13 +86,14 @@ extension TeeraLiveAttributes.ContentState {
         case "mine": return "دورك"
         case "over": return won ? "فزنا" : "خلصت"
         case "lobby": return "\(seated)/4"
+        case "watched": return "🏆"
         default: return "\(us)-\(them)"
         }
     }
 
     /// This player's turn with a clock running: the time it runs out.
     var deadline: Date? {
-        guard kind == "mine", endsAt > 0 else { return nil }
+        guard kind == "mine" || kind == "streak", endsAt > 0 else { return nil }
         let end = Date(timeIntervalSince1970: endsAt)
         return end > Date() ? end : nil
     }
@@ -178,7 +189,7 @@ struct TeeraLiveLockScreen: View {
                 Spacer(minLength: 8)
                 TeeraLiveClock(state: state, size: 22)
             }
-            TeeraLiveBar(state: state)
+            if state.kind != "streak" { TeeraLiveBar(state: state) }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
@@ -199,7 +210,7 @@ struct TeeraLiveExpanded: View {
                 Spacer(minLength: 6)
                 TeeraLiveClock(state: state, size: 18)
             }
-            TeeraLiveBar(state: state)
+            if state.kind != "streak" { TeeraLiveBar(state: state) }
             Text(state.line).font(TeeraInk.messiri(12, bold: false)).foregroundColor(TeeraInk.muted).lineLimit(1)
         }
         .environment(\.layoutDirection, .rightToLeft)

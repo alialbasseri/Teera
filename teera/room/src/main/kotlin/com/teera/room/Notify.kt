@@ -73,7 +73,16 @@ class NotifyGate(
             if (!NotifyRules.mayGo(hoursOf(playerId), kind, hour, today)) return@launch
             if (kind in NotifyKind.NUDGES) sent[playerId] = day to today + 1
             val (t, b) = say(title, body, data)
-            inner.notify(playerId, t, b, data)
+            // Item 22: the run of days about to break, as a countdown to midnight in the status
+            // bar of the phones that can show it; they get no second notification of it.
+            if (data["nudge"] == "streak") {
+                val midnight = Instant.ofEpochMilli(now).atZone(GameClock.ZONE).toLocalDate().plusDays(1).atStartOfDay(GameClock.ZONE).toInstant().toEpochMilli()
+                val days = data["w_n"]?.toIntOrNull() ?: 0
+                inner.live(playerId, com.teera.core.LiveState(com.teera.core.LiveState.STREAK, us = days, left = midnight - now).toMap())
+                inner.notify(playerId, t, b, data + (LIVE_TOO to "1"))
+            } else {
+                inner.notify(playerId, t, b, data)
+            }
         }
     }
 

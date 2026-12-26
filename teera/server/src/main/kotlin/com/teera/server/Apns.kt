@@ -94,7 +94,7 @@ class ApnsSender(
     fun sendLive(activity: String, data: Map<String, String>): Sent {
         val state = com.teera.core.LiveState.fromMap(data) ?: return Sent.FAILED
         val now = clock() / 1000
-        val over = state.kind == com.teera.core.LiveState.OVER
+        val over = !state.ongoing
         val payload = buildJsonObject {
             putJsonObject("aps") {
                 put("timestamp", now)
@@ -108,6 +108,9 @@ class ApnsSender(
                     put("endsAt", if (state.left > 0) (clock() + state.left) / 1000.0 else 0.0)
                     put("seated", state.seated)
                     put("won", state.won)
+                    if (state.label.isNotBlank()) put("label", state.label)
+                    if (state.teamA.isNotBlank()) put("teamA", state.teamA)
+                    if (state.teamB.isNotBlank()) put("teamB", state.teamB)
                 }
                 put("stale-date", now + 15 * 60)
                 if (over) put("dismissal-date", now + 10 * 60)

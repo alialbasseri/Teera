@@ -33,7 +33,7 @@ struct TeeraLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 6) {
-                        TeeraLiveBar(state: context.state)
+                        if context.state.kind != "streak" { TeeraLiveBar(state: context.state) }
                         Text(context.state.line).font(TeeraInk.messiri(12, bold: false)).foregroundColor(TeeraInk.muted).lineLimit(1)
                     }
                     .environment(\.layoutDirection, .rightToLeft)

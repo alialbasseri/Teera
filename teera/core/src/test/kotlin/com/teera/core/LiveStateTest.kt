@@ -51,6 +51,9 @@ class LiveStateTest {
             LiveState(LiveState.OVER, us = 90, them = 151),
             LiveState(LiveState.LOBBY, seated = 3),
             LiveState(LiveState.MINE),
+            LiveState(LiveState.STREAK, us = 12, left = 3_600_000),
+            LiveState.watch("بطولة الأسبوع · النهائي", listOf("أ", "ب"), listOf(140, 150), 151, false, null, "K"),
+            LiveState.watch("بطولة الأسبوع · النهائي", listOf("أ", "ب"), listOf(151, 120), 151, true, 1, "K"),
         ).forEach { assertTrue(it.chip.length <= 7, "«${it.chip}»") }
     }
 
@@ -63,5 +66,18 @@ class LiveStateTest {
         assertEquals(setOf("b", "c"), room.absentSeated().toSet())
         room.setAway("b", false)
         assertEquals(listOf("c"), room.absentSeated())
+    }
+
+    @Test
+    fun `a cup final keeps its label and names through a push`() {
+        val final = LiveState.watch("بطولة الأسبوع · النهائي", listOf("علي وسارة", "عمر ونور"), listOf(151, 112), 151, true, 1, "KHAN")
+        assertEquals(final, LiveState.fromMap(final.toMap()))
+        assertEquals("علي وسارة فازوا بالنهائي 🏆", final.title)
+        assertTrue(LiveState.isFinal("بطولة الأسبوع · النهائي"))
+        assertTrue(!LiveState.isFinal("بطولة الأسبوع · نص النهائي"))
+        assertTrue(!LiveState.isFinal(null))
+        val streak = LiveState(LiveState.STREAK, us = 12, left = 5 * 3_600_000L)
+        assertEquals(streak, LiveState.fromMap(streak.toMap()), "five hours to midnight survive the trip")
+        assertEquals("ادخل هسه", streak.action)
     }
 }

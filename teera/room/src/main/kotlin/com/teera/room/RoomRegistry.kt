@@ -75,6 +75,14 @@ class RoomRegistry(
         /** What each absent player's status bar was last told about this table (LivePush.kt). */
         val liveSent: MutableMap<String, String> = ConcurrentHashMap()
 
+        /** A cup's final: the cup's players not at this table, worked out once (LivePush.kt liveFinal). */
+        @Volatile
+        var finalFollowers: List<String>? = null
+
+        /** The final's score as its followers were last told it. */
+        @Volatile
+        var finalSent: String = ""
+
         /** The match being played here, as the books know it; set when it starts. */
         @Volatile
         var matchId: String? = null

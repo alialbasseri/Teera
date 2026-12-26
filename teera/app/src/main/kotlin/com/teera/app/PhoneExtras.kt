@@ -128,13 +128,15 @@ object LiveTable {
     /** Whether it has ever been shown on this phone (for the explanation in the profile). */
     fun seen(context: Context) = prefs(context).getBoolean(KEY_SEEN, false)
 
-    fun show(context: Context, view: PlayerView) {
-        val state = view.liveState() ?: return clear(context)
+    fun show(context: Context, view: PlayerView, room: com.teera.core.RoomInfo? = null) {
+        val state = view.liveState(room) ?: return clear(context)
         show(context, state)
     }
 
     fun show(context: Context, state: LiveState, sampleFor: Long = 0L) {
-        if (appVisible || (sampleFor == 0L && !allowed(context))) return log("not now: visible=$appVisible")
+        // The run of days is the server's own reminder: it shows whatever the switch for tables says.
+        val mayShow = sampleFor > 0L || state.kind == LiveState.STREAK || allowed(context)
+        if (appVisible || !mayShow) return log("not now: visible=$appVisible")
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -153,11 +155,14 @@ object LiveTable {
                 },
             )
         }
+        // A tap, or the button, opens the game at that table (MainActivity reads the room's code),
+        // also when the app was closed and only the server's push drew this.
         val open = PendingIntent.getActivity(
             context, 7,
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(Push.EXTRA_KIND, "live"),
+                .putExtra(Push.EXTRA_KIND, "live")
+                .apply { if (state.room.isNotBlank()) putExtra(Push.EXTRA_CODE, state.room) },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val now = System.currentTimeMillis()
@@ -176,6 +181,9 @@ object LiveTable {
             state.kind == LiveState.MINE && state.left > 0 -> builder
                 .setWhen(now + state.left).setShowWhen(true).setUsesChronometer(true)
                 .also { if (Build.VERSION.SDK_INT >= 24) it.setChronometerCountDown(true) }
+            // The run of days: how long until midnight, which the capsule says as "3h", "45min".
+            state.kind == LiveState.STREAK && state.left > 0 -> builder
+                .setWhen(now + state.left).setShowWhen(true)
             // Waiting for the table to fill: how long so far, like a queue's clock.
             state.kind == LiveState.LOBBY -> builder
                 .setWhen(lobbySince(state.room, now)).setShowWhen(true).setUsesChronometer(true)
@@ -185,13 +193,20 @@ object LiveTable {
         if (Build.VERSION.SDK_INT >= 26) {
             if (sampleFor > 0) builder.setTimeoutAfter(sampleFor)
             else if (!state.ongoing) builder.setTimeoutAfter(10 * 60_000L)
+            // Past midnight the run is gone or kept either way: the reminder goes with it.
+            else if (state.kind == LiveState.STREAK && state.left > 0) builder.setTimeoutAfter(state.left)
+        }
+        // One button: back to the table (or into the game, or to the final).
+        if (state.action.isNotEmpty()) {
+            @Suppress("DEPRECATION")
+            builder.addAction(Notification.Action.Builder(R.drawable.ic_launcher_monochrome, tr(state.action), open).build())
         }
         if (state.ongoing) {
             // Android 16's Live Updates: asked for through the notification's extras, which
             // also reach the phone makers' capsules that follow Google's rules.
             builder.extras.putBoolean("android.requestPromotedOngoing", true)
             if (state.chip.isNotEmpty()) builder.extras.putCharSequence("android.shortCriticalText", tr(state.chip))
-            if (Build.VERSION.SDK_INT >= 36) progress(context, state)?.let(builder::setStyle)
+            if (Build.VERSION.SDK_INT >= 36 && state.kind != LiveState.STREAK) progress(context, state)?.let(builder::setStyle)
         }
         runCatching { manager.notify(ID, builder.build()) }
             .onSuccess { log("shown ${state.kind}") }
@@ -258,6 +273,9 @@ object LiveTable {
             LiveState.WAIT -> LiveState(LiveState.WAIT, us = 87, them = 60, target = 151, name = "سارة", room = "KHAN")
             LiveState.LOBBY -> LiveState(LiveState.LOBBY, seated = 3, name = "طاولة علي", room = "KHAN")
             LiveState.OVER -> LiveState(LiveState.OVER, us = 151, them = 120, target = 151, won = true, room = "KHAN")
+            LiveState.STREAK -> LiveState(LiveState.STREAK, us = 12, left = 3 * 3600_000L + 20 * 60_000L)
+            LiveState.WATCH -> LiveState.watch("بطولة الأسبوع · النهائي", listOf("علي وسارة", "عمر ونور"), listOf(96, 74), 151, false, null, "KHAN")
+            LiveState.WATCHED -> LiveState.watch("بطولة الأسبوع · النهائي", listOf("علي وسارة", "عمر ونور"), listOf(151, 112), 151, true, 1, "KHAN")
             else -> LiveState(LiveState.MINE, us = 87, them = 60, target = 151, left = 25_000, room = "KHAN")
         }
         last = ""

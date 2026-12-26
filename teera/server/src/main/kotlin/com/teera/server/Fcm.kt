@@ -2,6 +2,7 @@ package com.teera.server
 
 import com.teera.room.ANDROID_PUSH
 import com.teera.room.LIVE_ACTIVITY_PUSH
+import com.teera.room.LIVE_TOO
 
 import com.teera.room.Pusher
 import java.net.URI
@@ -134,6 +135,8 @@ class FcmPusher(
             var tried = false
             for (token in tokensOf(playerId)) {
                 if (!reachable(token)) continue
+                // Item 22: these phones show this one as the status bar's countdown already.
+                if (data[LIVE_TOO] == "1" && token.startsWith(ANDROID_PUSH)) continue
                 tried = true
                 val result = try {
                     when {

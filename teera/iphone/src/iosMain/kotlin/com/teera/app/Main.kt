@@ -591,7 +591,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
 interface LiveActivityBridge {
     fun enabled(): Boolean
 
-    fun show(kind: String, us: Int, them: Int, target: Int, name: String, endsAt: Double, seated: Int, won: Boolean, room: String)
+    fun show(kind: String, us: Int, them: Int, target: Int, name: String, endsAt: Double, seated: Int, won: Boolean, room: String, label: String, teamA: String, teamB: String)
 
     fun clear()
 
@@ -622,7 +622,7 @@ internal object IosLive {
                 val view = s.view
                 val room = s.room
                 val state = when {
-                    s.screen == Screen.Table && view != null -> view.liveState()
+                    s.screen == Screen.Table && view != null -> view.liveState(room)
                     s.screen == Screen.Lobby && room != null && !room.started -> com.teera.core.LiveState.lobby(room)
                     else -> null
                 }
@@ -634,7 +634,7 @@ internal object IosLive {
                 if (state.sameAs == last) return@collect
                 last = state.sameAs
                 val endsAt = if (state.left > 0) (nowMillis() + state.left) / 1000.0 else 0.0
-                bridge.show(state.kind, state.us, state.them, state.target, state.name, endsAt, state.seated, state.won, state.room)
+                bridge.show(state.kind, state.us, state.them, state.target, state.name, endsAt, state.seated, state.won, state.room, state.label, state.teamA, state.teamB)
             }
         }
     }

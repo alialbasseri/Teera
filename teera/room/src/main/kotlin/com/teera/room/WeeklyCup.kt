@@ -197,6 +197,17 @@ class CupDesk(
     /** The cup as [playerId] sees it; null when there is none. */
     suspend fun viewFor(playerId: String): CupView? = current()?.let { view(it, playerId) }
 
+    /**
+     * Item 22: when [roomCode] is this cup's final, every player who was in the cup (they
+     * follow the final in their status bar); otherwise nobody.
+     */
+    suspend fun followersOfFinal(roomCode: String, tournaments: Tournaments): List<String> {
+        val state = current() ?: return emptyList()
+        val final = tournaments.get(state.id)?.rounds?.lastOrNull()?.singleOrNull() ?: return emptyList()
+        if (final.roomCode != roomCode) return emptyList()
+        return state.drawn.flatMap { it.ids }.distinct()
+    }
+
     fun view(state: CupState, playerId: String): CupView {
         val pair = state.pairOf(playerId)
         val entry = state.entryOf(playerId)
