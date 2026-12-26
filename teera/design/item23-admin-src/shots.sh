@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Admin page pictures for the combined test (sample data; preview only, not part of the game).
 set -u
-cd "$(dirname "$0")"; out=../admin; mkdir -p "$out"
+cd "$(dirname "$0")"; out=../item23-admin; mkdir -p "$out"
 CH=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
 base="file://$PWD/frame.html"
 while read -r name w h dpr q; do
