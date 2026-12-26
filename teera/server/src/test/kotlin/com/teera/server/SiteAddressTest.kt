@@ -81,17 +81,17 @@ class SiteAddressTest {
 
     @Test
     fun `the settings page locks the old host, and other saves leave the lock alone`() = testApplication {
-        application { gameServer(adminKey = "k27") }
+        application { gameServer(adminKey = "key27-test") }
         val client = createClient { followRedirects = false }
         assertEquals(200, client.get("/rooms") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
-        client.post("/admin/api/settings") { header("X-Admin-Key", "k27"); setBody("""{"minAppVersion":0,"remindersOn":true,"oldHostLocked":true}""") }
+        client.post("/admin/api/settings") { header("X-Admin-Key", "key27-test"); setBody("""{"minAppVersion":0,"remindersOn":true,"oldHostLocked":true}""") }
         assertEquals(410, client.get("/rooms") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
         // Another card's save sends no lock: it stays on.
-        client.post("/admin/api/settings") { header("X-Admin-Key", "k27"); setBody("""{"minAppVersion":0,"remindersOn":false}""") }
+        client.post("/admin/api/settings") { header("X-Admin-Key", "key27-test"); setBody("""{"minAppVersion":0,"remindersOn":false}""") }
         assertEquals(410, client.get("/rooms") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
-        val state = client.get("/admin/api/old-host") { header("X-Admin-Key", "k27") }.bodyAsText()
+        val state = client.get("/admin/api/old-host") { header("X-Admin-Key", "key27-test") }.bodyAsText()
         assertTrue("\"locked\":true" in state && OLD_HOST in state, state)
-        client.post("/admin/api/settings") { header("X-Admin-Key", "k27"); setBody("""{"minAppVersion":0,"remindersOn":true,"oldHostLocked":false}""") }
+        client.post("/admin/api/settings") { header("X-Admin-Key", "key27-test"); setBody("""{"minAppVersion":0,"remindersOn":true,"oldHostLocked":false}""") }
         assertEquals(200, client.get("/rooms") { header(HttpHeaders.Host, OLD_HOST) }.status.value)
     }
 
