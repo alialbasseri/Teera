@@ -36,8 +36,9 @@ REPO = ROOT.parent
 OPTIONS = {
     # The icon as it ships today on the iPhone (the whole adaptive canvas).
     "now": dict(mark=1.0, tile=1.0, ring=35.2, view=108),
-    # 1. Smaller tile, so the whole rosette shows round it; no stray ring.
-    "1": dict(mark=1.0, tile=0.78, ring=None, view=108),
+    # 1. Smaller tile, so the whole rosette shows round it; no stray ring; the mark a
+    #    little closer, so it still reads at notification size.
+    "1": dict(mark=1.0, tile=0.8, ring=None, view=94),
     # 2. What Android, the web and Windows show: the ring as a frame near the edge, the
     #    rosette filling it, the tile a little smaller so the petals show.
     "2": dict(mark=1.0, tile=0.85, ring=35.2, view=80),
