@@ -1,4 +1,6 @@
 import java.util.Properties
+import java.time.LocalDate
+import java.time.ZoneId
 
 plugins {
     id("com.android.application")
@@ -20,7 +22,7 @@ fun mainIconIsWinter(): Boolean {
     }
     // Built from 15 December to 10 January (Baghdad): in players' hands by the season
     // (20 December to 20 January), after a few days in the stores' review.
-    val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Baghdad"))
+    val today = LocalDate.now(ZoneId.of("Asia/Baghdad"))
     return (today.monthValue == 12 && today.dayOfMonth >= 15) || (today.monthValue == 1 && today.dayOfMonth <= 10)
 }
 val MAIN_ICON_WINTER = mainIconIsWinter()
