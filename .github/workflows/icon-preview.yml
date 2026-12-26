@@ -26,7 +26,7 @@ jobs:
   preview:
     # GitHub's arm64 Macs are often full; the Intel ones are picked up sooner.
     runs-on: ${{ github.event.inputs.runner || 'macos-15-intel' }}
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 
@@ -69,46 +69,53 @@ jobs:
           done
           ls build/apps
 
-      - name: Home screen pictures
+      - name: Pick the simulators
         run: |
-          set -x
-          mkdir -p shots
           xcrun simctl list devices available -j > devices.json
-          python3 - <<'PY' > picks.txt
-          import json
+          python3 - <<'PY'
+          import json, os
           d = json.load(open("devices.json"))["devices"]
           ios = sorted([k for k in d if "iOS" in k], key=lambda k: [int(x) for x in k.split("iOS-")[1].split("-")])
           rt = ios[-1]
-          names = [x["name"] for x in d[rt]]
-          def pick(pref):
+          def pick(pref, start):
               for p in pref:
                   for x in d[rt]:
                       if x["name"] == p: return x
-              return None
-          big = pick(["iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 15 Pro Max", "iPhone 16", "iPhone 15"]) or [x for x in d[rt] if x["name"].startswith("iPhone")][-1]
-          small = pick(["iPhone SE (3rd generation)", "iPhone 16e", "iPhone 13 mini"])
-          pad = pick(["iPad (A16)", "iPad (10th generation)", "iPad Air 11-inch (M2)", "iPad Air 11-inch (M3)"]) or next((x for x in d[rt] if x["name"].startswith("iPad")), None)
-          for tag, x in (("iphone-big", big), ("iphone-small", small), ("ipad", pad)):
-              if x: print(tag, x["udid"], x["name"].replace(" ", "_"))
+              return next((x for x in reversed(d[rt]) if x["name"].startswith(start)), None)
+          big = pick(["iPhone 16 Pro Max", "iPhone 17 Pro Max", "iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro Max"], "iPhone")
+          small = pick(["iPhone SE (3rd generation)", "iPhone 16e", "iPhone 13 mini"], "iPhone")
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"BIG={big['udid']}\nBIG_NAME={big['name'].replace(' ', '_')}\n")
+              if small and small["udid"] != big["udid"]:
+                  f.write(f"SMALL={small['udid']}\nSMALL_NAME={small['name'].replace(' ', '_')}\n")
+          print(rt, big["name"], small and small["name"])
           PY
-          cat picks.txt
-          while read TAG UDID NAME; do xcrun simctl boot "$UDID" || true; done < picks.txt
-          sleep 60
-          while read TAG UDID NAME; do
-            xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
-            for APP in build/apps/*.app; do xcrun simctl install "$UDID" "$APP"; done
-          done < picks.txt
-          sleep 25
-          while read TAG UDID NAME; do
-            xcrun simctl ui "$UDID" appearance light || true
-            sleep 8
-            xcrun simctl io "$UDID" screenshot "shots/$TAG-light-$NAME.png"
-            xcrun simctl ui "$UDID" appearance dark || true
-            sleep 8
-            xcrun simctl io "$UDID" screenshot "shots/$TAG-dark-$NAME.png"
-            xcrun simctl ui "$UDID" appearance light || true
-          done < picks.txt
-          ls -la shots
+          mkdir -p shots
+
+      - name: Big iPhone home screen
+        timeout-minutes: 18
+        continue-on-error: true
+        run: |
+          set -x
+          xcrun simctl bootstatus "$BIG" -b
+          xcrun simctl status_bar "$BIG" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          for APP in build/apps/*.app; do xcrun simctl install "$BIG" "$APP"; done
+          sleep 20
+          xcrun simctl io "$BIG" screenshot "shots/1-light-$BIG_NAME.png"
+          xcrun simctl ui "$BIG" appearance dark && sleep 10 && xcrun simctl io "$BIG" screenshot "shots/2-dark-$BIG_NAME.png"
+          xcrun simctl shutdown "$BIG" || true
+
+      - name: Small iPhone home screen
+        if: env.SMALL != ''
+        timeout-minutes: 15
+        continue-on-error: true
+        run: |
+          set -x
+          xcrun simctl bootstatus "$SMALL" -b
+          xcrun simctl status_bar "$SMALL" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          for APP in build/apps/*.app; do xcrun simctl install "$SMALL" "$APP"; done
+          sleep 20
+          xcrun simctl io "$SMALL" screenshot "shots/3-light-$SMALL_NAME.png"
 
       - uses: actions/upload-artifact@v4
         if: always()
