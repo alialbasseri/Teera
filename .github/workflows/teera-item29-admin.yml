@@ -1,0 +1,29 @@
+name: Item 29 admin pictures
+
+# The admin page's cup ceremony card (preview, no data). Only on item 29's branch; deploys
+# nothing. Drop this file when the branch is merged.
+on:
+  push:
+    branches: ['item29-*']
+    paths: ['teera/design/item29/admin-src/**', 'teera/room/src/main/resources/admin/index.html', '.github/workflows/teera-item29-admin.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fonts and Pillow
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-core fonts-noto-color-emoji >/dev/null && pip install -q pillow
+      - name: Pictures
+        run: bash teera/design/item29/admin-src/shots.sh
+      - name: Commit the pictures
+        run: |
+          git config user.name "teera-ci"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teera/design/item29/admin
+          git commit -q -m "CI pictures: item 29 admin card" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+          exit 1
