@@ -536,13 +536,15 @@ private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> 
         // that the chairs' row gets narrower than a phone.
         var k = if (probe.height > 0) height.toFloat() / probe.height else 1f
         if (k > 1f) k = minOf(k, MAX_GROW, width.toFloat() / MIN_ROW.roundToPx()).coerceAtLeast(1f)
-        val inner = if (k > 1f) (width / k).toInt() else width
-        val real = subcompose("real", content).first().measure(tall.copy(maxWidth = inner))
+        // Laid out again at that size (the screen's density times k), not drawn bigger or smaller
+        // as a picture: every chair then sits exactly where its taps land, and nothing spills out
+        // over the words under the table (item 20: «أنت» ran over the rules on small phones).
+        val here = androidx.compose.ui.unit.Density(density * k, fontScale)
+        val real = subcompose("real") {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides here) { content() }
+        }.first().measure(tall.copy(maxWidth = width))
         layout(width, height) {
-            real.placeWithLayer((width - real.width) / 2, (height - real.height) / 2) {
-                scaleX = k
-                scaleY = k
-            }
+            real.place((width - real.width) / 2, ((height - real.height) / 2).coerceAtLeast(0))
         }
     }
 }
