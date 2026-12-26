@@ -1,0 +1,62 @@
+name: Teera item 2 admin pictures
+
+# Item 2 only: the admin's analytics page in Chrome at desktop and phone widths, committed to
+# teera/design/item2-admin/. Drop this file when item 2 is merged. It deploys nothing.
+
+on:
+  push:
+    branches: ['item2-analytics']
+    paths-ignore:
+      - 'teera/design/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teera-item2-admin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: teera
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Server tests for analytics (writes the preview page)
+        env:
+          TEERA_SERVER_ONLY: '1'
+        run: ./gradlew --console=plain :server:test --tests '*AnalyticsTest*'
+      - name: Pictures in Chrome
+        run: |
+          pip install -q pillow
+          python3 ci/admin_shots.py server/build/analytics-preview.html /tmp/admin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teera-item2-admin
+          path: /tmp/admin/
+          retention-days: 30
+      - name: Commit the pictures to the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          mkdir -p design/item2-admin && cp /tmp/admin/*.png design/item2-admin/
+          git config user.name "teera-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design/item2-admin
+          if git diff --cached --quiet; then echo "Pictures unchanged."; exit 0; fi
+          git commit -q -m "CI admin pictures (from ${GITHUB_SHA::8})"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            sleep 10
+          done
+          exit 1
