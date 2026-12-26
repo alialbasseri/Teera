@@ -71,28 +71,34 @@ fun AdOverlay(
     onSkip: (() -> Unit)? = null,
 ) {
     // Between games: the admin page's pick (HouseAdsNow); without one, every other time it is
-    // the game's own word about inviting friends.
-    val picked = if (onSkip == null) HouseAdsNow.between else null
+    // the game's own word about inviting friends. For dinars ([onSkip]): one of the game's own
+    // videos or posters live on this device (item 26), else the Silencer video as before.
+    val picked = if (onSkip == null) HouseAdsNow.between else remember { HouseAdsNow.reward() }
     if (onSkip == null) {
         when {
-            picked?.kind == "builtin:invite" -> return InviteAd(onDone)
-            picked != null && picked.kind == "image" -> return ImageAd(picked, onDone)
+            picked?.kind == com.teera.core.HouseKinds.INVITE -> return InviteAd(onDone)
+            picked != null && picked.kind == com.teera.core.HouseKinds.IMAGE -> return ImageAd(picked, onDone)
             picked == null -> {
                 val turn = remember { houseAdTurn++ }
                 if (turn % 2 == 1) return InviteAd(onDone)
             }
         }
     }
+    if (picked != null && isDesignCard(picked.kind)) return HousePoster(picked, onDone = onDone, onSkip = onSkip, onStep = onStep)
+    // An uploaded video plays its own frames, without sound; the Silencer one is in the app with its sound.
+    val uploaded = picked?.kind == com.teera.core.HouseKinds.VIDEO
     val adUrl = picked?.link?.ifEmpty { null } ?: AD_URL
-    val packed = com.teera.app.rememberAdFrames()
+    val packed = if (uploaded) HouseAdsNow.pictures[picked!!.id] else com.teera.app.rememberAdFrames()
     val frames = remember(packed) { packed?.let(::unpackFrames) }
+    val shape = if (uploaded) picked!!.ratio.coerceIn(0.4f, 2.4f) else 9f / 16f
+    val sound: (Boolean) -> Unit = if (uploaded) { _ -> } else audio
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
     var elapsed by remember { mutableStateOf(0L) }
     var ended by remember { mutableStateOf(false) }
     val openUri = LocalUriHandler.current
 
     DisposableEffect(Unit) {
-        onDispose { audio(false) }
+        onDispose { sound(false) }
     }
     // The clock runs from the moment the ad is up, whether or not its pictures have come: a
     // phone slow to read them (or without them) still gets its way on after the wait.
@@ -108,7 +114,7 @@ fun AdOverlay(
     LaunchedEffect(frames) {
         val all = frames ?: return@LaunchedEffect
         if (all.frames.isEmpty()) { ended = true; return@LaunchedEffect }
-        audio(true)
+        sound(true)
         onStep("seen")
         val start = com.teera.app.uptimeMillis()
         val length = all.frames.size * 1000L / all.fps
@@ -149,16 +155,16 @@ fun AdOverlay(
         ) {
             Text("إعلان", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                val videoHeight = minOf(maxHeight, maxWidth * 16f / 9f)
+                val videoHeight = minOf(maxHeight, maxWidth / shape)
                 Box(
                     Modifier
                         .height(videoHeight)
-                        .width(videoHeight * 9f / 16f)
+                        .width(videoHeight * shape)
                         .clip(RoundedCornerShape(14.dp))
                         .background(Color.Black)
                         .clickable { onStep("click"); openUri.openUri(adUrl) },
                 ) {
-                    frame?.let { Image(it, contentDescription = "إعلان Messenger Silencer", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+                    frame?.let { Image(it, contentDescription = picked?.name?.ifEmpty { null } ?: "إعلان Messenger Silencer", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
                 }
             }
             Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -61,6 +61,8 @@ object HouseAdsNow {
     var onCallClosed: () -> Unit = {}
     /** The tester call's first step (Google's group) was tapped. */
     var onCallGroup: () -> Unit = {}
+    /** For the dinars video when Google's has none: one of the game's own videos or posters for this device (item 26). */
+    var reward: () -> HouseAd? = { null }
     /** The card under a match's result, picked when the result shows. */
     var afterMatch: () -> HouseAd? = { null }
     /** The home card was closed for this sitting. */
@@ -141,7 +143,7 @@ internal fun ImageAd(ad: HouseAd, onDone: () -> Unit) {
             Text("إعلان", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
             Box(
                 Modifier.weight(1f, fill = false).widthIn(max = 520.dp).fillMaxWidth()
-                    .aspectRatio(ad.ratio.coerceIn(0.3f, 4f))
+                    .aspectRatio(ad.ratio.coerceIn(0.3f, 8f))
                     .clip(RoundedCornerShape(16.dp)).background(Color(0xFF1C130B))
                     .border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                     .clickable(enabled = ad.link.isNotEmpty()) { HouseAdsNow.tap("house:${ad.id}", "click"); openUri.openUri(ad.link) },
@@ -172,8 +174,8 @@ internal fun ImageAd(ad: HouseAd, onDone: () -> Unit) {
 
 /** The home page's card from the game's own ads: a short strip, closed with one tap. */
 @Composable
-fun HomeAdCard(modifier: Modifier = Modifier) {
-    val ad = HouseAdsNow.home ?: return
+fun HomeAdCard(modifier: Modifier = Modifier, shown: HouseAd? = HouseAdsNow.home) {
+    val ad = shown ?: return
     val bytes = HouseAdsNow.pictures[ad.id]
     val picture = remember(bytes) { bytes?.let { com.teera.app.Pictures.decode(it) } }
     val openUri = LocalUriHandler.current
@@ -186,7 +188,10 @@ fun HomeAdCard(modifier: Modifier = Modifier) {
             .testTag("home-ad"),
     ) {
         if (picture != null && ad.kind == "image") {
-            Image(picture, contentDescription = ad.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(ad.ratio.coerceIn(2f, 6f)))
+            Image(picture, contentDescription = ad.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(ad.ratio.coerceIn(2f, 8f)))
+        } else if (isDesignCard(ad.kind)) {
+            HouseDesignCard(ad, onOpen = { HouseAdsNow.tap("house:${ad.id}", "click"); openUri.openUri(ad.link) },
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), closeRoom = true)
         } else {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(if (ad.kind == "builtin:invite") "🎁" else "📣", style = MaterialTheme.typography.titleLarge)
@@ -207,12 +212,21 @@ fun HomeAdCard(modifier: Modifier = Modifier) {
 
 /** The card under a match's result, when the admin page has one for that place. */
 @Composable
-fun AfterMatchAdCard(modifier: Modifier = Modifier) {
-    val ad = remember { HouseAdsNow.afterMatch() } ?: return
+fun AfterMatchAdCard(modifier: Modifier = Modifier, shown: HouseAd? = null) {
+    val ad = shown ?: remember { HouseAdsNow.afterMatch() } ?: return
     val bytes = HouseAdsNow.pictures[ad.id]
     val picture = remember(bytes) { bytes?.let { com.teera.app.Pictures.decode(it) } }
     val openUri = LocalUriHandler.current
     LaunchedEffect(ad.id) { HouseAdsNow.tap("house:${ad.id}", "seen") }
+    if (isDesignCard(ad.kind)) {
+        Box(
+            modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x66120B05))
+                .border(1.dp, Felt.Brass.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                .clickable(enabled = ad.link.isNotEmpty()) { HouseAdsNow.tap("house:${ad.id}", "click"); openUri.openUri(ad.link) }
+                .padding(8.dp).testTag("after-ad"),
+        ) { HouseDesignCard(ad, onOpen = { HouseAdsNow.tap("house:${ad.id}", "click"); openUri.openUri(ad.link) }) }
+        return
+    }
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x66120B05))
             .border(1.dp, Felt.Brass.copy(alpha = 0.4f), RoundedCornerShape(14.dp))

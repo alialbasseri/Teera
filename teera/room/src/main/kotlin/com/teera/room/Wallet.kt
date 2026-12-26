@@ -43,7 +43,12 @@ object AppSettings {
     const val KEY = "appConfig"
 
     fun parse(saved: String?): AppConfig =
-        clean(runCatching { Protocol.json.decodeFromString(AppConfig.serializer(), saved.orEmpty()) }.getOrDefault(AppConfig()))
+        clean(upgrade(runCatching { Protocol.json.decodeFromString(AppConfig.serializer(), saved.orEmpty()) }.getOrDefault(AppConfig())))
+
+    /** A list of the game's own ads saved before this version gets the new designs once (item 26). */
+    fun upgrade(c: AppConfig): AppConfig =
+        if (c.houseAdsVersion >= com.teera.core.HOUSE_ADS_VERSION) c
+        else c.copy(houseAds = com.teera.core.upgradeHouseAds(c.houseAds, c.houseAdsVersion), houseAdsVersion = com.teera.core.HOUSE_ADS_VERSION)
 
     fun encode(config: AppConfig): String = Protocol.json.encodeToString(AppConfig.serializer(), config)
 
