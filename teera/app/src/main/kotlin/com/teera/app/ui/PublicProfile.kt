@@ -602,7 +602,8 @@ private fun BadgeGallery(earned: List<String>, mine: Boolean) {
             Badges.ALL.filter { it.name !in earned }.forEach { b ->
                 // One column for the badges and one for how they open, lined up.
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(0.45f), contentAlignment = Alignment.CenterStart) { BadgeChip(b.name, lit = false) }
+                    // Plain words here, so a long name goes to a second line, never cut.
+                    Text("🔒 ${b.name}", color = Felt.Parchment.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.45f))
                     Spacer(Modifier.width(8.dp))
                     Text(b.hint, color = Felt.Muted, fontSize = 11.sp, modifier = Modifier.weight(0.55f))
                 }
