@@ -45,23 +45,31 @@ texts() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 35
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
-# The first-open tour and sign-in card, as a new player sees them: «تخطّى», then «أنا جديد، بعدين».
-for i in 1 2 3; do tap "تخطّى" && sleep 3; tap "أنا جديد، بعدين" && sleep 3; done
-texts
-shot item21-1-home
-# 2. A game with bots: «ويا البوتات», then «متوسط»; a first name asked for on the way is given.
-for i in 1 2 3; do
-  tap "ويا البوتات" && sleep 3 && break
-  tap "تخطّى"; sleep 3
+# To the table the way a new player gets there, whatever shows first: the first-open tour
+# («تخطّى»), the sign-in card («أنا جديد، بعدين»), a first name, then «ويا البوتات» and «متوسط».
+seated=0
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
+  if grep -q 'text="Gmail"' /tmp/ui.xml; then
+    note "Teera not on screen (step $i): opened again the game center's way"
+    adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; sleep 12; continue
+  fi
+  [ $i -eq 1 ] && { texts; shot item21-1-first-open; }
+  if grep -q 'text="شنو اسمك؟"' /tmp/ui.xml; then
+    tap "class:EditText"; sleep 1; adb shell input text "Ci$(date +%H%M%S)"; sleep 4; tap "=يلا"; sleep 4; continue
+  fi
+  if grep -q 'text="متوسط"' /tmp/ui.xml; then tap "متوسط"; sleep 8; seated=1; break; fi
+  tap "تخطّى" && { sleep 3; continue; }
+  tap "أنا جديد، بعدين" && { sleep 3; continue; }
+  tap "ويا البوتات" && { sleep 3; continue; }
+  sleep 3
 done
-tap "متوسط" && sleep 3
-if tap "اسمك"; then adb shell input text "Ci$(date +%H%M%S)"; sleep 4; tap "يلا"; sleep 4; tap "ويا البوتات" && sleep 3; tap "متوسط" && sleep 3; fi
-sleep 6
+note "Reached the table: $seated"
 texts
 shot item21-2-table
 phone_timeout
 note "Teera's window flags (KEEP_SCREEN_ON must be there):"
-adb shell dumpsys window windows | grep -A25 "Window{.*$PKG/com.teera.app.MainActivity" | grep -m2 -oE "fl=[A-Z_ ]+" | tee -a "$LOG"
+adb shell dumpsys window windows | grep -A25 "Window{.*$PKG/" | grep -m2 -oE "fl=[A-Z_ ]+" | tee -a "$LOG"
 note "At the table, untouched for 45 s (the phone's timeout is 15 s)..."
 sleep 45
 note "Screen after 45 s at the table: $(awake)  (Awake = kept on)"
@@ -104,4 +112,6 @@ note "On the home page, untouched for 35 s..."
 sleep 35
 note "Screen after 35 s on the home page: $(awake)  (Asleep or Dozing = went off as it should)"
 wake
+note "Crashes, if any:"
+adb logcat -d -b crash | tail -40 | tee -a "$LOG"
 ls -la "$OUT"
