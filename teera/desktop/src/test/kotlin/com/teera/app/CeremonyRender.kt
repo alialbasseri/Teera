@@ -82,6 +82,34 @@ class CeremonyRender {
         }
     }
 
+    /** Every tenth of a second of the first cup in each look, for a moving preview (Realme size). */
+    @Test
+    fun motion() {
+        if (out == null) return
+        val (w, h) = 392 to 870
+        var look by mutableStateOf(CeremonyLook.CAFE)
+        var at by mutableStateOf(0f)
+        runDesktopComposeUiTest(w, h) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    TeeraTheme(dark = true) {
+                        Box(Modifier.fillMaxSize().testTag("screen")) {
+                            CupCeremony(listOf(CupSamples.trainingGold), look, "علي البصري", onShare = {}, onDone = {}, page = 0, at = at)
+                        }
+                    }
+                }
+            }
+            val dir = File(out, "motion").apply { mkdirs() }
+            for (l in CeremonyLook.entries) {
+                look = l
+                for (i in 0..34) {
+                    at = i / 10f; pass(60)
+                    ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(dir, "${l.name.lowercase()}-%03d.png".format(i)))
+                }
+            }
+        }
+    }
+
     @Test
     fun sharePictures() {
         if (out == null) return

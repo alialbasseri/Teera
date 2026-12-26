@@ -235,7 +235,7 @@ private fun SpinStage(award: CupAward, t: Float, playerName: String) {
             if (face < 0) engraving(measurer, playerName, Offset(c.x, y), cupH, award.metal)
         }
         drawOval(Color.Black.copy(alpha = 0.3f), Offset(c.x - cupH * 0.28f, c.y + cupH * 0.40f), Size(cupH * 0.56f, cupH * 0.08f))
-        goldLeaf(t - 2.0f, c, seed = award.title.hashCode())
+        goldLeaf(t - 1.3f, c, seed = award.title.hashCode())
     }
 }
 
