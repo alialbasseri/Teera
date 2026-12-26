@@ -95,6 +95,7 @@ fun LobbyScreen(
 
     WalnutRoom {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val roomWidth = maxWidth
         // One screen, fixed: nothing scrolls. The chairs round the table take whatever
         // height is left and shrink to fit it, so the buttons are always on screen.
         Column(
@@ -237,7 +238,7 @@ fun LobbyScreen(
             Spacer(Modifier.height(6.dp))
             // The three boxes take 292 dp; on a phone narrower than that (320 wide) they all
             // narrow alike, so the games box is not squeezed and its words cut (item 18).
-            val fit = ((maxWidth - 40.dp) / 292.dp).coerceIn(0.5f, 1f)
+            val fit = ((roomWidth - 40.dp) / 292.dp).coerceIn(0.5f, 1f)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp * fit)) {
                 // To a score (the team reaching it loses), or a set number of games.
                 (Rules.TARGETS.map { it to "$it" } + (0 to "${Rules.GAMES} گيمات")).forEach { (target, label) ->
