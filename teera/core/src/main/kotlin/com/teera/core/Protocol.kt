@@ -1265,6 +1265,8 @@ data class AppConfig(
     val updateTour: UpdateTour = UpdateTour(),
     /** The home-screen widget and the icon (item 28): its looks, hours, reward and extras. */
     val widget: WidgetRules = WidgetRules(),
+    /** Teera's own social media pages on the profile page (Social.kt, item 30). */
+    val social: Social = Social(),
 ) {
     /** Whether [playerId] is one of [adTesters]. */
     fun isAdTester(playerId: String): Boolean {

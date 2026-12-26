@@ -282,6 +282,10 @@ fun ProfileScreen(
                     AccountBox(accountEmail, accountBusy, onSaveAccount, onSignIn, onGoogle, onFacebook, onApple)
                     },
                     {
+                    // «تابع طيرة»: the game's own pages, set from the admin page (item 30); nothing while none is on.
+                    if (SocialNow.social.shown().isNotEmpty()) SocialCard(Modifier.padding(top = 14.dp))
+                    },
+                    {
                     Spacer(Modifier.height(18.dp))
                     },
                     {
