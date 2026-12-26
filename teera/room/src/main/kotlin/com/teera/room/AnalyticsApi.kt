@@ -217,7 +217,9 @@ fun Route.analyticsApi(context: AdminContext) {
             val words = ServerMessage.Config(next.app)
             context.registry.online.values.forEach { present -> present.sessions.forEach { it.trySend(words) } }
             val list = Audit.parse(records.loadBlob(Audit.KEY))
-            records.saveBlob(Audit.KEY, Audit.encode((listOf(AuditRow(System.currentTimeMillis(), "التحليلات: " + Audit.changes(old, next))) + list).take(300)))
+            // The audit log's own form (item 3): which parts changed, with what undo needs.
+            val changes = Audit.diff(old, next)
+            records.saveBlob(Audit.KEY, Audit.encode(listOf(AuditRow(System.currentTimeMillis(), "التحليلات: " + changes.joinToString("، ") { it.name }.ifEmpty { "بدون تغيير" }, context.auth.whoIs(call), changes)) + list))
         }
         call.respondText("""{"ok":true}""", ContentType.Application.Json)
     }
