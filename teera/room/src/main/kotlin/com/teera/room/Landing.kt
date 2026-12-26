@@ -71,13 +71,13 @@ private val updatesTemplate: String by lazy {
 private val MONTHS = listOf("كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول")
 
 /** "2026-12-20" as the site says it: "20 كانون الأول 2026"; anything else as it is. */
-internal fun siteDate(date: String): String {
+fun siteDate(date: String): String {
     val parts = date.split("-").mapNotNull { it.toIntOrNull() }
     return if (parts.size == 3 && parts[1] in 1..12) "${parts[2]} ${MONTHS[parts[1] - 1]} ${parts[0]}" else date
 }
 
 /** "ملاحظة وحدة", "ملاحظتين", "5 ملاحظات", "15 ملاحظة". */
-internal fun notesCount(n: Int): String = when (n) {
+fun notesCount(n: Int): String = when (n) {
     1 -> "ملاحظة وحدة"
     2 -> "ملاحظتين"
     in 3..10 -> "$n ملاحظات"
