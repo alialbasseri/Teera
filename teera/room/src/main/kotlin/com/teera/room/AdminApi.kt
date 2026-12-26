@@ -96,6 +96,9 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
     // The same, with who did it: the email or username of the page's session.
     suspend fun ApplicationCall.audit(what: String, changes: List<AuditChange> = emptyList()) = audit(what, context.auth.whoIs(this), changes)
 
+    // Item 4: every list of words the players see, with «ولّد» (TextLists.kt).
+    adminTexts(context)
+
     get("/audit") {
         if (!call.allowed()) return@get
         call.json(ListSerializer(AuditRow.serializer()), Audit.parse(records.loadBlob(Audit.KEY)))
