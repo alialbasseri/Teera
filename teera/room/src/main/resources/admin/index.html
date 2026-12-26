@@ -1745,7 +1745,7 @@ input[type=range]{accent-color:var(--gold)}
   // Item 26: the ads grouped by what they advertise, each with its devices and its designs.
   var CAMPAIGNS = [
     ["silencer", "Messenger Silencer", "تطبيق أندرويد: مقفول على أندرويد من البداية. التصاميم تتناوب."],
-    ["techvision", "TechVision · المتجر", "لكل الأجهزة. التصاميم تتناوب؛ الفيديو والصور من حزمة الإعلانات تطلع بس بعد ما ترفعها."],
+    ["techvision", "TechVision · المتجر", "لكل الأجهزة. التصاميم تتناوب؛ الفيديو والصور تطلع بعد ما ترفعها."],
     ["invite", "دعوة الأصدقاء", "كارت اللعبة نفسها لدعوة صديق."],
     ["", "إعلانات ثانية", "اللي تضيفها أنت بـ«+ إعلان»."]
   ];
@@ -1807,7 +1807,7 @@ input[type=range]{accent-color:var(--gold)}
         tallies.forEach(function (t) { if (t.name === "tap" && t.dim === "house:" + x[0].id + "|seen") seen += t.times; if (t.name === "tap" && t.dim === "house:" + x[0].id + "|click") click += t.times; });
       });
       return '<div class="camp" data-camp="' + c[0] + '">' +
-        '<div class="camp-head"><div style="flex:1;min-width:180px"><div class="t"><bdi>' + esc(c[1]) + '</bdi> <span class="note"><bdi>' + on + " من " + list.length + " تصاميم شغالة</bdi></span></div>" +
+        '<div class="camp-head"><div style="flex:1;min-width:180px"><div class="t"><bdi>' + esc(c[1]) + '</bdi> <span class="note"> · <bdi>' + on + " من " + list.length + " تصاميم شغالة</bdi></span></div>" +
           '<div class="note">' + c[2] + " · انشاف " + n(seen) + " · ضغطوا " + n(click) + "</div></div>" +
           (c[0] === "invite" ? "" : '<div class="row camp-plats"><span class="note">الأجهزة:</span>' + campPlats(list) + "</div>") +
           (c[0] === "silencer" || c[0] === "techvision" ? '<button class="btn" data-addimg="' + c[0] + '">+ صورة</button><button class="btn" data-addvid="' + c[0] + '">+ فيديو</button>' : "") +

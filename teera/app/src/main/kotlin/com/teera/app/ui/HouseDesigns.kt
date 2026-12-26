@@ -75,14 +75,14 @@ internal class HouseWords(
 
 internal fun houseWords(kind: String): HouseWords = if (kind.startsWith("builtin:silencer")) HouseWords(
     brand = "Messenger Silencer",
-    headline = "زر الصوت ما يسكّت مكالمات مسنجر؟",
+    headline = "زر الصوت ما يسكّت مسنجر؟",
     line = "سكّتها بلمسة وحدة وانت تلعب، بدون ما تقطع المكالمة.",
     points = listOf("مجاني", "بدون روت", "بلمسة وحدة"),
     cardTitle = "Messenger Silencer",
     cardLine = "سكّت مكالمات مسنجر بلمسة",
 ) else HouseWords(
     brand = "TECH VISION",
-    headline = "تريد تطبيق أو موقع مثل طيرة؟",
+    headline = "تريد تطبيق مثل طيرة؟",
     line = "اللي سوّوا طيرة يسوّولك موقعك وتطبيقك، والتصميم والإعلانات.",
     points = listOf("مواقع", "تطبيقات", "تصميم", "حملات إعلانية"),
     cardTitle = "TECH VISION",
@@ -118,6 +118,8 @@ internal fun HousePoster(ad: HouseAd, onDone: () -> Unit, onSkip: (() -> Unit)? 
         // Short windows (a phone on its side, a small laptop) drop the bones and the points.
         val short = maxHeight < 520.dp
         val narrow = maxWidth < 360.dp
+        // The bones beside the mark need room: not with big letters or on the narrowest phones.
+        val bones = !short && !narrow && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.1f
         Column(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -143,9 +145,9 @@ internal fun HousePoster(ad: HouseAd, onDone: () -> Unit, onSkip: (() -> Unit)? 
                         }
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            if (!short) DominoTile(Domino(6, 6), Modifier.width(20.dp).height(40.dp))
+                            if (bones) DominoTile(Domino(6, 6), Modifier.width(20.dp).height(40.dp))
                             TechVisionMark(if (narrow) 22 else 26)
-                            if (!short) DominoTile(Domino(5, 5), Modifier.width(20.dp).height(40.dp))
+                            if (bones) DominoTile(Domino(5, 5), Modifier.width(20.dp).height(40.dp))
                         }
                     }
                     RosetteRule(Modifier.widthIn(max = 220.dp))
@@ -183,19 +185,25 @@ internal fun HousePoster(ad: HouseAd, onDone: () -> Unit, onSkip: (() -> Unit)? 
 internal fun HouseDesignCard(ad: HouseAd, onOpen: () -> Unit, modifier: Modifier = Modifier, closeRoom: Boolean = false) {
     val words = houseWords(ad.kind)
     val silencer = ad.kind.startsWith("builtin:silencer")
-    Row(
-        modifier.fillMaxWidth().padding(start = if (closeRoom) 22.dp else 0.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        GoldDisc(if (silencer) Icons.Rounded.NotificationsOff else Icons.Rounded.Language, 40.dp)
-        Column(Modifier.weight(1f)) {
-            if (silencer) LtrText(words.cardTitle) {
-                Text(it, color = Felt.Parchment, style = MaterialTheme.typography.titleSmall, maxLines = 1, softWrap = false)
-            } else TechVisionMark(15)
-            Text(words.cardLine, color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+    BoxWithConstraints(modifier.fillMaxWidth().padding(start = if (closeRoom) 26.dp else 0.dp)) {
+        // A narrow card (a 320 phone, big letters) takes a smaller disc, mark and button, so nothing is cut.
+        val tight = maxWidth < 300.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(if (tight) 8.dp else 10.dp),
+        ) {
+            GoldDisc(if (silencer) Icons.Rounded.NotificationsOff else Icons.Rounded.Language, if (tight) 32.dp else 40.dp)
+            Column(Modifier.weight(1f)) {
+                if (silencer) LtrText(words.cardTitle) {
+                    Text(it, color = Felt.Parchment, style = if (tight) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall,
+                        maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                } else TechVisionMark(if (tight) 12 else 15)
+                Text(words.cardLine, color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+            PosterPill(ad.button.ifEmpty { "افتح" }, lit = true, tag = "house-card-open", tight = tight, onClick = onOpen)
         }
-        PosterPill(ad.button.ifEmpty { "افتح" }, lit = true, tag = "house-card-open", onClick = onOpen)
     }
 }
 
@@ -237,11 +245,11 @@ private fun HousePoints(points: List<String>) {
 }
 
 @Composable
-private fun PosterPill(text: String, lit: Boolean, tag: String, onClick: () -> Unit) {
+private fun PosterPill(text: String, lit: Boolean, tag: String, tight: Boolean = false, onClick: () -> Unit) {
     Box(
         Modifier.clip(RoundedCornerShape(20.dp)).background(if (lit) Felt.Brass else Color(0x99120B05))
             .border(1.dp, Felt.Brass.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 8.dp).testTag(tag),
+            .clickable(onClick = onClick).padding(horizontal = if (tight) 12.dp else 18.dp, vertical = 8.dp).testTag(tag),
     ) { Text(text, color = if (lit) Felt.Ink else Felt.Parchment, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
 }
 
