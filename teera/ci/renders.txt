@@ -6,7 +6,5 @@
 #   item5   *NotifyRender*
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
-combined-screens   *ScreensRender*
-combined-store     *StoreRender*
-combined-missions  *QuestsRender*
-combined-dailyhub  *DailyHubRender*
+combined-profile   *ProfileRender*
+combined-store12   *StoreRender*
