@@ -102,7 +102,6 @@ fun LobbyScreen(
         // on a wide screen (an open Fold turned sideways, a tablet) the table goes beside the choices.
         val wide = maxWidth > maxHeight * 1.15f && maxWidth >= 600.dp
         val compact = maxHeight < 760.dp
-        val roomWidth = maxWidth
         val top: @Composable () -> Unit = {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // The code goes on a brass plate, big enough to read across a room.
@@ -240,35 +239,37 @@ fun LobbyScreen(
               Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("المباراة لـ", style = MaterialTheme.typography.labelLarge, color = Felt.Brass)
             Spacer(Modifier.height(6.dp))
-            // The three boxes take 292 dp; on a phone narrower than that (320 wide) they all
-            // narrow alike, so the games box is not squeezed and its words cut (item 18).
-            val fit = ((roomWidth - 40.dp) / 292.dp).coerceIn(0.5f, 1f)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp * fit)) {
-                // To a score (the team reaching it loses), or a set number of games.
-                (Rules.TARGETS.map { it to "$it" } + (0 to "${Rules.GAMES} گيمات")).forEach { (target, label) ->
-                    val chosen = if (target == 0) room.rules.byGames else !room.rules.byGames && room.rules.target == target
-                    val pick = if (target == 0) room.rules.copy(games = Rules.GAMES) else room.rules.copy(target = target, games = 0)
-                    Box(
-                        Modifier
-                            .width((if (target == 0) 104.dp else 84.dp) * fit)
-                            .height(if (compact) 40.dp else 46.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(
-                                if (chosen) Brush.verticalGradient(listOf(Felt.GoldLit, Felt.Brass, Felt.GoldDeep))
-                                else Brush.verticalGradient(listOf(Color(0x99120B05), Color(0x99120B05))),
+            // The three boxes take 292 dp; where there is less room (a 320-wide phone, the rules
+            // window on a small phone) they all narrow alike, so «10 گيمات» is never cut (item 18).
+            androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
+                val fit = (maxWidth / 292.dp).coerceIn(0.5f, 1f)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp * fit)) {
+                    // To a score (the team reaching it loses), or a set number of games.
+                    (Rules.TARGETS.map { it to "$it" } + (0 to "${Rules.GAMES} گيمات")).forEach { (target, label) ->
+                        val chosen = if (target == 0) room.rules.byGames else !room.rules.byGames && room.rules.target == target
+                        val pick = if (target == 0) room.rules.copy(games = Rules.GAMES) else room.rules.copy(target = target, games = 0)
+                        Box(
+                            Modifier
+                                .width((if (target == 0) 104.dp else 84.dp) * fit)
+                                .height(if (compact) 40.dp else 46.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (chosen) Brush.verticalGradient(listOf(Felt.GoldLit, Felt.Brass, Felt.GoldDeep))
+                                    else Brush.verticalGradient(listOf(Color(0x99120B05), Color(0x99120B05))),
+                                )
+                                .border(1.dp, Felt.Brass.copy(alpha = if (chosen) 0.9f else 0.5f), RoundedCornerShape(12.dp))
+                                .clickable(enabled = isHost) { onSetRules(pick) }
+                                .testTag("rules-$label"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                label,
+                                color = if (chosen) Felt.Ink else Felt.Parchment,
+                                style = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).capped(),
+                                maxLines = 1,
+                                softWrap = false,
                             )
-                            .border(1.dp, Felt.Brass.copy(alpha = if (chosen) 0.9f else 0.5f), RoundedCornerShape(12.dp))
-                            .clickable(enabled = isHost) { onSetRules(pick) }
-                            .testTag("rules-$label"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            label,
-                            color = if (chosen) Felt.Ink else Felt.Parchment,
-                            style = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).capped(),
-                            maxLines = 1,
-                            softWrap = false,
-                        )
+                        }
                     }
                 }
             }
@@ -313,7 +314,7 @@ fun LobbyScreen(
                 val target = if (room.rules.byGames) "${Rules.GAMES} گيمات" else "${room.rules.target}"
                 Text(
                     "المباراة لـ $target · الطيرة ${teeraWord(room.rules.teeraLimit)}" + if (isHost) "  ✎" else "",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.capped(),
                     color = if (isHost) Felt.GoldLit else Felt.Parchment,
                     textAlign = TextAlign.Center,
                     modifier = Modifier

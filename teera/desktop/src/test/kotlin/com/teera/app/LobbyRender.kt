@@ -6,7 +6,10 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.teera.app.ui.LobbyScreen
@@ -59,7 +62,7 @@ class LobbyRender {
         ),
     )
 
-    private fun shot(name: String, room: RoomInfo, w: Int, h: Int, font: Float) {
+    private fun shot(name: String, room: RoomInfo, w: Int, h: Int, font: Float, rules: Boolean = false) {
         runDesktopComposeUiTest(w * 2, h * 2) {
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(2f, font)) {
@@ -77,6 +80,14 @@ class LobbyRender {
             }
             waitForIdle()
             ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+            // On a short phone the rules are one line that opens a window (item 20): picture it open too.
+            if (rules && onAllNodesWithTag("rules-line").fetchSemanticsNodes().isNotEmpty()) {
+                onNodeWithTag("rules-line").performClick()
+                waitForIdle()
+                runCatching {
+                    ImageIO.write(onNode(isDialog()).captureToImage().toAwtImage(), "png", File(out, "$name-rules-window.png"))
+                }.onFailure { println("no rules window picture for $name: $it") }
+            }
         }
     }
 
@@ -84,11 +95,11 @@ class LobbyRender {
     fun everySize() {
         if (out == null) return
         for ((case, room) in cases) for ((name, size) in sizes) {
-            shot("lobby-$case-$name", room, size.first, size.second, 1f)
+            shot("lobby-$case-$name", room, size.first, size.second, 1f, rules = case == "host-alone")
         }
         // Big text on the phones where it is tightest.
         for ((name, size) in sizes.filter { it.first in setOf("iphone-se", "iphone-mini-xs", "ali-realme", "small-320x568") }) {
-            shot("lobby-host-alone-bigtext-$name", cases[0].second, size.first, size.second, 1.3f)
+            shot("lobby-host-alone-bigtext-$name", cases[0].second, size.first, size.second, 1.3f, rules = true)
         }
     }
 }
