@@ -1,0 +1,51 @@
+{
+ "problems": 1071914,
+ "distinct": 109990,
+ "allowed": 0,
+ "pictures": 1113,
+ "checked": 1092,
+ "by_check": {
+  "overlap-picture": 9367,
+  "cut-text": 37906,
+  "clipped": 1305,
+  "outside-screen": 891,
+  "outside-box": 2991,
+  "overlap-text": 1001408,
+  "overlap-buttons": 17986,
+  "lineup-column": 60
+ },
+ "sha": "fb7cd14e",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52012019159",
+ "parts": {
+  "dailyhub": {
+   "checked": 84,
+   "pictures": 84,
+   "problems": 349943
+  },
+  "store": {
+   "checked": 310,
+   "pictures": 310,
+   "problems": 212963
+  },
+  "sweep-ar": {
+   "checked": 144,
+   "pictures": 144,
+   "problems": 47252
+  },
+  "sweep-en-big": {
+   "checked": 144,
+   "pictures": 144,
+   "problems": 84814
+  },
+  "tables-more": {
+   "checked": 168,
+   "pictures": 167,
+   "problems": 3060
+  },
+  "tour": {
+   "checked": 242,
+   "pictures": 264,
+   "problems": 373882
+  }
+ }
+}
