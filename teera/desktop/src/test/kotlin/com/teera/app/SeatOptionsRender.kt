@@ -220,4 +220,74 @@ class SeatOptionsRender {
         }
         com.teera.app.ui.TableViewNow.chosen = null
     }
+
+    /**
+     * Games laid out to test where the bones land (item 23): the longest table a game makes, the
+     * one with the most doubles, doubles at the ends being played on, and a double just landed
+     * at the felt's edge where a row turns; in all four views on the eleven sizes:
+     * gradlew :desktop:test --tests '*SeatOptionsRender.doublesView*' -Pteera.options=<dir>
+     */
+    @Test
+    fun doublesView() {
+        val dir = out ?: return
+        val sizes = listOf(
+            "realme-1080x2400" to (360 to 800), "samsung-s24" to (360 to 780), "xiaomi-redmi" to (393 to 873),
+            "fold-folded" to (373 to 840), "fold-unfolded" to (841 to 720), "iphone-se" to (375 to 667),
+            "iphone-15" to (393 to 852), "iphone-pro-max" to (430 to 932), "ipad" to (820 to 1180),
+            "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
+        )
+        val base = table(5)
+        val looks = listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA)
+        for ((game, laid) in testBoards()) {
+            val (board, last) = laid
+            // The last bone just laid, by the player across, so it is seen arriving and lit.
+            val view = base.copy(board = board, events = listOf(com.teera.core.GameEvent.Played(2, last.first, last.second)), legalMoves = emptyList())
+            for ((tag, look) in looks) {
+                com.teera.app.ui.TableViewNow.chosen = look
+                for ((name, size) in sizes) {
+                    val folder = File(dir, "$tag-$game").apply { mkdirs() }
+                    shot(view, size.first, size.second, File(folder, "$name.png"), if (size.first > 1000) 1f else 2f, notice = false)
+                }
+            }
+        }
+        com.teera.app.ui.TableViewNow.chosen = null
+    }
+
+    /** Whole games laid at random, every bone of each in turn, and the tables picked from them. */
+    private fun testBoards(): List<Pair<String, Pair<com.teera.core.Board, Pair<com.teera.core.Domino, com.teera.core.Arm>>>> {
+        data class Laid(val board: com.teera.core.Board, val last: com.teera.core.Domino, val arm: com.teera.core.Arm, val seed: Int)
+        val all = mutableListOf<Laid>()
+        for (seed in 0 until 400) {
+            val random = kotlin.random.Random(seed)
+            val pool = (0..6).flatMap { a -> (a..6).map { b -> com.teera.core.Domino.of(a, b) } }.toMutableList()
+            pool.remove(com.teera.core.Domino.of(6, 6))
+            var board = com.teera.core.Board().open(com.teera.core.Domino.of(6, 6))
+            repeat(200) {
+                val arm = com.teera.core.Arm.ALL[random.nextInt(4)]
+                val fits = pool.filter { board.accepts(it, arm) }
+                if (fits.isNotEmpty()) {
+                    val pick = fits[random.nextInt(fits.size)]
+                    board = board.place(pick, arm)
+                    pool.remove(pick)
+                    all += Laid(board, pick, arm, seed)
+                }
+            }
+        }
+        fun doubles(b: com.teera.core.Board) = com.teera.core.Arm.ALL.sumOf { a -> b.tilesOn(a).count { it.isDouble } }
+        fun endDoubles(b: com.teera.core.Board) = com.teera.core.Arm.ALL.count { a -> b.tilesOn(a).lastOrNull()?.isDouble == true }
+        val longest = all.maxBy { it.board.size * 10 + doubles(it.board) }
+        val mostDoubles = all.filter { it.board.size >= 18 }.maxBy { doubles(it.board) * 100 + it.board.size }
+        val endsDoubles = all.filter { it.last.isDouble }.maxBy { endDoubles(it.board) * 100 + it.board.size }
+        // A double just laid on the longest arm, far enough out for that row to have turned.
+        val turnDouble = all.filter { it.last.isDouble && it.board.tilesOn(it.arm).size >= 7 }.maxBy { it.board.tilesOn(it.arm).size * 100 + it.board.size }
+        // A table the camera used to show with an end off a wide screen (game 0, 21 bones).
+        val wide = all.first { it.seed == 0 && it.board.size == 21 }
+        return listOf(
+            "camera-wide" to (wide.board to (wide.last to wide.arm)),
+            "longest" to (longest.board to (longest.last to longest.arm)),
+            "doubles" to (mostDoubles.board to (mostDoubles.last to mostDoubles.arm)),
+            "end-doubles" to (endsDoubles.board to (endsDoubles.last to endsDoubles.arm)),
+            "turn-double" to (turnDouble.board to (turnDouble.last to turnDouble.arm)),
+        )
+    }
 }
