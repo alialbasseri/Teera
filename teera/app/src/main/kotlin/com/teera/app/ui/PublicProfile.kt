@@ -853,6 +853,7 @@ private fun Pill(text: String, enabled: Boolean, tag: String, modifier: Modifier
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (enabled) Felt.Ink else Felt.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+        // Two lines if the phone's large text needs them, never cut.
+        Text(text, color = if (enabled) Felt.Ink else Felt.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2, textAlign = TextAlign.Center)
     }
 }
