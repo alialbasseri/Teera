@@ -167,6 +167,9 @@ fun MenuScreen(
                     ProfileStrip(
                         playerName, title ?: "بطل الشتاء".takeIf { season.won >= 15 }, level, streak, dinars ?: money.dinars,
                         framed, onProfile, m, onStreak = onDaily,
+                        // The stars beside the dinars (item 6); a tap opens the missions page, where their road is.
+                        stars = quests.view?.stars?.takeIf { HouseAdsNow.features.road },
+                        onStars = { tabPage = HomeTab.QUESTS }.takeIf { HomeTab.QUESTS !in hiddenTabs },
                     )
                 },
                 playPeople = { m ->
@@ -198,12 +201,19 @@ fun MenuScreen(
                     if (call != null) CallBanner(m)
                     // The week's cup takes the card's place while it is open or being played.
                     else if (cup != null) WeeklyCupBanner(cup, m)
-                    else if (HouseAdsNow.home != null && (!event || adTurn)) HomeAdCard(m)
-                    else if (event) {
-                        EventBanner(
-                            "موسم الشتاء", seasonBanner(com.teera.app.nowMillis()), "${season.won.coerceAtMost(10)}/10",
-                            onClick = { eventPage = true }, modifier = m,
-                        )
+                    // A prize waiting on the ticket puts the season's banner first, with its 🎁 (item 6).
+                    else {
+                        val ticket = quests.view?.takeIf { HouseAdsNow.features.pass && it.pass.isNotEmpty() }
+                        val waiting = ticket?.let { prizesReady(it, road = false) } ?: 0
+                        if (HouseAdsNow.home != null && (!event || (adTurn && waiting == 0))) HomeAdCard(m)
+                        else if (event) {
+                            val badge = when {
+                                waiting > 0 -> "🎁 $waiting"
+                                ticket != null -> "${ticketReached(ticket)}/${ticket.pass.size}"
+                                else -> "${season.won.coerceAtMost(10)}/10"
+                            }
+                            EventBanner("موسم الشتاء", seasonBanner(com.teera.app.nowMillis()), badge, onClick = { eventPage = true }, modifier = m, gift = waiting > 0)
+                        }
                     }
                 },
                 footer = { compact ->

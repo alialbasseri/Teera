@@ -186,4 +186,46 @@ class SeasonRender {
             model.close()
         }
     }
+
+    /**
+     * The home page: the stars beside the dinars (stacked on a narrow phone) and the season's
+     * banner with «🎁 N» for the ticket's prizes waiting. Every size; the name keeps its room.
+     */
+    @Test
+    fun home() {
+        if (out == null) return
+        for ((name, size) in sizes) {
+            val (w, h, font) = size
+            val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-home").toFile()))
+            javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+            val field = GameViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST")
+            val flow = field.get(model) as kotlinx.coroutines.flow.MutableStateFlow<UiState>
+            val daily = ServerMessage.Daily(streak = 5, cups = 2, best = 12)
+            fun put() = javax.swing.SwingUtilities.invokeAndWait {
+                flow.value = flow.value.copy(dinars = 12500, progress = ticket, streak = daily.streak, dayKept = daily, daily = null)
+            }
+            put()
+            runDesktopComposeUiTest(w * 2, h * 2) {
+                mainClock.autoAdvance = false
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(2f, font)) {
+                        TeeraTheme(dark = true) {
+                            Box(Modifier.fillMaxSize().testTag("screen")) { TeeraApp(sound = null, viewModel = model) }
+                        }
+                    }
+                }
+                mainClock.advanceTimeBy(1500)
+                put(); mainClock.advanceTimeBy(900)
+                shot("home-$name")
+                val star = onAllNodesWithTag("stars", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
+                assertTrue(star.any { it.width > 0f }, "$name: no stars beside the dinars")
+                val screen = onNodeWithTag("screen").fetchSemanticsNode().boundsInRoot
+                star.forEach { assertTrue(it.left >= screen.left - 1f && it.right <= screen.right + 1f, "$name: the stars run off the screen") }
+                val badge = onAllNodesWithTag("eventBadge", useUnmergedTree = true).fetchSemanticsNodes()
+                if (badge.isNotEmpty()) assertTrue(badge.any { it.config.toString().contains("🎁") }, "$name: the waiting prizes are not on the banner")
+            }
+            model.close()
+        }
+    }
 }

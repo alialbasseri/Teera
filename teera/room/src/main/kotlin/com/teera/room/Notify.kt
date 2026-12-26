@@ -7,6 +7,7 @@ import com.teera.core.NotifyDefault
 import com.teera.core.NotifyKind
 import com.teera.core.NotifyPrefs
 import com.teera.core.Protocol
+import com.teera.core.ProgressView
 import com.teera.core.ServerMessage
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
@@ -120,8 +121,12 @@ class SmartNudges(
     private val registry: RoomRegistry,
     private val economy: () -> Economy,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Whether the stars road and the season ticket are switched on (the admin page's). */
+    private val prizes: () -> Pair<Boolean, Boolean> = { true to true },
 ) {
     private val done = ConcurrentHashMap<String, String>()
+    /** The prizes each player was already told about, so one prize is told once. */
+    private val toldPrizes = ConcurrentHashMap<String, Set<String>>()
 
     /** One look: who is due which nudge now; the number sent. */
     suspend fun round(): Int {
@@ -137,12 +142,13 @@ class SmartNudges(
             val seen = book.seenDay(id)
             if (seen.isEmpty()) continue
             val v = book.view(id, e)
-            fun once(type: String, title: String, body: String, values: Map<String, String> = emptyMap()) {
+            fun once(type: String, title: String, body: String, values: Map<String, String> = emptyMap()): Boolean {
                 val key = "$id|$type"
-                if (done[key] == day) return
+                if (done[key] == day) return false
                 done[key] = day
                 pusher.notify(id, title, body, mapOf("kind" to NotifyKind.MISSIONS, "nudge" to type, "say" to type) + values.mapKeys { "w_" + it.key })
                 count++
+                return true
             }
             val unclaimed = v.missions.count { it.done && !it.claimed }
             val claimed = v.missions.count { it.claimed }
@@ -165,6 +171,13 @@ class SmartNudges(
             if (league.rank > 0 && league.endsAt - now in 1..24 * 3600_000L && league.tier > 0 &&
                 size > league.up + league.down && league.rank > size - league.down && hour in 12..22
             ) once("league", "راح تنزل من دوري ${LEAGUE_TIERS[league.tier]}", "مركزك ${league.rank}، جيمين ويا ناس يصعدوك", mapOf("tier" to LEAGUE_TIERS[league.tier], "rank" to "${league.rank}"))
+            // A stars-road or ticket prize reached and not taken yet: told once per prize.
+            val ready = readyPrizes(v, now)
+            val fresh = ready - toldPrizes[id].orEmpty()
+            if (fresh.isNotEmpty() && hour in 12..22) {
+                val n = if (ready.size == 1) "جائزة وحدة" else "${ready.size} جوائز"
+                if (once("prize", "وصلت لجائزة 🎁", "عندك $n بانتظارك، تعال خذها", mapOf("n" to n))) toldPrizes[id] = ready
+            } else if (fresh.isEmpty()) toldPrizes[id] = ready
             // The season's last three days, for whoever came this week.
             if (v.seasonEnds - now in 1..3 * 24 * 3600_000L && seen >= time.toLocalDate().minusDays(7).toString() && hour in 17..21) {
                 once("season", "موسم ${v.season} يخلص قريب ⏳", "خذ جوائز التذكرة قبل ما تخلص", mapOf("season" to v.season))
@@ -172,6 +185,15 @@ class SmartNudges(
         }
         return count
     }
+
+    private fun readyPrizes(v: ProgressView, now: Long): Set<String> = prizes().let { (road, pass) -> readyPrizes(v, now, road, pass) }
+}
+
+/** The prizes [v] has reached and not taken: stars road ones, and the ticket's while its season runs. */
+fun readyPrizes(v: ProgressView, now: Long, road: Boolean = true, pass: Boolean = true): Set<String> {
+    val r = if (road) v.road.filter { !it.claimed && it.reached }.map { "r:" + it.key } else emptyList()
+    val p = if (pass && v.seasonEnds > now) v.pass.filter { !it.claimed && it.reached }.map { "p:" + it.key } else emptyList()
+    return (r + p).toSet()
 }
 
 /** Says to the people who have [playerId] among their friends, with the app closed, that they came. */

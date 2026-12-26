@@ -4,7 +4,10 @@ import com.teera.core.DayBlock
 import com.teera.core.NotifyDefault
 import com.teera.core.NotifyKind
 import com.teera.core.NotifyPrefs
+import com.teera.core.ProgressView
+import com.teera.core.StepView
 import com.teera.room.NotifyRules
+import com.teera.room.readyPrizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -87,5 +90,17 @@ class PushCheckTest {
         kotlinx.coroutines.delay(400)
         assertEquals(2, sent.size)
         assertEquals(com.teera.room.PushChecks.UNREACHED, (checks.ask("sara") as com.teera.core.ServerMessage.TableNote).text)
+    }
+
+    @Test
+    fun `a prize reached and not taken is ready, the ticket's only while its season runs`() {
+        val v = ProgressView(
+            road = listOf(StepView(50, "", claimed = false, have = 60), StepView(100, "", claimed = false, have = 60), StepView(20, "", claimed = true, have = 60)),
+            pass = listOf(StepView(1, "", claimed = false, goal = "play", have = 3), StepView(5, "", claimed = false, goal = "play", have = 3)),
+            seasonEnds = 1_000L,
+        )
+        assertEquals(setOf("r:50", "p:play:1"), readyPrizes(v, now = 500L))
+        assertEquals(setOf("r:50"), readyPrizes(v, now = 2_000L), "the season is over")
+        assertEquals(setOf("p:play:1"), readyPrizes(v, now = 500L, road = false), "the road switched off")
     }
 }

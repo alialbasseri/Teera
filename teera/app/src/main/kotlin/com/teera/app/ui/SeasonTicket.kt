@@ -47,6 +47,14 @@ private val done = Color(0xFF5FD07A)
 /** How far a step is along; servers from before the ticket's goals sent no [StepView.have]. */
 internal fun StepView.progress(fallback: Int): Int = if (have == 0 && goal.isEmpty()) fallback else have
 
+/**
+ * Prizes reached and not yet taken, on the stars road and the ticket (item 6, Ali's pick of the
+ * extra ideas, 26 Dec): the 🎁 on the season's banner and on the missions tab.
+ */
+fun prizesReady(v: ProgressView, ticket: Boolean = true, road: Boolean = true): Int =
+    (if (road) v.road.count { !it.claimed && it.progress(v.stars) >= it.at } else 0) +
+        (if (ticket && v.seasonEnds > com.teera.app.nowMillis()) v.pass.count { !it.claimed && it.progress(v.seasonXp) >= it.at } else 0)
+
 /** «وصلت 3 من 16»: the ticket's stops reached so far. */
 internal fun ticketReached(v: ProgressView): Int = v.pass.count { it.claimed || it.progress(v.seasonXp) >= it.at }
 

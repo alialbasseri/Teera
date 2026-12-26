@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -352,10 +353,15 @@ internal fun ProfileStrip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onStreak: (() -> Unit)? = null,
+    stars: Int? = null,
+    onStars: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(18.dp)
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+    // A narrow phone stacks the dinars over the stars, so the name keeps its room (item 6).
+    val stack = stars != null && maxWidth < 360.dp
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .height(64.dp)
             .goldCard(shape)
@@ -397,31 +403,40 @@ internal fun ProfileStrip(
             if (!title.isNullOrBlank()) Text(title, color = Home3.Cream, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (streak != null) Chip("🔥", "$streak", onStreak)
-        if (dinars != null) Chip("🪙", grouped(dinars))
+        if (stack) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.End) {
+                if (dinars != null) Chip("🪙", grouped(dinars), small = true)
+                Chip("⭐", grouped(stars ?: 0), onStars, small = true, tag = "stars")
+            }
+        } else {
+            if (dinars != null) Chip("🪙", grouped(dinars))
+            if (stars != null) Chip("⭐", grouped(stars), onStars, tag = "stars")
+        }
+    }
     }
 }
 
 @Composable
-private fun Chip(mark: String, value: String, onClick: (() -> Unit)? = null) {
+private fun Chip(mark: String, value: String, onClick: (() -> Unit)? = null, small: Boolean = false, tag: String = "daily") {
     Row(
         Modifier
-            .let { if (onClick != null) it.clickable(onClick = onClick).testTag("daily") else it }
-            .height(32.dp)
+            .let { if (onClick != null) it.clickable(onClick = onClick).testTag(tag) else it }
+            .height(if (small) 26.dp else 32.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0x8C000000))
             .border(1.dp, Home3.GoldDeep.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = if (small) 8.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (small) 4.dp else 5.dp),
     ) {
-        CoinText(mark, fontSize = 14.sp)
-        Text(value, color = Felt.Parchment, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        CoinText(mark, fontSize = if (small) 12.sp else 14.sp)
+        Text(value, color = Felt.Parchment, fontSize = if (small) 13.sp else 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
 /** A thin banner for the season or an event; a tap opens its page. */
 @Composable
-internal fun EventBanner(title: String, line: String, progress: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun EventBanner(title: String, line: String, progress: String?, onClick: () -> Unit, modifier: Modifier = Modifier, gift: Boolean = false) {
     val shape = RoundedCornerShape(14.dp)
     Row(
         modifier
@@ -452,7 +467,9 @@ internal fun EventBanner(title: String, line: String, progress: String?, onClick
                 color = Home3.Lapis,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(Color(0xFFDDEBFF)).padding(horizontal = 8.dp, vertical = 1.dp),
+                // A prize waiting: the game's gold, so it is seen (item 6).
+                modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(if (gift) Home3.gold else Brush.linearGradient(listOf(Color(0xFFDDEBFF), Color(0xFFDDEBFF))))
+                    .padding(horizontal = 8.dp, vertical = 1.dp).testTag("eventBadge"),
             )
         }
     }

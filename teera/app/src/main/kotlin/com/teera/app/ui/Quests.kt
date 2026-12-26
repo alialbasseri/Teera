@@ -76,9 +76,11 @@ data class Quests(
     /** The run of days for the badge by the cup and the missions page; null before the server says it. */
     val day: DayCard? = null,
 ) {
-    /** Missions finished and not yet taken, for the badge on the tab. */
-    val ready: Int get() = view?.takeIf { HouseAdsNow.features.missions }?.let { v ->
-        v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0)
+    /** Missions finished and not yet taken, and road and ticket prizes reached and not taken (item 6), for the badge on the tab. */
+    val ready: Int get() = view?.let { v ->
+        val on = HouseAdsNow.features
+        (if (on.missions) v.missions.count { it.done && !it.claimed } + (if (!v.chestClaimed && v.weekDone >= v.chestNeeds) 1 else 0) else 0) +
+            prizesReady(v, ticket = on.pass, road = on.road)
     } ?: 0
 }
 

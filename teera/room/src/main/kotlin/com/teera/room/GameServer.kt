@@ -121,7 +121,7 @@ fun Application.gameServer(
     // coming online, and the smart nudges about missions, runs of days, the league and the season.
     val friendWatch = FriendWatch(pusher, registry)
     if (pusher !== Pusher.NONE) launch {
-        val nudges = SmartNudges(progress, records, pusher, registry, { admin.settings.app.economy })
+        val nudges = SmartNudges(progress, records, pusher, registry, { admin.settings.app.economy }, prizes = { admin.settings.app.features.let { it.road to it.pass } })
         while (isActive) {
             delay(10 * 60_000L)
             if (admin.settings.remindersOn) runCatching { nudges.round() }.onFailure { log.warn("smart nudges: {}", it.message) }
