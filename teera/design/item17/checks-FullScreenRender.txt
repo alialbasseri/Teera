@@ -29,28 +29,28 @@ OK   the pill shows at the top of 4-table (small-window-900x640)
 OK   the pill shows at the top of 5-table-in-full-screen (small-window-900x640)
 OK   the pill leaves full screen (small-window-900x640)
 OK   the line is on the profile at ali-realme
-FAIL a press on the line turns it on at ali-realme (line at Rect.fromLTRB(48.0, 108.0, 664.0, 265.0))
+OK   a press on the line turns it on at ali-realme (line at Rect.fromLTRB(48.0, 108.0, 664.0, 265.0))
 OK   the line is on the profile at realme-1080x2400
-FAIL a press on the line turns it on at realme-1080x2400 (line at Rect.fromLTRB(48.0, 1167.0, 672.0, 1324.0))
+OK   a press on the line turns it on at realme-1080x2400 (line at Rect.fromLTRB(48.0, 1167.0, 672.0, 1324.0))
 OK   the line is on the profile at samsung-s24
-FAIL a press on the line turns it on at samsung-s24 (line at Rect.fromLTRB(48.0, 1167.0, 672.0, 1324.0))
+OK   a press on the line turns it on at samsung-s24 (line at Rect.fromLTRB(48.0, 1167.0, 672.0, 1324.0))
 OK   the line is on the profile at xiaomi-redmi
-FAIL a press on the line turns it on at xiaomi-redmi (line at Rect.fromLTRB(48.0, 1413.0, 738.0, 1570.0))
+OK   a press on the line turns it on at xiaomi-redmi (line at Rect.fromLTRB(48.0, 1413.0, 738.0, 1570.0))
 OK   the line is on the profile at fold-folded
-FAIL a press on the line turns it on at fold-folded (line at Rect.fromLTRB(48.0, 343.0, 698.0, 500.0))
+OK   a press on the line turns it on at fold-folded (line at Rect.fromLTRB(48.0, 343.0, 698.0, 500.0))
 OK   the line is on the profile at fold-unfolded
-FAIL a press on the line turns it on at fold-unfolded (line at Rect.fromLTRB(48.0, 1167.0, 1634.0, 1286.0))
+OK   a press on the line turns it on at fold-unfolded (line at Rect.fromLTRB(48.0, 1167.0, 1634.0, 1286.0))
 OK   the line is on the profile at iphone-se
-FAIL a press on the line turns it on at iphone-se (line at Rect.fromLTRB(48.0, 108.0, 702.0, 265.0))
+OK   a press on the line turns it on at iphone-se (line at Rect.fromLTRB(48.0, 108.0, 702.0, 265.0))
 OK   the line is on the profile at iphone-15
-FAIL a press on the line turns it on at iphone-15 (line at Rect.fromLTRB(48.0, 343.0, 738.0, 500.0))
+OK   a press on the line turns it on at iphone-15 (line at Rect.fromLTRB(48.0, 343.0, 738.0, 500.0))
 OK   the line is on the profile at iphone-pro-max
-FAIL a press on the line turns it on at iphone-pro-max (line at Rect.fromLTRB(48.0, 1293.0, 812.0, 1450.0))
+OK   a press on the line turns it on at iphone-pro-max (line at Rect.fromLTRB(48.0, 1293.0, 812.0, 1450.0))
 OK   the line is on the profile at ipad
-FAIL a press on the line turns it on at ipad (line at Rect.fromLTRB(48.0, 1167.0, 1592.0, 1286.0))
+OK   a press on the line turns it on at ipad (line at Rect.fromLTRB(48.0, 1167.0, 1592.0, 1286.0))
 OK   the line is on the profile at windows-1366x768
-FAIL a press on the line turns it on at windows-1366x768 (line at Rect.fromLTRB(48.0, 1167.0, 2684.0, 1286.0))
+OK   a press on the line turns it on at windows-1366x768 (line at Rect.fromLTRB(48.0, 1167.0, 2684.0, 1286.0))
 OK   the line is on the profile at web-1280x800
-FAIL a press on the line turns it on at web-1280x800 (line at Rect.fromLTRB(48.0, 1167.0, 2512.0, 1286.0))
+OK   a press on the line turns it on at web-1280x800 (line at Rect.fromLTRB(48.0, 1167.0, 2512.0, 1286.0))
 OK   the line is on the profile at small-320x568
-FAIL a press on the line turns it on at small-320x568 (line at Rect.fromLTRB(48.0, 295.0, 592.0, 490.0))
+OK   a press on the line turns it on at small-320x568 (line at Rect.fromLTRB(48.0, 295.0, 592.0, 452.0))
