@@ -53,19 +53,22 @@ object SocialPlatforms {
     /** The default order: what most players in Iraq use first. */
     val ALL = listOf(INSTAGRAM, TIKTOK, FACEBOOK, YOUTUBE, SNAPCHAT, TELEGRAM, WHATSAPP, DISCORD, X, THREADS, TWITCH)
 
-    /** The names players know them by, as the card writes them. */
+    /**
+     * The name under each mark, as the platform writes it: the brands' rules ask that their names
+     * stay in their own letters (Instagram is never written «انستغرام»).
+     */
     fun nameOf(id: String): String = when (id) {
-        INSTAGRAM -> "انستغرام"
-        TIKTOK -> "تيك توك"
-        FACEBOOK -> "فيسبوك"
-        YOUTUBE -> "يوتيوب"
-        SNAPCHAT -> "سناب"
-        TELEGRAM -> "تيليگرام"
-        WHATSAPP -> "واتساب"
-        DISCORD -> "ديسكورد"
+        INSTAGRAM -> "Instagram"
+        TIKTOK -> "TikTok"
+        FACEBOOK -> "Facebook"
+        YOUTUBE -> "YouTube"
+        SNAPCHAT -> "Snapchat"
+        TELEGRAM -> "Telegram"
+        WHATSAPP -> "WhatsApp"
+        DISCORD -> "Discord"
         X -> "X"
-        THREADS -> "ثريدز"
-        TWITCH -> "تويتش"
+        THREADS -> "Threads"
+        TWITCH -> "Twitch"
         else -> id
     }
 

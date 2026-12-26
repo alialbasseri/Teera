@@ -39,8 +39,8 @@ object SocialNow {
 }
 
 /**
- * «تابع طيرة» on the profile page: one gold disc a page, the platform's mark in the disc's ink,
- * its name under it. As many discs to a row as fit, the rows centred; a tap opens the page
+ * «تابع طيرة» on the profile page: one gold disc a page, the platform's own mark in one colour
+ * (near black, as the brands' rules allow beside other logos), its name under it in its own letters. As many discs to a row as fit, the rows centred; a tap opens the page
  * in its own app or the browser, and is counted for the admin page ("social:<id>" click).
  */
 @Composable
@@ -88,11 +88,11 @@ fun SocialCard(modifier: Modifier = Modifier) {
                                     .testTag("social:${link.id}"),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                GoldDisc(socialMark(link.id), DISC)
+                                GoldDisc(socialMark(link.id), DISC, ink = MARK_INK)
                                 Text(
                                     SocialPlatforms.nameOf(link.id),
                                     color = Home3.Soft,
-                                    fontSize = 11.sp,
+                                    fontSize = 10.5.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(top = 4.dp),
@@ -106,7 +106,9 @@ fun SocialCard(modifier: Modifier = Modifier) {
     }
 }
 
-private val SLOT = 56.dp
+private val SLOT = 58.dp
+/** The brands allow their marks in black, white or grey next to other logos; this near black reads as ink on the gold. */
+private val MARK_INK = Color(0xFF151515)
 private val DISC = 40.dp
 
 private val marks = mutableMapOf<String, ImageVector>()
