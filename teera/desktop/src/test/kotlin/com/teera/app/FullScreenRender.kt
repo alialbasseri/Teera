@@ -68,6 +68,20 @@ class FullScreenRender {
         while (left > 0) { Thread.sleep(minOf(left, 50)); left -= 50; waitForIdle() }
     }
 
+    /**
+     * The home never rests (its cups steam), so screens with it are driven by the test's clock;
+     * the bots think in real time, so their game is waited for with the real one.
+     */
+    private fun DesktopComposeUiTest.tick(millis: Long) = mainClock.advanceTimeBy(millis)
+
+    private fun DesktopComposeUiTest.botsUntilPlayed(model: GameViewModel) {
+        repeat(120) {
+            val view = model.state.value.view
+            if (view != null && view.phase == Phase.IN_PLAY && view.board.size >= 3) return
+            Thread.sleep(250); tick(250)
+        }
+    }
+
     private fun DesktopComposeUiTest.shot(name: String) {
         ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
@@ -125,6 +139,7 @@ class FullScreenRender {
             val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-full").toFile()))
             javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
             runDesktopComposeUiTest(size.first * 2, size.second * 2) {
+                mainClock.autoAdvance = false
                 setContent {
                     CompositionLocalProvider(LocalDensity provides Density(2f)) {
                         TeeraTheme(dark = true) {
@@ -134,40 +149,36 @@ class FullScreenRender {
                         }
                     }
                 }
-                pass(800)
+                tick(1500)
                 fun top(screen: String) {
                     onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), 3f)) }
-                    pass(700)
+                    tick(700)
                     assertTrue(has("fullscreen-pill"), "no pill at the top of $screen ($name)")
                     shot("edge-$name-$screen")
                     onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), size.second.toFloat())) }
-                    pass(1600)
+                    tick(1600)
                 }
                 top("1-home")
                 // Gone again once the mouse is back on the game.
                 shot("edge-$name-1b-home-mouse-away")
-                onNodeWithTag("tab:PROFILE").performClick(); pass(600)
+                onNodeWithTag("tab:PROFILE").performClick(); tick(900)
                 top("2-profile")
-                onAllNodesWithContentDescription("رجوع").onFirst().performClick(); pass(400)
-                onAllNodesWithText("القوانين").onFirst().performClick(); pass(500)
+                onAllNodesWithContentDescription("رجوع").onFirst().performClick(); tick(900)
+                onAllNodesWithText("القوانين").onFirst().performClick(); tick(900)
                 top("3-rules")
-                onAllNodesWithContentDescription("رجوع").onFirst().performClick(); pass(400)
-                onNodeWithTag("playBots").performClick(); pass(300)
+                onAllNodesWithContentDescription("رجوع").onFirst().performClick(); tick(900)
+                onNodeWithTag("playBots").performClick(); tick(600)
                 onNodeWithTag("level-NORMAL").performClick()
-                repeat(80) {
-                    val view = model.state.value.view
-                    if (view != null && view.phase == Phase.IN_PLAY && view.board.size >= 3) return@repeat
-                    pass(250)
-                }
-                pass(800)
+                botsUntilPlayed(model)
+                tick(1200)
                 top("4-table")
                 // In full screen the pill is the way out.
-                FullScreen.set(true); pass(300)
+                FullScreen.set(true); tick(400)
                 top("5-table-in-full-screen")
                 // The pill itself turns it off.
                 onNodeWithTag("screen").performMouseInput { moveTo(Offset(size.first.toFloat(), 3f)) }
-                pass(700)
-                onNodeWithTag("fullscreen-pill").performClick(); pass(400)
+                tick(700)
+                onNodeWithTag("fullscreen-pill").performClick(); tick(400)
                 assertTrue(!FullScreen.on, "the pill did not leave full screen ($name)")
             }
             model.close()
@@ -184,6 +195,7 @@ class FullScreenRender {
             val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-menu").toFile()))
             javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
             runDesktopComposeUiTest(size.first * 2, size.second * 2) {
+                mainClock.autoAdvance = false
                 setContent {
                     CompositionLocalProvider(LocalDensity provides Density(2f)) {
                         TeeraTheme(dark = true) {
@@ -191,22 +203,18 @@ class FullScreenRender {
                         }
                     }
                 }
-                pass(800)
-                onNodeWithTag("playBots").performClick(); pass(300)
+                tick(1500)
+                onNodeWithTag("playBots").performClick(); tick(600)
                 onNodeWithTag("level-NORMAL").performClick()
-                repeat(80) {
-                    val view = model.state.value.view
-                    if (view != null && view.phase == Phase.IN_PLAY && view.board.size >= 3) return@repeat
-                    pass(250)
-                }
-                pass(800)
-                onNodeWithTag("table-menu").performClick(); pass(600)
+                botsUntilPlayed(model)
+                tick(1200)
+                onNodeWithTag("table-menu").performClick(); tick(800)
                 shotAll("menu-$name-1-off")
-                onAllNodesWithText("ملء الشاشة").onFirst().performClick(); pass(600)
+                onAllNodesWithText("ملء الشاشة").onFirst().performClick(); tick(800)
                 assertTrue(FullScreen.on, "the menu did not turn full screen on ($name)")
-                onNodeWithTag("table-menu").performClick(); pass(600)
+                onNodeWithTag("table-menu").performClick(); tick(800)
                 shotAll("menu-$name-2-on")
-                onAllNodesWithText("اطلع من ملء الشاشة").onFirst().performClick(); pass(600)
+                onAllNodesWithText("اطلع من ملء الشاشة").onFirst().performClick(); tick(800)
                 assertTrue(!FullScreen.on, "the menu did not turn full screen off ($name)")
             }
             model.close()
