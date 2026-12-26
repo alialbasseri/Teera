@@ -1,0 +1,113 @@
+name: Icon preview (iPhone simulator)
+
+# Puts each iPhone icon option on a real iPhone simulator's home screen and takes pictures
+# (light and dark, a big and a small iPhone). It builds a one-screen preview app per option,
+# not the game, and deploys nothing.
+
+on:
+  push:
+    branches: ['item19*']
+    paths:
+      - 'teera/tools/icon/**'
+      - '.github/workflows/icon-preview.yml'
+  workflow_dispatch:
+    inputs:
+      options:
+        description: 'Icon options, comma separated (see make_ios_icon.py)'
+        default: 'now,1,2,3'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the icon options
+        run: |
+          python3 -m pip install --quiet --break-system-packages skia-python pillow numpy || python3 -m pip install --quiet skia-python pillow numpy
+          OPTS="${{ github.event.inputs.options || 'now,1,2,3' }}"
+          echo "OPTS=$OPTS" >> "$GITHUB_ENV"
+          for o in ${OPTS//,/ }; do python3 teera/tools/icon/make_ios_icon.py catalog "$o" "build/opt-$o"; done
+
+      - name: Build one preview app per option
+        run: |
+          set -e
+          OPTS="${OPTS//,/ }"
+          i=0
+          for o in $OPTS; do
+            i=$((i+1))
+            case "$o" in now) NAME="الحالية";; *) NAME="خيار $o";; esac
+            APP="build/apps/Option$i.app"; mkdir -p "$APP"
+            xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios17.0-simulator \
+              teera/tools/icon/preview/PreviewApp.swift -o "$APP/PreviewApp"
+            xcrun actool "build/opt-$o/Assets.xcassets" --compile "$APP" --platform iphonesimulator \
+              --minimum-deployment-target 17.0 --app-icon AppIcon --target-device iphone --target-device ipad \
+              --output-partial-info-plist "build/partial-$o.plist" > /dev/null
+            python3 - "$APP/Info.plist" "build/partial-$o.plist" "$NAME" "$i" <<'PY'
+          import plistlib, sys
+          out, partial, name, i = sys.argv[1:]
+          p = {
+              "CFBundleIdentifier": f"com.teera.iconpreview{i}", "CFBundleExecutable": "PreviewApp",
+              "CFBundleName": "Teera", "CFBundleDisplayName": name, "CFBundlePackageType": "APPL",
+              "CFBundleVersion": "1", "CFBundleShortVersionString": "1.0", "MinimumOSVersion": "17.0",
+              "UIDeviceFamily": [1, 2], "UILaunchScreen": {}, "LSRequiresIPhoneOS": True,
+              "CFBundleSupportedPlatforms": ["iPhoneSimulator"],
+          }
+          p.update(plistlib.load(open(partial, "rb")))
+          plistlib.dump(p, open(out, "wb"))
+          PY
+            codesign --force --sign - "$APP"
+          done
+          ls build/apps
+
+      - name: Home screen pictures
+        run: |
+          set -x
+          mkdir -p shots
+          xcrun simctl list devices available -j > devices.json
+          python3 - <<'PY' > picks.txt
+          import json
+          d = json.load(open("devices.json"))["devices"]
+          ios = sorted([k for k in d if "iOS" in k], key=lambda k: [int(x) for x in k.split("iOS-")[1].split("-")])
+          rt = ios[-1]
+          names = [x["name"] for x in d[rt]]
+          def pick(pref):
+              for p in pref:
+                  for x in d[rt]:
+                      if x["name"] == p: return x
+              return None
+          big = pick(["iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 15 Pro Max", "iPhone 16", "iPhone 15"]) or [x for x in d[rt] if x["name"].startswith("iPhone")][-1]
+          small = pick(["iPhone SE (3rd generation)", "iPhone 16e", "iPhone 13 mini"])
+          pad = pick(["iPad (A16)", "iPad (10th generation)", "iPad Air 11-inch (M2)", "iPad Air 11-inch (M3)"]) or next((x for x in d[rt] if x["name"].startswith("iPad")), None)
+          for tag, x in (("iphone-big", big), ("iphone-small", small), ("ipad", pad)):
+              if x: print(tag, x["udid"], x["name"].replace(" ", "_"))
+          PY
+          cat picks.txt
+          while read TAG UDID NAME; do xcrun simctl boot "$UDID" || true; done < picks.txt
+          sleep 60
+          while read TAG UDID NAME; do
+            xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+            for APP in build/apps/*.app; do xcrun simctl install "$UDID" "$APP"; done
+          done < picks.txt
+          sleep 25
+          while read TAG UDID NAME; do
+            xcrun simctl ui "$UDID" appearance light || true
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "shots/$TAG-light-$NAME.png"
+            xcrun simctl ui "$UDID" appearance dark || true
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "shots/$TAG-dark-$NAME.png"
+            xcrun simctl ui "$UDID" appearance light || true
+          done < picks.txt
+          ls -la shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: icon-preview
+          path: shots/
+          retention-days: 30
