@@ -1,4 +1,4 @@
-name: Combined test: house ads admin pictures
+name: "Combined test - house ads admin pictures"
 
 # Item 26 only: the ads page with Silencer and TechVision in Chrome at desktop and phone widths, committed
 # to teera/design/combined-houseadmin/. Drop this file (and teera/ci/item26_admin_shots.py) when item 26 is
