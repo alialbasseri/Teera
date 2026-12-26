@@ -46,7 +46,7 @@ jobs:
       run:
         working-directory: teera
     env:
-      PARTS: ${{ inputs.parts || 'all' }}
+      PARTS: ${{ inputs.parts || 'pictures' }}  # item29 samples only; back to 'all' before the build
       GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8
     steps:
       - uses: actions/checkout@v4

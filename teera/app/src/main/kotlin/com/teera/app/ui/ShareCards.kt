@@ -335,3 +335,27 @@ fun monthPicture(card: com.teera.core.MonthCard, measurer: TextMeasurer): ImageB
     InsightNow.emoteWords(card.favouriteEmote).takeIf { it.isNotBlank() }?.let { y = words(measurer, "أكثر شي گلته: «$it»", style(40f), top = y + 10f, colour = Felt.Parchment) }
     words(measurer, ProfileNow.link, style(30f), top = y + 24f, colour = Felt.Muted)
 }
+
+/**
+ * Item 29: a cup won, for the group. The game's mark, the cup in its metal under the lamp,
+ * its name in Ruq'ah, what it was for, and who won it. Null if it could not be drawn.
+ */
+fun cupPicture(award: CupAward, playerName: String, measurer: TextMeasurer): ImageBitmap? = picture {
+    tableGround()
+    val markBottom = teeraMark(measurer, top = 50f)
+    val c = Offset(size.width / 2f, markBottom + 300f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x66FFC46B), Color(0x14FFC46B), Color.Transparent), center = c, radius = 360f), 360f, c)
+    drawRosette(c, radius = 300f, alpha = 0.12f)
+    drawOval(Color.Black.copy(alpha = 0.3f), Offset(c.x - 130f, c.y + 205f), Size(260f, 34f))
+    drawCup(award.metal, c, 440f)
+    var y = c.y + 262f
+    val title = style(104f, bold = true, family = Ruqaa)
+    words(measurer, award.title, title, top = y + 5f, colour = Color(0xFF2A0A0F))
+    y = words(
+        measurer, award.title, title, top = y, colour = RailGold,
+        brush = Brush.verticalGradient(listOf(award.metal.lit, award.metal.mid, award.metal.deep), startY = y + 20f, endY = y + 140f),
+    )
+    y = words(measurer, award.line, style(44f, bold = true), top = y + 4f, colour = Felt.Parchment)
+    y = words(measurer, playerName.ifBlank { "لاعب" }, style(40f), top = y + 10f, colour = Felt.GoldLit)
+    words(measurer, ProfileNow.link, style(30f), top = y + 10f, colour = Felt.Muted)
+}
