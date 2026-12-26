@@ -95,6 +95,10 @@ enum class CeremonyLook { CAFE, FELT, SPIN }
 /** How long one cup's page takes to play through, in seconds (a tap jumps to the end). */
 const val CEREMONY_SECONDS = 3.2f
 
+/** Where the cup's middle sits, as a share of the screen's height, and its size, of the narrow side. */
+private const val CUP_Y = 0.33f
+private const val CUP_SIZE = 0.46f
+
 private fun ease(t: Float) = 1f - (1f - t) * (1f - t) * (1f - t)
 private fun back(t: Float): Float { val c = 1.9f; val x = t - 1f; return 1f + (c + 1f) * x * x * x + c * x * x }
 private fun span(t: Float, from: Float, to: Float) = ((t - from) / (to - from)).coerceIn(0f, 1f)
@@ -159,14 +163,14 @@ private fun CafeStage(award: CupAward, t: Float) {
     CafeTable { }
     Canvas(Modifier.fillMaxSize()) {
         drawRect(Color.Black.copy(alpha = 0.62f * span(t, 0f, 0.35f)))
-        val c = Offset(size.width / 2f, size.height * 0.36f)
-        val cupH = size.minDimension * 0.46f
+        val c = Offset(size.width / 2f, size.height * CUP_Y)
+        val cupH = size.minDimension * CUP_SIZE
         val glow = span(t, 0.5f, 1.3f)
         drawCircle(
-            Brush.radialGradient(listOf(Color(0x66FFC46B), Color(0x1AFFC46B), Color.Transparent), center = c, radius = cupH * 1.25f),
-            cupH * 1.25f, c, alpha = glow,
+            Brush.radialGradient(listOf(Color(0x66FFC46B), Color(0x1AFFC46B), Color.Transparent), center = c, radius = cupH * 0.9f),
+            cupH * 0.9f, c, alpha = glow,
         )
-        rotate(t * 9f, c) { drawRosette(c, radius = cupH * 0.95f, alpha = 0.16f * glow) }
+        rotate(t * 9f, c) { drawRosette(c, radius = cupH * 0.6f, alpha = 0.10f * glow) }
         val rise = back(span(t, 0.2f, 1.05f))
         val y = c.y + (1f - rise) * size.height * 0.45f
         val s = 0.45f + 0.55f * rise
@@ -183,8 +187,8 @@ private fun FeltStage(award: CupAward, t: Float, index: Int) {
         drawWeave()
         drawFrame(inset = 14f)
         drawRect(Color.Black.copy(alpha = 0.25f * span(t, 0f, 0.4f)))
-        val c = Offset(size.width / 2f, size.height * 0.36f)
-        val cupH = size.minDimension * 0.40f
+        val c = Offset(size.width / 2f, size.height * CUP_Y)
+        val cupH = size.minDimension * CUP_SIZE * 0.87f
         val ring = cupH * 0.92f
         // The bones of the ring: each falls from above, turning, and lands on its place.
         val faces = listOf(6 to 6, 0 to 1, 5 to 5, 3 to 4, 4 to 4, 1 to 2, 2 to 2, 6 to 3)
@@ -202,7 +206,7 @@ private fun FeltStage(award: CupAward, t: Float, index: Int) {
         }
         val rise = back(span(t, 0.9f, 1.6f))
         scale(0.2f + 0.8f * rise, 0.2f + 0.8f * rise, c) {
-            drawCircle(Color.Black.copy(alpha = 0.25f), cupH * 0.42f, c + Offset(0f, cupH * 0.47f))
+            drawOval(Color.Black.copy(alpha = 0.3f), Offset(c.x - cupH * 0.28f, c.y + cupH * 0.40f), Size(cupH * 0.56f, cupH * 0.08f))
             drawCup(award.metal, c, cupH, shine = span(t, 1.4f, 2.2f))
         }
         goldLeaf(t - 1.3f, c, seed = award.title.hashCode())
@@ -215,22 +219,22 @@ private fun SpinStage(award: CupAward, t: Float, playerName: String) {
     val measurer = rememberTextMeasurer()
     WalnutRoom { }
     Canvas(Modifier.fillMaxSize()) {
-        val c = Offset(size.width / 2f, size.height * 0.36f)
-        val cupH = size.minDimension * 0.46f
+        val c = Offset(size.width / 2f, size.height * CUP_Y)
+        val cupH = size.minDimension * CUP_SIZE
         drawCircle(
             Brush.radialGradient(listOf(Color(0x55FFC46B), Color.Transparent), center = c, radius = cupH * 1.2f),
             cupH * 1.2f, c, alpha = span(t, 0f, 0.6f),
         )
         val rise = ease(span(t, 0f, 0.5f))
-        // One and a half turns, slowing to a stop face on.
-        val turn = ease(span(t, 0.35f, 2.1f)) * 540f
+        // Two turns, slowing to a stop face on; its back (the name) passes twice.
+        val turn = ease(span(t, 0.35f, 2.1f)) * 720f
         val face = cos(turn * PI.toFloat() / 180f)
         val y = c.y + (1f - rise) * size.height * 0.2f
         scale(abs(face).coerceAtLeast(0.04f), 1f, Offset(c.x, y)) {
             drawCup(award.metal, Offset(c.x, y), cupH, shine = if (face > 0) span(t, 1.9f, 2.6f) else 0f, back = face < 0)
             if (face < 0) engraving(measurer, playerName, Offset(c.x, y), cupH, award.metal)
         }
-        drawOval(Color.Black.copy(alpha = 0.3f), Offset(c.x - cupH * 0.3f, c.y + cupH * 0.52f), Size(cupH * 0.6f, cupH * 0.08f))
+        drawOval(Color.Black.copy(alpha = 0.3f), Offset(c.x - cupH * 0.28f, c.y + cupH * 0.40f), Size(cupH * 0.56f, cupH * 0.08f))
         goldLeaf(t - 2.0f, c, seed = award.title.hashCode())
     }
 }
@@ -243,7 +247,7 @@ private fun CeremonyWords(award: CupAward, t: Float, look: CeremonyLook, index: 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val short = maxHeight < 640.dp
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = maxHeight * 0.62f, bottom = 22.dp),
+            Modifier.fillMaxSize().padding(horizontal = 24.dp).padding(top = maxHeight * CUP_Y + minOf(maxWidth, maxHeight) * CUP_SIZE * (if (look == CeremonyLook.FELT) 0.82f else 0.5f) + 26.dp, bottom = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val a1 = span(t, start, start + 0.4f)

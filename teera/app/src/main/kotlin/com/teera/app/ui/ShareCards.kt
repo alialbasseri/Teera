@@ -355,7 +355,7 @@ fun cupPicture(award: CupAward, playerName: String, measurer: TextMeasurer): Ima
         measurer, award.title, title, top = y, colour = RailGold,
         brush = Brush.verticalGradient(listOf(award.metal.lit, award.metal.mid, award.metal.deep), startY = y + 20f, endY = y + 140f),
     )
-    y = words(measurer, award.line, style(44f, bold = true), top = y + 4f, colour = Felt.Parchment)
+    y = words(measurer, award.line, style(44f, bold = true), top = y + 30f, colour = Felt.Parchment)
     y = words(measurer, playerName.ifBlank { "لاعب" }, style(40f), top = y + 10f, colour = Felt.GoldLit)
     words(measurer, ProfileNow.link, style(30f), top = y + 10f, colour = Felt.Muted)
 }

@@ -76,7 +76,7 @@ class CeremonyRender {
                     shot("$device-${l.name.lowercase()}-4-second-cup")
                 }
                 // The spin's back, with the name engraved, half way round.
-                look = CeremonyLook.SPIN; page = 0; at = 1.05f; pass(250)
+                look = CeremonyLook.SPIN; page = 0; at = 0.52f; pass(250)
                 shot("$device-spin-0-back")
             }
         }
