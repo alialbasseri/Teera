@@ -184,6 +184,22 @@ class SoundEngine(private val context: Context) {
         adSound = if (on && effectsOn) MediaPlayer.create(context, R.raw.ad_audio)?.apply { start() } else null
     }
 
+    private var houseSound: MediaPlayer? = null
+
+    /**
+     * The sound of a video uploaded from the admin page (item 26, a WAV the page took from the
+     * video): played from a file in the cache, as MediaPlayer reads; null stops it.
+     */
+    fun houseAudio(wav: ByteArray?, fromMs: Long = 0) {
+        houseSound?.run { runCatching { stop() }; release() }
+        houseSound = null
+        if (wav == null || !effectsOn) return
+        houseSound = runCatching {
+            val file = java.io.File(context.cacheDir, "house_ad.wav").apply { writeBytes(wav) }
+            MediaPlayer().apply { setDataSource(file.absolutePath); prepare(); if (fromMs > 0) seekTo(fromMs.toInt()); start() }
+        }.getOrNull()
+    }
+
     /** A sound of the café the server sent to the whole table. */
     fun cafeSound(name: String) = cafe.heard(name)
 

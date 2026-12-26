@@ -84,4 +84,23 @@ class HouseDesignsTest {
         val chosen = listOf(HouseAd("silencer", kind = HouseKinds.SILENCER_VIDEO, platforms = setOf("android", "ios")))
         assertEquals(setOf("android", "ios"), upgradeHouseAds(chosen, 0).first().platforms)
     }
+
+    @Test
+    fun `the design tapped more is picked more, within half and double, after enough looks`() {
+        val ads = listOf(
+            HouseAd("t1", kind = HouseKinds.TECHVISION_POSTER, campaign = "techvision"),
+            HouseAd("t2", kind = HouseKinds.TECHVISION_CARD, campaign = "techvision"),
+            HouseAd("t3", kind = HouseKinds.VIDEO, campaign = "techvision", media = 5),
+            HouseAd("s1", kind = HouseKinds.SILENCER_POSTER, campaign = "silencer"),
+        )
+        val seen = mapOf("t1" to 1000L, "t2" to 1000L, "t3" to 40L, "s1" to 5000L)
+        val clicks = mapOf("t1" to 60L, "t2" to 10L, "t3" to 30L, "s1" to 10L)
+        val b = AdPlanner.boosts(ads, seen, clicks)
+        assertTrue((b["t1"] ?: 1f) > 1.2f, "tapped more: $b")
+        assertTrue((b["t2"] ?: 1f) < 0.8f && (b["t2"] ?: 1f) >= 0.5f, "tapped less: $b")
+        assertNull(b["t3"], "too few looks to judge")
+        assertNull(b["s1"], "alone in its campaign")
+        val picks = (0 until 2000).mapNotNull { AdPlanner.pick(ads.take(2), "web", AdSpot.BETWEEN, 100, m, Random(it), b)?.id }
+        assertTrue(picks.count { it == "t1" } > picks.count { it == "t2" } * 1.5, "t1 ${picks.count { it == "t1" }} t2 ${picks.count { it == "t2" }}")
+    }
 }

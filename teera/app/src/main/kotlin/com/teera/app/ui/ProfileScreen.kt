@@ -263,6 +263,28 @@ fun ProfileScreen(
                     if (notifyOpen) NotifyDialog(hours, onNotify, onClose = { notifyOpen = false }, onTest = onTestPush)
                     },
                     {
+                    // «عن طيرة» (item 26): who made the game, with the way to TechVision's store.
+                    var aboutOpen by remember { mutableStateOf(false) }
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+                            .clickable { aboutOpen = true }
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .testTag("about"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("عن طيرة", color = Felt.Parchment, style = MaterialTheme.typography.titleSmall)
+                            Text("صُنعت بواسطة TechVision", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+                        }
+                        Text("افتح ‹", color = Felt.Brass, style = MaterialTheme.typography.labelLarge)
+                    }
+                    if (aboutOpen) AboutDialog(onClose = { aboutOpen = false })
+                    },
+                    {
                     Spacer(Modifier.height(14.dp))
                     },
                     {

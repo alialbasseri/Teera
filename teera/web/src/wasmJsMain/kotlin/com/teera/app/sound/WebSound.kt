@@ -21,6 +21,7 @@ private fun jsMusic(src: String, volume: Double): JsAny =
     js("(() => { const a = new Audio(src); a.loop = true; a.volume = volume; a.play().catch(() => {}); return a; })()")
 private fun jsStop(audio: JsAny): Unit = js("{ try { audio.pause(); } catch (e) {} }")
 private fun jsNoLoop(audio: JsAny): Unit = js("{ try { audio.loop = false; } catch (e) {} }")
+private fun jsSeek(audio: JsAny, seconds: Double): Unit = js("{ try { audio.currentTime = seconds; } catch (e) {} }")
 /**
  * Plays the game in a browser: the same sounds as the phone (AAC, which every browser
  * plays) and the game's own recorded voice for the spoken lines.
@@ -119,6 +120,18 @@ class SoundEngine(private val prefs: WebPrefs) {
     fun adAudio(on: Boolean) {
         adSound?.let(::jsStop)
         adSound = if (on && effectsOn) jsMusic(src("ad_audio"), 1.0).also { jsNoLoop(it) } else null
+    }
+
+    private var houseSound: JsAny? = null
+
+    /** The sound of a video uploaded from the admin page (item 26, a WAV), as a data address; null stops it. */
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    fun houseAudio(wav: ByteArray?, fromMs: Long = 0) {
+        houseSound?.let(::jsStop)
+        houseSound = null
+        if (wav == null || !effectsOn) return
+        val src = "data:audio/wav;base64," + kotlin.io.encoding.Base64.encode(wav)
+        houseSound = jsMusic(src, 1.0).also { jsNoLoop(it); if (fromMs > 0) jsSeek(it, fromMs / 1000.0) }
     }
 
     /** A sound of the café the server sent to the whole table. */

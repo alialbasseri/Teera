@@ -1,6 +1,7 @@
 package com.teera.app.sound
 
 import com.teera.app.IosPrefs
+import com.teera.app.toNSData
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
@@ -135,6 +136,16 @@ class SoundEngine(private val prefs: IosPrefs) {
     fun adAudio(on: Boolean) {
         adSound?.stop()
         adSound = if (on && effectsOn) player("ad_audio")?.apply { play() } else null
+    }
+
+    private var houseSound: AVAudioPlayer? = null
+
+    /** The sound of a video uploaded from the admin page (item 26, a WAV); null stops it. */
+    fun houseAudio(wav: ByteArray?, fromMs: Long = 0) {
+        houseSound?.stop()
+        houseSound = null
+        if (wav == null || !effectsOn) return
+        houseSound = runCatching { AVAudioPlayer(data = wav.toNSData(), error = null) }.getOrNull()?.apply { if (fromMs > 0) currentTime = fromMs / 1000.0; play() }
     }
 
     /** A sound of the café the server sent to the whole table. */

@@ -73,9 +73,18 @@ class HouseAdsItem26Test {
         assertFalse(again.houseAds.any { it.id == "tv-card" })
     }
 
+    /** The same with its sound after the frames: "AUD1", the length, a tiny WAV. */
+    private fun packWithSound(): ByteArray {
+        val wav = "RIFF".toByteArray() + ByteArray(60)
+        return pack() + "AUD1".toByteArray() + byteArrayOf(0, 0, 0, wav.size.toByte()) + wav
+    }
+
     @Test
     fun `the packed video checks its frames`() {
         assertTrue(HouseAds.isVideoPack(pack()))
+        assertTrue(HouseAds.isVideoPack(packWithSound()), "with its sound")
+        assertFalse(HouseAds.isVideoPack(packWithSound().copyOf(packWithSound().size - 3)), "sound cut short")
+        assertFalse(HouseAds.isVideoPack(pack() + "JUNK".toByteArray()), "something else after the frames")
         assertFalse(HouseAds.isVideoPack(pack().copyOf(pack().size - 1)), "cut short")
         assertFalse(HouseAds.isVideoPack("TEAD and some words".toByteArray()))
         assertEquals(HouseKinds.VIDEO, HouseAds.clean(listOf(HouseAd("v1", kind = "video", campaign = "TechVision!", media = 9))).single().kind)

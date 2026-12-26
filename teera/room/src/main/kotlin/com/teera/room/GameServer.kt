@@ -129,6 +129,7 @@ fun Application.gameServer(
     }
     if (records !== Records.NONE && pusher !== Pusher.NONE) startWeeklyReport(records, pusher)
     Insights.app = { admin.settings.app }
+    if (records !== Records.NONE) launch { HouseAds.boostLoop(records, admin) }
     val auth = adminAuth ?: AdminAuth(legacyKey = adminKey, records = records)
     // Sessions and the door's log, back from the books after a restart (a sleeping database wakes within minutes).
     if (records !== Records.NONE) launch {

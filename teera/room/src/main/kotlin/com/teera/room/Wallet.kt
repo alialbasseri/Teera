@@ -95,6 +95,7 @@ object AppSettings {
         houseAds = HouseAds.clean(c.houseAds),
         // Read through [upgrade] first when it comes from the books; what the page sends is its list as it wants it.
         houseAdsVersion = com.teera.core.HOUSE_ADS_VERSION,
+        houseBoost = c.houseBoost.filterValues { it in 0.5f..2f }.entries.take(60).associate { it.key.take(24) to it.value },
         adTesters = c.adTesters.map { it.trim().take(64) }.filter { it.isNotEmpty() }.distinctBy { it.uppercase() }.take(20),
         adRules = c.adRules.copy(
             everyGames = c.adRules.everyGames.coerceIn(1, 50),

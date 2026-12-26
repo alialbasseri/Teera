@@ -216,6 +216,8 @@ data class AdRules(
      * shows, so no slot is lost. 100: Google first always, as before.
      */
     val googleShare: Int = 100,
+    /** Item 26: the designs players tap more show more, by [AppConfig.houseBoost]. */
+    val smartDesigns: Boolean = true,
 )
 
 /** The switches for what this version adds; all on, so the admin page can take one back without an update. */

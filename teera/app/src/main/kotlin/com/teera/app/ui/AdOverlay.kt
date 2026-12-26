@@ -91,7 +91,9 @@ fun AdOverlay(
     val packed = if (uploaded) HouseAdsNow.pictures[picked!!.id] else com.teera.app.rememberAdFrames()
     val frames = remember(packed) { packed?.let(::unpackFrames) }
     val shape = if (uploaded) picked!!.ratio.coerceIn(0.4f, 2.4f) else 9f / 16f
-    val sound: (Boolean) -> Unit = if (uploaded) { _ -> } else audio
+    // Its sound, when the page took one from the file (item 26), with the player's way to turn it off.
+    val wav = remember(packed) { if (uploaded) packed?.let(::unpackAudio) else null }
+    val sound: (Boolean) -> Unit = if (uploaded) { on -> HouseAdsNow.houseAudio(if (on && wav != null && !HouseAdsNow.houseMuted) wav else null, 0) } else audio
     var frame by remember { mutableStateOf<ImageBitmap?>(null) }
     var elapsed by remember { mutableStateOf(0L) }
     var ended by remember { mutableStateOf(false) }
@@ -179,6 +181,30 @@ fun AdOverlay(
                 }
             }
         }
+        // The uploaded video's sound on or off, in the other corner, while it plays.
+        if (uploaded && wav != null && !ended) {
+            val muted = HouseAdsNow.houseMuted
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(10.dp)
+                    .size(36.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Color(0xCC120B05))
+                    .border(1.dp, Felt.Brass.copy(alpha = 0.7f), androidx.compose.foundation.shape.CircleShape)
+                    .clickable {
+                        HouseAdsNow.houseMuted = !muted
+                        HouseAdsNow.houseAudio(if (muted) wav else null, elapsed)
+                    }
+                    .testTag("ad-sound"),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(
+                    if (muted) androidx.compose.material.icons.Icons.Rounded.VolumeOff else androidx.compose.material.icons.Icons.Rounded.VolumeUp,
+                    contentDescription = if (muted) "شغّل الصوت" else "سكّت الصوت", tint = Felt.Parchment, modifier = Modifier.size(20.dp),
+                )
+            }
+        }
         // A way out in the corner once the wait is over, whatever happens to the video.
         if (left == 0L || ended) {
             Box(
@@ -258,4 +284,19 @@ private fun unpackFrames(bytes: ByteArray): AdFrames? = runCatching {
         at += length
     }
     AdFrames(fps, frames)
+}.getOrNull()
+
+/**
+ * The sound packed after an uploaded video's frames (item 26): "AUD1", its length, then a WAV
+ * the admin page took from the file; null when the video has none. Older apps read only the frames.
+ */
+private fun unpackAudio(bytes: ByteArray): ByteArray? = runCatching {
+    fun u16(at: Int) = ((bytes[at].toInt() and 0xFF) shl 8) or (bytes[at + 1].toInt() and 0xFF)
+    fun u32(at: Int) = (u16(at) shl 16) or u16(at + 2)
+    if (bytes.size < 10 || bytes.decodeToString(0, 4) != "TEAD") return null
+    var at = 10
+    repeat(u16(6)) { at += 4 + u32(at) }
+    if (at + 8 > bytes.size || bytes.decodeToString(at, at + 4) != "AUD1") return null
+    val length = u32(at + 4)
+    bytes.copyOfRange(at + 8, at + 8 + length).takeIf { it.size > 44 }
 }.getOrNull()

@@ -570,6 +570,7 @@ input[type=range]{accent-color:var(--gold)}
         <div class="setting"><div style="flex:1"><div class="t">الترتيب الذكي</div><div class="note">اللي يسد الإعلان فوراً يشوف أقل، ونهاية المباراة أحسن مكان من نصها.</div></div><label class="switch"><input type="checkbox" id="rSmart"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">كارت الإعلان بالرئيسية</div><div class="note">كارت صغير من إعلاناتنا بالصفحة الرئيسية، يتسكّر بضغطة.</div></div><label class="switch"><input type="checkbox" id="rHome"><span></span></label></div>
         <div class="setting"><div style="flex:1"><div class="t">كارت الإعلان تحت نتيجة المباراة</div><div class="note">من إعلاناتنا، تحت النتيجة بعد ما تخلص المباراة.</div></div><label class="switch"><input type="checkbox" id="rAfter"><span></span></label></div>
+        <div class="setting"><div style="flex:1"><div class="t">التصميم الأحسن يطلع أكثر</div><div class="note">كل ساعة يشوف السيرفر أي تصميم ينضغط أكثر من باقي تصاميم نفس الإعلان (آخر أسبوعين)، ويطلّعه أكثر، لحد الضعف، والأضعف أقل، لحد النص. التصميم الجديد ياخذ فرصته أول 150 مشاهدة. الرقم «تلقائي ×» يطلع جوة كل تصميم.</div></div><label class="switch"><input type="checkbox" id="rSmartDesigns"><span></span></label></div>
         <div class="toolbar"><span class="spacer"></span><button class="btn gold" id="rSave">احفظ</button></div>
       </div>
       <div class="card" style="margin-bottom:14px"><h3>الإعلان اللي داخل اللعبة <span class="note">Messenger Silencer، يطلع كل 3 گيمات · ينحسب من النسخة الجاية</span></h3>
@@ -1784,8 +1785,13 @@ input[type=range]{accent-color:var(--gold)}
         '<span class="note">·</span>' + PLATS.map(function (p) { return '<label><input type="checkbox" data-plat="' + p[0] + '"' + ((a.platforms || []).indexOf(p[0]) >= 0 ? " checked" : "") + ">" + p[1] + "</label>"; }).join("") +
         '<span class="note">(ولا جهاز = كلهن)</span></div>' +
         '<div class="row"><label>من <input class="field" type="date" data-f="startsAt" value="' + day(a.startsAt) + '"></label><label>لـ <input class="field" type="date" data-f="endsAt" value="' + day(a.endsAt) + '"></label>' +
-        '<span class="stat">' + adStats(a.id) + "</span></div>" +
+        '<span class="stat">' + adStats(a.id) + boostNote(a.id) + "</span></div>" +
       "</div></div>";
+  }
+  function boostNote(id) {
+    var app = T.app && T.app(), b = app && app.houseBoost && app.houseBoost[id];
+    if (!b || (app.adRules || {}).smartDesigns === false) return "";
+    return ' · <b title="من كثر ما ينضغط مقارنة بباقي التصاميم">تلقائي ×' + Number(b).toFixed(1) + "</b>";
   }
   function campPlats(list) {
     // The devices the whole campaign shows on: a device is ticked when every design has it (empty = all).
@@ -1890,16 +1896,49 @@ input[type=range]{accent-color:var(--gold)}
           }, "image/jpeg", t[2]);
         };
         function finish() {
-          var out = new Uint8Array(10 + total), dv = new DataView(out.buffer), p = 10;
-          out.set([84, 69, 65, 68]); dv.setUint16(4, fps); dv.setUint16(6, frames.length);
-          frames.forEach(function (f) { dv.setUint32(p, f.length); p += 4; out.set(f, p); p += f.length; });
-          var bin = ""; for (var i = 0; i < out.length; i += 32768) bin += String.fromCharCode.apply(null, out.subarray(i, i + 32768));
-          done({ base64: btoa(bin), ratio: +(c.width / c.height).toFixed(3), frames: frames.length, seconds: Math.round(frames.length / fps), kb: Math.round(out.length / 1024) });
+          var seconds = frames.length / fps;
+          wavOf(file, seconds, function (wav) {
+            var extra = wav ? 8 + wav.length : 0;
+            var out = new Uint8Array(10 + total + extra), dv = new DataView(out.buffer), p = 10;
+            out.set([84, 69, 65, 68]); dv.setUint16(4, fps); dv.setUint16(6, frames.length);
+            frames.forEach(function (f) { dv.setUint32(p, f.length); p += 4; out.set(f, p); p += f.length; });
+            // Its sound after the frames: "AUD1", the length, then the WAV (older apps read only the frames).
+            if (wav) { out.set([65, 85, 68, 49], p); dv.setUint32(p + 4, wav.length); out.set(wav, p + 8); }
+            var bin = ""; for (var i = 0; i < out.length; i += 32768) bin += String.fromCharCode.apply(null, out.subarray(i, i + 32768));
+            done({ base64: btoa(bin), ratio: +(c.width / c.height).toFixed(3), frames: frames.length, seconds: Math.round(seconds), kb: Math.round(out.length / 1024), sound: !!wav });
+          });
         }
         next();
       }
       attempt(0);
     };
+  }
+  // The video's sound as a small WAV (16 kHz, one channel, 16 bits) that every phone, iPhone, computer and
+  // browser plays; nothing when the file has no sound or the browser can't read it.
+  function wavOf(file, seconds, done) {
+    var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!AC || !file.arrayBuffer) return done(null);
+    file.arrayBuffer().then(function (buf) {
+      var probe = new (window.AudioContext || window.webkitAudioContext)();
+      return probe.decodeAudioData(buf).then(function (audio) {
+        try { probe.close(); } catch (e) {}
+        var rate = 16000, length = Math.max(1, Math.floor(Math.min(audio.duration, seconds) * rate));
+        var off = new AC(1, length, rate), src = off.createBufferSource();
+        src.buffer = audio; src.connect(off.destination); src.start(0);
+        return off.startRendering().then(function (mixed) {
+          var data = mixed.getChannelData(0), peak = 0;
+          for (var i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+          if (peak < 0.001) return done(null); // silent
+          var out = new Uint8Array(44 + data.length * 2), dv = new DataView(out.buffer);
+          function str(at, s) { for (var k = 0; k < s.length; k++) out[at + k] = s.charCodeAt(k); }
+          str(0, "RIFF"); dv.setUint32(4, 36 + data.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+          dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, rate, true);
+          dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); str(36, "data"); dv.setUint32(40, data.length * 2, true);
+          for (var j = 0; j < data.length; j++) dv.setInt16(44 + j * 2, Math.max(-1, Math.min(1, data[j])) * 32767, true);
+          done(out);
+        });
+      });
+    }).catch(function () { done(null); });
   }
   function pickVideo(a) {
     var input = document.createElement("input"); input.type = "file"; input.accept = "video/mp4,video/webm,video/quicktime";
@@ -1912,7 +1951,7 @@ input[type=range]{accent-color:var(--gold)}
         api("/housead/" + encodeURIComponent(a.id) + "/video", { video: pack.base64 }).then(function (r) {
           if (!r.ok) return toast("الفيديو ما انرفع");
           a.ratio = pack.ratio; a.media = Date.now(); houseDirty = true; drawHouse();
-          toast("انرفع: " + pack.seconds + " ثانية، " + pack.kb + " كيلو. احفظ الإعلانات حتى يوصل للاعبين");
+          toast("انرفع: " + pack.seconds + " ثانية" + (pack.sound ? " ويا الصوت" : " بدون صوت") + "، " + pack.kb + " كيلو. احفظ الإعلانات حتى يوصل للاعبين");
         }).catch(function () { toast("الفيديو ما انرفع"); });
       });
     };
@@ -1971,15 +2010,15 @@ input[type=range]{accent-color:var(--gold)}
     $("rEvery").value = r.everyGames == null ? 3 : r.everyGames; $("rGap").value = r.minGapMinutes == null ? 4 : r.minGapMinutes;
     $("rMax").value = r.maxPerDay == null ? 10 : r.maxPerDay; $("rFresh").value = r.freshGames == null ? 3 : r.freshGames;
     $("rSitting").value = r.sittingGames == null ? 1 : r.sittingGames;
-    $("rSmart").checked = r.smart !== false; $("rHome").checked = r.homeCard !== false; $("rAfter").checked = r.afterCard !== false;
+    $("rSmart").checked = r.smart !== false; $("rHome").checked = r.homeCard !== false; $("rAfter").checked = r.afterCard !== false; $("rSmartDesigns").checked = r.smartDesigns !== false;
   }
   var rulesDirty = false;
-  ["rEvery", "rGap", "rMax", "rFresh", "rSitting", "rSmart", "rHome", "rAfter"].forEach(function (id) { $(id).addEventListener("change", function () { rulesDirty = true; }); });
+  ["rEvery", "rGap", "rMax", "rFresh", "rSitting", "rSmart", "rHome", "rAfter", "rSmartDesigns"].forEach(function (id) { $(id).addEventListener("change", function () { rulesDirty = true; }); });
   $("rSave").addEventListener("click", function () {
     saveApp(function (app) {
       // The mix and Google's switches (the card above) stay as they are.
       app.adRules = Object.assign({}, app.adRules || {}, { everyGames: int("rEvery", 1), minGapMinutes: int("rGap"), maxPerDay: int("rMax"), freshGames: int("rFresh"), sittingGames: int("rSitting"),
-        smart: $("rSmart").checked, homeCard: $("rHome").checked, afterCard: $("rAfter").checked });
+        smart: $("rSmart").checked, homeCard: $("rHome").checked, afterCard: $("rAfter").checked, smartDesigns: $("rSmartDesigns").checked });
     }, function () { rulesDirty = false; });
   });
 

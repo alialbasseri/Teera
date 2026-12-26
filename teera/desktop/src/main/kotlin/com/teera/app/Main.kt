@@ -384,7 +384,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                         onNoteSeen = viewModel::walletNoteSeen,
                         onHouseUnlockDone = viewModel::houseUnlockDone,
                         onBuy = viewModel::buy,
-                        onAdAudio = { on -> sound?.adAudio(on) },
+                        onAdAudio = { on -> sound?.adAudio(on) }.also { com.teera.app.ui.HouseAdsNow.houseAudio = { wav, from -> sound?.houseAudio(wav, from) } },
                     ),
                     quests = viewModel.quests(state),
                     friendsOnline = state.friends.count { it.id in state.online },

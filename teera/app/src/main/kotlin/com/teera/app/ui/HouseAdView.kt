@@ -61,6 +61,10 @@ object HouseAdsNow {
     var onCallClosed: () -> Unit = {}
     /** The tester call's first step (Google's group) was tapped. */
     var onCallGroup: () -> Unit = {}
+    /** Plays (or with null stops) an uploaded video's sound on this device, from a point in it (item 26). */
+    var houseAudio: (wav: ByteArray?, fromMs: Long) -> Unit = { _, _ -> }
+    /** The player turned the uploaded videos' sound off, for this sitting. */
+    var houseMuted by mutableStateOf(false)
     /** For the dinars video when Google's has none: one of the game's own videos or posters for this device (item 26). */
     var reward: () -> HouseAd? = { null }
     /** The card under a match's result, picked when the result shows. */

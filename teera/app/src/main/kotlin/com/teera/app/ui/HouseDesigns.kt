@@ -259,3 +259,37 @@ internal fun isPoster(kind: String) = kind == HouseKinds.SILENCER_POSTER || kind
 /** Whether [kind] is one of the cards above. */
 internal fun isDesignCard(kind: String) = kind == HouseKinds.SILENCER_CARD || kind == HouseKinds.TECHVISION_CARD ||
     kind == HouseKinds.SILENCER_POSTER || kind == HouseKinds.TECHVISION_POSTER
+
+/**
+ * «عن طيرة» from the profile (item 26): the game's name and line as the home has them, its
+ * version, and «صُنعت بواسطة» with the TECH VISION mark and the way to its store.
+ */
+@Composable
+fun AboutDialog(onClose: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) { AboutPlaque(onClose) }
+}
+
+/** What «عن طيرة» shows, on its walnut plaque. */
+@Composable
+fun AboutPlaque(onClose: () -> Unit) {
+    val openUri = LocalUriHandler.current
+    Box(Modifier.widthIn(max = 420.dp)) {
+        Plaque {
+            GoldLogo(48.sp)
+            Text("دومينا عراقية · أربعة · فريقين", color = Home3.Cream, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            Text("نسخة ${com.teera.app.AppInfo.VERSION_NAME}", color = Felt.Muted, style = MaterialTheme.typography.labelSmall)
+            RosetteRule(Modifier.widthIn(max = 220.dp).padding(vertical = 4.dp))
+            Text("صُنعت بواسطة", color = Felt.Muted, style = MaterialTheme.typography.labelLarge)
+            TechVisionMark(22)
+            Text(
+                "مواقع وتطبيقات وتصميم وحملات إعلانية، من نفس الناس اللي سوّوا طيرة.",
+                color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+            )
+            GoldButton("شوف المتجر", onClick = {
+                HouseAdsNow.tap("about:techvision", "click")
+                runCatching { openUri.openUri(com.teera.core.TECHVISION_URL) }
+            }, modifier = Modifier.padding(top = 6.dp).testTag("about-store"))
+            BrassButton("رجوع", onClick = onClose, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}

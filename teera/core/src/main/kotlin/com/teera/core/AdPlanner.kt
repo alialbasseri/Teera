@@ -91,13 +91,16 @@ object AdPlanner {
      * last weighs less, so Silencer and TechVision alternate, and inside a campaign the design
      * shown last weighs half, so its designs rotate rather than one showing every time.
      */
-    fun pick(ads: List<HouseAd>, platform: String, spot: String, now: Long, m: AdMemory, random: Random = Random): HouseAd? {
+    fun pick(
+        ads: List<HouseAd>, platform: String, spot: String, now: Long, m: AdMemory, random: Random = Random,
+        boost: Map<String, Float> = emptyMap(),
+    ): HouseAd? {
         val live = ads.filter { it.liveAt(now, platform, spot) && (it.perDay == 0 || (m.seenToday[it.id] ?: 0) < it.perDay) }
         if (live.isEmpty()) return null
         val lastGroup = ads.firstOrNull { it.id == m.lastId }?.group
         val groups = live.map { it.group }.toSet()
         val weights = live.map { ad ->
-            var w = ad.weight.toDouble()
+            var w = ad.weight.toDouble() * (boost[ad.id] ?: 1f).coerceIn(0.5f, 2f)
             if (ad.id == m.lastId && live.size > 1) w /= 2.0
             if (groups.size > 1 && ad.group == lastGroup) w *= 0.6
             val designs = live.count { it.group == ad.group }
@@ -113,9 +116,32 @@ object AdPlanner {
      * The video for «شوف إعلان» (dinars) when Google's has none: one of the game's own videos
      * live on this platform, wherever it is placed; null when there is none for it.
      */
-    fun pickVideo(ads: List<HouseAd>, platform: String, now: Long, m: AdMemory, random: Random = Random): HouseAd? {
+    fun pickVideo(ads: List<HouseAd>, platform: String, now: Long, m: AdMemory, random: Random = Random, boost: Map<String, Float> = emptyMap()): HouseAd? {
         val videos = ads.filter { HouseKinds.isVideo(it.kind) }
             .map { if (it.spots.contains(AdSpot.BETWEEN)) it else it.copy(spots = it.spots + AdSpot.BETWEEN) }
-        return pick(videos, platform, AdSpot.BETWEEN, now, m.copy(seenToday = emptyMap()), random)
+        return pick(videos, platform, AdSpot.BETWEEN, now, m.copy(seenToday = emptyMap()), random, boost)
+    }
+
+    /**
+     * Item 26: each design's boost from the developer's counts (taps on "house:ID|seen" and
+     * "house:ID|click"): against the other designs of its campaign, a design tapped twice as
+     * often is picked about twice as often, within 0.5 and 2. A design seen fewer than
+     * [minSeen] times keeps 1, so a new one gets its chance before it is judged.
+     */
+    fun boosts(ads: List<HouseAd>, seen: Map<String, Long>, clicks: Map<String, Long>, minSeen: Long = 150): Map<String, Float> {
+        val out = HashMap<String, Float>()
+        ads.groupBy { it.group }.forEach { (_, designs) ->
+            val judged = designs.filter { (seen[it.id] ?: 0) >= minSeen }
+            if (judged.size < 2) return@forEach
+            val allSeen = judged.sumOf { seen[it.id] ?: 0 }.toDouble()
+            val allClicks = judged.sumOf { clicks[it.id] ?: 0 }.toDouble()
+            val average = (allClicks + 1) / (allSeen + 100)
+            judged.forEach { ad ->
+                val rate = ((clicks[ad.id] ?: 0) + 1.0) / ((seen[ad.id] ?: 0) + 100.0)
+                val b = (rate / average).coerceIn(0.5, 2.0).toFloat()
+                if (kotlin.math.abs(b - 1f) >= 0.05f) out[ad.id] = (kotlin.math.round(b * 100) / 100f)
+            }
+        }
+        return out
     }
 }

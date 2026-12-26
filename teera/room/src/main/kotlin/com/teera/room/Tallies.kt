@@ -48,10 +48,30 @@ object HouseAds {
 
     fun pictureKey(id: String) = "hadimg:$id"
 
-    /** The biggest video the page may upload: its frames packed ("TEAD"), as base64 characters (about 3 MB). */
-    const val MAX_VIDEO = 4_200_000
+    /** The biggest video the page may upload: its frames packed ("TEAD") and its sound, as base64 characters (about 4 MB). */
+    const val MAX_VIDEO = 5_600_000
 
     fun videoKey(id: String) = "hadvid:$id"
+
+    /**
+     * Item 26: once an hour, how much each design is picked from how often it is tapped
+     * ([com.teera.core.AdPlanner.boosts]) over two weeks; kept in memory and sent with the
+     * settings, never saved (the counts are in the books).
+     */
+    suspend fun boostLoop(records: Records, admin: AdminState) {
+        kotlinx.coroutines.delay(30_000)
+        while (true) {
+            runCatching {
+                val tallies = records.tallies(14).filter { it.name == "tap" && it.dim.startsWith("house:") }
+                fun count(step: String) = tallies.filter { it.dim.endsWith("|$step") }
+                    .groupBy { it.dim.removePrefix("house:").substringBefore('|') }.mapValues { (_, t) -> t.sumOf { it.times } }
+                val app = admin.settings.app
+                val boost = com.teera.core.AdPlanner.boosts(app.houseAds, count("seen"), count("click"))
+                if (boost != app.houseBoost) admin.settings = admin.settings.copy(app = admin.settings.app.copy(houseBoost = boost))
+            }
+            kotlinx.coroutines.delay(60 * 60_000L)
+        }
+    }
 
     /** What an app gets when it asks for an ad's picture or video by id: its video's frames if it has one, else its picture. */
     suspend fun media(records: Records, askedId: String): com.teera.core.ServerMessage.HouseAdPicture {
@@ -76,7 +96,12 @@ object HouseAds {
             if (bytes[at] != 0xFF.toByte() || bytes[at + 1] != 0xD8.toByte()) return false
             at += length
         }
-        return at == bytes.size
+        if (at == bytes.size) return true
+        // Its sound after the frames (item 26): "AUD1", the length, then a WAV.
+        if (at + 8 > bytes.size || String(bytes, at, 4, Charsets.US_ASCII) != "AUD1") return false
+        val sound = ((bytes[at + 4].toInt() and 0xFF) shl 24) or ((bytes[at + 5].toInt() and 0xFF) shl 16) or
+            ((bytes[at + 6].toInt() and 0xFF) shl 8) or (bytes[at + 7].toInt() and 0xFF)
+        return sound in 45..2_000_000 && at + 8 + sound == bytes.size && String(bytes, at + 8, 4, Charsets.US_ASCII) == "RIFF"
     }
 
     fun cleanId(id: String): String = id.filter { it in 'a'..'z' || it in '0'..'9' || it == '-' }.take(24)

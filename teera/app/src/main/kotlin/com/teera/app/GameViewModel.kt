@@ -1055,7 +1055,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             // whichever has nothing ready leaves the slot to the other.
             val googleFirst = com.teera.core.AdPlanner.googleFirst(config.adRules)
             if (googleFirst && googleBetween(config, now)) return
-            val house = if (config.houseAdsOn) com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.BETWEEN), AppInfo.PLATFORM, com.teera.core.AdSpot.BETWEEN, now, adMemory) else null
+            val house = if (config.houseAdsOn) com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.BETWEEN), AppInfo.PLATFORM, com.teera.core.AdSpot.BETWEEN, now, adMemory, boost = boostOf(config)) else null
             if (house == null && !googleFirst && googleBetween(config, now)) return
             if (house != null) {
                 adMemory = com.teera.core.AdPlanner.shown(adMemory, house.id, now, house.group)
@@ -1117,12 +1117,16 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         }
     }
 
+    /** How much more or less each design is picked, from how often players tap it (item 26), when the page has it on. */
+    private fun boostOf(config: com.teera.core.AppConfig): Map<String, Float> =
+        if (config.adRules.smartDesigns) config.houseBoost else emptyMap()
+
     /** The game's own video, or poster, for the dinars when Google's has none on this device. */
     private fun rewardHouseAd(): com.teera.core.HouseAd? {
         val config = _state.value.config
         val now = com.teera.app.nowMillis()
         val ready = houseReady(config, "reward")
-        com.teera.core.AdPlanner.pickVideo(ready, AppInfo.PLATFORM, now, adMemory)?.let { return it }
+        com.teera.core.AdPlanner.pickVideo(ready, AppInfo.PLATFORM, now, adMemory, boost = boostOf(config))?.let { return it }
         val posters = ready.filter { com.teera.app.ui.isDesignCard(it.kind) }
             .map { if (com.teera.core.AdSpot.BETWEEN in it.spots) it else it.copy(spots = it.spots + com.teera.core.AdSpot.BETWEEN) }
         return com.teera.core.AdPlanner.pick(posters, AppInfo.PLATFORM, com.teera.core.AdSpot.BETWEEN, now, adMemory.copy(seenToday = emptyMap()))
@@ -1169,7 +1173,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
             return
         }
         val still = _state.value.homeAd?.let { held -> config.houseAds.firstOrNull { it.id == held.id } }
-        val ad = still ?: com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.HOME), AppInfo.PLATFORM, com.teera.core.AdSpot.HOME, com.teera.app.nowMillis(), adMemory)
+        val ad = still ?: com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.HOME), AppInfo.PLATFORM, com.teera.core.AdSpot.HOME, com.teera.app.nowMillis(), adMemory, boost = boostOf(config))
         ad?.let(::askHousePicture)
         _state.update { it.copy(homeAd = ad) }
         com.teera.app.ui.HouseAdsNow.home = if (homeClosed) null else ad
@@ -1179,7 +1183,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun afterMatchAd(): com.teera.core.HouseAd? {
         val config = _state.value.config
         if (!config.houseAdsOn || !config.adRules.afterCard || _state.value.noAds) return null
-        return com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.AFTER), AppInfo.PLATFORM, com.teera.core.AdSpot.AFTER, com.teera.app.nowMillis(), adMemory)
+        return com.teera.core.AdPlanner.pick(houseReady(config, com.teera.core.AdSpot.AFTER), AppInfo.PLATFORM, com.teera.core.AdSpot.AFTER, com.teera.app.nowMillis(), adMemory, boost = boostOf(config))
             ?.also(::askHousePicture)
     }
 

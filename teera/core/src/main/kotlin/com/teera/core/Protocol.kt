@@ -1212,6 +1212,12 @@ data class AppConfig(
     val houseAds: List<HouseAd> = DEFAULT_HOUSE_ADS,
     /** Which of the game's own designs [houseAds] already has ([HOUSE_ADS_VERSION]); 0 on lists saved before item 26. */
     val houseAdsVersion: Int = 0,
+    /**
+     * Item 26: how much more (up to 2) or less (down to 0.5) each of the game's own designs is
+     * picked, from how often players tapped it against the other designs of its campaign over the
+     * last two weeks; the server works it out each hour ([AdRules.smartDesigns]). Missing is 1.
+     */
+    val houseBoost: Map<String, Float> = emptyMap(),
     val adRules: AdRules = AdRules(),
     /** This version's additions, each of which the page can switch off. */
     val features: Features = Features(),

@@ -163,6 +163,20 @@ class SoundEngine(private val prefs: DesktopPrefs) {
         adSound = if (on && effectsOn) load("ad_audio")?.let { open(it, 1f) }?.apply { start() } else null
     }
 
+    @Volatile private var houseSound: Clip? = null
+
+    /** The sound of a video uploaded from the admin page (item 26, a WAV); null stops it. */
+    fun houseAudio(wav: ByteArray?, fromMs: Long = 0) = worker.execute {
+        houseSound?.run { runCatching { stop() }; close() }
+        houseSound = null
+        if (wav == null || !effectsOn) return@execute
+        houseSound = runCatching {
+            AudioSystem.getAudioInputStream(ByteArrayInputStream(wav)).use { stream ->
+                open(Sample(stream.format, stream.readAllBytes()), 1f)?.apply { if (fromMs > 0) microsecondPosition = fromMs * 1000; start() }
+            }
+        }.getOrNull()
+    }
+
     /** A sound of the café the server sent to the whole table. */
     fun cafeSound(name: String) = cafe.heard(name)
 

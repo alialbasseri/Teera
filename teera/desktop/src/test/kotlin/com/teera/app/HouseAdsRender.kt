@@ -1,5 +1,6 @@
 package com.teera.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,6 +88,19 @@ class HouseAdsRender {
         return buf.toByteArray()
     }
 
+    /** The same with a second of quiet sound after it, so the sound button shows. */
+    private fun samplePackWithSound(): ByteArray {
+        val samples = 16000
+        val wav = java.io.ByteArrayOutputStream()
+        fun le32(v: Int) = byteArrayOf(v.toByte(), (v ushr 8).toByte(), (v ushr 16).toByte(), (v ushr 24).toByte())
+        fun le16(v: Int) = byteArrayOf(v.toByte(), (v ushr 8).toByte())
+        wav.write("RIFF".toByteArray()); wav.write(le32(36 + samples * 2)); wav.write("WAVEfmt ".toByteArray())
+        wav.write(le32(16)); wav.write(le16(1)); wav.write(le16(1)); wav.write(le32(16000)); wav.write(le32(32000)); wav.write(le16(2)); wav.write(le16(16))
+        wav.write("data".toByteArray()); wav.write(le32(samples * 2)); wav.write(ByteArray(samples * 2))
+        val w = wav.toByteArray()
+        return samplePack() + "AUD1".toByteArray() + byteArrayOf((w.size ushr 24).toByte(), (w.size ushr 16).toByte(), (w.size ushr 8).toByte(), w.size.toByte()) + w
+    }
+
     @Test
     fun designs() {
         if (out == null) return
@@ -106,7 +120,7 @@ class HouseAdsRender {
             }, listOf(600L to "a-wait", 8_600L to "b-take"))
             // An uploaded 9:16 video (frames from the page).
             val video = ad("tv-video").copy(media = 1)
-            HouseAdsNow.pictures = mapOf(video.id to samplePack())
+            HouseAdsNow.pictures = mapOf(video.id to samplePackWithSound())
             HouseAdsNow.between = video
             render("$name-3-video", w, h, font, {
                 AdOverlay(onDone = {}, audio = {})
@@ -122,6 +136,12 @@ class HouseAdsRender {
                         AfterMatchAdCard(shown = ad("silencer-card"))
                         AfterMatchAdCard(shown = ad("tv-card"))
                     }
+                }
+            }, listOf(600L to "a"))
+            // «عن طيرة» from the profile.
+            render("$name-5-about", w, h, font, {
+                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xCC000000)).padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    com.teera.app.ui.AboutPlaque(onClose = {})
                 }
             }, listOf(600L to "a"))
         }
