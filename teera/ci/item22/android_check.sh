@@ -26,7 +26,7 @@ for kind in mine wait lobby over; do
   adb shell cmd statusbar expand-notifications
   sleep 3
   adb exec-out screencap -p > "$OUT/api$API-$kind-2-shade.png"
-  adb shell dumpsys notification --noredact | grep -A40 "pkg=$PKG" | grep -iE "flags=|promot|shortCritical|ProgressStyle|template|when=|chronometer|android.title|android.text" | head -40 > "$OUT/api$API-$kind-notification.txt" || true
+  adb shell dumpsys notification --noredact | grep -B2 -A60 "$PKG" | head -120 > "$OUT/api$API-$kind-notification.txt" || true
   adb shell cmd statusbar collapse
   sleep 2
   # Back in the app: it must go.
@@ -34,4 +34,5 @@ for kind in mine wait lobby over; do
   sleep 4
   adb shell dumpsys notification --noredact | grep -c "id=4242" > "$OUT/api$API-$kind-3-in-app-count.txt" || true
 done
+adb logcat -d | grep -iE "TeeraLive|AndroidRuntime|FATAL|com.teera" | tail -300 > "$OUT/api$API-logcat.txt" || true
 ls -la "$OUT"

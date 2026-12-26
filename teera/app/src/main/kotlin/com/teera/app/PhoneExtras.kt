@@ -134,11 +134,11 @@ object LiveTable {
     }
 
     fun show(context: Context, state: LiveState, sampleFor: Long = 0L) {
-        if (appVisible || (sampleFor == 0L && !allowed(context))) return
+        if (appVisible || (sampleFor == 0L && !allowed(context))) return log("not now: visible=$appVisible")
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
+        ) return log("no notification permission")
         // The turn's clock counts on its own in the capsule, so a new second is no new notification.
         val key = state.sameAs
         if (key == last) return
@@ -194,6 +194,8 @@ object LiveTable {
             if (Build.VERSION.SDK_INT >= 36) progress(context, state)?.let(builder::setStyle)
         }
         runCatching { manager.notify(ID, builder.build()) }
+            .onSuccess { log("shown ${state.kind}") }
+            .onFailure { log("could not show ${state.kind}: $it") }
         if (sampleFor == 0L) prefs(context).edit().putBoolean(KEY_SEEN, true).apply()
     }
 
@@ -248,7 +250,10 @@ object LiveTable {
      */
     @Volatile var pendingCheck: String? = null
 
+    private fun log(what: String) { android.util.Log.i("TeeraLive", what) }
+
     fun showCheck(context: Context, kind: String) {
+        log("check $kind")
         val state = when (kind) {
             LiveState.WAIT -> LiveState(LiveState.WAIT, us = 87, them = 60, target = 151, name = "سارة", room = "KHAN")
             LiveState.LOBBY -> LiveState(LiveState.LOBBY, seated = 3, name = "طاولة علي", room = "KHAN")
