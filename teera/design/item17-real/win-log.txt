@@ -1,0 +1,4 @@
+screen: {X=0,Y=0,Width=1024,Height=768}
+after F11: fullScreen=true
+opened again: fullScreen=true
+after Esc: fullScreen=false

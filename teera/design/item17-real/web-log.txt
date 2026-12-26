@@ -1,0 +1,9 @@
+OK   the browser offers full screen
+OK   F11 fills the screen
+OK   the choice is kept (on)
+OK   after a reload the browser waits for a tap or key (its own rule)
+OK   the first key brings full screen back
+OK   leaving it (Esc) is kept as off
+OK   off stays off after a reload
+OK   a click on the pill fills the screen
+OK   a phone browser counts as touch (hover: none)
