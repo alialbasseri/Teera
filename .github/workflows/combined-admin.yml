@@ -1,0 +1,29 @@
+name: Combined admin pictures
+
+# Pictures of the admin page (preview with sample data) for the combined test. Only on the
+# combined CI branch; deploys nothing.
+on:
+  push:
+    branches: ['combined-ci-*']
+    paths: ['teera/design/combined/admin-src/**', '.github/workflows/combined-admin.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fonts and Pillow
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-core fonts-noto-color-emoji >/dev/null && pip install -q pillow
+      - name: Pictures
+        run: bash teera/design/combined/admin-src/shots.sh
+      - name: Commit the pictures
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add teera/design/combined/admin
+          git commit -q -m "CI pictures: combined admin pages" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+          exit 1
