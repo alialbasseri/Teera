@@ -362,13 +362,13 @@ private fun SummaryWords(tally: MatchTally, t: Float, index: Int, total: Int, on
                 val a = span(t, 0.4f + row * 0.35f, 0.75f + row * 0.35f)
                 val fill = ease(span(t, 0.6f + row * 0.35f, 1.8f + row * 0.35f))
                 Column(Modifier.alpha(a).fillMaxWidth().testTag("tally-stars"), horizontalAlignment = Alignment.CenterHorizontally) {
-                    TallyRow(Modifier, "+${tally.stars} ⭐", "نجمة بطريق النجوم")
+                    TallyRow(Modifier, "+${tally.stars} ⭐", "${starWord(tally.stars)} بطريق النجوم")
                     if (tally.nextAt > 0) {
                         val from = (tally.starsHave - tally.stars).coerceAtLeast(0)
                         val now = from + (tally.stars * fill)
                         StarsBar(now / tally.nextAt.toFloat())
                         Text(
-                            if (tally.starsHave >= tally.nextAt) "وصلت لـ${tally.nextPrize}!" else "باقي ${tally.nextAt - tally.starsHave} نجمة لـ${tally.nextPrize}",
+                            if (tally.starsHave >= tally.nextAt) "وصلت لـ${tally.nextPrize}!" else "باقي ${tally.nextAt - tally.starsHave} ${starWord(tally.nextAt - tally.starsHave)} لـ${tally.nextPrize}",
                             color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1,
                         )
                     }
@@ -393,6 +393,9 @@ private fun SummaryWords(tally: MatchTally, t: Float, index: Int, total: Int, on
         }
     }
 }
+
+/** نجوم for three to ten, نجمة otherwise, as people say it. */
+private fun starWord(n: Int) = if (n % 100 in 3..10) "نجوم" else "نجمة"
 
 @Composable
 private fun TallyRow(modifier: Modifier, value: String, label: String) {
@@ -420,7 +423,7 @@ private fun StarsBar(fraction: Float) {
 private fun CeremonyWords(award: CupAward, t: Float, look: CeremonyLook, index: Int, total: Int, share: Boolean, onShare: () -> Unit, onNext: () -> Unit) {
     val start = when (look) { CeremonyLook.CAFE -> 1.0f; CeremonyLook.FELT -> 1.5f; CeremonyLook.SPIN -> 2.0f }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val short = maxHeight < 640.dp
+        val short = maxHeight < 640.dp || maxWidth < 340.dp
         Column(
             Modifier.fillMaxHeight().widthIn(max = 560.dp).align(Alignment.TopCenter).padding(horizontal = 24.dp)
                 .padding(top = maxHeight * CUP_Y + minOf(maxWidth * CUP_SIZE, maxHeight * 0.30f) * (if (look == CeremonyLook.FELT) 0.87f * 0.94f else 0.5f) + 26.dp, bottom = 22.dp),
@@ -440,7 +443,7 @@ private fun CeremonyWords(award: CupAward, t: Float, look: CeremonyLook, index: 
                 maxLines = 2,
                 modifier = Modifier.alpha(a2),
             )
-            if (award.count > 1) {
+            if (award.count > 1 && CupKinds.family(award.kind) in setOf(CupKinds.TRAINING, CupKinds.DAYS)) {
                 Text(
                     "صار عندك ${award.count}",
                     color = Felt.GoldLit,
@@ -456,7 +459,7 @@ private fun CeremonyWords(award: CupAward, t: Float, look: CeremonyLook, index: 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (share) {
                         GoldSlab(Modifier.weight(1f).height(54.dp).testTag("cup-share"), onClick = onShare) {
-                            Text("شارك الكاس", color = Home3.GoldInk, style = MaterialTheme.typography.titleMedium)
+                            Text("شارك الكاس", color = Home3.GoldInk, style = if (short) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false)
                         }
                     }
                     BrassButton(
@@ -549,13 +552,18 @@ fun DrawScope.drawCup(metal: CupMetal, centre: Offset, height: Float, shine: Flo
     }
 }
 
-/** The player's name and the day, engraved on the bowl's back. */
-private fun DrawScope.engraving(measurer: TextMeasurer, name: String, centre: Offset, height: Float, metal: CupMetal) {
-    val style = TextStyle(fontFamily = Messiri, fontWeight = FontWeight.Bold, fontSize = (height * 0.075f / density).sp, textAlign = TextAlign.Center)
-    val layout = measurer.measure(tr(name), style = style, constraints = androidx.compose.ui.unit.Constraints.fixedWidth((height * 0.5f).toInt()), maxLines = 1)
-    val at = Offset(centre.x - layout.size.width / 2f, centre.y - height * 0.22f)
-    drawText(layout, Color.White.copy(alpha = 0.45f), at + Offset(0f, 1.5f))
-    drawText(layout, metal.deep, at)
+/** The player's name engraved on the bowl's back, and their partner's under it ("A و B" comes as two lines). */
+private fun DrawScope.engraving(measurer: TextMeasurer, names: String, centre: Offset, height: Float, metal: CupMetal) {
+    val lines = names.split(" و ").let { if (it.size > 1) listOf(it[0], "و " + it.drop(1).joinToString(" و ")) else it }
+    val style = TextStyle(fontFamily = Messiri, fontWeight = FontWeight.Bold, fontSize = (height * (if (lines.size > 1) 0.065f else 0.075f) / density).sp, textAlign = TextAlign.Center)
+    var top = centre.y - height * (if (lines.size > 1) 0.30f else 0.22f)
+    for (line in lines) {
+        val layout = measurer.measure(tr(line), style = style, constraints = androidx.compose.ui.unit.Constraints.fixedWidth((height * 0.5f).toInt()), maxLines = 1)
+        val at = Offset(centre.x - layout.size.width / 2f, top)
+        drawText(layout, Color.White.copy(alpha = 0.45f), at + Offset(0f, 1.5f))
+        drawText(layout, metal.deep, at)
+        top += layout.size.height * 0.92f
+    }
 }
 
 /** Gold leaf thrown up from [origin] and falling back, [t] seconds after it was thrown. */

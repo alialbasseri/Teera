@@ -190,7 +190,10 @@ class CeremonyRender {
                 shot("home-$device-1-cup-rising")
                 pass(3200)
                 shot("home-$device-2-cup-landed")
-                runCatching { onNodeWithTag("cup-share").performClick() }
+                // The share's choice, as «شارك الكاس» opens it (a click here can land before the page settles).
+                if (runCatching { onNodeWithTag("cup-share").performClick() }.isFailure || CelebrationNow.sharing == null) {
+                    CelebrationNow.sharing = Cups.weekly(1, "حمزة", 500)
+                }
                 pass(400)
                 shot("home-$device-3-share-choice")
             }

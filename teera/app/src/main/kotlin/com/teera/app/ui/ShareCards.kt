@@ -350,7 +350,7 @@ const val STORY_WIDTH = 1080
 const val STORY_HEIGHT = 1920
 
 fun cupStoryPicture(award: CupAward, playerName: String, measurer: TextMeasurer, t: Float = CEREMONY_SECONDS): ImageBitmap? =
-    picture(STORY_WIDTH, STORY_HEIGHT) { cupCard(award, playerName, measurer, t, markTop = 150f, cupGap = 430f, cupSize = 560f) }
+    picture(STORY_WIDTH, STORY_HEIGHT) { cupCard(award, playerName, measurer, t, markTop = 250f, cupGap = 470f, cupSize = 580f) }
 
 /**
  * The moving picture (extra 4): the story card played over [CEREMONY_SECONDS], the cup rising,
@@ -370,7 +370,7 @@ fun cupMotionGif(award: CupAward, playerName: String, measurer: TextMeasurer): B
         canvas.scale(1f / step, 1f / step)
         val t = i * 0.1f
         CanvasDrawScope().draw(PictureDensity, Lang.current.direction, canvas, Size(STORY_WIDTH.toFloat(), STORY_HEIGHT.toFloat())) {
-            cupCard(award, playerName, measurer, t, markTop = 150f, cupGap = 430f, cupSize = 560f)
+            cupCard(award, playerName, measurer, t, markTop = 250f, cupGap = 470f, cupSize = 580f)
         }
         val pixels = IntArray(w * h)
         bitmap.readPixels(pixels)

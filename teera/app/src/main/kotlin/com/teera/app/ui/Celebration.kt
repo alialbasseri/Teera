@@ -58,7 +58,7 @@ object Cups {
     /** Ten wins against the bots at [level] make its cup; [count] is how many of it now. */
     fun training(level: String, count: Int, at: Long = 0) = CupAward(
         "${CupKinds.TRAINING}-$level", LEVEL_METAL[level] ?: CupMetal.BRONZE,
-        "كاس ${(LEVEL_METAL[level] ?: CupMetal.BRONZE).word}",
+        "كاس ال${(LEVEL_METAL[level] ?: CupMetal.BRONZE).word}",
         "${count * com.teera.core.Training.PER_CUP} انتصار على البوتات ${LEVEL_BOTS[level].orEmpty()}",
         count = count, at = at,
     )
@@ -67,8 +67,10 @@ object Cups {
     fun weekly(place: Int, partner: String, dinars: Int, at: Long = 0) = CupAward(
         "${CupKinds.WEEKLY}-$place", if (place == 1) CupMetal.GOLD else CupMetal.SILVER,
         if (place == 1) "بطل الأسبوع" else "ثاني الأسبوع",
-        (if (place == 1) "فزت ببطولة الأسبوع" else "طلعت ثاني ببطولة الأسبوع") +
-            (if (partner.isNotBlank()) " ويا $partner" else "") + (if (dinars > 0) " · $dinars دينار" else ""),
+        listOfNotNull(
+            if (partner.isNotBlank()) "ويا شريكك $partner" else if (place == 1) "فزت بالبطولة" else "طلعت ثاني بالبطولة",
+            if (dinars > 0) "$dinars دينار" else null,
+        ).joinToString(" · "),
         partner = partner, at = at,
     )
 
@@ -96,6 +98,8 @@ object CelebrationNow {
     var tally: () -> MatchTally? = { null }
     /** The pages up now, and what runs once they are done. */
     var showing by mutableStateOf<List<CeremonyPage>?>(null)
+    /** The cup whose «شلون تشاركه؟» choice is up. */
+    var sharing by mutableStateOf<CupAward?>(null)
     private var after: (() -> Unit)? = null
 
     /** Every cup celebrated, newest last (the shelf). */
@@ -163,6 +167,7 @@ object CelebrationNow {
 
     fun done() {
         showing = null
+        sharing = null
         val then = after
         after = null
         then?.invoke()
@@ -203,13 +208,12 @@ fun CelebrationLayer(modifier: Modifier = Modifier) {
     val config = CelebrationNow.config
     val haptics = LocalHapticFeedback.current
     val measurer = rememberTextMeasurer()
-    var sharing by remember(pages) { mutableStateOf<CupAward?>(null) }
     Box(modifier.fillMaxSize().testTag("celebration-layer")) {
         CupCeremony(
             pages = pages,
             look = CelebrationNow.look(),
             playerName = CelebrationNow.playerName,
-            onShare = { award -> if (config.shareMotion) sharing = award else shareStill(award, measurer) },
+            onShare = { award -> if (config.shareMotion) CelebrationNow.sharing = award else shareStill(award, measurer) },
             onDone = { CelebrationNow.done() },
             spinTap = config.spinTap,
             share = config.share,
@@ -218,7 +222,7 @@ fun CelebrationLayer(modifier: Modifier = Modifier) {
                 if (config.buzz && page is CeremonyPage.Cup) runCatching { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
             },
         )
-        sharing?.let { award -> ShareChoice(award, measurer, onClose = { sharing = null }) }
+        CelebrationNow.sharing?.let { award -> ShareChoice(award, measurer, onClose = { CelebrationNow.sharing = null }) }
     }
 }
 
