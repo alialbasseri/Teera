@@ -1,0 +1,113 @@
+name: Teera item 18 iPhone lobby pictures
+
+# Item 18: the friends room on real iPhone simulators (SE, 13 mini = Ali's size, 16, Pro Max,
+# iPad), before and after the fix. Copies .github/item18/LobbyCheck.kt into the iPhone code and
+# opens the app with -teeraLobbyCheck, so nothing of this is in the shipped app.
+# Pictures go to teera/design/item18-ios/ on the branch. Drop this file and .github/item18 at merge.
+
+on:
+  push:
+    branches: ['claude/project-thread-brdybz']
+    paths:
+      - '.github/workflows/teera-item18-ios-lobby.yml'
+      - '.github/item18/**'
+      - 'teera/app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teera-item18-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pics:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    env:
+      ANDROID_HOME: ''
+      ANDROID_SDK_ROOT: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-2.0.21
+      - name: Give the Kotlin compiler room
+        run: |
+          mkdir -p "$GRADLE_USER_HOME"
+          echo "org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" >> "$GRADLE_USER_HOME/gradle.properties"
+      - name: Put the lobby check in (this build only)
+        run: |
+          cp .github/item18/LobbyCheck.kt teera/iphone/src/iosMain/kotlin/com/teera/app/LobbyCheck.kt
+          python3 - <<'PY'
+          p = 'teera/iphone/src/iosMain/kotlin/com/teera/app/Main.kt'
+          s = open(p, encoding='utf-8').read()
+          old = 'fun MainViewController(): UIViewController = ComposeUIViewController {'
+          assert old in s
+          new = ('fun MainViewController(): UIViewController = platform.Foundation.NSProcessInfo.processInfo.arguments.let { a ->\n'
+                 '    if (a.any { it == "-teeraLobbyCheck" }) return lobbyCheckController(a.any { it == "-full" })\n'
+                 '    mainController()\n}\n\n'
+                 'private fun mainController(): UIViewController = ComposeUIViewController {')
+          open(p, 'w', encoding='utf-8').write(s.replace(old, new))
+          PY
+          grep -n "teeraLobbyCheck" -A3 teera/iphone/src/iosMain/kotlin/com/teera/app/Main.kt
+      - name: Compile the game for iOS
+        working-directory: teera
+        run: ./gradlew :iphone:compileKotlinIosSimulatorArm64 --no-daemon --console=plain
+      - name: Build for the simulator
+        run: |
+          xcodebuild -version
+          xcodebuild build -project ios/Teera.xcodeproj -scheme Teera -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO | tail -5
+      - name: Open the lobby on each device, take pictures
+        run: |
+          APP=build/sim/Build/Products/Release-iphonesimulator/Teera.app
+          ls "$APP" >/dev/null
+          mkdir -p shots
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import sys,json; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; print(r[-1]['identifier'])")
+          echo "Runtime $RT"
+          xcrun simctl list devicetypes | grep -E "iPhone|iPad" || true
+          for TYPE in "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 12 mini" "iPhone 16" "iPhone 17" "iPhone 16 Pro Max" "iPhone 17 Pro Max" "iPhone 16 Plus" "iPad (10th generation)" "iPad Air 11-inch (M2)" "iPad (A16)"; do
+            TID=$(xcrun simctl list devicetypes -j | python3 -c "import sys,json; t=[x['identifier'] for x in json.load(sys.stdin)['devicetypes'] if x['name']=='$TYPE']; print(t[0] if t else '')")
+            [ -z "$TID" ] && { echo "no type $TYPE"; continue; }
+            UDID=$(xcrun simctl create "item18-$TYPE" "$TID" "$RT" 2>/dev/null) || { echo "cannot make $TYPE on $RT"; continue; }
+            xcrun simctl boot "$UDID" || continue
+            xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1 || true
+            # The status bar as Ali's: 6:37, full battery.
+            xcrun simctl status_bar "$UDID" override --time "6:37" --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$UDID" "$APP"
+            NAME=$(echo "$TYPE" | tr ' ()' '-__' | tr -s '-_' | tr 'A-Z' 'a-z')
+            xcrun simctl launch "$UDID" com.teera.ios -teeraLobbyCheck; sleep 25
+            xcrun simctl io "$UDID" screenshot "shots/lobby-host-alone-$NAME.png"
+            xcrun simctl terminate "$UDID" com.teera.ios || true
+            xcrun simctl launch "$UDID" com.teera.ios -teeraLobbyCheck -full; sleep 20
+            xcrun simctl io "$UDID" screenshot "shots/lobby-full-$NAME.png"
+            xcrun simctl shutdown "$UDID" || true
+            xcrun simctl delete "$UDID" || true
+          done
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teera-item18-ios
+          path: shots
+      - name: Commit them to teera/design/item18-ios
+        run: |
+          STAMP=$(git rev-parse --short HEAD)
+          mkdir -p teera/design/item18-ios/$STAMP && cp shots/*.png teera/design/item18-ios/$STAMP/
+          git checkout -- teera/iphone || true
+          rm -f teera/iphone/src/iosMain/kotlin/com/teera/app/LobbyCheck.kt
+          git config user.name teera-ci
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add teera/design/item18-ios
+          git commit -m "Item 18 iPhone lobby pictures ($STAMP)" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep 10; done
+          exit 1
