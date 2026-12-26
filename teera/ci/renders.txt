@@ -10,3 +10,4 @@ combined/seats     *SeatOptionsRender*
 combined/online4   *OnlineFourRender*
 combined/cups      *CupRender*
 combined/switchers *SwitcherRender*
+combined/tour      *TourRender*
