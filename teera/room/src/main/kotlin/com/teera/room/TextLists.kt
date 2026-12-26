@@ -35,6 +35,11 @@ data class TextLine(
     /** game, ali (written by hand), claude, gemini or ideas (the built-in bank). */
     val from: String = "ali",
     val at: Long = 0,
+    /** Seasonal lines: from and to, "MM-DD" every year or "YYYY-MM-DD" once (Baghdad days); empty = always. */
+    val start: String = "",
+    val end: String = "",
+    /** Only on these days of the week (1 Monday … 5 Friday, 6 Saturday, 7 Sunday); empty = every day. */
+    val days: List<Int> = emptyList(),
 )
 
 /** What a list is, for the page and for whoever writes new lines for it. */
@@ -69,7 +74,13 @@ data class TextBook(val lists: Map<String, TextListBook> = emptyMap(), val migra
 data class TextListView(val def: TextDef, val own: List<TextLine>, val gameOff: List<Int>)
 
 @Serializable
-data class TextsPage(val engine: String, val engines: List<String>, val lists: List<TextListView>)
+data class TextsPage(
+    val engine: String,
+    val engines: List<String>,
+    val lists: List<TextListView>,
+    /** list id → "title|body" → sent and came back (TextExtras.kt). */
+    val stats: Map<String, Map<String, TextStat>> = emptyMap(),
+)
 
 @Serializable
 data class GenerateAnswer(val ok: Boolean, val engine: String, val lines: List<TextLine>, val note: String = "")
@@ -166,17 +177,23 @@ object TextLists {
     private val GROUPS = listOf("reminders", "notify", "page", "missions")
 
     /** The lines that are on now: the game's not switched off, and the page's own switched on. */
-    fun live(id: String): List<TextLine> {
+    fun live(id: String, now: Long = System.currentTimeMillis()): List<TextLine> {
         val def = defs[id] ?: return emptyList()
         val mine = book.lists[id] ?: return def.game
-        return def.game.filterIndexed { i, _ -> i !in mine.gameOff } + mine.own.filter { it.on && (it.title.isNotBlank() || it.body.isNotBlank()) }
+        return def.game.filterIndexed { i, _ -> i !in mine.gameOff } +
+            mine.own.filter { it.on && (it.title.isNotBlank() || it.body.isNotBlank()) && Seasons.today(it, now) }
     }
 
     /** Whether the page changed this list at all (else the game's own way stands). */
     fun changed(id: String): Boolean = book.lists[id]?.let { it.own.isNotEmpty() || it.gameOff.isNotEmpty() } == true
 
     /** One of the lines that are on, at random; null when none is. */
-    fun pick(id: String): TextLine? = live(id).takeIf { it.isNotEmpty() }?.let { it[random.nextInt(it.size)] }
+    fun pick(id: String, now: Long = System.currentTimeMillis()): TextLine? {
+        // A seasonal line that is on today goes out every other time, so it is not lost among the rest.
+        val seasonal = live(id, now).filter { Seasons.seasonal(it) }
+        if (seasonal.isNotEmpty() && random.nextBoolean()) return seasonal[random.nextInt(seasonal.size)]
+        return live(id, now).takeIf { it.isNotEmpty() }?.let { it[random.nextInt(it.size)] }
+    }
 
     suspend fun load(records: Records, oldWords: Map<String, String> = emptyMap()) {
         val saved = records.loadBlob(KEY)
@@ -220,7 +237,10 @@ object TextLists {
         if (tokensIn(title + body).any { it !in def.tokens }) return null
         val key = norm(title + "|" + body)
         if (existing.any { norm(it.title + "|" + it.body) == key }) return null
-        return line.copy(title = title, body = body)
+        val start = line.start.trim().takeIf { Seasons.valid(it) }.orEmpty()
+        val end = line.end.trim().takeIf { Seasons.valid(it) }.orEmpty()
+        return line.copy(title = title, body = body, start = if (end.isEmpty()) "" else start, end = if (start.isEmpty()) "" else end,
+            days = line.days.filter { it in 1..7 }.distinct().sorted())
     }
 
     /**
@@ -282,6 +302,7 @@ internal fun Route.adminTexts(context: AdminContext) {
             engine = TextLists.engine(),
             engines = TextLists.writers.map { it.name } + "ideas",
             lists = TextLists.all().map { d -> TextLists.book.lists[d.id].let { TextListView(d, it?.own ?: emptyList(), it?.gameOff ?: emptyList()) } },
+            stats = TextStats.view(),
         )
         call.respondText(Protocol.json.encodeToString(TextsPage.serializer(), page), ContentType.Application.Json)
     }
@@ -302,6 +323,8 @@ internal fun Route.adminTexts(context: AdminContext) {
         audit("الكلام: ${def.name} (${kept.size} إلك، ${def.game.size - off.size} من اللعبة شغّالة" + (if (added > 0) "، +$added" else "") + ")")
         call.respondText("""{"ok":true,"kept":${kept.size},"dropped":${sent.own.size - kept.size}}""", ContentType.Application.Json)
     }
+
+    adminTextExtras(context)
 
     post("/texts/{id}/generate") {
         if (!call.allowed()) return@post

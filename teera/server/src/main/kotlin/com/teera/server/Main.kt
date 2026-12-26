@@ -83,6 +83,10 @@ fun main() {
         }
     }
     // The «يلا نلعب» reminders need the books (who to reach, what they were sent) and notifications.
+    // Item 4's extras: which line brings players back, and notifications at a set hour.
+    com.teera.room.TextStats.start(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()), records) { registry.online.keys.toSet() }
+    if (pusher !== com.teera.room.Pusher.NONE)
+        com.teera.room.PushSchedule.start(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()), records, pusher) { admin.isBanned(it) }
     if (records is SqlRecords && pusher !== com.teera.room.Pusher.NONE) {
         Reminders(records, pusher, registry, switchedOn = { admin.settings.remindersOn })
             .start(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()))

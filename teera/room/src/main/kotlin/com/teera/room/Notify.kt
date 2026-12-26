@@ -69,8 +69,10 @@ class NotifyGate(
             val today = sent[playerId]?.takeIf { it.first == day }?.second ?: 0
             if (!NotifyRules.mayGo(hoursOf(playerId), kind, hour, today)) return@launch
             if (kind in NotifyKind.NUDGES) sent[playerId] = day to today + 1
-            val (t, b) = say(title, body, data)
+            val (t, b, line) = sayWith(title, body, data)
             inner.notify(playerId, t, b, data)
+            // Item 4: counted for the page, to see which line brings players back.
+            if (line != null) TextStats.sent("n." + data["say"], line.first, line.second, playerId, now)
         }
     }
 
@@ -78,8 +80,12 @@ class NotifyGate(
      * The page's words in place of the game's, where it set any for this notification's key
      * (data "say"), filled from the data's "w_" values.
      */
-    fun say(title: String, body: String, data: Map<String, String>): Pair<String, String> {
-        val key = data["say"] ?: return title to body
+    fun say(title: String, body: String, data: Map<String, String>): Pair<String, String> =
+        sayWith(title, body, data).let { it.first to it.second }
+
+    /** [say], with the line's own words before filling (for the page's counts), when it came from a list. */
+    internal fun sayWith(title: String, body: String, data: Map<String, String>): Triple<String, String, Pair<String, String>?> {
+        val key = data["say"] ?: return Triple(title, body, null)
         val values = data.filterKeys { it.startsWith("w_") }.mapKeys { it.key.removePrefix("w_") }
         // Item 4: the page's list for this notification, one of its lines at random.
         if (TextLists.changed("n.$key")) {
@@ -87,13 +93,14 @@ class NotifyGate(
                 val t = com.teera.core.Words.fill(l.title, values)
                 val b = com.teera.core.Words.fill(l.body, values)
                 // A {x} this notification did not bring: the game's own words, never a bare brace.
-                if (TextLists.tokensIn(t + b).isEmpty() && b.isNotBlank()) return t.ifBlank { title } to b
+                if (TextLists.tokensIn(t + b).isEmpty() && b.isNotBlank()) return Triple(t.ifBlank { title }, b, l.title to l.body)
             }
         }
         val set = words()
         val t = set["$key.title"]?.let { com.teera.core.Words.fill(it, values) } ?: title
         val b = set["$key.body"]?.let { com.teera.core.Words.fill(it, values) } ?: body
-        return t to b
+        val game = com.teera.core.Words.DEFAULTS[key]
+        return Triple(t, b, if (game != null && set["$key.title"] == null && set["$key.body"] == null) game.second to game.third else null)
     }
 
     suspend fun prefsOf(playerId: String): NotifyPrefs = prefs[playerId]

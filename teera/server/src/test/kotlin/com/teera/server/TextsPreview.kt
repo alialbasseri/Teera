@@ -29,12 +29,27 @@ class TextsPreview {
         TextLists.writers = emptyList()
         TextLists.use(TextBook(mapOf(
             "n.gift" to TextListBook(listOf(TextLine("{name} دزلك هدية 🎁", "وصلتك {n} دينار، شكره", from = "ali"), TextLine("هدية من {name}", "{n} دينار بجيبك", from = "claude")), gameOff = listOf(0)),
-            "rem.lines" to TextListBook(listOf(TextLine("يلا {name}", "الطاولة تنطرك والچاي حاضر", from = "ali")), gameOff = listOf(3)),
+            "rem.lines" to TextListBook(listOf(
+                TextLine("يلا {name}", "الطاولة تنطرك والچاي حاضر", from = "ali"),
+                TextLine("شتا الطيرة ❄️", "البرد برا والچاي حار، تعال دفّي إيدك", from = "ali", start = "12-01", end = "02-28"),
+                TextLine("جمعة طيرة", "أحلى جمعة ويا الربع على الطاولة", from = "claude", days = listOf(5)),
+            ), gameOff = listOf(3)),
             "page.push" to TextListBook(listOf(TextLine("بطولة الجمعة 🏆", "الساعة 9 بالليل، سجّل فريقك", from = "ali"))),
         ), migrated = true))
+        // Made-up counts: who got which line, and who opened the game after it.
+        com.teera.room.TextStats.reset()
+        fun send(list: String, t: String, b: String, n: Int, back: Int) {
+            repeat(n) { i -> com.teera.room.TextStats.sent(list, t, b, "$list-$t-$i", 0L) }
+            com.teera.room.TextStats.seen((0 until back).map { i -> "$list-$t-$i" }.toSet(), 60_000L)
+        }
+        ReminderLines.LINES.take(6).forEachIndexed { i, (t, b) -> send("rem.lines", t, b, 40 + i * 7, 3 + (i * 5) % 11) }
+        send("rem.lines", "يلا {name}", "الطاولة تنطرك والچاي حاضر", 38, 12)
+        send("rem.lines", "شتا الطيرة ❄️", "البرد برا والچاي حار، تعال دفّي إيدك", 25, 9)
+        send("n.gift", "{name} دزلك هدية 🎁", "وصلتك {n} دينار، شكره", 14, 6)
         val page = TextsPage("ideas", listOf("ideas"), TextLists.all().map { d ->
             TextLists.book.lists[d.id].let { TextListView(d, it?.own ?: emptyList(), it?.gameOff ?: emptyList()) }
-        })
+        }, com.teera.room.TextStats.view())
+        com.teera.room.TextStats.reset()
         val json = com.teera.core.Protocol.json
         val texts = json.encodeToString(TextsPage.serializer(), page)
         val gens = TextLists.all().associate { d ->
@@ -53,6 +68,10 @@ class TextsPreview {
         val mock = """
             <script>
             (function () {
+              var DAY = 86400000, NOW = Date.now();
+              var PUSHES = [{ id: "a1", at: NOW + DAY, title: "بطولة الجمعة 🏆", body: "الساعة 9 بالليل، سجّل فريقك", state: "waiting", reached: 0 },
+                { id: "a2", at: NOW + 3 * DAY, title: "موسم الشتا", body: "تذكرة الموسم بيها جوائز جديدة", state: "waiting", reached: 0 },
+                { id: "a0", at: NOW - DAY, title: "ويكند طيرة 🎲", body: "الطاولات مليانة، تعال", state: "sent", reached: 214 }];
               var TEXTS = $texts, GEN = ${kotlinx.serialization.json.JsonObject(gens.mapValues { json.parseToJsonElement(it.value) })}, OV = $ov;
               var h = location.hash.slice(1).split(",");
               try { sessionStorage.setItem("teera-admin-page", h[0] === "messages" || h[0] === "stores" ? h[0] : "texts"); if (h.indexOf("light") >= 0) localStorage.setItem("teera-admin-theme", "light"); else localStorage.removeItem("teera-admin-theme"); } catch (e) {}
@@ -62,6 +81,7 @@ class TextsPreview {
                 else if (/\/admin\/api\/texts\/[^/]+$/.test(u)) body = '{"ok":true,"kept":1,"dropped":0}';
                 else if (/\/admin\/api\/texts$/.test(u)) body = JSON.stringify(TEXTS);
                 else if (/overview/.test(u)) body = JSON.stringify(OV);
+                else if (/\/admin\/api\/pushes$/.test(u)) body = JSON.stringify(PUSHES);
                 else if (/summary/.test(u)) body = '{"headline":"","lines":[],"suggestions":[]}';
                 return Promise.resolve(new Response(body, { status: 200, headers: { "Content-Type": "application/json" } }));
               };
@@ -74,13 +94,19 @@ class TextsPreview {
             setTimeout(function () {
               var h = location.hash.slice(1).split(","), id = h[0];
               if (window.teeraAdmin) window.teeraAdmin.show(id === "messages" || id === "stores" ? id : "texts");
-              if (id === "messages" || id === "stores") { document.querySelectorAll('.txq [data-q="gen"]').forEach(function (b) { b.click(); }); return; }
+              if (id === "messages" || id === "stores") {
+                if (h.indexOf("typed") >= 0) { var t = document.getElementById("pushTitle"), b = document.getElementById("pushBody"); t.value = "بطولة الجمعة 🏆"; b.value = "الساعة 9 بالليل، سجّل فريقك وتعال"; t.dispatchEvent(new Event("input")); document.getElementById("pushAt").value = "2026-12-31T21:00"; return; }
+                document.querySelectorAll('.txq [data-q="gen"]').forEach(function (b) { b.click(); }); return;
+              }
               if (id && id !== "all" && id !== "light" && window.teeraTexts) {
                 window.teeraTexts.load().then(function () {
                   var g = id.indexOf("n.") === 0 ? "notify" : id.indexOf("rem.") === 0 ? "reminders" : id.indexOf("page.") === 0 ? "page" : "missions";
                   var chip = document.querySelector('#txGroups [data-g="' + g + '"]'); if (chip) chip.click();
                   window.teeraTexts.open(id);
                   if (h.indexOf("gen") >= 0) setTimeout(function () { var b = document.querySelector('.tx.open [data-act="gen"]'); if (b) b.click(); }, 200);
+                  if (h.indexOf("season") >= 0) setTimeout(function () { var b = document.querySelectorAll('.tx.open [data-act="season"]')[1]; if (b) b.click(); }, 200);
+                  if (h.indexOf("sort") >= 0) setTimeout(function () { var b = document.querySelector('.tx.open [data-act="sort"]'); if (b) b.click(); }, 150);
+                  if (h.indexOf("ios") >= 0) setTimeout(function () { var b = document.querySelector('.tx.open [data-os="ios"]'); if (b) b.click(); }, 300);
                   if (h.indexOf("add") >= 0) setTimeout(function () { var c = document.querySelector('.tx.open [data-new="body"]'); if (c) { c.value = "اكتب كلامك هنا"; } }, 200);
                 });
               }

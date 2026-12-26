@@ -82,9 +82,11 @@ class Reminders(
             val count = books.remindersSent(person.playerId)
             val title = board?.titles?.firstOrNull { it.playerId == person.playerId }?.title
             val rank = board?.players?.indexOfFirst { it.playerId == person.playerId }?.takeIf { it in 0..9 }?.plus(1)
-            val (line, words) = ReminderLines.pick(person.playerId, count, person.name, title, rank, live)
+            val picked = ReminderLines.pickLine(person.playerId, count, person.name, title, rank, live)
+            val (line, words) = picked.index to picked.words
             books.noteReminder(person.playerId, day, kept, line)
             pusher.notify(person.playerId, words.first, words.second, mapOf("kind" to "reminder"))
+            com.teera.room.TextStats.sent(picked.list, picked.template.first, picked.template.second, person.playerId, now)
             sent++
         }
         if (sent > 0) log.info("reminders sent: {}", sent)
@@ -127,8 +129,14 @@ object ReminderLines {
     private fun on(id: String, game: List<Pair<String, String>>): List<Pair<String, String>> =
         com.teera.room.TextLists.live(id).map { it.title to it.body }.ifEmpty { game }
 
+    /** One reminder picked: its list, its number, its words as written and as sent. */
+    data class Picked(val list: String, val index: Int, val template: Pair<String, String>, val words: Pair<String, String>)
+
     /** Picks the [count]th line for this person: their own order through the lines, and a personal one now and then. */
-    fun pick(playerId: String, count: Int, name: String, title: String?, rank: Int?, live: Int): Pair<Int, Pair<String, String>> {
+    fun pick(playerId: String, count: Int, name: String, title: String?, rank: Int?, live: Int): Pair<Int, Pair<String, String>> =
+        pickLine(playerId, count, name, title, rank, live).let { it.index to it.words }
+
+    fun pickLine(playerId: String, count: Int, name: String, title: String?, rank: Int?, live: Int, now: Long = System.currentTimeMillis()): Picked {
         val first = name.trim().split(" ").firstOrNull().orEmpty().ifBlank { "حبيبي" }
         val titles = on("rem.title", TITLE)
         val ranks = on("rem.rank", RANK)
@@ -137,23 +145,21 @@ object ReminderLines {
         // Every {x} filled in both the title and the body (the old code missed {rank} in a title).
         val values = mapOf("name" to first, "title" to title.orEmpty(), "rank" to "${rank ?: ""}", "live" to "$live")
         fun fill(p: Pair<String, String>) = com.teera.core.Words.fill(p.first, values) to com.teera.core.Words.fill(p.second, values)
+        fun picked(list: String, i: Int, p: Pair<String, String>) = Picked(list, i, p, fill(p))
         when {
-            title != null && count % 5 == 2 -> {
-                val i = (count / 5) % titles.size
-                return 1000 + i to fill(titles[i])
-            }
-            rank != null && count % 5 == 4 -> {
-                val i = (count / 5) % ranks.size
-                return 2000 + i to fill(ranks[i])
-            }
-            live > 0 && count % 7 == 6 -> {
-                val i = (count / 7) % lives.size
-                return 3000 + i to fill(lives[i])
-            }
+            title != null && count % 5 == 2 -> { val i = (count / 5) % titles.size; return picked("rem.title", 1000 + i, titles[i]) }
+            rank != null && count % 5 == 4 -> { val i = (count / 5) % ranks.size; return picked("rem.rank", 2000 + i, ranks[i]) }
+            live > 0 && count % 7 == 6 -> { val i = (count / 7) % lives.size; return picked("rem.live", 3000 + i, lives[i]) }
+        }
+        // A seasonal line that is on today goes out every other time (winter, Ramadan, Fridays…).
+        val seasonal = com.teera.room.TextLists.live("rem.lines", now).filter { com.teera.room.Seasons.seasonal(it) }
+        if (seasonal.isNotEmpty() && count % 2 == 1) {
+            val i = (count / 2) % seasonal.size
+            return picked("rem.lines", 4000 + i, seasonal[i].title to seasonal[i].body)
         }
         val order = lines.indices.shuffled(kotlin.random.Random(playerId.hashCode()))
         val i = order[count % lines.size]
-        return i to fill(lines[i])
+        return picked("rem.lines", i, lines[i])
     }
 
     val LINES: List<Pair<String, String>> = listOf(

@@ -218,6 +218,46 @@ textarea{min-height:90px;resize:vertical}
 .txq .pick{text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 10px;cursor:pointer;font-size:13px;width:100%}
 .txq .pick:hover{border-color:var(--gold)}
 .txq .pick b{color:var(--gold-hi)}
+.tx-row .src{display:flex;align-items:center;gap:4px;justify-content:center}
+.tx-cal{border:1px solid var(--line);background:none;border-radius:8px;cursor:pointer;padding:0 5px;font-size:13px;line-height:22px;filter:grayscale(1);opacity:.7}
+.tx-cal.on{filter:none;opacity:1;border-color:var(--gold)}
+.tx-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);padding-inline-start:52px}
+.tx-meta .season{color:var(--gold-hi)}
+.tx-meta .st.good{color:var(--green);font-weight:700}
+.tx-season{margin:-2px 0 4px;padding:10px 12px;border-radius:12px;border:1px dashed var(--gold);background:var(--panel)}
+.tx-season .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}
+.tx-season .chip{border-color:var(--line)}
+.tx-season .mini{flex-direction:row;align-items:center;gap:6px;margin:0}
+.tx-season input[type=date]{width:auto;padding:5px 8px}
+.tx-season .note{margin:0}
+.tx-split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.tx-side{position:sticky;top:12px;margin-top:10px}
+.tx-phone .tx-os{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12.5px;color:var(--muted)}
+.tx-phone .tx-os span{flex:1}
+.tx-lock{border-radius:28px;padding:18px 12px 22px;background:radial-gradient(120% 90% at 50% 0%,#3a6a5a 0%,#1d3a33 45%,#0d1a17 100%);border:6px solid #050403;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.tx-clock{text-align:center;color:#fff;font-size:40px;font-weight:300;letter-spacing:1px;margin:2px 0 14px;direction:ltr}
+.tx-note{display:flex;gap:10px;align-items:flex-start;background:rgba(245,240,230,.92);color:#1d140b;border-radius:16px;padding:10px 12px;direction:rtl}
+.tx-phone.ios .tx-note{background:rgba(250,250,250,.78);backdrop-filter:blur(8px);border-radius:20px}
+.tx-ic{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#d9b166,#8a5a1c);color:#1b1008;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tx-phone.ios .tx-ic{border-radius:8px}
+.tx-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tx-nt{flex:1;min-width:0;font-size:13px;line-height:1.45}
+.tx-nt b{display:block;font-size:13.5px}
+.tx-nt span:last-child{display:block;color:#3b2e20;word-break:break-word}
+.tx-app{display:flex;justify-content:space-between;font-size:11.5px;color:#6b5a45;margin-bottom:1px}
+.tx-phone.android .tx-app span:first-child:after{content:" •"}
+.tx-phone .note{margin:8px 2px 0}
+.tx-queue{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tx-queue:empty{display:none}
+.tx-q{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;font-size:13px}
+.tx-q b{color:var(--gold-hi)}
+.tx-q .when{color:var(--muted);direction:ltr;font-variant-numeric:tabular-nums}
+.tx-q .t{flex:1;min-width:120px}
+.tx-sched{margin:10px 0 0;align-items:flex-end}
+.tx-sched .mini{margin:0;flex:1;min-width:190px}
+#pushPhone{margin-top:10px;max-width:340px}
+@media (max-width:1100px){.tx-split{grid-template-columns:1fr}.tx-side{position:static;max-width:340px}}
+@media (max-width:760px){.tx-meta{padding-inline-start:0}}
 @media (max-width:760px){
   .tx-head{padding:12px}
   .tx-head{flex-wrap:wrap}
@@ -592,6 +632,9 @@ textarea{min-height:90px;resize:vertical}
           <div style="height:8px"></div>
           <textarea id="pushBody" maxlength="200" placeholder="الكلام"></textarea>
           <div class="txq" data-list="page.push" data-title="pushTitle" data-body="pushBody"></div>
+          <div class="tx-phone android" id="pushPhone"><div class="tx-lock"><div class="tx-clock">9:41</div><div class="tx-note"><span class="tx-ic">ط<img src="/site/icon.png" alt="" onerror="this.remove()"></span><div class="tx-nt"><div class="tx-app"><span>طيرة</span><span>هسه</span></div><b id="pushPvT">العنوان</b><span id="pushPvB">الكلام يطلع هنا وإنت تكتب</span></div></div></div></div>
+          <div class="toolbar tx-sched"><label class="mini">أو دزه بوقت تحدده (بتوقيت بغداد)<input type="datetime-local" class="field" id="pushAt"></label><button class="btn" id="pushLater">⏰ جدولها</button></div>
+          <div class="tx-queue" id="pushQueue"></div>
           <div class="toolbar" style="margin-top:8px"><span class="note" id="pushNote">لا تكثر منه.</span><span class="spacer"></span><button class="btn gold" id="pushBtn">دز الإشعار</button></div>
         </div>
       </div>
@@ -1754,6 +1797,29 @@ textarea{min-height:90px;resize:vertical}
   var FROM = { game: ["من اللعبة", ""], ali: ["إنت", "gold"], claude: ["Claude", "blue"], gemini: ["Gemini", "blue"], ideas: ["البنك", "green"] };
   var USE = { "page.testers": "tText", "page.move": "mText" };
   var data = null, work = {}, openId = null, group = "", query = "", showAll = {}, ideas = {}, loading = null;
+  var seasonOpen = {}, sortBest = {}, preview = {}, phoneOs = "android";
+  var DAYS = { 6: "السبت", 7: "الأحد", 1: "الاثنين", 2: "الثلاثاء", 3: "الأربعاء", 4: "الخميس", 5: "الجمعة" };
+  var PRESETS = [
+    ["❄️ الشتا", "12-01", "02-28", []], ["🌙 رمضان 2027 (تقريباً)", "2027-02-08", "2027-03-09", []],
+    ["🎉 عيد الفطر 2027 (تقريباً)", "2027-03-10", "2027-03-12", []], ["🎆 رأس السنة", "12-31", "01-01", []],
+    ["🕌 الجمعة", "", "", [5]], ["🛋️ الويكند (الجمعة والسبت)", "", "", [5, 6]]
+  ];
+  var SAMPLE = { name: "علي", n: "3", rank: "4", tier: "الذهبي", season: "الشتا", waiting: "3", live: "5", title: "ملك الطيرة" };
+  function fillSample(t) { return String(t || "").replace(/\{([a-z]+)\}/g, function (m, k) { return SAMPLE[k] || m; }); }
+  function dm(x) { var p = x.split("-"); return p.length === 2 ? +p[1] + "/" + +p[0] : +p[2] + "/" + +p[1] + "/" + p[0]; }
+  function seasonText(l) {
+    var out = [];
+    if (l.start && l.end) out.push("من " + dm(l.start) + " لـ " + dm(l.end) + (l.start.length === 5 ? " كل سنة" : ""));
+    if (l.days && l.days.length) out.push(l.days.map(function (d) { return DAYS[d]; }).join(" و"));
+    return out.join(" · ");
+  }
+  function statOf(id, line) { var m = data && data.stats && data.stats[id]; return m && m[line.title + "|" + line.body]; }
+  function rate(st) { return st && st.sent ? Math.round(100 * st.back / st.sent) : -1; }
+  function bestOf(id) {
+    var m = data && data.stats && data.stats[id], best = null;
+    if (m) Object.keys(m).forEach(function (k) { var st = m[k]; if (st.sent >= 10 && (!best || rate(st) > rate(best.st))) best = { k: k, st: st }; });
+    return best;
+  }
 
   function load(force) {
     if (loading && !force) return loading;
@@ -1800,9 +1866,43 @@ textarea{min-height:90px;resize:vertical}
       '<label class="switch sw"><input type="checkbox" data-act="on"' + (on ? " checked" : "") + '><span></span></label>' +
       (two ? '<input class="field t" data-f="title" maxlength="' + l.def.titleMax + '" value="' + esc(line.title) + '"' + ro + ' placeholder="العنوان">' : "") +
       '<textarea class="field b" rows="1" data-f="body" maxlength="' + l.def.bodyMax + '"' + ro + ' placeholder="الكلام">' + esc(line.body) + "</textarea>" +
-      '<span class="src">' + tag(isGame ? "game" : line.from) + "</span>" +
+      '<span class="src">' + tag(isGame ? "game" : line.from) +
+        (isGame ? "" : '<button class="tx-cal' + (seasonText(line) ? " on" : "") + '" data-act="season" title="موسم: تواريخ أو أيام">📅</button>') + "</span>" +
       (isGame ? "<span></span>" : '<button class="tx-x" data-act="del" title="امسح">✕</button>') +
-      "</div>";
+      meta(l, line, isGame) + "</div>" +
+      (!isGame && seasonOpen[l.def.id + "|" + i] ? seasonEditor(line) : "");
+  }
+  // Under a line: its season, and how many it reached and brought back.
+  function meta(l, line, isGame) {
+    var parts = [], s = isGame ? "" : seasonText(line), st = statOf(l.def.id, line), best = bestOf(l.def.id);
+    if (s) parts.push('<span class="season">📅 ' + esc(s) + "</span>");
+    if (st && st.sent) parts.push('<span class="st' + (best && best.k === line.title + "|" + line.body ? " good" : "") + '">وصل ' + st.sent + " · رجع " + st.back + " (" + rate(st) + "%)" + (best && best.k === line.title + "|" + line.body ? " · الأحسن 🏆" : "") + "</span>");
+    return parts.length ? '<div class="tx-meta">' + parts.join("") + "</div>" : "";
+  }
+  function seasonEditor(line) {
+    var yearly = !line.start || line.start.length === 5, y = new Date().getFullYear();
+    var val = function (x) { return !x ? "" : x.length === 5 ? y + "-" + x : x; };
+    return '<div class="tx-season">' +
+      '<div class="row">' + PRESETS.map(function (p, i) { return '<button class="chip" data-act="preset" data-p="' + i + '">' + p[0] + "</button>"; }).join("") + '<button class="chip" data-act="preset" data-p="-1">بلا موسم</button></div>' +
+      '<div class="row"><label class="mini">من<input type="date" class="field" data-s="start" value="' + val(line.start) + '"></label>' +
+      '<label class="mini">لـ<input type="date" class="field" data-s="end" value="' + val(line.end) + '"></label>' +
+      '<label class="web"><input type="checkbox" data-s="yearly"' + (yearly ? " checked" : "") + "> كل سنة</label></div>" +
+      '<div class="row days">' + [6, 7, 1, 2, 3, 4, 5].map(function (d) { return '<label class="web"><input type="checkbox" data-s="day" value="' + d + '"' + ((line.days || []).indexOf(d) >= 0 ? " checked" : "") + "> " + DAYS[d] + "</label>"; }).join("") + "</div>" +
+      '<p class="note">السطر يطلع بس بهالتواريخ أو الأيام، وبأيامه تختاره اللعبة مرة من كل مرتين حتى ما يضيع بين الباقي. فاضي = دايماً.</p></div>';
+  }
+  function phone(id) {
+    var l = data.lists.filter(function (x) { return x.def.id === id; })[0], p = preview[id] || liveLines(l)[0] || { title: "", body: "" };
+    return '<div class="tx-phone ' + phoneOs + '" data-phone="' + id + '">' +
+      '<div class="tx-os"><span>شلون يطلع بالتليفون</span><button class="chip' + (phoneOs === "android" ? " on" : "") + '" data-os="android">أندرويد</button><button class="chip' + (phoneOs === "ios" ? " on" : "") + '" data-os="ios">آيفون</button></div>' +
+      '<div class="tx-lock"><div class="tx-clock">9:41</div><div class="tx-note"><span class="tx-ic">ط<img src="/site/icon.png" alt="" onerror="this.remove()"></span>' +
+      '<div class="tx-nt"><div class="tx-app"><span>طيرة</span><span>هسه</span></div><b>' + esc(fillSample(p.title)) + "</b><span>" + esc(fillSample(p.body)) + "</span></div></div></div>" +
+      '<p class="note">بالأسماء والأرقام مثال: ' + esc(SAMPLE.name) + "، 3…</p></div>";
+  }
+  function updatePhone(id, line) {
+    preview[id] = line;
+    var el = document.querySelector('[data-phone="' + id + '"]'); if (!el) return;
+    el.querySelector(".tx-nt b").textContent = fillSample(line.title);
+    el.querySelector(".tx-nt span:last-child").textContent = fillSample(line.body);
   }
 
   function card(l) {
@@ -1810,18 +1910,28 @@ textarea{min-height:90px;resize:vertical}
     var gameOn = d.game.filter(function (g, i) { return w.off.indexOf(i) < 0; }).length;
     var cnt = d.keeps
       ? (d.game.length ? '<span class="tag" title="سطور اللعبة الشغّالة">اللعبة: ' + (gameOn === d.game.length ? gameOn : gameOn + " من " + d.game.length) + "</span>" : "") +
-        '<span class="tag gold" title="سطورك">إلك: ' + w.own.length + "</span>" + (w.dirty ? '<span class="tag red">ما انحفظ</span>' : "")
+        '<span class="tag gold" title="سطورك">إلك: ' + w.own.length + "</span>" +
+        (bestOf(d.id) ? '<span class="tag green" title="أكثر سطر رجّع لاعبين">🏆 ' + rate(bestOf(d.id).st) + "%</span>" : "") +
+        (w.dirty ? '<span class="tag red">ما انحفظ</span>' : "")
       : '<span class="tag">يملي الصندوق بس</span>';
     var html = '<div class="tx' + (open ? " open" : "") + '" data-id="' + d.id + '">' +
       '<button class="tx-head" data-act="open"><span class="txt"><span class="nm">' + esc(d.name) + '</span><span class="ab">' + esc(d.about) + "</span></span>" +
       '<span class="cnt">' + cnt + '</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>';
     if (open) {
       html += '<div class="tx-body">';
+      var showPhone = two && (d.group === "notify" || d.group === "reminders" || d.id === "page.push");
+      if (showPhone) html += '<div class="tx-split"><div class="tx-main">';
       if (d.tokens.length) html += '<div class="tx-tokens">تكدر تكتب: ' + d.tokens.map(function (t) { return '<button class="tx-tok" data-tok="{' + t + '}">{' + t + "}</button>"; }).join("") + "<span>واللعبة تحط مكانها الاسم أو الرقم.</span></div>";
       if (d.keeps) {
         var limit = showAll[d.id] ? 1e9 : 6;
-        html += '<div class="tx-rows">' + w.own.map(function (o, i) { return row(l, o, i, false); }).join("") +
-          d.game.slice(0, limit).map(function (g, i) { return row(l, g, i, true); }).join("") + "</div>";
+        var hasStats = data.stats && data.stats[d.id] && Object.keys(data.stats[d.id]).length;
+        if (hasStats) html += '<div class="tx-tokens"><button class="chip' + (sortBest[d.id] ? " on" : "") + '" data-act="sort">📊 رتّب حسب اللي يرجّع اللاعبين</button><span>«رجع» = فتح اللعبة خلال ساعتين من الإشعار.</span></div>';
+        var all = w.own.map(function (o, i) { return { line: o, i: i, game: false }; }).concat(d.game.map(function (g, i) { return { line: g, i: i, game: true }; }));
+        if (sortBest[d.id]) all.sort(function (a, b) { return rate(statOf(d.id, b.line)) - rate(statOf(d.id, a.line)); });
+        var shownGame = 0;
+        html += '<div class="tx-rows">' + all.filter(function (x) { return !x.game || sortBest[d.id] || shownGame++ < limit; })
+          .slice(0, sortBest[d.id] && !showAll[d.id] ? w.own.length + limit : 1e9)
+          .map(function (x) { return row(l, x.line, x.i, x.game); }).join("") + "</div>";
         if (d.game.length > limit) html += '<button class="btn tx-more" data-act="more">اعرض كل كلام اللعبة (' + d.game.length + ")</button>";
         html += '<div class="tx-add' + (two ? "" : " one") + '">' +
           (two ? '<input class="field" data-new="title" maxlength="' + d.titleMax + '" placeholder="عنوان جديد">' : "") +
@@ -1839,6 +1949,7 @@ textarea{min-height:90px;resize:vertical}
         (ideas[d.id] && ideas[d.id].lines.length && d.keeps ? '<div class="tx-foot"><button class="btn" data-act="take">☑️ ضيف المختارة</button><span class="note">تكدر تعدّلها قبل ما تضيفها.</span></div>' : "") +
         "</div>";
       if (d.keeps) html += '<div class="tx-foot"><span class="dirty">' + (w.dirty ? "عندك تغييرات ما انحفظت" : "") + '</span><span class="spacer"></span><button class="btn gold" data-act="save">💾 احفظ</button></div>';
+      if (showPhone) html += '</div><div class="tx-side">' + phone(d.id) + "</div></div>";
       html += "</div>";
     }
     return html + "</div>";
@@ -1870,7 +1981,14 @@ textarea{min-height:90px;resize:vertical}
 
   // ---- what the page does -----------------------------------------------------------
   var lastField = null;
-  $("txLists").addEventListener("focusin", function (e) { if (e.target.matches(".field")) lastField = e.target; });
+  $("txLists").addEventListener("focusin", function (e) { if (e.target.matches(".field")) { lastField = e.target; showInPhone(e.target); } });
+  // The phone shows the line being written or looked at.
+  function showInPhone(f) {
+    var c = f.closest(".tx"); if (!c) return;
+    var box = f.closest(".tx-row,.tx-idea,.tx-add"); if (!box) return;
+    var t = box.querySelector('[data-f="title"],[data-x="title"],[data-new="title"]'), b = box.querySelector('[data-f="body"],[data-x="body"],[data-new="body"]');
+    if (b) updatePhone(c.dataset.id, { title: t ? t.value : "", body: b.value });
+  }
   $("txLists").addEventListener("click", function (e) {
     var b = e.target.closest("[data-act],[data-tok]"); if (!b) return;
     var l = listOf(b); if (!l) return;
@@ -1883,6 +2001,14 @@ textarea{min-height:90px;resize:vertical}
       f.focus(); f.dispatchEvent(new Event("input", { bubbles: true })); return;
     }
     if (act === "open") { openId = openId === id ? null : id; draw(); return; }
+    if (act === "sort") { sortBest[id] = !sortBest[id]; redraw(id); return; }
+    if (act === "season") { var sk = id + "|" + b.closest(".tx-row").dataset.k.slice(1); seasonOpen[sk] = !seasonOpen[sk]; redraw(id); return; }
+    if (act === "preset") {
+      var ed = b.closest(".tx-season"), r0 = ed.previousElementSibling, oi = +r0.dataset.k.slice(1), pr = PRESETS[+b.dataset.p];
+      var ln = w.own[oi];
+      ln.start = pr ? pr[1] : ""; ln.end = pr ? pr[2] : ""; ln.days = pr ? pr[3].slice() : [];
+      w.dirty = true; redraw(id); return;
+    }
     if (act === "more") { showAll[id] = true; redraw(id); return; }
     if (act === "del") { var k = b.closest(".tx-row").dataset.k; w.own.splice(+k.slice(1), 1); w.dirty = true; redraw(id); return; }
     if (act === "add") {
@@ -1911,8 +2037,20 @@ textarea{min-height:90px;resize:vertical}
     }
     if (act === "save") return save(l, b);
   });
+  $("txLists").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-os]"); if (!b) return;
+    phoneOs = b.dataset.os; var c = b.closest(".tx"); if (c) redraw(c.dataset.id);
+  });
   $("txLists").addEventListener("change", function (e) {
-    var s = e.target; if (s.dataset.act !== "on") return;
+    var s = e.target;
+    if (s.dataset.s) {
+      var ed = s.closest(".tx-season"), l0 = listOf(s), w0 = work[l0.def.id], ln = w0.own[+ed.previousElementSibling.dataset.k.slice(1)];
+      var st = ed.querySelector('[data-s="start"]').value, en = ed.querySelector('[data-s="end"]').value, yearly = ed.querySelector('[data-s="yearly"]').checked;
+      ln.start = st && en ? (yearly ? st.slice(5) : st) : ""; ln.end = st && en ? (yearly ? en.slice(5) : en) : "";
+      ln.days = [].slice.call(ed.querySelectorAll('[data-s="day"]:checked')).map(function (x) { return +x.value; });
+      w0.dirty = true; redraw(l0.def.id); return;
+    }
+    if (s.dataset.act !== "on") return;
     var l = listOf(s), w = work[l.def.id], k = s.closest(".tx-row").dataset.k, i = +k.slice(1);
     if (k[0] === "g") { var at = w.off.indexOf(i); if (s.checked && at >= 0) w.off.splice(at, 1); if (!s.checked && at < 0) w.off.push(i); }
     else w.own[i].on = s.checked;
@@ -1922,6 +2060,7 @@ textarea{min-height:90px;resize:vertical}
   $("txLists").addEventListener("input", function (e) {
     var f = e.target, l = listOf(f); if (!l) return;
     if (f.tagName === "TEXTAREA") fit(f.parentNode);
+    showInPhone(f);
     var r = f.closest(".tx-row"), x = f.closest(".tx-idea");
     if (r && r.dataset.k[0] === "o" && f.dataset.f) { work[l.def.id].own[+r.dataset.k.slice(1)][f.dataset.f] = f.value; markDirty(l); }
     if (x && f.dataset.x && ideas[l.def.id]) ideas[l.def.id].lines[+x.dataset.i][f.dataset.x] = f.value;
@@ -1994,6 +2133,40 @@ textarea{min-height:90px;resize:vertical}
     window.addEventListener("teera-texts-saved", saved);
   }
 
+
+  // ---- the phone notification: a preview as it is typed, and sending it at a set hour ----
+  function pv() {
+    $("pushPvT").textContent = $("pushTitle").value.trim() || "العنوان";
+    $("pushPvB").textContent = $("pushBody").value.trim() || "الكلام يطلع هنا وإنت تكتب";
+  }
+  $("pushTitle").addEventListener("input", pv); $("pushBody").addEventListener("input", pv);
+  var STATE = { waiting: ["ينتظر", "gold"], sent: ["وصل", "green"], cancelled: ["انلغى", ""], missed: ["فات وقته", "red"] };
+  function when(ms) { return new Date(ms).toLocaleString("en-GB", { timeZone: "Asia/Baghdad", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+  function loadQueue() {
+    return api("/pushes").then(function (rows) {
+      $("pushQueue").innerHTML = (rows || []).slice(0, 8).map(function (p) {
+        var st = STATE[p.state] || [p.state, ""];
+        return '<div class="tx-q"><span class="tag ' + st[1] + '">' + st[0] + (p.state === "sent" ? " (" + p.reached + ")" : "") + '</span><span class="when">' + esc(when(p.at)) + '</span><span class="t"><b>' + esc(p.title) + "</b> · " + esc(p.body) + "</span>" +
+          (p.state === "waiting" ? '<button class="btn red" data-cancel="' + esc(p.id) + '">لغيه</button>' : "") + "</div>";
+      }).join("");
+    }).catch(function () {});
+  }
+  $("pushQueue").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cancel]"); if (!b) return;
+    if (!confirm("تلغي هذا الإشعار المجدول؟")) return;
+    api("/pushes/" + b.dataset.cancel + "/cancel", {}).then(function (r) { toast(r && r.ok ? "انلغى" : "ما انلغى"); loadQueue(); });
+  });
+  $("pushLater").addEventListener("click", function () {
+    var at = $("pushAt").value, t = $("pushTitle").value.trim(), b = $("pushBody").value.trim();
+    if (!t || !b) return toast("اكتب العنوان والكلام");
+    if (!at) return toast("اختار اليوم والساعة");
+    api("/pushes", { at: at, title: t, body: b }).then(function (r) {
+      if (!r || r.ok === false) return toast("الوقت لازم يكون جاي، وبحدود شهرين");
+      toast("انجدول ⏰"); $("pushAt").value = ""; loadQueue();
+    }).catch(function () { toast("ما انجدول"); });
+  });
+  document.querySelectorAll('.nav[data-page="messages"]').forEach(function (b) { b.addEventListener("click", loadQueue); });
+  loadQueue();
   document.querySelectorAll(".txq").forEach(quick);
   document.querySelectorAll('.nav[data-page="texts"]').forEach(function (b) { b.addEventListener("click", function () { load(true); }); });
   document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { T.show(b.dataset.go); load(true); }); });
