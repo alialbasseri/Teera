@@ -60,4 +60,17 @@ class UpdateTourTest {
         assertEquals(CHANGELOG.size, CHANGELOG.map { it.version }.distinct().size)
         CHANGELOG.zipWithNext().forEach { (a, b) -> assertTrue(compareVersions(a.version, b.version) > 0, "${a.version} before ${b.version}") }
     }
+
+    @Test
+    fun `a widget page shows only on phones, and each tour counts on its own`() {
+        val widget = TourPage("ويدجت طيرة", listOf("سطر"), TourPicture.WIDGET)
+        val tour = UpdateTour(pages = listOf(TourPage("أ", listOf("1")), widget))
+        assertEquals(2, tour.pagesFor(hasWidgets = true).size)
+        assertEquals(listOf("أ"), tour.pagesFor(hasWidgets = false).map { it.title })
+        assertEquals(TourPicture.WIDGET, UpdateTour(pages = listOf(widget)).clean().pages.single().picture)
+        assertEquals(false, UpdateTour(pages = listOf(widget)).let { it.copy(pages = it.pagesFor(false)) }.dueFor("3.0", ""))
+        assertEquals("tr-30", tourCampaign("3.0"))
+        assertTrue(tourCampaign("3.0-202612261030").length <= 12)
+        assertTrue(tourCampaign("3.0-202612261030") != tourCampaign("3.0-202612261045"))
+    }
 }

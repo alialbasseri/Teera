@@ -18,7 +18,7 @@ class SiteAddressTest {
     fun `old web pages move to the new address for good, apps' calls do not`() = testApplication {
         application { gameServer() }
         val client = createClient { followRedirects = false }
-        for (path in listOf("/", "/download", "/privacy", "/terms", "/j/KHAN", "/play/?room=KHAN", "/admin")) {
+        for (path in listOf("/", "/download", "/updates", "/privacy", "/terms", "/j/KHAN", "/play/?room=KHAN", "/admin")) {
             val moved = client.get(path) { header(HttpHeaders.Host, OLD_HOST) }
             assertEquals(301, moved.status.value, path)
             assertEquals("https://$SITE_HOST$path", moved.headers[HttpHeaders.Location], path)
@@ -38,7 +38,7 @@ class SiteAddressTest {
         assertTrue("Disallow: /\n" in test.bodyAsText())
         assertTrue("noindex" in test.headers["X-Robots-Tag"].orEmpty())
         val map = client.get("/sitemap.xml") { header(HttpHeaders.Host, SITE_HOST) }.bodyAsText()
-        assertTrue("<loc>https://$SITE_HOST/privacy</loc>" in map && "<loc>https://$SITE_HOST/terms</loc>" in map)
+        assertTrue("<loc>https://$SITE_HOST/privacy</loc>" in map && "<loc>https://$SITE_HOST/terms</loc>" in map && "<loc>https://$SITE_HOST/updates</loc>" in map)
         val landing = client.get("/") { header(HttpHeaders.Host, SITE_HOST) }.bodyAsText()
         assertTrue("<link rel=\"canonical\" href=\"https://$SITE_HOST/\">" in landing && "/terms" in landing)
     }

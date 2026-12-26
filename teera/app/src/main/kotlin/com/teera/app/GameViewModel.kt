@@ -1,5 +1,6 @@
 package com.teera.app
 
+import com.teera.core.pagesFor
 import com.teera.app.net.GameClient
 import com.teera.app.net.LanBeacon
 import com.teera.app.net.LanHost
@@ -1755,7 +1756,9 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
 
     fun closeTutorial() {
         // Somebody new has just learnt the game as it is now: this version's tour tells them nothing.
-        prefs.edit().putBoolean(KEY_TUTORIAL_SEEN, true).putString(KEY_TOUR_SEEN, _state.value.config.updateTour.id).apply()
+        prefs.edit().putBoolean(KEY_TUTORIAL_SEEN, true).putString(KEY_TOUR_SEEN, _state.value.config.updateTour.id)
+            .putString(KEY_NEWS_SEEN, AppInfo.VERSION_NAME).apply()
+        com.teera.app.ui.NewsDot.on = false
         _state.update { if (it.screen == Screen.Tutorial) it.copy(screen = Screen.Menu) else it }
     }
 
@@ -1771,8 +1774,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     private fun considerTour(tour: com.teera.core.UpdateTour) {
         if (testMode() || !prefs.getBoolean(KEY_TUTORIAL_SEEN, false)) return
         val now = com.teera.app.ui.UpdateTourNow.tour
+        // Only the pages this app can show (a widget page is for phones): none left, no tour.
+        val shown = tour.copy(pages = tour.pagesFor(com.teera.app.ui.UpdateTourNow.HAS_WIDGETS))
         when {
-            tour.dueFor(AppInfo.VERSION_NAME, prefs.getString(KEY_TOUR_SEEN, null).orEmpty()) -> if (now == null || now.id == tour.id) com.teera.app.ui.UpdateTourNow.tour = tour
+            shown.dueFor(AppInfo.VERSION_NAME, prefs.getString(KEY_TOUR_SEEN, null).orEmpty()) -> if (now == null || now.id == tour.id) com.teera.app.ui.UpdateTourNow.tour = shown
             // Switched off from the admin page while it was waiting: it goes.
             now != null && now.id == tour.id -> com.teera.app.ui.UpdateTourNow.tour = null
         }
@@ -1783,7 +1788,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val tour = com.teera.app.ui.UpdateTourNow.tour ?: return
         prefs.edit().putString(KEY_TOUR_SEEN, tour.id).apply()
         com.teera.app.ui.UpdateTourNow.tour = null
-        appEvent(if (read) "tour_done" else "tour_skipped")
+        appEvent((if (read) "tour_done:" else "tour_skipped:") + tour.id)
     }
 
     /** From the lesson's last page: a first game, against easy bots. */
@@ -1999,6 +2004,14 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.DoubleWinNow.onPlayed = ::doubleWinDone
         com.teera.app.ui.HouseAdsNow.onHomeClosed = { homeClosed = true; com.teera.app.ui.HouseAdsNow.home = null }
         com.teera.app.ui.UpdateTourNow.onDone = ::tourDone
+        // «جديد» on «شنو الجديد» (item 7 idea 3): for somebody who knew the game before, until
+        // they open this version's list once. Somebody new learnt it as it is: no dot.
+        com.teera.app.ui.NewsDot.on = !testMode() && prefs.getBoolean(KEY_TUTORIAL_SEEN, false) &&
+            prefs.getString(KEY_NEWS_SEEN, null) != AppInfo.VERSION_NAME
+        com.teera.app.ui.NewsDot.onSeen = {
+            if (com.teera.app.ui.NewsDot.on) prefs.edit().putString(KEY_NEWS_SEEN, AppInfo.VERSION_NAME).apply()
+            com.teera.app.ui.NewsDot.on = false
+        }
         // No word from the server in a while (no internet, or it is asleep): the tour this build
         // carries, so somebody who updated still hears what is new.
         scope.launch {
@@ -2546,6 +2559,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         /** The id of the last update tour this phone showed (UpdateTour.id). */
         const val KEY_TOUR_SEEN = "tourSeen"
         const val KEY_LANGUAGE = "language"
+        const val KEY_NEWS_SEEN = "newsSeen"
         /** How long to wait for the server's tour before showing the one the build carries. */
         const val TOUR_FALLBACK_MS = 12_000L
         const val KEY_BLOCKED = "blocked"

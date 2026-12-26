@@ -36,7 +36,12 @@ application {
     mainClass.set("com.teera.server.MainKt")
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    // The page previews the tests write (item 7's pictures read them): kept with the test's
+    // results, so a test result taken from the build cache brings them back too.
+    outputs.files("build/landing-preview.html", "build/admin-preview.html", "build/updates-preview.html")
+}
 
 // gradlew -q :server:adminPasswordHash  → the value for Render's ADMIN_PASSWORD_HASH.
 tasks.register<JavaExec>("adminPasswordHash") {

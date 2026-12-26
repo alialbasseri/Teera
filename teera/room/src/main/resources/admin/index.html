@@ -198,6 +198,11 @@ input[type=range]{accent-color:var(--gold)}
 .stars3{display:flex;flex-wrap:wrap;gap:10px}
 .stars3 label{width:130px}
 @media (max-width:760px){.srow .grow,.srow label.sel{flex:1 1 100%}.srow label.n{width:74px!important}.srow .num{order:-1}.stars3 label{width:calc(50% - 6px)}}
+.tour-stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px}
+.tour-stats .ts{display:flex;flex-direction:column;align-items:center;min-width:86px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.tour-stats .ts b{font-size:20px;color:var(--gold)}
+.tour-stats .ts span{font-size:12px;color:var(--muted)}
+.tour-stats .note{flex:1 1 200px}
 .feature{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .audit-lines{margin:4px 0 0;padding-inline-start:18px;color:var(--muted);font-size:12.5px;line-height:1.7}
 .audit-lines bdi{word-break:break-all}
@@ -775,9 +780,10 @@ input[type=range]{accent-color:var(--gold)}
           <label class="mini" style="flex:1">رقمها عند اللاعبين<input class="field" id="tourId" dir="ltr" readonly></label>
           <button class="btn" id="tourAgain" style="align-self:flex-end;margin-bottom:6px">اعرضها مرة ثانية للكل</button>
         </div>
+        <div class="tour-stats" id="tourStats"></div>
         <p class="note">النسخ الأقدم من «للنسخة» ما تشوفها، لأن ما بيها هالأشياء. اللاعب الجديد ما يشوفها: ياخذ تعليم اللعبة بمكانها. «اعرضها مرة ثانية» تطلعها حتى للي شافها.</p>
         <div id="tourPages"></div>
-        <div class="toolbar" style="margin-top:10px"><button class="btn" id="tourAdd">+ ضيف صفحة</button><button class="btn" id="tourReset">رجّع صفحات النسخة الأصلية</button><span class="spacer"></span><span class="note" id="tourCount"></span></div>
+        <div class="toolbar" style="margin-top:10px"><button class="btn" id="tourAdd">+ ضيف صفحة</button><button class="btn" id="tourWidget">+ صفحة الويدجت</button><button class="btn" id="tourReset">رجّع صفحات النسخة الأصلية</button><span class="spacer"></span><span class="note" id="tourCount"></span></div>
       </div>
       <div class="card" style="margin-top:14px"><h3>«شنو الجديد» باللعبة وبالموقع 📰 <span class="note">يتحدث وحده من قائمة التحديثات اللي بالنسخة نفسها. كل نسخة تنزل، تطلع ملاحظاتها هنا وباللعبة وبالموقع بدون ما تسوي شي.</span></h3>
         <div id="siteNews"></div>
@@ -2423,7 +2429,9 @@ input[type=range]{accent-color:var(--gold)}
   var toast = T.toast, esc = T.esc;
   var DATA = /*UPDATES*/null || { version: "", notes: [], releases: [], tour: { on: true, id: "", forVersion: "", pages: [] } };
   var PICTURES = [["medallion", "الوردة (شعار اللعبة)"], ["tiles", "بولات"], ["people", "لاعبين"], ["coin", "دينار"], ["medals", "ميداليات الدوري"],
-    ["frame", "صورة بإطار"], ["stickers", "ستيكرات الشتاء"], ["none", "بدون صورة"]];
+    ["frame", "صورة بإطار"], ["stickers", "ستيكرات الشتاء"], ["widget", "ويدجت الشاشة (أندرويد وآيفون بس)"], ["none", "بدون صورة"]];
+  // The widget's page (item 28): shown only on Android and iPhone, which have home-screen widgets.
+  var WIDGET_PAGE = { title: "ويدجت طيرة", picture: "widget", tiles: "", lines: ["حط طيرة على شاشة تليفونك الرئيسية.", "تشوف سلسلتك ومن فاتح من جماعتك بلمحة، بدون ما تفتح اللعبة."] };
   var tour = null, dirty = false;
   function copy(x) { return JSON.parse(JSON.stringify(x)); }
 
@@ -2436,7 +2444,19 @@ input[type=range]{accent-color:var(--gold)}
     $("siteNews").innerHTML = '<div class="note">الموقع يعرض هسه: نسخة <b>' + esc(DATA.version) + "</b>، " + (DATA.notes || []).length + " ملاحظة.</div>" + r;
   }
 
+  var statsFor = null;
+  function drawStats() {
+    var id = tour.id || ""; if (!id || statsFor === id) return; statsFor = id;
+    var box = $("tourStats"); box.innerHTML = '<span class="note">عدّاد الجولة «' + esc(id) + '»…</span>';
+    T.api("/tour?id=" + encodeURIComponent(id)).then(function (r) {
+      var seen = r.seen || 0, skip = r.skipped || 0, all = seen + skip;
+      var cell = function (v, t) { return '<div class="ts"><b>' + T.n(v) + "</b><span>" + t + "</span></div>"; };
+      box.innerHTML = cell(all, "طلعتلهم") + cell(seen, "شافوها لآخرها") + cell(skip, "تخطوها") +
+        cell(all ? Math.round(seen * 100 / all) : 0, "٪ كمّلوها") + '<span class="note">للجولة «' + esc(id) + '» بس. كل «اعرضها مرة ثانية» يبدي عدّاد جديد.</span>';
+    }).catch(function () { box.innerHTML = '<span class="note">ما گدرت أجيب العدّاد هسه.</span>'; statsFor = null; });
+  }
   function drawTour() {
+    drawStats();
     $("tourOn").checked = tour.on !== false;
     $("tourFor").value = tour.forVersion || ""; $("tourId").value = tour.id || "";
     var pages = tour.pages || [];
@@ -2452,6 +2472,7 @@ input[type=range]{accent-color:var(--gold)}
     }).join("") || '<div class="empty">ماكو صفحات: الجولة ما تطلع.</div>';
     $("tourCount").textContent = pages.length + " من 8 صفحات";
     $("tourAdd").disabled = pages.length >= 8;
+    $("tourWidget").disabled = pages.length >= 8 || pages.some(function (p) { return p.picture === "widget"; });
   }
   function readPages() {
     document.querySelectorAll("#tourPages .tpage").forEach(function (el) {
@@ -2474,6 +2495,12 @@ input[type=range]{accent-color:var(--gold)}
   });
   ["tourOn", "tourFor"].forEach(function (id) { $(id).addEventListener("input", function () { dirty = true; }); });
   $("tourAdd").addEventListener("click", function () { readPages(); if (tour.pages.length < 8) tour.pages.push({ title: "", lines: [], picture: "none", tiles: "" }); dirty = true; drawTour(); });
+  $("tourWidget").addEventListener("click", function () {
+    readPages();
+    if (tour.pages.some(function (p) { return p.picture === "widget"; })) return toast("صفحة الويدجت موجودة");
+    if (tour.pages.length >= 8) return toast("الجولة بيها 8 صفحات، هذا الحد");
+    tour.pages.push(copy(WIDGET_PAGE)); dirty = true; drawTour();
+  });
   $("tourReset").addEventListener("click", function () {
     if (!confirm("ترجع صفحات الجولة مثل ما بالنسخة؟ تغييراتك على الصفحات تروح.")) return;
     tour.pages = copy(DATA.tour.pages || []); dirty = true; drawTour();
