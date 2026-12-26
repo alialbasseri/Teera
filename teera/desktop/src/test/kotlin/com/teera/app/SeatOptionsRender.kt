@@ -284,8 +284,8 @@ class SeatOptionsRender {
         val endsDoubles = all.filter { it.last.isDouble }.maxBy { endDoubles(it.board) * 100 + it.board.size }
         // A double just laid on the longest arm, far enough out for that row to have turned.
         val turnDouble = all.filter { it.last.isDouble && it.board.tilesOn(it.arm).size >= 7 }.maxBy { it.board.tilesOn(it.arm).size * 100 + it.board.size }
-        // A table the camera used to show with an end off a wide screen (game 0, 21 bones).
-        val wide = all.first { it.seed == 0 && it.board.size == 21 }
+        // A table where the camera used to show the double just laid off a wide screen (game 37, 12 bones).
+        val wide = all.first { it.seed == 37 && it.board.size == 12 }
         return listOf(
             "camera-wide" to (wide.board to (wide.last to wide.arm)),
             "longest" to (longest.board to (longest.last to longest.arm)),
