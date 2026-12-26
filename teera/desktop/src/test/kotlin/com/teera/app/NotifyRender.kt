@@ -9,7 +9,11 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.teera.app.ui.theme.TeeraTheme
@@ -58,12 +62,26 @@ class NotifyRender {
                 }
             }
             pass(600)
-            onNodeWithTag("reminders", useUnmergedTree = true).performScrollTo(); pass(400)
+            // The profile comes in pages (PagedColumn): turn them until the notifications line shows.
+            fun shown(): Int {
+                val all = onAllNodesWithTag("reminders", useUnmergedTree = true)
+                return (0 until all.fetchSemanticsNodes().size).firstOrNull { all[it].isDisplayed() } ?: -1
+            }
+            repeat(5) {
+                if (shown() >= 0) return@repeat
+                onAllNodesWithTag("page-next").onFirst().performClick(); pass(800)
+            }
             shot("screen", "notify-$name-1-profile")
-            onNodeWithTag("reminders", useUnmergedTree = true).performClick(); pass(600)
+            onAllNodesWithTag("reminders", useUnmergedTree = true)[shown()].performClick(); pass(600)
+            // The pointer off every chip, so none is drawn as hovered.
+            fun away() = onNodeWithTag("notifyDialog").performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(1f, 1f)) }
+            away(); pass(300)
             shot("notifyDialog", "notify-$name-2-all-day")
-            onNodeWithTag("hours-evening", useUnmergedTree = true).performClick(); pass(400)
+            onNodeWithTag("hours-evening", useUnmergedTree = true).performClick(); away(); pass(400)
             shot("notifyDialog", "notify-$name-3-evening")
+            // A short screen scrolls the window to its buttons.
+            onNodeWithTag("notifySave", useUnmergedTree = true).performScrollTo(); away(); pass(400)
+            shot("notifyDialog", "notify-$name-4-buttons")
         }
     }
 }
