@@ -13,8 +13,8 @@ note() { echo "== $*" | tee -a "$LOG"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 # Tap the first thing on screen that reads one of the words given; returns 1 if none is there.
 tap() {
-  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-  adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
+  rm -f /tmp/ui.xml; adb shell rm -f /sdcard/ui.xml; timeout 25 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  timeout 15 adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
   xy=$(python3 "$HERE/tap.py" /tmp/ui.xml "$@")
   [ -z "$xy" ] && return 1
   adb shell input tap $xy
@@ -39,7 +39,7 @@ phone_timeout() {
   note "Phone now turns its screen off after $(adb shell settings get system screen_off_timeout) ms untouched"
 }
 helper_on() { adb shell svc power stayon true; adb shell settings put system screen_off_timeout 600000; }
-texts() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1; note "On screen: $(grep -oE 'text="[^"]+"' /tmp/ui.xml | head -12 | tr '\n' ' ')"; }
+texts() { rm -f /tmp/ui.xml; adb shell rm -f /sdcard/ui.xml; timeout 25 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; timeout 15 adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1; note "On screen: $(grep -oE 'text="[^"]+"' /tmp/ui.xml | head -12 | tr '\n' ' ')"; }
 
 # A player who has played before keeps their name on the phone: given here, so the check does
 # not wait on the test server's name check (that has its own tests, item 16).
@@ -62,7 +62,7 @@ seated=0
 typed=
 gifted=
 for i in $(seq 1 20); do
-  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
+  rm -f /tmp/ui.xml; adb shell rm -f /sdcard/ui.xml; timeout 25 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; timeout 15 adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
   if grep -q 'text="Gmail"' /tmp/ui.xml; then
     note "Teera not on screen (step $i): opened again the game center's way"
     adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1; sleep 12; continue
@@ -82,7 +82,6 @@ for i in $(seq 1 20); do
   sleep 3
 done
 note "Reached the table: $seated"
-texts
 shot item21-2-table
 phone_timeout
 note "Teera's window flags (KEEP_SCREEN_ON must be there):"
