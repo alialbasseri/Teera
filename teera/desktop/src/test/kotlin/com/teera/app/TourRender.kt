@@ -131,7 +131,7 @@ class TourRender {
             com.teera.core.TourPicture.WIDGET,
         )
         sizes.filter { only == null || it.name.startsWith(only) }.forEach { size ->
-            val dir = File(out!!, size.name).apply { mkdirs() }
+            val dir = out!! // flat: the CI keeps only top-level pictures
             for ((name, tour) in listOf("extra-tour-1" to UpdateTour(), "extra-widget" to UpdateTour(pages = listOf(widget)))) {
                 runDesktopComposeUiTest((size.w * size.density).toInt(), (size.h * size.density).toInt()) {
                     setContent {
@@ -140,7 +140,7 @@ class TourRender {
                         }
                     }
                     pass(1_400)
-                    shot(dir, name)
+                    shot(dir, "$name-${size.name}")
                 }
             }
             com.teera.app.ui.NewsDot.on = true
@@ -161,7 +161,7 @@ class TourRender {
                     }
                 }
                 pass(300)
-                shot(dir, "extra-news-dot")
+                shot(dir, "extra-news-dot-${size.name}")
             }
         }
     }
