@@ -3,6 +3,7 @@ package com.teera.room
 import com.teera.core.AppConfig
 import com.teera.core.FrameFacts
 import com.teera.core.Frames
+import com.teera.core.Pins
 import com.teera.core.PublicProfile
 import com.teera.core.ServerMessage
 import com.teera.core.Store
@@ -30,7 +31,7 @@ class ProfileDesk(
         val mine = asker == target
         val owned = if (mine) owned(target) else emptySet()
         val progress = runCatching { progressOf(target) }.getOrNull()
-        return PublicProfile(
+        val shown = PublicProfile(
             playerId = target,
             name = name,
             avatar = avatar,
@@ -48,7 +49,22 @@ class ProfileDesk(
             leagueTier = progress?.tier ?: 0,
             stars = progress?.stars ?: 0,
             bestStreak = maxOf(daily?.best ?: 0, daily?.streak ?: 0),
+            vsYou = if (mine) null else records.headToHead(asker, target)?.takeIf { it.won + it.lost + it.together > 0 },
+            partner = records.favouritePartner(target)?.takeIf { it.matches >= 2 },
         )
+        return shown.copy(pins = Pins.clean(pinsOf(target), shown))
+    }
+
+    /** What [playerId] pinned, as kept. */
+    suspend fun pinsOf(playerId: String): List<String> =
+        records.loadBlob(pinsKey(playerId)).orEmpty().split("\n").filter { it.isNotBlank() }
+
+    /** Pins [pins] (up to Pins.MAX of what the player holds) to the top of their profile. */
+    suspend fun pin(playerId: String, pins: List<String>): ServerMessage.ProfileAnswer {
+        val held = profile(playerId, playerId) ?: return ServerMessage.ProfileAnswer("pins", false, "", playerId)
+        val kept = Pins.clean(pins.map { it.take(40) }, held.copy(pins = emptyList()))
+        records.saveBlob(pinsKey(playerId), kept.joinToString("\n"))
+        return ServerMessage.ProfileAnswer("pins", true, kept.joinToString("\n"), playerId)
     }
 
     suspend fun owned(playerId: String): Set<String> {
@@ -114,5 +130,6 @@ class ProfileDesk(
 
     companion object {
         fun frameKey(playerId: String) = "frame:$playerId"
+        fun pinsKey(playerId: String) = "pins:$playerId"
     }
 }

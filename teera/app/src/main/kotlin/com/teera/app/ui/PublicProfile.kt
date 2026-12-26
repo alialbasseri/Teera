@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.teera.app.ui.theme.Felt
+import com.teera.core.Badges
 import com.teera.core.FrameDef
 import com.teera.core.Frames
 import com.teera.core.LEAGUE_TIERS
@@ -99,6 +100,16 @@ object ProfileNow {
     var gift: (String, Int) -> Unit = { _, _ -> }
     var wear: (String) -> Unit = {}
     var buy: (String) -> Unit = {}
+    /** Pins up to three badges, titles or cups to the top of one's own profile. */
+    var pin: (List<String>) -> Unit = {}
+    /** «ضيفه صديق»: id, name, picture. */
+    var befriend: (String, String, String) -> Unit = { _, _, _ -> }
+    /** «اعزمه»: to this table, or to a new one made for them. */
+    var invite: (String, String, String) -> Unit = { _, _, _ -> }
+    /** This player sits at an internet table not yet dealt, so a friend can be asked to it. */
+    var atTable: () -> Boolean = { false }
+    /** The ids of this player's friends. */
+    var friendIds by mutableStateOf<Set<String>>(emptySet())
     /** The platform's share sheet (or the clipboard on a computer), set by each app's main. */
     var share: (String) -> Unit = {}
     /**
@@ -362,8 +373,19 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
             record?.titles?.takeIf { it.isNotEmpty() }?.let { titles ->
                 Text(titles.joinToString(" · ") { "👑 $it" }, color = Felt.GoldLit, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             }
+            // What they pinned to show first.
+            PinnedRow(profile)
             // Where they stand: the ranking, the week's league, and since when they play.
             StandingLine(profile)
+            profile.partner?.let { p ->
+                Text(
+                    "🤝 أكثر شريك: ${p.name} · ${p.matches} مباراة، ${p.wins} فوز",
+                    color = Felt.Parchment, fontSize = 12.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                        .then(if (p.playerId.isNotBlank() && p.playerId != profile.playerId) Modifier.clickable { ProfileNow.show(p.playerId, p.name) } else Modifier)
+                        .padding(horizontal = 6.dp, vertical = 2.dp).testTag("profile-partner"),
+                )
+            }
             // Every number of their record, as on one's own record card, and the win rate.
             Panel {
                 val matches = record?.matches ?: 0
@@ -383,7 +405,8 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
                 }
                 RecentForm(record?.recent.orEmpty().mapNotNull { it.won }.take(5))
             }
-            record?.badges?.takeIf { it.isNotEmpty() }?.let { BadgeRow(it) }
+            profile.vsYou?.let { VsYou(it) }
+            BadgeGallery(record?.badges.orEmpty(), profile.mine)
             DayCups(profile)
             if (HouseAdsNow.features.trainingCups) TrainingShelf(profile)
             if (profile.gifts > 0 && HouseAdsNow.features.gifts) {
@@ -391,6 +414,7 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
             }
             if (ProfileNow.note.isNotBlank()) Text(ProfileNow.note, color = Felt.Playable, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             if (profile.mine) {
+                PinEditor(profile)
                 if (HouseAdsNow.features.frames) FramePicker(profile)
                 // Where everybody else's profile is: Ali could not find it (review item 12).
                 Text(
@@ -408,6 +432,16 @@ fun ProfileLayer(modifier: Modifier = Modifier) {
                     }
                     if (HouseAdsNow.features.gifts) {
                         Pill("🎁 هدية", enabled = true, tag = "profile-gift", modifier = Modifier.weight(1f)) { gifting = !gifting }
+                    }
+                }
+                // A friend, and a game together, straight from their profile.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val friend = profile.playerId in ProfileNow.friendIds
+                    Pill(if (friend) "✓ صديقك" else "➕ ضيفه صديق", enabled = !friend, tag = "profile-befriend", modifier = Modifier.weight(1f)) {
+                        ProfileNow.befriend(profile.playerId, profile.name, profile.avatar)
+                    }
+                    Pill(if (ProfileNow.atTable()) "🎲 اعزمه لطاولتك" else "🎲 اعزمه لطاولة", enabled = true, tag = "profile-invite", modifier = Modifier.weight(1f)) {
+                        ProfileNow.invite(profile.playerId, profile.name, profile.avatar)
                     }
                 }
                 if (gifting) {
@@ -543,20 +577,133 @@ private fun RecentForm(results: List<Boolean>) {
     }
 }
 
-/** The badges of their record (أول فوز، 5 طيرات…). */
+/**
+ * The badges (review item 12): the ones earned bright, and, opened, every one with how it is won,
+ * the locked ones dimmed.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BadgeRow(badges: List<String>) {
+private fun BadgeGallery(earned: List<String>, mine: Boolean) {
+    var all by remember { mutableStateOf(false) }
+    val total = Badges.ALL.size
+    Column(Modifier.fillMaxWidth().testTag("profile-badges"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (earned.isNotEmpty()) FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) { earned.forEach { BadgeChip(it, lit = true) } }
+        Text(
+            "الشارات ${earned.size} من $total · " + if (all) "سدّ" else if (mine) "شوف شلون تفتح الباقي" else "شوف الكل",
+            color = Felt.Brass, fontSize = 12.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { all = !all }.padding(horizontal = 8.dp, vertical = 4.dp).testTag("badges-all"),
+        )
+        if (all) Panel {
+            Badges.ALL.filter { it.name !in earned }.forEach { b ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BadgeChip(b.name, lit = false)
+                    Spacer(Modifier.width(8.dp))
+                    Text(b.hint, color = Felt.Muted, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                }
+            }
+            if (earned.size == total) Text("أخذ كل الشارات 👏", color = Felt.GoldLit, fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+private fun BadgeChip(name: String, lit: Boolean) {
+    Text(
+        (if (lit) "" else "🔒 ") + name, color = if (lit) Felt.Parchment else Felt.Muted, fontSize = 11.sp, maxLines = 1,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(if (lit) 0x55120B05 else 0x22120B05))
+            .border(1.dp, Felt.Brass.copy(alpha = if (lit) 0.3f else 0.15f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
+    )
+}
+
+/** «انت وياه»: the asker against them and as their partner, from the matches with people. */
+@Composable
+private fun VsYou(h: com.teera.core.HeadToHead) {
+    Panel(Modifier.testTag("profile-vs")) {
+        Text("انت وياه", color = Felt.GoldLit, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth()) {
+            Figure("${h.won}", "فزت عليه", Modifier.weight(1f), Felt.Playable)
+            Figure("${h.lost}", "فاز عليك", Modifier.weight(1f), Felt.Danger)
+            Figure("${h.togetherWon}/${h.together}", "فزتوا سوة", Modifier.weight(1f), Felt.GoldLit)
+        }
+    }
+}
+
+/** What a pin says on the profile. */
+private fun pinWords(pin: String, profile: PublicProfile): String = when {
+    pin.startsWith("b:") -> "🎖 " + pin.removePrefix("b:")
+    pin.startsWith("t:") -> "👑 " + pin.removePrefix("t:")
+    pin == "c:days" -> "🏆 ${profile.cups} كاس الأيام"
+    pin.startsWith("c:") -> "🏆 ${Training.NAMES[pin.removePrefix("c:")] ?: ""} ×${profile.training.cups[pin.removePrefix("c:")] ?: 0}"
+    else -> pin
+}
+
+/** Up to three things the player chose to show first, in gold. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PinnedRow(profile: PublicProfile) {
+    if (profile.pins.isEmpty()) return
     FlowRow(
-        Modifier.fillMaxWidth().testTag("profile-badges"),
+        Modifier.fillMaxWidth().testTag("profile-pins"),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        badges.forEach { badge ->
+        profile.pins.forEach { pin ->
             Text(
-                badge, color = Felt.Parchment, fontSize = 11.sp, maxLines = 1,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x55120B05)).border(1.dp, Felt.Brass.copy(alpha = 0.3f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
+                pinWords(pin, profile), color = Felt.Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(50))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFF0D79A), Color(0xFFD9B166))))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
             )
+        }
+    }
+}
+
+/** One's own: choose up to three badges, titles or cups to pin at the top. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PinEditor(profile: PublicProfile) {
+    val choices = buildList {
+        profile.record?.titles.orEmpty().forEach { add("t:$it") }
+        if (profile.cups > 0) add("c:days")
+        listOf("HARD", "NORMAL", "EASY").forEach { if ((profile.training.cups[it] ?: 0) > 0) add("c:$it") }
+        profile.record?.badges.orEmpty().forEach { add("b:$it") }
+    }
+    var editing by remember(profile.playerId) { mutableStateOf(false) }
+    var picked by remember(profile.pins) { mutableStateOf(profile.pins) }
+    if (!editing) {
+        Text(
+            if (choices.isEmpty()) "📌 من تاخذ شارات أو كؤوس، تگدر تثبّت 3 منها فوق بروفايلك"
+            else "📌 ثبّت ${com.teera.core.Pins.MAX} من شاراتك وكؤوسك فوق بروفايلك",
+            color = if (choices.isEmpty()) Felt.Muted else Felt.Brass, fontSize = 12.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(enabled = choices.isNotEmpty()) { editing = true }.padding(horizontal = 8.dp, vertical = 4.dp).testTag("pins-edit"),
+        )
+        return
+    }
+    Panel(Modifier.testTag("pins-editor")) {
+        Text("اختار لحد ${com.teera.core.Pins.MAX} (${picked.size} مختارة)", color = Felt.GoldLit, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            choices.forEach { pin ->
+                val on = pin in picked
+                Text(
+                    pinWords(pin, profile), color = if (on) Felt.Ink else Felt.Parchment, fontSize = 12.sp, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(50))
+                        .background(if (on) Felt.GoldLit else Color(0x55120B05))
+                        .border(1.dp, Felt.Brass.copy(alpha = 0.5f), RoundedCornerShape(50))
+                        .clickable { picked = if (on) picked - pin else if (picked.size < com.teera.core.Pins.MAX) picked + pin else picked }
+                        .padding(horizontal = 10.dp, vertical = 4.dp).testTag("pin-$pin"),
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill("احفظ", enabled = true, tag = "pins-save", modifier = Modifier.weight(1f)) { editing = false; ProfileNow.pin(picked) }
+            Pill("رجوع", enabled = true, tag = "pins-cancel", modifier = Modifier.weight(1f)) { editing = false; picked = profile.pins }
         }
     }
 }

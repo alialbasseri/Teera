@@ -734,6 +734,7 @@ fun Application.gameServer(
                                 )
                             }
                         }
+                        is ClientMessage.PinShows -> launch { trySend(profiles.pin(me!!, message.pins.take(6))) }
                         is ClientMessage.SetFrame, is ClientMessage.BuyFrame -> launch {
                             if (!admin.settings.app.features.frames) return@launch
                             val answer = when (message) {
@@ -1325,7 +1326,7 @@ private fun handleInRoom(holder: RoomRegistry.Holder, playerId: String, message:
         is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen,
         is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, is ClientMessage.AppEvent,
         is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.CheckName, is ClientMessage.ClaimName, is ClientMessage.Like,
-        is ClientMessage.Gift, is ClientMessage.GiftItem, is ClientMessage.SetFrame, is ClientMessage.BuyFrame,
+        is ClientMessage.Gift, is ClientMessage.GiftItem, is ClientMessage.SetFrame, is ClientMessage.BuyFrame, is ClientMessage.PinShows,
         ClientMessage.AskProgress, is ClientMessage.ClaimMission, ClientMessage.ClaimChest, ClientMessage.BuyFreeze,
         is ClientMessage.ClaimStep, ClientMessage.AdWatched, ClientMessage.DoubleWin, is ClientMessage.SetNotify,
         is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,

@@ -480,6 +480,10 @@ sealed interface ClientMessage {
     @Serializable @SerialName("claimName")
     data class ClaimName(val name: String) : ClientMessage
 
+    /** Pin up to three badges, titles or cups to the top of one's public profile (Pins). */
+    @Serializable @SerialName("pinShows")
+    data class PinShows(val pins: List<String>) : ClientMessage
+
     /** Open a player's public profile (point 5); [playerId] empty for one's own. */
     @Serializable @SerialName("askProfile")
     data class AskProfile(val playerId: String = "") : ClientMessage

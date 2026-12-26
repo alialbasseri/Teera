@@ -130,5 +130,10 @@ class ProfilesTest {
         val seen = desk.profile("someone", "new", "New")!!
         assertEquals(2, seen.leagueTier)
         assertEquals(140, seen.stars)
+        // Pins: only what they hold, at most three; a newcomer holds nothing yet.
+        assertTrue(desk.pin("new", listOf("b:أول فوز", "c:days")).ok)
+        assertTrue(desk.profile("someone", "new", "New")!!.pins.isEmpty())
+        val sara = com.teera.core.PublicProfile("s", "S", cups = 2, record = com.teera.core.PlayerRecord(badges = listOf("أول فوز", "10 فوزات"), titles = listOf("ملك الطيرة")))
+        assertEquals(listOf("c:days", "b:أول فوز", "t:ملك الطيرة"), com.teera.core.Pins.clean(listOf("c:days", "b:أول فوز", "b:50 فوز", "t:ملك الطيرة", "b:10 فوزات"), sara))
     }
 }

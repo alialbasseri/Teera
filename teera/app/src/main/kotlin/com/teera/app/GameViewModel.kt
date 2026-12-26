@@ -875,6 +875,8 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                     )
                 }
                 muteBlocked()
+                // The table made from a profile's «اعزمه» is here: ask that friend now.
+                inviteWhenSeated?.let { friend -> if (onInternet) { inviteWhenSeated = null; invite(friend) } }
             }
 
             is ServerMessage.GameUpdate -> {
@@ -1093,6 +1095,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
     fun askProfile(playerId: String) {
         com.teera.app.ui.ProfileNow.myId = _state.value.myId
         com.teera.app.ui.ProfileNow.dinars = _state.value.dinars
+        com.teera.app.ui.ProfileNow.friendIds = _state.value.friends.map { it.id }.toSet()
         // No link to the server: say so at once rather than wait (review item 12).
         if (presence == null && !(onInternet && client != null)) {
             com.teera.app.ui.ProfileNow.failed = "offline"
@@ -1589,6 +1592,7 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
                         message.why == "dinars" -> "ما عندك دنانير كافية"
                         else -> "هذا الإطار بعده مقفول"
                     }
+                    "pins" -> if (message.ok) "انحفظ اللي ثبّتته 📌" else ""
                     else -> ""
                 }
                 // The profile again, so the likes, the gifts and the frame show as they are now.
@@ -1873,6 +1877,10 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         com.teera.app.ui.ProfileNow.gift = { id, dinars -> toPresence(ClientMessage.Gift(id, dinars)) }
         com.teera.app.ui.ProfileNow.wear = { frame -> toPresence(ClientMessage.SetFrame(frame)) }
         com.teera.app.ui.ProfileNow.buy = { frame -> toPresence(ClientMessage.BuyFrame(frame)) }
+        com.teera.app.ui.ProfileNow.pin = { pins -> toPresence(ClientMessage.PinShows(pins)) }
+        com.teera.app.ui.ProfileNow.befriend = { id, name, avatar -> remember(Friend(id, name, avatar)); com.teera.app.ui.ProfileNow.friendIds = _state.value.friends.map { it.id }.toSet() }
+        com.teera.app.ui.ProfileNow.invite = ::inviteFromProfile
+        com.teera.app.ui.ProfileNow.atTable = { _state.value.room != null && onInternet && _state.value.room?.started != true }
         com.teera.app.ui.HouseAdsNow.onCall = ::callTapped
         com.teera.app.ui.HouseAdsNow.onCallClosed = ::callClosed
         com.teera.app.ui.HouseAdsNow.onCallGroup = ::callGroupTapped
@@ -2096,6 +2104,27 @@ class GameViewModel(app: PlatformApp) : PlatformViewModel(app) {
         val code = _state.value.room?.code ?: return
         if (presence == null) startPresence()
         presence?.send(ClientMessage.Invite(friend.id, code))
+    }
+
+    /** A friend to ask to the table that is being made for them from their profile. */
+    private var inviteWhenSeated: Friend? = null
+
+    /**
+     * «اعزمه» on a profile (review item 12): the player becomes a friend, and is asked to this
+     * table, or to a new one made now and asked to as soon as it is there.
+     */
+    fun inviteFromProfile(id: String, name: String, avatar: String) {
+        val friend = Friend(id, name, avatar)
+        remember(friend)
+        com.teera.app.ui.ProfileNow.friendIds = _state.value.friends.map { it.id }.toSet()
+        if (_state.value.room != null && onInternet) {
+            invite(friend)
+            com.teera.app.ui.ProfileNow.note = "انرسلت العزيمة لـ$name"
+        } else {
+            inviteWhenSeated = friend
+            com.teera.app.ui.ProfileNow.close()
+            hostOnline()
+        }
     }
 
     fun acceptInvite() {

@@ -73,6 +73,9 @@ class ProfileRender {
         cups = 4, streak = 12, bestStreak = 31,
         training = Training.of(mapOf("EASY" to 23, "NORMAL" to 14, "HARD" to 6)),
         leagueTier = 2, likes = 38, gifts = 650, stars = 320,
+        pins = listOf("t:ملك الطيرة", "c:days", "b:50 فوز"),
+        vsYou = com.teera.core.HeadToHead(won = 3, lost = 2, together = 4, togetherWon = 3),
+        partner = com.teera.core.Partner("omar", "عمر البغدادي", 12, 8),
     )
 
     private fun mine() = PublicProfile(
@@ -94,7 +97,7 @@ class ProfileRender {
         ProfileNow.myId = "me"
         ProfileNow.dinars = 1250
         ProfileNow.note = ""
-        val p = when (case) { "1-other" -> sara(); "2-mine", "3-mine-buy" -> mine(); "4-newcomer" -> newcomer(); else -> sara() }
+        val p = when (case) { "1-other", "7-other-badges" -> sara(); "2-mine", "3-mine-buy", "6-mine-pins" -> mine(); "4-newcomer" -> newcomer(); else -> sara() }
         ProfileNow.open = ProfileNow.Opened(p.playerId, p.name, p.avatar)
         ProfileNow.profile = if (case == "5-failed") null else p
         ProfileNow.failed = if (case == "5-failed") "late" else ""
@@ -102,6 +105,8 @@ class ProfileRender {
 
     private fun DesktopComposeUiTest.case(name: String, case: String) {
         mainClock.advanceTimeBy(900)
+        if (case == "6-mine-pins") { onNodeWithTag("pins-edit").performSemanticsAction(SemanticsActions.OnClick); mainClock.advanceTimeBy(300); onNodeWithTag("pin-b:أول فوز").performSemanticsAction(SemanticsActions.OnClick); mainClock.advanceTimeBy(300) }
+        if (case == "7-other-badges") { onNodeWithTag("badges-all").performSemanticsAction(SemanticsActions.OnClick); mainClock.advanceTimeBy(300) }
         // Semantics actions only: the moving frames never let the test wait for a quiet screen.
         if (case == "3-mine-buy") {
             onNodeWithTag("frame-ivory").performSemanticsAction(SemanticsActions.OnClick)
@@ -125,7 +130,7 @@ class ProfileRender {
     }
 
     private fun sweep(prefix: String, list: List<Pair<String, Pair<Int, Int>>>, fontScale: Float) {
-        val cases = listOf("1-other", "2-mine", "3-mine-buy", "4-newcomer", "5-failed")
+        val cases = listOf("1-other", "2-mine", "3-mine-buy", "4-newcomer", "5-failed", "6-mine-pins", "7-other-badges")
         for ((name, size) in list) for (case in cases) {
             runDesktopComposeUiTest(size.first * 2, size.second * 2) {
                 mainClock.autoAdvance = false

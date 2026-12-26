@@ -1409,6 +1409,33 @@ class SqlRecords(
         }
     }
 
+    override suspend fun headToHead(asker: String, other: String): com.teera.core.HeadToHead? = read(null) { db ->
+        db.prepareStatement(
+            """SELECT SUM(CASE WHEN MOD(a.seat, 2) <> MOD(b.seat, 2) AND m.losing_team <> MOD(a.seat, 2) THEN 1 ELSE 0 END),
+                      SUM(CASE WHEN MOD(a.seat, 2) <> MOD(b.seat, 2) AND m.losing_team = MOD(a.seat, 2) THEN 1 ELSE 0 END),
+                      SUM(CASE WHEN MOD(a.seat, 2) = MOD(b.seat, 2) THEN 1 ELSE 0 END),
+                      SUM(CASE WHEN MOD(a.seat, 2) = MOD(b.seat, 2) AND m.losing_team <> MOD(a.seat, 2) THEN 1 ELSE 0 END)
+               FROM matches m JOIN match_seats a ON a.match_id = m.id JOIN match_seats b ON b.match_id = m.id
+               WHERE a.player_id = ? AND b.player_id = ? AND a.seat <> b.seat AND m.ended_at IS NOT NULL AND m.losing_team IS NOT NULL""",
+        ).use {
+            it.setString(1, asker); it.setString(2, other)
+            it.executeQuery().use { r -> if (r.next()) com.teera.core.HeadToHead(r.getInt(1), r.getInt(2), r.getInt(3), r.getInt(4)) else null }
+        }
+    }
+
+    override suspend fun favouritePartner(playerId: String): com.teera.core.Partner? = read(null) { db ->
+        db.prepareStatement(
+            """SELECT b.player_id, MAX(b.name), COUNT(*), SUM(CASE WHEN m.losing_team <> MOD(a.seat, 2) THEN 1 ELSE 0 END) AS w
+               FROM matches m JOIN match_seats a ON a.match_id = m.id JOIN match_seats b ON b.match_id = m.id
+               WHERE a.player_id = ? AND b.seat = MOD(a.seat + 2, 4) AND b.is_bot = FALSE AND b.player_id IS NOT NULL
+                     AND m.ended_at IS NOT NULL AND m.losing_team IS NOT NULL
+               GROUP BY b.player_id ORDER BY COUNT(*) DESC, w DESC LIMIT 1""",
+        ).use {
+            it.setString(1, playerId)
+            it.executeQuery().use { r -> if (r.next()) com.teera.core.Partner(r.getString(1), r.getString(2), r.getInt(3), r.getInt(4)) else null }
+        }
+    }
+
     private fun readRecord(db: Connection, playerId: String): PlayerRecord {
         val firstSeen = db.prepareStatement("SELECT first_seen FROM players WHERE id = ?").use {
             it.setString(1, playerId)
@@ -1501,19 +1528,7 @@ class SqlRecords(
         val board = readLeaderboard(db)
         val place = board.players.indexOfFirst { it.playerId == playerId }
         val streak = lastStreaks[playerId] ?: 0
-        val badges = listOfNotNull(
-            "أول فوز".takeIf { wins >= 1 },
-            "10 فوزات".takeIf { wins >= 10 },
-            "50 فوز".takeIf { wins >= 50 },
-            "أول طيرة".takeIf { teeras >= 1 },
-            "5 طيرات".takeIf { teeras >= 5 },
-            "أول اكس".takeIf { finishes >= 1 },
-            "25 اكس".takeIf { finishes >= 25 },
-            "50 گيم".takeIf { games >= 50 },
-            "200 گيم".takeIf { games >= 200 },
-            "3 فوزات ورا بعض".takeIf { streak >= 3 },
-            "5 فوزات ورا بعض".takeIf { streak >= 5 },
-        )
+        val badges = com.teera.core.Badges.earned(wins, teeras, finishes, games, streak)
         return PlayerRecord(
             matches, wins, losses, games, finishes, teeras, firstSeen, recent,
             rating = board.players.getOrNull(place)?.rating,

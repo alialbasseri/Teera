@@ -159,6 +159,12 @@ interface Records {
      */
     suspend fun grantEveryone(item: String): Int = 0
 
+    /** [asker] against [other] and with them, in finished matches with people (review item 12). */
+    suspend fun headToHead(asker: String, other: String): com.teera.core.HeadToHead? = null
+
+    /** [playerId]'s partner in most finished matches, a person, not a bot. */
+    suspend fun favouritePartner(playerId: String): com.teera.core.Partner? = null
+
     /** [price] dinars from [from], [item] to [to]'s opened things, in one go; [from]'s wallet after, or null (too few). */
     suspend fun giftItem(from: String, to: String, item: String, price: Int): Pair<Int, List<String>>? = null
 

@@ -467,4 +467,36 @@ class RecordsTest {
             assertTrue(books.feedback().none { it.id == "f-$stamp" }, which)
         }
     }
+
+    /** Review item 12: «انت وياه» and «أكثر شريك», from finished matches with people. */
+    @Test
+    fun `two players against each other and as partners, and a player's partner in most matches`() {
+        val records = h2()
+        val ids = listOf("a", "b", "c", "d")
+        ids.forEach { records.playerSeen(it, it.uppercase(), "") }
+        // Seats by joining order: a 0, b 1, c 2, d 3; a and c partners against b and d.
+        val ends = (1..3).map { seed ->
+            val room = Room("HH$seed", "a", Rules(target = 40))
+            ids.forEach { room.join(it, it.uppercase()) }
+            room.start("a", seed.toLong())
+            val happenings = playOut(room, *ids.toTypedArray())
+            val matchId = UUID.randomUUID().toString()
+            happenings.forEach { records.happened(matchId, "HH$seed", it) }
+            happenings.filterIsInstance<Room.Happening.MatchFinished>().single()
+        }
+        records.flush()
+        val aWon = ends.count { it.losingTeam != 0 }
+        val ab = assertNotNull(runBlocking { records.headToHead("a", "b") })
+        assertEquals(aWon, ab.won)
+        assertEquals(3 - aWon, ab.lost)
+        assertEquals(0, ab.together)
+        val ac = assertNotNull(runBlocking { records.headToHead("a", "c") })
+        assertEquals(3, ac.together)
+        assertEquals(aWon, ac.togetherWon)
+        assertEquals(0, ac.won + ac.lost)
+        val partner = assertNotNull(runBlocking { records.favouritePartner("a") })
+        assertEquals("c", partner.playerId)
+        assertEquals(3, partner.matches)
+        assertEquals(aWon, partner.wins)
+    }
 }

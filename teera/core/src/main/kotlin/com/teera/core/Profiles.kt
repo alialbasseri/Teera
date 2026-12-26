@@ -144,6 +144,68 @@ object Training {
     )
 }
 
+/**
+ * The badges of a record (أول فوز، 5 طيرات…), with how each opens, for the profile's gallery
+ * (review item 12): the server gives the ones earned, the profile shows the rest dimmed.
+ */
+@Serializable
+data class BadgeDef(val name: String, val hint: String, val what: String, val needs: Int)
+
+object Badges {
+    val ALL: List<BadgeDef> = listOf(
+        BadgeDef("أول فوز", "اربح أول مباراة ويا ناس", "wins", 1),
+        BadgeDef("10 فوزات", "اربح 10 مباريات ويا ناس", "wins", 10),
+        BadgeDef("50 فوز", "اربح 50 مباراة ويا ناس", "wins", 50),
+        BadgeDef("أول طيرة", "طيّر أول مرة", "teeras", 1),
+        BadgeDef("5 طيرات", "طيّر 5 مرات", "teeras", 5),
+        BadgeDef("أول اكس", "خلّص أول گيم بيدك", "finishes", 1),
+        BadgeDef("25 اكس", "خلّص 25 گيم بيدك", "finishes", 25),
+        BadgeDef("50 گيم", "العب 50 گيم ويا ناس", "games", 50),
+        BadgeDef("200 گيم", "العب 200 گيم ويا ناس", "games", 200),
+        BadgeDef("3 فوزات ورا بعض", "اربح 3 مباريات ورا بعض", "streak", 3),
+        BadgeDef("5 فوزات ورا بعض", "اربح 5 مباريات ورا بعض", "streak", 5),
+    )
+
+    /** The badges these numbers earn, in the gallery's order. */
+    fun earned(wins: Int, teeras: Int, finishes: Int, games: Int, winStreak: Int): List<String> = ALL.filter { b ->
+        when (b.what) {
+            "wins" -> wins >= b.needs
+            "teeras" -> teeras >= b.needs
+            "finishes" -> finishes >= b.needs
+            "games" -> games >= b.needs
+            "streak" -> winStreak >= b.needs
+            else -> false
+        }
+    }.map { it.name }
+}
+
+/**
+ * What a player pins to the top of their profile, at most [MAX] (review item 12): "b:" a badge,
+ * "t:" a title, "c:days" the cups of the days, "c:EASY" / "c:NORMAL" / "c:HARD" training cups.
+ */
+object Pins {
+    const val MAX = 3
+
+    /** Keeps only what [profile] really holds, at most [MAX], in order. */
+    fun clean(pins: List<String>, profile: PublicProfile): List<String> = pins.distinct().filter { pin ->
+        when {
+            pin.startsWith("b:") -> pin.removePrefix("b:") in profile.record?.badges.orEmpty()
+            pin.startsWith("t:") -> pin.removePrefix("t:") in profile.record?.titles.orEmpty()
+            pin == "c:days" -> profile.cups > 0
+            pin.startsWith("c:") -> (profile.training.cups[pin.removePrefix("c:")] ?: 0) > 0
+            else -> false
+        }
+    }.take(MAX)
+}
+
+/** Two players' matches, from the asker's side: against each other, and as partners. */
+@Serializable
+data class HeadToHead(val won: Int = 0, val lost: Int = 0, val together: Int = 0, val togetherWon: Int = 0)
+
+/** Who a player plays with most, as partners in matches with people. */
+@Serializable
+data class Partner(val playerId: String, val name: String, val matches: Int, val wins: Int)
+
 /** A player's public profile (point 5), for anyone who opens it. */
 @Serializable
 data class PublicProfile(
@@ -171,4 +233,10 @@ data class PublicProfile(
     val bestStreak: Int = 0,
     /** Stars of the road (طريق النجوم), won by playing. */
     val stars: Int = 0,
+    /** What they pinned to show first (Pins). */
+    val pins: List<String> = emptyList(),
+    /** The asker against them and with them; null on one's own profile. */
+    val vsYou: HeadToHead? = null,
+    /** Their partner in most matches, if any. */
+    val partner: Partner? = null,
 )
