@@ -188,8 +188,8 @@ fun CupCeremony(
         is CeremonyPage.Summary -> 0.6f
         is CeremonyPage.Cup -> when (look) { CeremonyLook.CAFE -> 0.95f; CeremonyLook.FELT -> 1.5f; CeremonyLook.SPIN -> 2.05f }
     }
-    var landed by remember(pages, index) { mutableStateOf(false) }
-    if (!landed && at == null && t >= landsAt) { landed = true; onLand(current) }
+    val reached = at == null && t >= landsAt
+    LaunchedEffect(pages, index, reached) { if (reached) onLand(current) }
 
     Box(
         modifier
