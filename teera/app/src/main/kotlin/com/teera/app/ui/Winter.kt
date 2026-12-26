@@ -668,7 +668,7 @@ private fun Countdown(now: Long, roomy: Boolean, narrow: Boolean = false) {
         if (!roomy && narrow) {
             // The narrowest phones (320 wide): one line of words, the numbers in gold.
             val words = androidx.compose.ui.text.buildAnnotatedString {
-                append("باقي على راس السنة ")
+                append("راس السنة بعد ")
                 val gold = androidx.compose.ui.text.SpanStyle(color = Color(0xFFFFE9A8), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 withStyle(gold) { append("$days") }; append(" يوم و")
                 withStyle(gold) { append("$hours") }; append(" ساعة")
