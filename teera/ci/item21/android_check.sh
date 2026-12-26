@@ -45,13 +45,14 @@ texts() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 35
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
-tap "أنا جديد، بعدين" && sleep 4
+# The first-open tour and sign-in card, as a new player sees them: «تخطّى», then «أنا جديد، بعدين».
+for i in 1 2 3; do tap "تخطّى" && sleep 3; tap "أنا جديد، بعدين" && sleep 3; done
 texts
 shot item21-1-home
 # 2. A game with bots: «ويا البوتات», then «متوسط»; a first name asked for on the way is given.
 for i in 1 2 3; do
   tap "ويا البوتات" && sleep 3 && break
-  wake; sleep 3
+  tap "تخطّى"; sleep 3
 done
 tap "متوسط" && sleep 3
 if tap "اسمك"; then adb shell input text "Ci$(date +%H%M%S)"; sleep 4; tap "يلا"; sleep 4; tap "ويا البوتات" && sleep 3; tap "متوسط" && sleep 3; fi
@@ -95,7 +96,7 @@ texts
 adb shell am force-stop $PKG
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 20
-tap "أنا جديد، بعدين" && sleep 3
+for i in 1 2; do tap "تخطّى" && sleep 3; tap "أنا جديد، بعدين" && sleep 3; done
 texts
 shot item21-6-home-before-wait
 phone_timeout
