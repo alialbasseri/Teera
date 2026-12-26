@@ -57,7 +57,7 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 35
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
 # To the table the way a new player gets there, whatever shows first: the first-open tour
-# («تخطّى»), the sign-in card («أنا جديد، بعدين»), a first name, then «ويا البوتات» and «متوسط».
+# («تخطّى»), the sign-in card («أنا جديد، بعدين»), the day's gift, a first name, then «ويا البوتات» and «متوسط».
 seated=0
 typed=
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
@@ -75,6 +75,9 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
   tap "تخطّى" && { sleep 3; continue; }
   tap "أنا جديد، بعدين" && { sleep 3; continue; }
   tap "ويا البوتات" && { sleep 3; continue; }
+  # The day's gift page (daily login) on a first open: take the gift, or close the page.
+  tap "هدية اليوم" && { sleep 4; continue; }
+  adb shell input keyevent KEYCODE_BACK
   sleep 3
 done
 note "Reached the table: $seated"
