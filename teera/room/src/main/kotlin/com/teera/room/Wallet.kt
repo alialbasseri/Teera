@@ -93,6 +93,8 @@ object AppSettings {
             againHours = c.storeMove.againHours.coerceIn(1, 24 * 30),
         ),
         houseAds = HouseAds.clean(c.houseAds),
+        // Read through [upgrade] first when it comes from the books; what the page sends is its list as it wants it.
+        houseAdsVersion = com.teera.core.HOUSE_ADS_VERSION,
         adTesters = c.adTesters.map { it.trim().take(64) }.filter { it.isNotEmpty() }.distinctBy { it.uppercase() }.take(20),
         adRules = c.adRules.copy(
             everyGames = c.adRules.everyGames.coerceIn(1, 50),

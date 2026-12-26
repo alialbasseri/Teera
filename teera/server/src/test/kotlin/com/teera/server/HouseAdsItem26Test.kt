@@ -109,7 +109,7 @@ class HouseAdsItem26Test {
             val opened = page.replaceFirst(
                 "<head>",
                 "<head><script>try{sessionStorage.setItem('teera-admin-page','ads')}catch(e){}" +
-                    "addEventListener('load',function(){setTimeout(function(){var h=document.getElementById('hadList');if(h)h.closest('.card').scrollIntoView();},1200)});</script>",
+                    "addEventListener('load',function(){setTimeout(function(){var h=document.getElementById('hadList');if(!h)return;var c=h.closest('.card');c.parentNode.insertBefore(c,c.parentNode.firstChild);window.scrollTo(0,0);},1500)});</script>",
             )
             File("build/$name.html").writeText(opened)
         }

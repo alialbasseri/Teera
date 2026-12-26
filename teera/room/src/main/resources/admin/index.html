@@ -1762,10 +1762,12 @@ input[type=range]{accent-color:var(--gold)}
     if (KIND_NAMES[a.kind]) return KIND_NAMES[a.kind];
     if (a.kind === "video") {
       return a.media ? '<span>🎬 فيديو مرفوع<br><small>' + (a.media > 0 ? day(a.media) : "") + "</small><br><small>اضغط حتى تبدّله</small></span>"
-        : '<span>🎬<br>اضغط حتى ترفع فيديو<br><small>MP4 عمودي، يطلع بعد الرفع</small></span>';
+        : '<span>🎬<br>اضغط حتى ترفع فيديو<br><small>MP4 عمودي 9:16، يطلع بعد الرفع</small></span>';
     }
+    // The size the pack made for this place, so the right picture goes up.
+    var hint = a.ratio >= 4 ? "320×50" : (a.ratio >= 1 && a.ratio <= 1.5 ? "300×250" : "");
     return '<img src="/admin/api/housead/' + encodeURIComponent(a.id) + '/picture?t=' + (a._t || a.media || 0) + '" onerror="this.remove()" alt="">' +
-      "<span>" + (a.media === 0 ? "اضغط حتى ترفع صورة<br><small>ما يطلع لحد ما ترفعها</small>" : "اضغط حتى ترفع صورة") + "</span>";
+      "<span>" + (a.media === 0 ? "اضغط حتى ترفع صورة" + (hint ? "<br><small dir=ltr>" + hint + "</small>" : "") + "<br><small>ما يطلع لحد ما ترفعها</small>" : "اضغط حتى ترفع صورة") + "</span>";
   }
   function designRow(a, i) {
     return '<div class="had' + (a.on === false ? " off" : "") + '" data-i="' + i + '">' +
@@ -1805,7 +1807,7 @@ input[type=range]{accent-color:var(--gold)}
         tallies.forEach(function (t) { if (t.name === "tap" && t.dim === "house:" + x[0].id + "|seen") seen += t.times; if (t.name === "tap" && t.dim === "house:" + x[0].id + "|click") click += t.times; });
       });
       return '<div class="camp" data-camp="' + c[0] + '">' +
-        '<div class="camp-head"><div style="flex:1;min-width:180px"><div class="t">' + esc(c[1]) + ' <span class="note">' + on + " من " + list.length + " تصاميم شغالة</span></div>" +
+        '<div class="camp-head"><div style="flex:1;min-width:180px"><div class="t"><bdi>' + esc(c[1]) + '</bdi> <span class="note"><bdi>' + on + " من " + list.length + " تصاميم شغالة</bdi></span></div>" +
           '<div class="note">' + c[2] + " · انشاف " + n(seen) + " · ضغطوا " + n(click) + "</div></div>" +
           (c[0] === "invite" ? "" : '<div class="row camp-plats"><span class="note">الأجهزة:</span>' + campPlats(list) + "</div>") +
           (c[0] === "silencer" || c[0] === "techvision" ? '<button class="btn" data-addimg="' + c[0] + '">+ صورة</button><button class="btn" data-addvid="' + c[0] + '">+ فيديو</button>' : "") +

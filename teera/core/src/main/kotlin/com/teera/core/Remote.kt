@@ -147,11 +147,11 @@ const val HOUSE_ADS_VERSION = 2
 
 val DEFAULT_HOUSE_ADS: List<HouseAd> = listOf(
     // Messenger Silencer is an Android app: Android only, unless the page says otherwise (Ali, 20 Dec).
-    HouseAd("silencer", "Messenger Silencer · فيديو", kind = HouseKinds.SILENCER_VIDEO, link = SILENCER_URL, button = "نزّله هسه",
+    HouseAd("silencer", "Silencer · فيديو", kind = HouseKinds.SILENCER_VIDEO, link = SILENCER_URL, button = "نزّله هسه",
         weight = 1, platforms = setOf("android"), campaign = "silencer"),
-    HouseAd("silencer-poster", "Messenger Silencer · لوحة", kind = HouseKinds.SILENCER_POSTER, link = SILENCER_URL, button = "نزّله هسه",
+    HouseAd("silencer-poster", "Silencer · لوحة", kind = HouseKinds.SILENCER_POSTER, link = SILENCER_URL, button = "نزّله هسه",
         weight = 1, platforms = setOf("android"), campaign = "silencer"),
-    HouseAd("silencer-card", "Messenger Silencer · كارت", kind = HouseKinds.SILENCER_CARD, link = SILENCER_URL, button = "نزّله",
+    HouseAd("silencer-card", "Silencer · كارت", kind = HouseKinds.SILENCER_CARD, link = SILENCER_URL, button = "نزّله",
         weight = 1, spots = setOf(AdSpot.HOME, AdSpot.AFTER), platforms = setOf("android"), campaign = "silencer"),
     // TechVision's store, on every device (Ali, 20 Dec): two of the game's own designs, and three
     // places for the ad pack's video and pictures, which show once they are uploaded.
@@ -159,11 +159,11 @@ val DEFAULT_HOUSE_ADS: List<HouseAd> = listOf(
         weight = 1, campaign = "techvision"),
     HouseAd("tv-card", "TechVision · كارت", kind = HouseKinds.TECHVISION_CARD, link = TECHVISION_URL, button = "شوف",
         weight = 1, spots = setOf(AdSpot.HOME, AdSpot.AFTER), campaign = "techvision"),
-    HouseAd("tv-video", "TechVision · فيديو 9:16", kind = HouseKinds.VIDEO, link = TECHVISION_URL, button = "شوف المتجر",
+    HouseAd("tv-video", "TechVision · فيديو", kind = HouseKinds.VIDEO, link = TECHVISION_URL, button = "شوف المتجر",
         weight = 2, campaign = "techvision", media = 0),
-    HouseAd("tv-square", "TechVision · صورة 300×250", kind = HouseKinds.IMAGE, link = TECHVISION_URL, button = "شوف المتجر",
+    HouseAd("tv-square", "TechVision · صورة", kind = HouseKinds.IMAGE, link = TECHVISION_URL, button = "شوف المتجر",
         weight = 1, spots = setOf(AdSpot.BETWEEN, AdSpot.AFTER), campaign = "techvision", media = 0, ratio = 1.2f),
-    HouseAd("tv-banner", "TechVision · شريط 320×50", kind = HouseKinds.IMAGE, link = TECHVISION_URL, button = "شوف",
+    HouseAd("tv-banner", "TechVision · شريط", kind = HouseKinds.IMAGE, link = TECHVISION_URL, button = "شوف",
         weight = 1, spots = setOf(AdSpot.HOME), campaign = "techvision", media = 0, ratio = 6.4f),
     HouseAd("invite", "اعزم صديق", kind = HouseKinds.INVITE, weight = 1, campaign = "invite"),
 )
