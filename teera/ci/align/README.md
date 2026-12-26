@@ -20,6 +20,12 @@ of Compose's own layout and semantics trees (`desktop/src/test/kotlin/com/teera/
 | `outside-box` | words or a button sticking out of their card, chip or button |
 | `lineup-row` / `lineup-column` | items in one row or column a little off (1.5 to 8 dp): a mistake, not a choice |
 
+How it keeps false alarms out: things composed but not placed (a pager's next page) are left out;
+a text whose letters are not on the picture (one flat colour there) is left out; a drawing counts
+only where the picture shows something drawn just above or below the words inside its box; the
+dominoes and cups drawn under the whole screen are backdrop, not overlap; scrolling never counts
+as cutting; line-up compares only items of one kind and size, and never chips that wrap.
+
 Tolerances are at the top of `check.py`. Intended cases go in `allow.txt`, one per line with a reason.
 
 ## How it runs

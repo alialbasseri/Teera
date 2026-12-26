@@ -4,3 +4,9 @@
 # Every line needs a reason. A line that matches nothing is listed at the end of REPORT.md.
 #
 # check            | picture       | a              | b              | reason
+overlap-picture  | *             | [0-9]*         | img:tag:tab:*  | the count badge sits on the bottom bar's icon corner by design
+cut-text         | *             | [0-9]*         |                | a count badge's digit is taller than its line box but fits the circle (checked by eye)
+overlap-picture  | *             | جديد           | draw:tag:store-* | the red «new» sticker (CornerChip in ShopPage.kt) sits on the item's corner on purpose
+overlap-picture  | *             | New            | draw:tag:store-* | the same «new» sticker in English
+overlap-picture  | *             | نوێ            | draw:tag:store-* | the same «new» sticker in Sorani
+overlap-picture  | *             | نوی            | draw:tag:store-* | the same «new» sticker in Badini

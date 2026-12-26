@@ -111,7 +111,18 @@ def allowed(rules, f):
 
 
 # ---------- one root (the screen or a dialog layer) ----------
-def analyse_root(root, shot):
+def drawn(img, rect, minstd=4.0):
+    """Whether something is drawn in rect on the picture (not one flat colour). None: can't tell."""
+    if img is None: return None
+    im, ox, oy = img
+    box = [int(rect[0] - ox), int(rect[1] - oy), int(rect[2] - ox), int(rect[3] - oy)]
+    box = [max(0, box[0]), max(0, box[1]), min(im.width, box[2]), min(im.height, box[3])]
+    if box[2] - box[0] < 2 or box[3] - box[1] < 2: return None
+    from PIL import ImageStat
+    return ImageStat.Stat(im.crop(box)).stddev[0] >= minstd
+
+
+def analyse_root(root, shot, img=None):
     out = []
     R = root["rect"]
     layout = root.get("layout", [])
@@ -143,8 +154,8 @@ def analyse_root(root, shot):
             elif mr and "Clip" in cls:
                 clip = inter(clip, mr)
                 if not scrolly and "Scroll" not in cls: clipns = inter(clipns, mr)
-        if scrolly and n.get("r"):
-            clip = inter(clip, n["r"])
+            elif mr and "Scroll" in cls:
+                clip = inter(clip, mr)  # the window a scrolling list shows its items through
         n["_alpha"], n["_clip"], n["_clipns"] = alpha, clip, clipns
         n["_anc"] = (p["_anc"] | {p["id"]}) if p else frozenset()
 
@@ -187,10 +198,29 @@ def analyse_root(root, shot):
         if not tl or not (s.get("text") or s.get("edit") or "").strip(): continue
         if s.get("hidden") or s.get("transparent"): continue
         n = by_sem.get(s["id"])
-        if n is not None and n["_alpha"] < 0.05: continue
+        # Not in the placed layout: composed ahead (a pager's next page) but not on screen.
+        if n is None or n["_alpha"] < 0.05: continue
         lines = []
-        for l in tl.get("lines", []):
-            r = l[:4]
+        raw = [l for l in tl.get("lines", []) if l[2] - l[0] >= 0.5]
+        # Compose lays a text out at its widest allowed width and reports the lines in that
+        # paragraph's space; a right-to-left or centred line then reads further right than the
+        # text node that draws it. Bring the lines back inside the node, as they are drawn.
+        shift = 0.0
+        if tl.get("pw", 0) > 1e8:
+            # No width limit (a row that scrolls sideways): the paragraph is "infinitely" wide and
+            # the line positions lose their precision. The node itself is the text's width.
+            nr = s["r"]
+            raw = []
+            lines_src = [[nr[0], l[1], nr[2], l[3]] + l[4:] for l in tl.get("lines", [])]
+        else:
+            lines_src = tl.get("lines", [])
+        if raw:
+            nr = s["r"]
+            lo, hi = min(l[0] for l in raw), max(l[2] for l in raw)
+            if hi > nr[2] + 0.5 and lo > nr[0]:
+                shift = min(hi - nr[2], lo - nr[0])
+        for l in lines_src:
+            r = [l[0] - shift, l[1], l[2] - shift, l[3]]
             if r[2] - r[0] < 0.5: continue
             h = r[3] - r[1]
             ink = [r[0], r[1] + h * TEXT_SHRINK, r[2], r[3] - h * TEXT_SHRINK]
@@ -198,6 +228,9 @@ def analyse_root(root, shot):
         if not lines: continue
         allr = union([l["r"] for l in lines])
         if visible(n, allr) is None: continue
+        # A text that is in the tree but not drawn (a page behind another, faded out): the
+        # picture is one flat colour where its letters would be.
+        if root["i"] == 0 and drawn(img, union([l["ink"] for l in lines])) is False: continue
         texts.append({"s": s, "n": n, "lines": lines, "box": allr, "label": label_of(s), "anc": sem_anc(s)})
 
     pictures, drawings = [], []
@@ -219,6 +252,7 @@ def analyse_root(root, shot):
     for s in sem:
         if not s.get("click") or s.get("hidden") or s.get("transparent"): continue
         n = by_sem.get(s["id"])
+        if n is None: continue
         v = visible(n, s["r"])
         if v is None: continue
         txt = " ".join(t["s"].get("text", "") for t in texts if s["id"] in t["anc"])
@@ -231,6 +265,23 @@ def analyse_root(root, shot):
     def lay_anc(a, b):
         if a is None or b is None: return False
         return a["id"] in b["_anc"] or b["id"] in a["_anc"] or a["id"] == b["id"]
+
+    def backdrop(text_node, pic_node):
+        """True when the picture belongs to a layer of its own under the whole screen (the
+        scattered dominoes and cups behind the home): the branch it hangs from, below the
+        nearest node it shares with the words, covers most of the screen."""
+        if text_node is None or pic_node is None: return False
+        common = text_node["_anc"] & (pic_node["_anc"] | {pic_node["id"]})
+
+        def branch(n):
+            while n is not None and n["p"] in lay and n["p"] not in common:
+                n = lay[n["p"]]
+            return n
+        pb, tb = branch(pic_node), branch(text_node)
+        if pb is None or tb is None: return False
+        if area(pb["r"]) >= 0.6 * screen_area: return True
+        # Drawn before (under) a content layer that fills the screen: a decoration behind it all.
+        return pb["id"] < tb["id"] and area(tb["r"]) >= 0.6 * screen_area
 
     # ----- overlaps: words on words -----
     for i in range(len(texts)):
@@ -252,12 +303,22 @@ def analyse_root(root, shot):
     for T in texts:
         tn = T["n"]
         for P in pictures + drawings:
-            if lay_anc(tn, P["n"]): continue
+            if lay_anc(tn, P["n"]) or backdrop(tn, P["n"]): continue
             for l in T["lines"]:
                 x = inter(l["ink"], P["v"])
                 if empty(x) or x[2] - x[0] <= dp(OVERLAP_MIN) or x[3] - x[1] <= dp(OVERLAP_MIN): continue
                 if contains(P["r"], l["ink"], dp(1)): continue  # words drawn on their own backdrop
                 if area(x) < dp(2) * dp(2): continue
+                # A drawing's box can be larger than what it draws (room for a glow or shadow):
+                # look just above and below the words, inside the drawing's box, for anything drawn.
+                if root["i"] == 0 and img is not None:
+                    bands = []
+                    if l["ink"][1] - P["v"][1] > dp(2):
+                        bands.append([x[0], max(P["v"][1], l["ink"][1] - dp(8)), x[2], l["ink"][1] - dp(1)])
+                    if P["v"][3] - l["ink"][3] > dp(2):
+                        bands.append([x[0], l["ink"][3] + dp(1), x[2], min(P["v"][3], l["ink"][3] + dp(8))])
+                    seen = [drawn(img, b, 6.0) for b in bands]
+                    if seen and all(v is False for v in seen): continue
                 add("overlap-picture", T["label"], P["label"], [l["r"], P["r"]], min(x[2] - x[0], x[3] - x[1]))
                 break
 
@@ -279,7 +340,7 @@ def analyse_root(root, shot):
             if A["s"]["id"] in B["anc"] or B["s"]["id"] in A["anc"]: continue
             if contains(A["r"], B["r"], dp(1)) or contains(B["r"], A["r"], dp(1)): continue
             x = inter(A["v"], B["v"])
-            if empty(x) or x[2] - x[0] <= dp(2) or x[3] - x[1] <= dp(2): continue
+            if empty(x) or x[2] - x[0] <= dp(6) or x[3] - x[1] <= dp(6): continue
             add("overlap-buttons", A["label"], B["label"], [A["r"], B["r"]], min(x[2] - x[0], x[3] - x[1]))
 
     # ----- cut text -----
@@ -288,10 +349,16 @@ def analyse_root(root, shot):
         ell = [l for l in T["lines"] if l["ell"]]
         if ell:
             add("cut-ellipsis", T["label"], "", [ell[0]["r"]], 0, "line ends in …")
-        elif tl.get("oh"):
-            add("cut-text", T["label"], "", [T["box"]], max(0, tl.get("ph", 0) - tl["size"][1]), "taller than its space: lines lost")
-        elif tl.get("ow"):
-            add("cut-text", T["label"], "", [T["box"]], max(0, tl.get("pw", 0) - tl["size"][0]), "wider than its space")
+        else:
+            # didOverflowWidth/Height compare the widest allowed paragraph with the node, so
+            # they are true for most texts; measure the lines themselves instead.
+            line_h = max((l["r"][3] - l["r"][1]) for l in T["lines"])
+            hidden_h = tl.get("ph", 0) - tl["size"][1]
+            widest = max((l["r"][2] - l["r"][0]) for l in T["lines"])
+            if hidden_h > 2 * TEXT_SHRINK * line_h + dp(1):
+                add("cut-text", T["label"], "", [T["box"]], hidden_h, "taller than its space: lines lost")
+            elif widest > tl["size"][0] + dp(1):
+                add("cut-text", T["label"], "", [T["box"]], widest - tl["size"][0], "wider than its space")
         n = T["n"]
         if n is not None and n.get("_clipns") is not None:
             worst, wl = 0, None
@@ -373,6 +440,13 @@ def analyse_root(root, shot):
             if lab is None:
                 lab = next((t["label"] for t in texts if t["n"] is not None and c["id"] in t["n"]["_anc"]), "") or near_label(c) or "item"
             items.append((r, lab, fs))
+        def side(a, b):
+            return min(a[2], b[2]) - max(a[0], b[0]) <= 0 and min(a[3], b[3]) - max(a[1], b[1]) > 0
+        def stacked(a, b):
+            return min(a[3], b[3]) - max(a[1], b[1]) <= 0
+        pairs_ = [(items[i][0], items[j][0]) for i in range(len(items)) for j in range(i + 1, len(items))]
+        # Words that wrap onto several lines (a flow of chips): their columns mean nothing.
+        mixed = any(side(a, b) for a, b in pairs_) and any(stacked(a, b) for a, b in pairs_)
         for i in range(len(items)):
             for j in range(i + 1, len(items)):
                 (a, la, fa), (b, lb, fb) = items[i], items[j]
@@ -389,7 +463,7 @@ def analyse_root(root, shot):
                     d = abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2)
                     if dp(LINEUP_MIN) < d < dp(LINEUP_MAX) and abs(a[1] - b[1]) > dp(LINEUP_MIN) and abs(a[3] - b[3]) > dp(LINEUP_MIN):
                         add("lineup-row", la, lb, [a, b], d, "centres not level")
-                elif vo <= 0 and ho >= 0.5 * min(wa, wb):  # one above the other: a column
+                elif not mixed and vo <= 0 and ho >= 0.5 * min(wa, wb):  # one above the other: a column
                     d = abs((a[0] + a[2]) / 2 - (b[0] + b[2]) / 2)
                     if dp(LINEUP_MIN) < d < dp(LINEUP_MAX) and abs(a[0] - b[0]) > dp(LINEUP_MIN) and abs(a[2] - b[2]) > dp(LINEUP_MIN):
                         add("lineup-column", la, lb, [a, b], d, "neither centred nor edge to edge")
@@ -402,10 +476,32 @@ def analyse(dump_path):
         dump = json.load(f)
     shot = dump["name"]
     findings, dens, notes = [], [], dump.get("notes", [])
+    img = load_picture(dump_path, dump)
     for root in dump.get("roots", []):
-        fs, D = analyse_root(root, shot)
+        fs, D = analyse_root(root, shot, img)
         findings += fs; dens.append(D)
     return dump, findings, notes
+
+
+def picture_offset(dump, w):
+    root0 = dump["roots"][0] if dump.get("roots") else None
+    if root0:
+        tagged = [s for s in root0.get("sem", []) if s.get("tag") == "screen"]
+        if tagged:
+            r = tagged[0]["r"]
+            if abs((r[2] - r[0]) - w) < 3: return r[0], r[1]
+    return 0.0, 0.0
+
+
+def load_picture(dump_path, dump):
+    if Image is None: return None
+    base = dump_path[: -len(".layout.json.gz")]
+    for ext in (".png", ".jpg"):
+        if os.path.exists(base + ext):
+            im = Image.open(base + ext).convert("L")
+            ox, oy = picture_offset(dump, im.width)
+            return im, ox, oy
+    return None
 
 
 def mark(png, dump, findings, out_path, scale):

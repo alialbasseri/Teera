@@ -1,2 +1,0 @@
-# While the rules are being tuned: only these parts run on a push. Delete this file for the full run.
-sweep-ar,sweep-en-big,dailyhub,store,tour,tables-more

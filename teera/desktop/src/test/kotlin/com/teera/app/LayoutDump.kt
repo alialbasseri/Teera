@@ -118,14 +118,41 @@ internal object LayoutDump {
     private val clipMethod = HashMap<Class<*>, java.lang.reflect.Method?>()
 
     private fun alphaOf(element: Any): Float? {
+        blockLayer(element)?.let { return it.first }
         val m = alphaMethod.getOrPut(element.javaClass) {
             element.javaClass.methods.firstOrNull { it.name == "getAlpha" && it.parameterCount == 0 }
         } ?: return null
         return runCatching { (m.invoke(element) as? Number)?.toFloat() }.getOrNull()
     }
 
+    /**
+     * graphicsLayer { alpha = ... } (a lambda: fades, pagers, AnimatedVisibility): run the lambda
+     * on a fresh scope and read what it sets, as the frame would.
+     */
+    private val scopeClass: Class<*>? by lazy {
+        runCatching { Class.forName("androidx.compose.ui.graphics.ReusableGraphicsLayerScope") }.getOrNull()
+    }
+
+    private fun blockLayer(element: Any): Pair<Float, Boolean>? {
+        if (!element.javaClass.simpleName.contains("BlockGraphicsLayer")) return null
+        return runCatching {
+            val f = element.javaClass.declaredFields.first { kotlin.jvm.functions.Function1::class.java.isAssignableFrom(it.type) }
+            f.isAccessible = true
+            @Suppress("UNCHECKED_CAST")
+            val block = f.get(element) as (Any) -> Unit
+            val ctor = scopeClass!!.declaredConstructors.first { it.parameterCount == 0 }
+            ctor.isAccessible = true
+            val scope = ctor.newInstance()
+            block(scope)
+            val a = (scopeClass!!.methods.first { it.name == "getAlpha" && it.parameterCount == 0 }.invoke(scope) as Number).toFloat()
+            val c = scopeClass!!.methods.firstOrNull { it.name == "getClip" && it.parameterCount == 0 }?.invoke(scope) as? Boolean ?: false
+            a to c
+        }.onFailure { notes += "graphicsLayer lambda not read: $it" }.getOrNull()
+    }
+
     /** graphicsLayer(clip = true), which is also what Modifier.clip(shape) and clipToBounds() are. */
     private fun clipOf(element: Any): Boolean? {
+        blockLayer(element)?.let { return it.second }
         val m = clipMethod.getOrPut(element.javaClass) {
             element.javaClass.methods.firstOrNull { it.name == "getClip" && it.parameterCount == 0 }
         } ?: return null
