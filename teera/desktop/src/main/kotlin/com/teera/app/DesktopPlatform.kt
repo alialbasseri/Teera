@@ -277,7 +277,7 @@ object FullScreen {
     const val supported = true
 
     /** Words for the settings line (ProfileScreen). */
-    const val note = "زر F11 من أي شاشة، وزر Esc يطلعك. اللعبة تتذكر اختيارك"
+    const val note = "اضغط \u2066F11\u2069 من أي شاشة، و\u2066Esc\u2069 يطلعك. اللعبة تتذكر اختيارك"
 
     /**
      * Whether the game fills the screen. Windows keeps a window's frame even in full
