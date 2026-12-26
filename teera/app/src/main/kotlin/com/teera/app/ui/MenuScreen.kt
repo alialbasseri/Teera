@@ -1,5 +1,6 @@
 package com.teera.app.ui
 
+import com.teera.core.pagesFor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -214,6 +215,7 @@ fun MenuScreen(
                             if (onFeedback != null) add("بلّغ أو اقترح" to { feedbackOpen = true })
                         },
                         compact,
+                        dotOn = if (NewsDot.on) "شنو الجديد" else null,
                     )
                 },
             )
@@ -297,7 +299,7 @@ fun MenuScreen(
 
     if (themeOpen && money.houseUnlock == null && !quests.earning) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false }, config = money.config, dinars = dinars ?: money.dinars, onEarn = quests.onEarn)
     if (changelogOpen) {
-        val tour = money.config.updateTour.takeIf { it.on && it.pages.isNotEmpty() }
+        val tour = money.config.updateTour.let { it.copy(pages = it.pagesFor(UpdateTourNow.HAS_WIDGETS)) }.takeIf { it.on && it.pages.isNotEmpty() }
         ChangelogDialog(
             onClose = { changelogOpen = false },
             onTour = tour?.let { t -> { changelogOpen = false; UpdateTourNow.tour = t } },

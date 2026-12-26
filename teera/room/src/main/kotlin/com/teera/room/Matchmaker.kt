@@ -143,9 +143,12 @@ internal fun appEventCampaign(name: String): Pair<String, String>? {
         clean == "review_asked" -> "asked" to "review"
         clean == "invite_ad" -> "click" to "invite-ad"
         clean == "invite_shared" -> "shared" to "invite"
-        // The update tour (item 7): watched to its last page, or skipped.
+        // The update tour (item 7): watched to its last page, or skipped; by tour, so the page
+        // can count each one (an app from before this sends no id: it counts under "tour").
         clean == "tour_done" -> "seen" to "tour"
         clean == "tour_skipped" -> "skip" to "tour"
+        clean.startsWith("tour_done:") -> "seen" to com.teera.core.tourCampaign(name.trim().substringAfter(':'))
+        clean.startsWith("tour_skipped:") -> "skip" to com.teera.core.tourCampaign(name.trim().substringAfter(':'))
         else -> null
     }
 }

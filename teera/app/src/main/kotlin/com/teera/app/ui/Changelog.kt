@@ -1,5 +1,7 @@
 package com.teera.app.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,12 +24,20 @@ import androidx.compose.ui.window.Dialog
 import com.teera.app.ui.theme.Felt
 import com.teera.core.CHANGELOG
 
+/** The «جديد» dot on «شنو الجديد»: on until this version's list is opened (the view model keeps it). */
+object NewsDot {
+    var on by androidx.compose.runtime.mutableStateOf(false)
+    var onSeen: () -> Unit = { on = false }
+}
+
 /**
  * The updates page: every version and what it brought, newest first ([CHANGELOG], the same list
  * the website shows). [onTour] puts a way back to this version's pictures under it.
  */
 @Composable
 fun ChangelogDialog(onClose: () -> Unit, onTour: (() -> Unit)? = null) {
+    // Opening the list once takes the «جديد» dot off «شنو الجديد» for this version.
+    androidx.compose.runtime.LaunchedEffect(Unit) { NewsDot.onSeen() }
     Dialog(onDismissRequest = onClose) {
         Plaque {
             Text("تاريخ التحديثات", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)

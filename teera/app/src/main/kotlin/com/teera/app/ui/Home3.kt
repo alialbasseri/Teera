@@ -415,18 +415,25 @@ private fun buildAnnotated(bold: String, rest: String) = androidx.compose.ui.tex
 
 /** The quiet links, POWERED BY TECH VISION and the version: the foot of the home. */
 @Composable
-internal fun HomeFooter(links: List<Pair<String, () -> Unit>>, compact: Boolean = false) {
+internal fun HomeFooter(links: List<Pair<String, () -> Unit>>, compact: Boolean = false, dotOn: String? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             links.forEachIndexed { i, (text, open) ->
                 if (i > 0) Text("◆", color = Felt.BrassDim, fontSize = 9.sp)
-                Text(
-                    text,
-                    color = Home3.Cream,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    modifier = Modifier.clickable(onClick = open).padding(vertical = 4.dp).testTag("link:$text"),
-                )
+                Row(
+                    Modifier.clickable(onClick = open).padding(vertical = 4.dp).testTag("link:$text"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Text(text, color = Home3.Cream, fontSize = 13.sp, maxLines = 1)
+                    // «جديد»: the menu's own badge colour, until the player opens it (item 7 idea 3).
+                    if (text == dotOn) {
+                        Box(
+                            Modifier.size(8.dp).clip(CircleShape).background(Color(0xFFC4501C))
+                                .border(1.5.dp, Color(0xFF1E1309), CircleShape).testTag("news-dot"),
+                        )
+                    }
+                }
             }
         }
         PoweredBy()

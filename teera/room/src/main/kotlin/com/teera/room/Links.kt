@@ -53,6 +53,9 @@ fun Route.roomLinks(records: Records = Records.NONE, live: () -> LiveCount = { L
     get("/ios") {
         call.respondText(iosPage(siteBase(call.request.host())), ContentType.Text.Html)
     }
+    get("/updates") {
+        call.respondText(updatesPage(siteBase(call.request.host())), ContentType.Text.Html)
+    }
     get("/privacy") {
         call.respondText(privacyPage(), ContentType.Text.Html)
     }

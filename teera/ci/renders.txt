@@ -7,3 +7,4 @@
 #   item15  *OnlineFourRender.botLineOnEverySize*
 #   pages   *ScreensRender.pages*
 item7   *SitePreviewRender*
+item7   *TourRender.extras*
