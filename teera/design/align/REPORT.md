@@ -1,163 +1,104 @@
 # Teera alignment check
 
-Commit `60fe81d4` · [run](https://github.com/alialbasseri/Teera/actions/runs/52034264360)
+Commit `ecf53213` · [run](https://github.com/alialbasseri/Teera/actions/runs/52037656551)
 
-**851 problems** (228 different ones, the rest the same problem on other sizes) in 3696 checked pictures of 3799. 474 intended cases left out by allow.txt.
+**4418 problems** (1063 different ones, the rest the same problem on other sizes) in 3561 checked pictures of 3665. 441 intended cases left out by allow.txt.
 
 | Kind | Count |
 |---|---:|
-| words on words (`overlap-text`) | 3 |
-| words over a picture or ornament (`overlap-picture`) | 586 |
-| button over button (`overlap-buttons`) | 6 |
-| text does not fit (`cut-text`) | 28 |
-| out of the screen (`outside-screen`) | 2 |
-| out of its card or button (`outside-box`) | 206 |
-| column not lined up (`lineup-column`) | 20 |
+| words on words (`overlap-text`) | 3366 |
+| words over a picture or ornament (`overlap-picture`) | 7 |
+| button over button (`overlap-buttons`) | 5 |
+| text does not fit (`cut-text`) | 6 |
+| out of the screen (`outside-screen`) | 274 |
+| out of its card or button (`outside-box`) | 749 |
+| column not lined up (`lineup-column`) | 11 |
 
 ## Per part
 
 | Part | Pictures checked | Problems | Pictures with problems | Errors |
 |---|---:|---:|---:|---:|
-| adreward | 73 of 73 | 2 | 2 | 0 |
+| adreward | 73 of 73 | 0 | 0 | 0 |
 | ceremony | 82 of 154 | 0 | 0 | 0 |
 | cups | 4 of 12 | 0 | 0 | 0 |
 | dailyhub | 84 of 84 | 4 | 2 | 0 |
 | doublewin | 17 of 17 | 0 | 0 | 0 |
-| fullscreen | 56 of 58 | 6 | 5 | 0 |
+| fullscreen | 56 of 58 | 0 | 0 | 0 |
 | houseads | 112 of 112 | 8 | 3 | 0 |
-| insight | 33 of 33 | 13 | 4 | 0 |
+| insight | 33 of 33 | 9 | 2 | 0 |
 | names | 55 of 55 | 0 | 0 | 0 |
 | notify | 44 of 44 | 0 | 0 | 0 |
-| online4 | 35 of 35 | 1 | 1 | 0 |
-| profile | 220 of 220 | 37 | 23 | 0 |
+| online4 | 35 of 35 | 6 | 3 | 0 |
+| profile | 220 of 220 | 0 | 0 | 0 |
 | quests | 5 of 5 | 0 | 0 | 0 |
-| room-ar | 96 of 96 | 48 | 48 | 0 |
-| room-bdn | 96 of 96 | 48 | 48 | 0 |
-| room-ckb | 96 of 96 | 48 | 48 | 0 |
-| room-en | 96 of 96 | 1 | 1 | 0 |
-| screens | 151 of 151 | 0 | 0 | 0 |
+| room-ar | 96 of 96 | 0 | 0 | 0 |
+| room-bdn | 96 of 96 | 0 | 0 | 0 |
+| room-ckb | 96 of 96 | 0 | 0 | 0 |
+| room-en | 96 of 96 | 0 | 0 | 0 |
 | season | 89 of 89 | 6 | 5 | 0 |
 | social | 34 of 34 | 0 | 0 | 0 |
-| store | 310 of 310 | 235 | 56 | 0 |
-| sweep-ar-big | 168 of 168 | 67 | 40 | 0 |
-| sweep-ar | 168 of 168 | 25 | 25 | 0 |
-| sweep-bdn-big | 168 of 168 | 70 | 43 | 0 |
-| sweep-bdn | 168 of 168 | 24 | 24 | 0 |
-| sweep-ckb-big | 168 of 168 | 72 | 43 | 0 |
-| sweep-ckb | 168 of 168 | 24 | 24 | 0 |
-| sweep-en-big | 168 of 168 | 44 | 17 | 0 |
-| sweep-en | 168 of 168 | 1 | 1 | 0 |
-| switchers | 66 of 66 | 7 | 5 | 0 |
+| store | 310 of 310 | 0 | 0 | 0 |
+| sweep-ar-big | 168 of 168 | 0 | 0 | 0 |
+| sweep-ar | 168 of 168 | 0 | 0 | 0 |
+| sweep-bdn-big | 168 of 168 | 3 | 3 | 0 |
+| sweep-bdn | 168 of 168 | 0 | 0 | 0 |
+| sweep-ckb-big | 168 of 168 | 1 | 1 | 0 |
+| sweep-ckb | 168 of 168 | 0 | 0 | 0 |
+| sweep-en-big | 168 of 168 | 0 | 0 | 0 |
+| sweep-en | 168 of 168 | 0 | 0 | 0 |
+| switchers | 66 of 66 | 0 | 0 | 0 |
 | tables-camera | 22 of 22 | 0 | 0 | 0 |
-| tables-edges | 22 of 22 | 0 | 0 | 0 |
 | tables-more | 68 of 68 | 0 | 0 | 0 |
-| tables-more2 | 100 of 99 | 54 | 11 | 0 |
 | tables-old | 22 of 22 | 0 | 0 | 0 |
 | tables-row | 22 of 22 | 0 | 0 | 0 |
 | tour | 242 of 264 | 6 | 6 | 0 |
+| web | 138 of 138 | 4375 | 74 | 0 |
 
 ## Per screen (all sizes together)
 
 | Part | Screen | Problems | Different | Sizes |
 |---|---|---:|---:|---:|
-| store | `store-*-1-frames-p3` | 68 | 21 | 10 |
-| tables-more2 | `picker-*` | 54 | 6 | 11 |
-| store | `store-*-1-frames-p2` | 46 | 15 | 11 |
-| sweep-ckb-big | `ckb-fs130-*-12-table` | 39 | 5 | 12 |
-| sweep-ar-big | `ar-fs130-*-12-table` | 38 | 5 | 12 |
-| sweep-bdn-big | `bdn-fs130-*-12-table` | 38 | 5 | 12 |
-| sweep-en-big | `en-fs130-*-12-table` | 38 | 5 | 12 |
-| store | `store-*-1-frames-p4` | 32 | 15 | 6 |
-| store | `store-*-4-avatars-p2` | 20 | 1 | 11 |
-| store | `store-*-1-frames-p5` | 17 | 9 | 4 |
-| store | `store-*-1-frames-p1` | 14 | 6 | 12 |
-| store | `store-*-4-avatars-p3` | 14 | 1 | 6 |
-| room-ar | `ar-fs100-*-11-room-full` | 12 | 1 | 12 |
-| room-ar | `ar-fs100-*-13-room-wifi` | 12 | 1 | 12 |
-| room-ar | `ar-fs130-*-11-room-full` | 12 | 1 | 12 |
-| room-ar | `ar-fs130-*-13-room-wifi` | 12 | 1 | 12 |
-| room-bdn | `bdn-fs100-*-11-room-full` | 12 | 1 | 12 |
-| room-bdn | `bdn-fs100-*-13-room-wifi` | 12 | 1 | 12 |
-| room-bdn | `bdn-fs130-*-11-room-full` | 12 | 1 | 12 |
-| room-bdn | `bdn-fs130-*-13-room-wifi` | 12 | 1 | 12 |
-| room-ckb | `ckb-fs100-*-11-room-full` | 12 | 1 | 12 |
-| room-ckb | `ckb-fs100-*-13-room-wifi` | 12 | 1 | 12 |
-| room-ckb | `ckb-fs130-*-11-room-full` | 12 | 1 | 12 |
-| room-ckb | `ckb-fs130-*-13-room-wifi` | 12 | 1 | 12 |
-| sweep-ar-big | `ar-fs130-*-11-room-full` | 12 | 1 | 12 |
-| sweep-ar-big | `ar-fs130-*-13-room-wifi` | 12 | 1 | 12 |
-| sweep-ar | `ar-fs100-*-11-room-full` | 12 | 1 | 12 |
-| sweep-ar | `ar-fs100-*-13-room-wifi` | 12 | 1 | 12 |
-| sweep-bdn-big | `bdn-fs130-*-11-room-full` | 12 | 1 | 12 |
-| sweep-bdn-big | `bdn-fs130-*-13-room-wifi` | 12 | 1 | 12 |
-| sweep-bdn | `bdn-fs100-*-11-room-full` | 12 | 1 | 12 |
-| sweep-bdn | `bdn-fs100-*-13-room-wifi` | 12 | 1 | 12 |
-| sweep-ckb-big | `ckb-fs130-*-11-room-full` | 12 | 1 | 12 |
-| sweep-ckb-big | `ckb-fs130-*-13-room-wifi` | 12 | 1 | 12 |
-| sweep-ckb | `ckb-fs100-*-11-room-full` | 12 | 1 | 12 |
-| sweep-ckb | `ckb-fs100-*-13-room-wifi` | 12 | 1 | 12 |
+| web | `site-updates-*` | 3502 | 886 | 6 |
+| web | `site-ios-*` | 404 | 34 | 6 |
+| web | `site-home-*` | 197 | 30 | 6 |
+| web | `admin-dash-*` | 16 | 5 | 6 |
+| web | `admin-features-*` | 16 | 5 | 6 |
+| web | `admin-ads-*` | 15 | 4 | 6 |
+| web | `admin-audit-*` | 15 | 4 | 6 |
+| web | `admin-bots-*` | 15 | 4 | 6 |
+| web | `admin-live-*` | 15 | 4 | 6 |
+| web | `admin-messages-*` | 15 | 4 | 6 |
+| web | `admin-players-*` | 15 | 4 | 6 |
+| web | `admin-real-*` | 15 | 4 | 6 |
+| web | `admin-reports-*` | 15 | 4 | 6 |
+| web | `admin-season-*` | 15 | 4 | 6 |
+| web | `admin-settings-*` | 15 | 4 | 6 |
+| web | `admin-shop-*` | 15 | 4 | 6 |
+| web | `admin-signins-*` | 15 | 4 | 6 |
+| web | `admin-social-*` | 15 | 4 | 6 |
+| web | `admin-stores-*` | 15 | 4 | 6 |
+| web | `admin-texts-*` | 15 | 4 | 6 |
+| web | `admin-updates-*` | 15 | 4 | 6 |
 | insight | `insight-whole-*-1-open` | 6 | 6 | 1 |
-| profile | `profilebig-*-2-mine-b` | 6 | 6 | 4 |
-| store | `store-*-1-frames-p6` | 6 | 4 | 1 |
-| sweep-bdn-big | `bdn-fs130-*-01-home` | 6 | 2 | 12 |
-| profile | `profile-*-2-mine-c` | 5 | 3 | 12 |
-| store | `store-*-4-avatars-p1` | 5 | 1 | 12 |
-| sweep-ar-big | `ar-fs130-*-01-home` | 5 | 1 | 12 |
-| sweep-ckb-big | `ckb-fs130-*-01-home` | 5 | 1 | 12 |
-| sweep-en-big | `en-fs130-*-01-home` | 5 | 1 | 12 |
-| profile | `profile-*-2-mine-b` | 4 | 4 | 12 |
-| profile | `profile-*-4-newcomer-b` | 4 | 2 | 12 |
-| switchers | `switch-*-5-rules-next` | 4 | 2 | 12 |
 | dailyhub | `hub-realme-big-text-2-day5-page5` | 3 | 3 | 1 |
 | houseads | `phone-landscape-1-silencer-poster-a-open` | 3 | 3 | 1 |
 | houseads | `phone-landscape-1-silencer-poster-b-skip` | 3 | 3 | 1 |
 | insight | `insight-whole-360-1-open` | 3 | 3 | 1 |
-| profile | `profile-*-3-mine-buy-c` | 3 | 1 | 12 |
-| profile | `profilebig-*-3-mine-buy-b` | 3 | 3 | 4 |
-| store | `store-*-4-avatars-p5` | 3 | 1 | 1 |
-| store | `store-*-6-stickers-p5` | 3 | 3 | 1 |
-| store | `store-*-6-stickers-p6` | 3 | 3 | 1 |
-| sweep-ckb-big | `ckb-fs130-*-08-rules` | 3 | 3 | 12 |
+| online4 | `size-*` | 3 | 2 | 11 |
 | tour | `tour-7` | 3 | 1 | 22 |
-| fullscreen | `edge-web-1280x800-5-table-in-full-screen` | 2 | 2 | 1 |
 | houseads | `phone-landscape-4-cards-a` | 2 | 2 | 1 |
-| insight | `insight-*-1-open` | 2 | 2 | 11 |
-| insight | `insight-*-2-locked` | 2 | 2 | 11 |
-| profile | `profile-*-3-mine-buy-b` | 2 | 2 | 12 |
-| profile | `profilebig-*-1-other-b` | 2 | 2 | 4 |
+| online4 | `04-match-found-started` | 2 | 1 | 1 |
 | season | `winter-small-big-text-1-ticket` | 2 | 2 | 1 |
-| store | `store-*-4-avatars-p4` | 2 | 1 | 2 |
-| switchers | `switch-web-1280x800-5-rules-next` | 2 | 2 | 1 |
-| adreward | `*-w1-ad-playing` | 1 | 1 | 2 |
-| adreward | `*-w2-ad-reward-button` | 1 | 1 | 2 |
 | dailyhub | `hub-realme-big-text-1-home` | 1 | 1 | 1 |
-| fullscreen | `edge-small-window-900x640-5-table-in-full-screen` | 1 | 1 | 1 |
-| fullscreen | `edge-*-5-table-in-full-screen` | 1 | 1 | 1 |
-| fullscreen | `edge-windows-1920x1080-3-rules` | 1 | 1 | 1 |
-| fullscreen | `edge-windows-1920x1080-5-table-in-full-screen` | 1 | 1 | 1 |
 | online4 | `06-feema-baad` | 1 | 1 | 1 |
-| profile | `profile-*-2-mine-a` | 1 | 1 | 12 |
-| profile | `profile-*-3-mine-buy-a` | 1 | 1 | 12 |
-| profile | `profile-*-4-newcomer-c` | 1 | 1 | 12 |
-| profile | `profilebig-*-1-other-c` | 1 | 1 | 4 |
-| profile | `profilebig-*-2-mine-a` | 1 | 1 | 4 |
-| profile | `profilebig-*-2-mine-c` | 1 | 1 | 4 |
-| profile | `profilebig-*-3-mine-buy-a` | 1 | 1 | 4 |
-| profile | `profilebig-*-3-mine-buy-c` | 1 | 1 | 4 |
-| room-en | `en-fs100-*-11-room-full` | 1 | 1 | 12 |
 | season | `missions-realme-big-text-page5` | 1 | 1 | 1 |
 | season | `missions-realme-big-text-page6` | 1 | 1 | 1 |
 | season | `missions-realme-big-text-page7` | 1 | 1 | 1 |
 | season | `missions-realme-big-text-page8` | 1 | 1 | 1 |
-| store | `store-*-6-stickers-p1` | 1 | 1 | 12 |
-| store | `store-*-4-avatars-p6` | 1 | 1 | 1 |
-| sweep-ar | `ar-fs100-*-08-rules` | 1 | 1 | 12 |
+| sweep-bdn-big | `bdn-fs130-*-01-home` | 1 | 1 | 12 |
 | sweep-bdn-big | `bdn-fs130-*-06-friends` | 1 | 1 | 12 |
 | sweep-bdn-big | `bdn-fs130-*-09-tutorial` | 1 | 1 | 12 |
 | sweep-ckb-big | `ckb-fs130-*-06-friends` | 1 | 1 | 12 |
-| sweep-en-big | `en-fs130-*-06-friends` | 1 | 1 | 12 |
-| sweep-en | `en-fs100-*-11-room-full` | 1 | 1 | 12 |
-| switchers | `switch-*-3-rules` | 1 | 1 | 12 |
 | tour | `extra-widget-web-wide-1280` | 1 | 1 | 1 |
 | tour | `extra-widget-*-100` | 1 | 1 | 1 |
 | tour | `extra-widget-windows-1920x1080-150` | 1 | 1 | 1 |
@@ -166,244 +107,624 @@ Commit `60fe81d4` · [run](https://github.com/alialbasseri/Teera/actions/runs/52
 
 Each line is one problem; *on N* is how many pictures (sizes, languages) show it. Red box: the first item, orange box: the second.
 
-1. `adreward` `*-w1-ad-playing` · button over button: «button:tag:store-section-felts» ↔ «button:إعلان TECH VISION تريد تطبيق مثل …» · up to 41.0 dp · on 1 · [picture](adreward/marked/ali-realme-w1-ad-playing.jpg)
-2. `adreward` `*-w2-ad-reward-button` · button over button: «button:tag:store-section-felts» ↔ «button:إعلان TECH VISION تريد تطبيق مثل …» · up to 41.0 dp · on 1 · [picture](adreward/marked/ali-realme-w2-ad-reward-button.jpg)
-3. `dailyhub` `hub-realme-big-text-1-home` · out of its card or button: «5» ↔ «tag:daily-days» · up to 1.9 dp · on 1 · [picture](dailyhub/marked/hub-realme-big-text-1-home.jpg)
-4. `dailyhub` `hub-realme-big-text-2-day5-page5` · out of its card or button: «خذ» ↔ «tag:pass-1» · up to 2.3 dp · on 1 · [picture](dailyhub/marked/hub-realme-big-text-2-day5-page5.jpg)
-5. `dailyhub` `hub-realme-big-text-2-day5-page5` · out of its card or button: «خذ» ↔ «tag:pass-5» · up to 2.3 dp · on 1 · [picture](dailyhub/marked/hub-realme-big-text-2-day5-page5.jpg)
-6. `dailyhub` `hub-realme-big-text-2-day5-page5` · out of its card or button: «خذ» ↔ «tag:pass-2» · up to 2.3 dp · on 1 · [picture](dailyhub/marked/hub-realme-big-text-2-day5-page5.jpg)
-7. `fullscreen` `edge-*-5-table-in-full-screen` · button over button: «button:فريقك ⁦0⁩ خصمك ⁦0⁩» ↔ «button:اطلع من ملء الشاشة · Esc» · up to 29.5 dp · on 1 · [picture](fullscreen/marked/edge-windows-1366x768-5-table-in-full-screen.jpg)
-8. `fullscreen` `edge-small-window-900x640-5-table-in-full-screen` · button over button: «button:فريقك ⁦0⁩ خصمك ⁦0⁩» ↔ «button:اطلع من ملء الشاشة · Esc» · up to 29.5 dp · on 1 · [picture](fullscreen/marked/edge-small-window-900x640-5-table-in-full-screen.jpg)
-9. `fullscreen` `edge-web-1280x800-5-table-in-full-screen` · button over button: «button:فريقك ⁦0⁩ خصمك ⁦0⁩» ↔ «button:اطلع من ملء الشاشة · Esc» · up to 29.5 dp · on 1 · [picture](fullscreen/marked/edge-web-1280x800-5-table-in-full-screen.jpg)
-10. `fullscreen` `edge-web-1280x800-5-table-in-full-screen` · words on words: «بيدك أربع چفتات» ↔ «اطلع من ملء الشاشة · Esc» · up to 8.2 dp · on 1 · [picture](fullscreen/marked/edge-web-1280x800-5-table-in-full-screen.jpg)
-11. `fullscreen` `edge-windows-1920x1080-3-rules` · column not lined up: «–» ↔ «الچفت بنص الگيم ينحط بالعرض، وينل…» · up to 3.2 dp · on 1 · [picture](fullscreen/marked/edge-windows-1920x1080-3-rules.jpg)
-12. `fullscreen` `edge-windows-1920x1080-5-table-in-full-screen` · button over button: «button:فريقك ⁦0⁩ خصمك ⁦0⁩» ↔ «button:اطلع من ملء الشاشة · Esc» · up to 29.5 dp · on 1 · [picture](fullscreen/marked/edge-windows-1920x1080-5-table-in-full-screen.jpg)
-13. `houseads` `phone-landscape-1-silencer-poster-a-open` · text does not fit: «تخطّى بعد 4» · up to 23.5 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-a-open.jpg)
-14. `houseads` `phone-landscape-1-silencer-poster-a-open` · out of its card or button: «تخطّى بعد 4» ↔ «tag:ad-wait» · up to 12.7 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-a-open.jpg)
-15. `houseads` `phone-landscape-1-silencer-poster-a-open` · out of the screen: «تخطّى بعد 4» · up to 4.7 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-a-open.jpg)
-16. `houseads` `phone-landscape-1-silencer-poster-b-skip` · text does not fit: «كمّل» · up to 23.5 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-b-skip.jpg)
-17. `houseads` `phone-landscape-1-silencer-poster-b-skip` · out of its card or button: «كمّل» ↔ «tag:ad-skip» · up to 12.7 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-b-skip.jpg)
-18. `houseads` `phone-landscape-1-silencer-poster-b-skip` · out of the screen: «كمّل» · up to 4.7 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-b-skip.jpg)
-19. `houseads` `phone-landscape-4-cards-a` · text does not fit: «تريد تطبيق مثل طيرة؟» · up to 11.5 dp · on 1 · [picture](houseads/marked/phone-landscape-4-cards-a.jpg)
-20. `houseads` `phone-landscape-4-cards-a` · text does not fit: «شوف» · up to 11.5 dp · on 1 · [picture](houseads/marked/phone-landscape-4-cards-a.jpg)
-21. `insight` `insight-*-1-open` · out of its card or button: «أحسن فتحة» ↔ «tag:insight-layer» · up to 6.0 dp · on 1 · [picture](insight/marked/insight-ipad-1-open.jpg)
-22. `insight` `insight-*-1-open` · out of its card or button: «أضعف فتحة» ↔ «tag:insight-layer» · up to 6.0 dp · on 1 · [picture](insight/marked/insight-ipad-1-open.jpg)
-23. `insight` `insight-*-2-locked` · out of its card or button: «•» ↔ «tag:insight-layer» · up to 8.2 dp · on 1 · [picture](insight/marked/insight-windows-1366x768-2-locked.jpg)
-24. `insight` `insight-*-2-locked` · out of its card or button: «أسلوب لعبك: السدّاد، الحذِر، القن…» ↔ «tag:insight-layer» · up to 8.2 dp · on 1 · [picture](insight/marked/insight-windows-1366x768-2-locked.jpg)
-25. `insight` `insight-whole-*-1-open` · column not lined up: «أكثر شي تگوله: «غشعنا على وجه الخ…» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 5.2 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
-26. `insight` `insight-whole-*-1-open` · column not lined up: «أكثر شي تگوله: «غشعنا على وجه الخ…» ↔ «لا تخلّي بإيدك مجموع كبير لآخر ال…» · up to 4.4 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
-27. `insight` `insight-whole-*-1-open` · column not lined up: «أكثر شريك لعبت وياه: عبود نفط» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 5.5 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
-28. `insight` `insight-whole-*-1-open` · column not lined up: «أكثر شريك لعبت وياه: عبود نفط» ↔ «لا تخلّي بإيدك مجموع كبير لآخر ال…» · up to 4.7 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
-29. `insight` `insight-whole-*-1-open` · column not lined up: «أسلوبك» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 5.2 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
-30. `insight` `insight-whole-*-1-open` · column not lined up: «أسلوبك» ↔ «لا تخلّي بإيدك مجموع كبير لآخر ال…» · up to 4.4 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
-31. `insight` `insight-whole-360-1-open` · column not lined up: «أكثر شي تگوله: «غشعنا على وجه الخ…» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 6.0 dp · on 1 · [picture](insight/marked/insight-whole-360-1-open.jpg)
-32. `insight` `insight-whole-360-1-open` · column not lined up: «أكثر شريك لعبت وياه: عبود نفط» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 6.3 dp · on 1 · [picture](insight/marked/insight-whole-360-1-open.jpg)
-33. `insight` `insight-whole-360-1-open` · column not lined up: «أسلوبك» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 6.0 dp · on 1 · [picture](insight/marked/insight-whole-360-1-open.jpg)
-34. `online4` `06-feema-baad` · words over a picture or ornament: «فيما بعد» ↔ «draw:DrawBehindElement» · up to 16.4 dp · on 1 · [picture](online4/marked/06-feema-baad.jpg)
-35. `profile` `profile-*-2-mine-a` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profile-ipad-2-mine-a.jpg)
-36. `profile` `profile-*-2-mine-b` · out of its card or button: «يلعب من 12/2026» ↔ «tag:profile-card» · up to 17.2 dp · on 1 · [picture](profile/marked/profile-fold-unfolded-2-mine-b.jpg)
-37. `profile` `profile-*-2-mine-b` · out of its card or button: «بعدك ما ربحت كاس. كل عشر انتصارات…» ↔ «tag:profile-card» · up to 19.7 dp · on 1 · [picture](profile/marked/profile-fold-unfolded-2-mine-b.jpg)
-38. `profile` `profile-*-2-mine-b` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profile-ipad-2-mine-b.jpg)
-39. `profile` `profile-*-2-mine-b` · out of its card or button: «button:📤 شارك بروفايلك بصورة» ↔ «tag:profile-card» · up to 22.0 dp · on 1 · [picture](profile/marked/profile-ipad-2-mine-b.jpg)
-40. `profile` `profile-*-2-mine-c` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 3 · [picture](profile/marked/profile-windows-1366x768-2-mine-c.jpg)
-41. `profile` `profile-*-2-mine-c` · out of its card or button: «أول فوز» ↔ «tag:profile-card» · up to 13.2 dp · on 1 · [picture](profile/marked/profile-windows-1366x768-2-mine-c.jpg)
-42. `profile` `profile-*-2-mine-c` · out of its card or button: «أول طيرة» ↔ «tag:profile-card» · up to 13.2 dp · on 1 · [picture](profile/marked/profile-windows-1366x768-2-mine-c.jpg)
-43. `profile` `profile-*-3-mine-buy-a` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profile-ipad-3-mine-buy-a.jpg)
-44. `profile` `profile-*-3-mine-buy-b` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profile-ipad-3-mine-buy-b.jpg)
-45. `profile` `profile-*-3-mine-buy-b` · out of its card or button: «عاج · 250 دينار من المتجر» ↔ «tag:profile-card» · up to 2.2 dp · on 1 · [picture](profile/marked/profile-windows-1366x768-3-mine-buy-b.jpg)
-46. `profile` `profile-*-3-mine-buy-c` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 3 · [picture](profile/marked/profile-fold-unfolded-3-mine-buy-c.jpg)
-47. `profile` `profile-*-4-newcomer-b` · out of its card or button: «button:🤍 لايك» ↔ «tag:profile-card» · up to 31.5 dp · on 2 · [picture](profile/marked/profile-fold-unfolded-4-newcomer-b.jpg)
-48. `profile` `profile-*-4-newcomer-b` · out of its card or button: «button:🎁 هدية» ↔ «tag:profile-card» · up to 31.5 dp · on 2 · [picture](profile/marked/profile-fold-unfolded-4-newcomer-b.jpg)
-49. `profile` `profile-*-4-newcomer-c` · out of its card or button: «دوري برونز» ↔ «tag:profile-card» · up to 4.2 dp · on 1 · [picture](profile/marked/profile-fold-unfolded-4-newcomer-c.jpg)
-50. `profile` `profilebig-*-1-other-b` · out of its card or button: «button:🤍 لايك» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profilebig-ipad-1-other-b.jpg)
-51. `profile` `profilebig-*-1-other-b` · out of its card or button: «button:🎁 هدية» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profilebig-ipad-1-other-b.jpg)
-52. `profile` `profilebig-*-1-other-c` · out of its card or button: «رمزه K7P2 · ذهبي» ↔ «tag:profile-card» · up to 8.6 dp · on 1 · [picture](profile/marked/profilebig-ipad-1-other-c.jpg)
-53. `profile` `profilebig-*-2-mine-a` · out of its card or button: «بعدك ما ربحت كاس. كل عشر انتصارات…» ↔ «tag:profile-card» · up to 52.3 dp · on 1 · [picture](profile/marked/profilebig-ipad-2-mine-a.jpg)
-54. `profile` `profilebig-*-2-mine-b` · out of its card or button: «button:—» ↔ «tag:profile-card» · up to 3.5 dp · on 1 · [picture](profile/marked/profilebig-ipad-2-mine-b.jpg)
-55. `profile` `profilebig-*-2-mine-b` · out of its card or button: «button:tag:frame-wood» ↔ «tag:profile-card» · up to 3.5 dp · on 1 · [picture](profile/marked/profilebig-ipad-2-mine-b.jpg)
-56. `profile` `profilebig-*-2-mine-b` · out of its card or button: «button:tag:frame-brass» ↔ «tag:profile-card» · up to 3.5 dp · on 1 · [picture](profile/marked/profilebig-ipad-2-mine-b.jpg)
-57. `profile` `profilebig-*-2-mine-b` · out of its card or button: «button:tag:frame-ivory» ↔ «tag:profile-card» · up to 3.5 dp · on 1 · [picture](profile/marked/profilebig-ipad-2-mine-b.jpg)
-58. `profile` `profilebig-*-2-mine-b` · out of its card or button: «button:tag:frame-lapis» ↔ «tag:profile-card» · up to 3.5 dp · on 1 · [picture](profile/marked/profilebig-ipad-2-mine-b.jpg)
-59. `profile` `profilebig-*-2-mine-b` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profilebig-ipad-2-mine-b.jpg)
-60. `profile` `profilebig-*-2-mine-c` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profilebig-ipad-2-mine-c.jpg)
-61. `profile` `profilebig-*-3-mine-buy-a` · out of its card or button: «بعدك ما ربحت كاس. كل عشر انتصارات…» ↔ «tag:profile-card» · up to 52.3 dp · on 1 · [picture](profile/marked/profilebig-ipad-3-mine-buy-a.jpg)
-62. `profile` `profilebig-*-3-mine-buy-b` · out of its card or button: «رمزه A1B2 · نحاسي» ↔ «tag:profile-card» · up to 11.1 dp · on 1 · [picture](profile/marked/profilebig-ipad-3-mine-buy-b.jpg)
-63. `profile` `profilebig-*-3-mine-buy-b` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profilebig-ipad-3-mine-buy-b.jpg)
-64. `profile` `profilebig-*-3-mine-buy-b` · out of its card or button: «button:اشتري بـ 250 دينار» ↔ «tag:profile-card» · up to 35.0 dp · on 1 · [picture](profile/marked/profilebig-ipad-3-mine-buy-b.jpg)
-65. `profile` `profilebig-*-3-mine-buy-c` · out of its card or button: «button:tag:frame-olive» ↔ «tag:profile-card» · up to 14.0 dp · on 1 · [picture](profile/marked/profilebig-ipad-3-mine-buy-c.jpg)
-66. `room-ar` `ar-fs100-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 14.8 dp · on 12 · [picture](room-ar/marked/ar-fs100-ali-realme-11-room-full.jpg)
-67. `room-ar` `ar-fs100-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 10.5 dp · on 12 · [picture](room-ar/marked/ar-fs100-ali-realme-13-room-wifi.jpg)
-68. `room-ar` `ar-fs130-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 11.1 dp · on 12 · [picture](room-ar/marked/ar-fs130-ali-realme-11-room-full.jpg)
-69. `room-ar` `ar-fs130-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 8.2 dp · on 12 · [picture](room-ar/marked/ar-fs130-ali-realme-13-room-wifi.jpg)
-70. `room-bdn` `bdn-fs100-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 14.8 dp · on 12 · [picture](room-bdn/marked/bdn-fs100-ali-realme-11-room-full.jpg)
-71. `room-bdn` `bdn-fs100-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 10.5 dp · on 12 · [picture](room-bdn/marked/bdn-fs100-ali-realme-13-room-wifi.jpg)
-72. `room-bdn` `bdn-fs130-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 11.1 dp · on 12 · [picture](room-bdn/marked/bdn-fs130-ali-realme-11-room-full.jpg)
-73. `room-bdn` `bdn-fs130-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 8.3 dp · on 12 · [picture](room-bdn/marked/bdn-fs130-ali-realme-13-room-wifi.jpg)
-74. `room-ckb` `ckb-fs100-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 14.8 dp · on 12 · [picture](room-ckb/marked/ckb-fs100-ali-realme-11-room-full.jpg)
-75. `room-ckb` `ckb-fs100-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 10.5 dp · on 12 · [picture](room-ckb/marked/ckb-fs100-ali-realme-13-room-wifi.jpg)
-76. `room-ckb` `ckb-fs130-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 11.1 dp · on 12 · [picture](room-ckb/marked/ckb-fs130-ali-realme-11-room-full.jpg)
-77. `room-ckb` `ckb-fs130-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 8.3 dp · on 12 · [picture](room-ckb/marked/ckb-fs130-ali-realme-13-room-wifi.jpg)
-78. `room-en` `en-fs100-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 1.1 dp · on 1 · [picture](room-en/marked/en-fs100-realme-1080x2400-11-room-full.jpg)
-79. `season` `missions-realme-big-text-page5` · out of its card or button: «خذ» ↔ «tag:pass-days:2» · up to 2.3 dp · on 1 · [picture](season/marked/missions-realme-big-text-page5.jpg)
-80. `season` `missions-realme-big-text-page6` · out of its card or button: «خذ» ↔ «tag:pass-days:2» · up to 2.3 dp · on 1 · [picture](season/marked/missions-realme-big-text-page6.jpg)
-81. `season` `missions-realme-big-text-page7` · out of its card or button: «خذ» ↔ «tag:pass-days:2» · up to 2.3 dp · on 1 · [picture](season/marked/missions-realme-big-text-page7.jpg)
-82. `season` `missions-realme-big-text-page8` · out of its card or button: «خذ» ↔ «tag:pass-days:2» · up to 2.3 dp · on 1 · [picture](season/marked/missions-realme-big-text-page8.jpg)
-83. `season` `winter-small-big-text-1-ticket` · column not lined up: «ثلج على صورتك + 20 دينار» ↔ «أخذتها ✓» · up to 4.7 dp · on 1 · [picture](season/marked/winter-small-big-text-1-ticket.jpg)
-84. `season` `winter-small-big-text-1-ticket` · column not lined up: «ستيكر طيرة ثلج» ↔ «أخذتها ✓» · up to 5.0 dp · on 1 · [picture](season/marked/winter-small-big-text-1-ticket.jpg)
-85. `store` `store-*-1-frames-p1` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار بطل الشهر» · up to 5.5 dp · on 6 · [picture](store/marked/store-iphone-15-1-frames-p1.jpg)
-86. `store` `store-*-1-frames-p1` · words over a picture or ornament: «أسطوري» ↔ «draw:DrawBehindElement» · up to 1.2 dp · on 3 · [picture](store/marked/store-ipad-1-frames-p1.jpg)
-87. `store` `store-*-1-frames-p1` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار شهر ورا شهر» · up to 1.5 dp · on 2 · [picture](store/marked/store-iphone-15-1-frames-p1.jpg)
-88. `store` `store-*-1-frames-p1` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار ذهب وردي» · up to 7.7 dp · on 1 · [picture](store/marked/store-ipad-1-frames-p1.jpg)
-89. `store` `store-*-1-frames-p1` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار شفق» · up to 7.7 dp · on 1 · [picture](store/marked/store-ipad-1-frames-p1.jpg)
-90. `store` `store-*-1-frames-p1` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار عنقاء» · up to 7.7 dp · on 1 · [picture](store/marked/store-ipad-1-frames-p1.jpg)
-91. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار نحاسي» · up to 5.5 dp · on 6 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-92. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار أقوى لاعب» · up to 5.5 dp · on 5 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-93. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ملك الطيرة» · up to 5.5 dp · on 5 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-94. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار شهر ورا شهر» · up to 5.5 dp · on 5 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-95. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار نار المية» · up to 5.5 dp · on 4 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-96. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار خمسين فوز» · up to 5.5 dp · on 4 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-97. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ألماس متحرك» · up to 5.5 dp · on 4 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-98. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار فضي» · up to 5.0 dp · on 2 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-99. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ذهبي» · up to 5.0 dp · on 2 · [picture](store/marked/store-fold-folded-1-frames-p2.jpg)
-100. `store` `store-*-1-frames-p2` · words over a picture or ornament: «أسطوري» ↔ «draw:DrawBehindElement» · up to 1.2 dp · on 2 · [picture](store/marked/store-fold-unfolded-1-frames-p2.jpg)
-101. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار بطل الشتاء» · up to 1.5 dp · on 2 · [picture](store/marked/store-iphone-15-1-frames-p2.jpg)
-102. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار بطل الشهر» · up to 7.7 dp · on 2 · [picture](store/marked/store-small-320x568-1-frames-p2.jpg)
-103. `store` `store-*-1-frames-p2` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار ذهب وردي» · up to 7.7 dp · on 1 · [picture](store/marked/store-fold-unfolded-1-frames-p2.jpg)
-104. `store` `store-*-1-frames-p2` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار شفق» · up to 7.7 dp · on 1 · [picture](store/marked/store-fold-unfolded-1-frames-p2.jpg)
-105. `store` `store-*-1-frames-p2` · words over a picture or ornament: «نادر» ↔ «draw:DrawBehindElement» · up to 2.2 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p2.jpg)
-106. `store` `store-*-1-frames-p3` · words over a picture or ornament: «أسطوري» ↔ «draw:DrawBehindElement» · up to 1.2 dp · on 14 · [picture](store/marked/store-iphone-15-1-frames-p3.jpg)
-107. `store` `store-*-1-frames-p3` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار ذهب وردي» · up to 7.7 dp · on 5 · [picture](store/marked/store-iphone-15-1-frames-p3.jpg)
-108. `store` `store-*-1-frames-p3` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار شفق» · up to 7.7 dp · on 5 · [picture](store/marked/store-iphone-15-1-frames-p3.jpg)
-109. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار إطار الثلج» · up to 5.5 dp · on 4 · [picture](store/marked/store-fold-folded-1-frames-p3.jpg)
-110. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ألعاب نارية» · up to 5.5 dp · on 4 · [picture](store/marked/store-fold-folded-1-frames-p3.jpg)
-111. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار بطل الشتاء» · up to 5.5 dp · on 4 · [picture](store/marked/store-fold-folded-1-frames-p3.jpg)
-112. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ياقوت» · up to 5.5 dp · on 4 · [picture](store/marked/store-fold-folded-1-frames-p3.jpg)
-113. `store` `store-*-1-frames-p3` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار عنقاء» · up to 7.7 dp · on 4 · [picture](store/marked/store-iphone-15-1-frames-p3.jpg)
-114. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار فضي» · up to 5.5 dp · on 3 · [picture](store/marked/store-iphone-se-1-frames-p3.jpg)
-115. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ذهبي» · up to 5.5 dp · on 3 · [picture](store/marked/store-iphone-se-1-frames-p3.jpg)
-116. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ألماس متحرك» · up to 5.5 dp · on 3 · [picture](store/marked/store-iphone-se-1-frames-p3.jpg)
-117. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:DrawBehindElement» · up to 2.2 dp · on 3 · [picture](store/marked/store-small-320x568-1-frames-p3.jpg)
-118. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار فانوس رمضان» · up to 5.0 dp · on 2 · [picture](store/marked/store-fold-folded-1-frames-p3.jpg)
-119. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار زمرد» · up to 5.0 dp · on 2 · [picture](store/marked/store-fold-folded-1-frames-p3.jpg)
-120. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ياقوت أزرق» · up to 5.0 dp · on 2 · [picture](store/marked/store-fold-folded-1-frames-p3.jpg)
-121. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار نار المية» · up to 4.0 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p3.jpg)
-122. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار خمسين فوز» · up to 4.0 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p3.jpg)
-123. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار نحاسي» · up to 4.5 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p3.jpg)
-124. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار أقوى لاعب» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p3.jpg)
-125. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ملك الطيرة» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p3.jpg)
-126. `store` `store-*-1-frames-p3` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار شهر ورا شهر» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p3.jpg)
-127. `store` `store-*-1-frames-p4` · words over a picture or ornament: «أسطوري» ↔ «draw:DrawBehindElement» · up to 1.7 dp · on 6 · [picture](store/marked/store-ali-realme-1-frames-p4.jpg)
-128. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار فانوس رمضان» · up to 5.5 dp · on 3 · [picture](store/marked/store-ali-realme-1-frames-p4.jpg)
-129. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار زمرد» · up to 5.5 dp · on 3 · [picture](store/marked/store-ali-realme-1-frames-p4.jpg)
-130. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ياقوت» · up to 5.5 dp · on 3 · [picture](store/marked/store-ali-realme-1-frames-p4.jpg)
-131. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:DrawBehindElement» · up to 2.2 dp · on 3 · [picture](store/marked/store-small-320x568-1-frames-p4.jpg)
-132. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ياقوت أزرق» · up to 5.5 dp · on 2 · [picture](store/marked/store-ali-realme-1-frames-p4.jpg)
-133. `store` `store-*-1-frames-p4` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار ذهب وردي» · up to 7.7 dp · on 2 · [picture](store/marked/store-ali-realme-1-frames-p4.jpg)
-134. `store` `store-*-1-frames-p4` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار شفق» · up to 7.7 dp · on 2 · [picture](store/marked/store-ali-realme-1-frames-p4.jpg)
-135. `store` `store-*-1-frames-p4` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار عنقاء» · up to 7.7 dp · on 2 · [picture](store/marked/store-fold-folded-1-frames-p4.jpg)
-136. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار إطار الثلج» · up to 4.0 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p4.jpg)
-137. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ألعاب نارية» · up to 4.0 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p4.jpg)
-138. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار بطل الشتاء» · up to 4.5 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p4.jpg)
-139. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار نار المية» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p4.jpg)
-140. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار خمسين فوز» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p4.jpg)
-141. `store` `store-*-1-frames-p4` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار نحاسي» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p4.jpg)
-142. `store` `store-*-1-frames-p5` · words over a picture or ornament: «أسطوري» ↔ «draw:DrawBehindElement» · up to 1.7 dp · on 5 · [picture](store/marked/store-iphone-se-1-frames-p5.jpg)
-143. `store` `store-*-1-frames-p5` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار عنقاء» · up to 7.7 dp · on 3 · [picture](store/marked/store-iphone-se-1-frames-p5.jpg)
-144. `store` `store-*-1-frames-p5` · words over a picture or ornament: «نادر» ↔ «draw:DrawBehindElement» · up to 2.2 dp · on 3 · [picture](store/marked/store-small-320x568-1-frames-p5.jpg)
-145. `store` `store-*-1-frames-p5` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ياقوت أزرق» · up to 4.0 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p5.jpg)
-146. `store` `store-*-1-frames-p5` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار ذهب وردي» · up to 7.7 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p5.jpg)
-147. `store` `store-*-1-frames-p5` · words over a picture or ornament: «أسطوري» ↔ «draw:img:إطار شفق» · up to 7.7 dp · on 1 · [picture](store/marked/store-iphone-se-1-frames-p5.jpg)
-148. `store` `store-*-1-frames-p5` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار فضي» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p5.jpg)
-149. `store` `store-*-1-frames-p5` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ذهبي» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p5.jpg)
-150. `store` `store-*-1-frames-p5` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ألماس متحرك» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p5.jpg)
-151. `store` `store-*-1-frames-p6` · words over a picture or ornament: «نادر» ↔ «draw:DrawBehindElement» · up to 2.2 dp · on 3 · [picture](store/marked/store-small-320x568-1-frames-p6.jpg)
-152. `store` `store-*-1-frames-p6` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار إطار الثلج» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p6.jpg)
-153. `store` `store-*-1-frames-p6` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار ألعاب نارية» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p6.jpg)
-154. `store` `store-*-1-frames-p6` · words over a picture or ornament: «نادر» ↔ «draw:img:إطار بطل الشتاء» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-1-frames-p6.jpg)
-155. `store` `store-*-4-avatars-p1` · words over a picture or ornament: «جديد» ↔ «draw:DrawBehindElement» · up to 1.6 dp · on 5 · [picture](store/marked/store-ipad-4-avatars-p1.jpg)
-156. `store` `store-*-4-avatars-p2` · words over a picture or ornament: «جديد» ↔ «draw:DrawBehindElement» · up to 7.7 dp · on 20 · [picture](store/marked/store-iphone-15-4-avatars-p2.jpg)
-157. `store` `store-*-4-avatars-p3` · words over a picture or ornament: «جديد» ↔ «draw:DrawBehindElement» · up to 7.7 dp · on 14 · [picture](store/marked/store-ali-realme-4-avatars-p3.jpg)
-158. `store` `store-*-4-avatars-p4` · words over a picture or ornament: «جديد» ↔ «draw:DrawBehindElement» · up to 7.7 dp · on 2 · [picture](store/marked/store-iphone-se-4-avatars-p4.jpg)
-159. `store` `store-*-4-avatars-p5` · words over a picture or ornament: «جديد» ↔ «draw:DrawBehindElement» · up to 7.7 dp · on 3 · [picture](store/marked/store-small-320x568-4-avatars-p5.jpg)
-160. `store` `store-*-4-avatars-p6` · words over a picture or ornament: «جديد» ↔ «draw:DrawBehindElement» · up to 7.7 dp · on 1 · [picture](store/marked/store-small-320x568-4-avatars-p6.jpg)
-161. `store` `store-*-6-stickers-p1` · words over a picture or ornament: «نادر» ↔ «draw:tag:store-sticker:crown» · up to 3.2 dp · on 1
-162. `store` `store-*-6-stickers-p5` · words over a picture or ornament: «نادر» ↔ «draw:tag:store-sticker:snowball» · up to 3.2 dp · on 1 · [picture](store/marked/store-small-320x568-6-stickers-p5.jpg)
-163. `store` `store-*-6-stickers-p5` · words over a picture or ornament: «نادر» ↔ «draw:tag:store-sticker:tea» · up to 3.2 dp · on 1 · [picture](store/marked/store-small-320x568-6-stickers-p5.jpg)
-164. `store` `store-*-6-stickers-p5` · words over a picture or ornament: «نادر» ↔ «draw:tag:store-sticker:cold» · up to 3.2 dp · on 1 · [picture](store/marked/store-small-320x568-6-stickers-p5.jpg)
-165. `store` `store-*-6-stickers-p6` · words over a picture or ornament: «نادر» ↔ «draw:tag:store-sticker:fireworks» · up to 3.2 dp · on 1 · [picture](store/marked/store-small-320x568-6-stickers-p6.jpg)
-166. `store` `store-*-6-stickers-p6` · words over a picture or ornament: «نادر» ↔ «draw:tag:store-sticker:snowman» · up to 3.2 dp · on 1 · [picture](store/marked/store-small-320x568-6-stickers-p6.jpg)
-167. `store` `store-*-6-stickers-p6` · words over a picture or ornament: «نادر» ↔ «draw:tag:store-sticker:gift» · up to 3.2 dp · on 1 · [picture](store/marked/store-small-320x568-6-stickers-p6.jpg)
-168. `sweep-ar` `ar-fs100-*-08-rules` · column not lined up: «–» ↔ «الچفت بنص الگيم ينحط بالعرض، وينل…» · up to 3.2 dp · on 1 · [picture](sweep-ar/marked/ar-fs100-ipad-08-rules.jpg)
-169. `sweep-ar` `ar-fs100-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 14.8 dp · on 12 · [picture](sweep-ar/marked/ar-fs100-ali-realme-11-room-full.jpg)
-170. `sweep-ar` `ar-fs100-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 10.5 dp · on 12 · [picture](sweep-ar/marked/ar-fs100-ali-realme-13-room-wifi.jpg)
-171. `sweep-ar-big` `ar-fs130-*-01-home` · text does not fit: «دومينا عراقية · أربعة · فريقين» · up to 15.5 dp · on 5 · [picture](sweep-ar-big/marked/ar-fs130-fold-folded-01-home.jpg)
-172. `sweep-ar-big` `ar-fs130-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 11.1 dp · on 12 · [picture](sweep-ar-big/marked/ar-fs130-ali-realme-11-room-full.jpg)
-173. `sweep-ar-big` `ar-fs130-*-12-table` · out of its card or button: «2» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-ar-big/marked/ar-fs130-fold-unfolded-12-table.jpg)
-174. `sweep-ar-big` `ar-fs130-*-12-table` · out of its card or button: «3» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-ar-big/marked/ar-fs130-fold-unfolded-12-table.jpg)
-175. `sweep-ar-big` `ar-fs130-*-12-table` · out of its card or button: «4» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-ar-big/marked/ar-fs130-fold-unfolded-12-table.jpg)
-176. `sweep-ar-big` `ar-fs130-*-12-table` · out of its card or button: «دوره» ↔ «box» · up to 3.1 dp · on 3 · [picture](sweep-ar-big/marked/ar-fs130-fold-unfolded-12-table.jpg)
-177. `sweep-ar-big` `ar-fs130-*-12-table` · out of its card or button: «شريكك» ↔ «box» · up to 3.1 dp · on 2 · [picture](sweep-ar-big/marked/ar-fs130-fold-unfolded-12-table.jpg)
-178. `sweep-ar-big` `ar-fs130-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 8.2 dp · on 12 · [picture](sweep-ar-big/marked/ar-fs130-ali-realme-13-room-wifi.jpg)
-179. `sweep-bdn` `bdn-fs100-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 14.8 dp · on 12 · [picture](sweep-bdn/marked/bdn-fs100-ali-realme-11-room-full.jpg)
-180. `sweep-bdn` `bdn-fs100-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 10.5 dp · on 12 · [picture](sweep-bdn/marked/bdn-fs100-ali-realme-13-room-wifi.jpg)
-181. `sweep-bdn-big` `bdn-fs130-*-01-home` · text does not fit: «دۆمینۆیا عیراقی · چار · دوو تیم» · up to 15.5 dp · on 5 · [picture](sweep-bdn-big/marked/bdn-fs130-fold-folded-01-home.jpg)
-182. `sweep-bdn-big` `bdn-fs130-*-01-home` · words on words: «فرۆشگەه» ↔ «سەرەکی» · up to 1.1 dp · on 1 · [picture](sweep-bdn-big/marked/bdn-fs130-small-320x568-01-home.jpg)
-183. `sweep-bdn-big` `bdn-fs130-*-06-friends` · text does not fit: «هێشتا کەس نینە. دگەل هەڤالێن خۆ ی…» · up to 26.5 dp · on 1 · [picture](sweep-bdn-big/marked/bdn-fs130-small-320x568-06-friends.jpg)
-184. `sweep-bdn-big` `bdn-fs130-*-09-tutorial` · out of its card or button: «پاشی» ↔ «tag:tutorial-next» · up to 6.1 dp · on 1 · [picture](sweep-bdn-big/marked/bdn-fs130-small-320x568-09-tutorial.jpg)
-185. `sweep-bdn-big` `bdn-fs130-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 11.1 dp · on 12 · [picture](sweep-bdn-big/marked/bdn-fs130-ali-realme-11-room-full.jpg)
-186. `sweep-bdn-big` `bdn-fs130-*-12-table` · out of its card or button: «2» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-bdn-big/marked/bdn-fs130-fold-unfolded-12-table.jpg)
-187. `sweep-bdn-big` `bdn-fs130-*-12-table` · out of its card or button: «3» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-bdn-big/marked/bdn-fs130-fold-unfolded-12-table.jpg)
-188. `sweep-bdn-big` `bdn-fs130-*-12-table` · out of its card or button: «4» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-bdn-big/marked/bdn-fs130-fold-unfolded-12-table.jpg)
-189. `sweep-bdn-big` `bdn-fs130-*-12-table` · out of its card or button: «هەڤپشک» ↔ «box» · up to 3.1 dp · on 3 · [picture](sweep-bdn-big/marked/bdn-fs130-fold-unfolded-12-table.jpg)
-190. `sweep-bdn-big` `bdn-fs130-*-12-table` · out of its card or button: «نۆبەتا ویە» ↔ «box» · up to 3.1 dp · on 2 · [picture](sweep-bdn-big/marked/bdn-fs130-fold-unfolded-12-table.jpg)
-191. `sweep-bdn-big` `bdn-fs130-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 8.3 dp · on 12 · [picture](sweep-bdn-big/marked/bdn-fs130-ali-realme-13-room-wifi.jpg)
-192. `sweep-ckb` `ckb-fs100-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 14.8 dp · on 12 · [picture](sweep-ckb/marked/ckb-fs100-ali-realme-11-room-full.jpg)
-193. `sweep-ckb` `ckb-fs100-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 10.5 dp · on 12 · [picture](sweep-ckb/marked/ckb-fs100-ali-realme-13-room-wifi.jpg)
-194. `sweep-ckb-big` `ckb-fs130-*-01-home` · text does not fit: «دۆمینۆی عێراقی · چوار · دوو تیم» · up to 15.5 dp · on 5 · [picture](sweep-ckb-big/marked/ckb-fs130-fold-folded-01-home.jpg)
-195. `sweep-ckb-big` `ckb-fs130-*-06-friends` · text does not fit: «هێشتا کەس نییە. لەگەڵ هاوڕێکانت ی…» · up to 26.5 dp · on 1 · [picture](sweep-ckb-big/marked/ckb-fs130-small-320x568-06-friends.jpg)
-196. `sweep-ckb-big` `ckb-fs130-*-08-rules` · text does not fit: «هەنگاو بە هەنگاو فێربە» · up to 23.0 dp · on 1 · [picture](sweep-ckb-big/marked/ckb-fs130-small-320x568-08-rules.jpg)
-197. `sweep-ckb-big` `ckb-fs130-*-08-rules` · out of its card or button: «هەنگاو بە هەنگاو فێربە» ↔ «box» · up to 17.1 dp · on 1 · [picture](sweep-ckb-big/marked/ckb-fs130-small-320x568-08-rules.jpg)
-198. `sweep-ckb-big` `ckb-fs130-*-08-rules` · words on words: «هەنگاو بە هەنگاو فێربە» ↔ «یاساکانی تەیرە» · up to 5.6 dp · on 1 · [picture](sweep-ckb-big/marked/ckb-fs130-small-320x568-08-rules.jpg)
-199. `sweep-ckb-big` `ckb-fs130-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 11.1 dp · on 12 · [picture](sweep-ckb-big/marked/ckb-fs130-ali-realme-11-room-full.jpg)
-200. `sweep-ckb-big` `ckb-fs130-*-12-table` · out of its card or button: «2» ↔ «box» · up to 4.6 dp · on 12 · [picture](sweep-ckb-big/marked/ckb-fs130-ipad-12-table.jpg)
-201. `sweep-ckb-big` `ckb-fs130-*-12-table` · out of its card or button: «4» ↔ «box» · up to 4.6 dp · on 12 · [picture](sweep-ckb-big/marked/ckb-fs130-ipad-12-table.jpg)
-202. `sweep-ckb-big` `ckb-fs130-*-12-table` · out of its card or button: «3» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-ckb-big/marked/ckb-fs130-ipad-12-table.jpg)
-203. `sweep-ckb-big` `ckb-fs130-*-12-table` · out of its card or button: «نۆرەی ئەوە» ↔ «box» · up to 3.1 dp · on 2 · [picture](sweep-ckb-big/marked/ckb-fs130-ipad-12-table.jpg)
-204. `sweep-ckb-big` `ckb-fs130-*-12-table` · out of its card or button: «هاوبەش» ↔ «box» · up to 3.1 dp · on 2 · [picture](sweep-ckb-big/marked/ckb-fs130-ipad-12-table.jpg)
-205. `sweep-ckb-big` `ckb-fs130-*-13-room-wifi` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 8.3 dp · on 12 · [picture](sweep-ckb-big/marked/ckb-fs130-ali-realme-13-room-wifi.jpg)
-206. `sweep-en` `en-fs100-*-11-room-full` · words over a picture or ornament: «عبدالرحمن الموسوي» ↔ «draw:DrawBehindElement» · up to 1.1 dp · on 1 · [picture](sweep-en/marked/en-fs100-realme-1080x2400-11-room-full.jpg)
-207. `sweep-en-big` `en-fs130-*-01-home` · text does not fit: «Iraqi dominoes · four · two teams» · up to 15.5 dp · on 5 · [picture](sweep-en-big/marked/en-fs130-fold-folded-01-home.jpg)
-208. `sweep-en-big` `en-fs130-*-06-friends` · text does not fit: «No one yet. Play with your people…» · up to 80.5 dp · on 1 · [picture](sweep-en-big/marked/en-fs130-small-320x568-06-friends.jpg)
-209. `sweep-en-big` `en-fs130-*-12-table` · out of its card or button: «2» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-en-big/marked/en-fs130-ipad-12-table.jpg)
-210. `sweep-en-big` `en-fs130-*-12-table` · out of its card or button: «3» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-en-big/marked/en-fs130-ipad-12-table.jpg)
-211. `sweep-en-big` `en-fs130-*-12-table` · out of its card or button: «4» ↔ «box» · up to 4.6 dp · on 11 · [picture](sweep-en-big/marked/en-fs130-ipad-12-table.jpg)
-212. `sweep-en-big` `en-fs130-*-12-table` · out of its card or button: «Their turn» ↔ «box» · up to 3.1 dp · on 3 · [picture](sweep-en-big/marked/en-fs130-ipad-12-table.jpg)
-213. `sweep-en-big` `en-fs130-*-12-table` · out of its card or button: «Partner» ↔ «box» · up to 3.1 dp · on 2 · [picture](sweep-en-big/marked/en-fs130-ipad-12-table.jpg)
-214. `switchers` `switch-*-3-rules` · column not lined up: «–» ↔ «الچفت بنص الگيم ينحط بالعرض، وينل…» · up to 3.2 dp · on 1 · [picture](switchers/marked/switch-ipad-3-rules.jpg)
-215. `switchers` `switch-*-5-rules-next` · column not lined up: «–» ↔ «الچفت بنص الگيم ينحط بالعرض، وينل…» · up to 3.2 dp · on 2 · [picture](switchers/marked/switch-windows-1366x768-5-rules-next.jpg)
-216. `switchers` `switch-*-5-rules-next` · column not lined up: «–» ↔ «إذا هو هم ما عنده يلعب، لازم ينطي…» · up to 5.2 dp · on 2 · [picture](switchers/marked/switch-windows-1366x768-5-rules-next.jpg)
-217. `switchers` `switch-web-1280x800-5-rules-next` · column not lined up: «–» ↔ «الچفت بنص الگيم ينحط بالعرض، وينل…» · up to 3.2 dp · on 1 · [picture](switchers/marked/switch-web-1280x800-5-rules-next.jpg)
-218. `switchers` `switch-web-1280x800-5-rules-next` · column not lined up: «–» ↔ «إذا هو هم ما عنده يلعب، لازم ينطي…» · up to 5.2 dp · on 1 · [picture](switchers/marked/switch-web-1280x800-5-rules-next.jpg)
-219. `tables-more2` `picker-*` · words over a picture or ornament: «C كاميرا تقرّب على الأطراف» ↔ «draw:DrawBehindElement» · up to 11.6 dp · on 18 · [picture](tables-more2/marked/picker-fold-unfolded.jpg)
-220. `tables-more2` `picker-*` · words over a picture or ornament: «D الطاولة القديمة» ↔ «draw:DrawBehindElement» · up to 11.6 dp · on 11 · [picture](tables-more2/marked/picker-fold-unfolded.jpg)
-221. `tables-more2` `picker-*` · words over a picture or ornament: «A اللاعبين على الحافات» ↔ «draw:DrawBehindElement» · up to 11.6 dp · on 10 · [picture](tables-more2/marked/picker-fold-unfolded.jpg)
-222. `tables-more2` `picker-*` · words over a picture or ornament: «B اللاعبين بصف فوق» ↔ «draw:DrawBehindElement» · up to 11.2 dp · on 9 · [picture](tables-more2/marked/picker-fold-folded.jpg)
-223. `tables-more2` `picker-*` · words over a picture or ornament: «B اللاعبين بصف فوق» ↔ «draw:tag:table-view-edges» · up to 11.6 dp · on 3 · [picture](tables-more2/marked/picker-fold-unfolded.jpg)
-224. `tables-more2` `picker-*` · words over a picture or ornament: «C كاميرا تقرّب على الأطراف» ↔ «draw:tag:table-view-old» · up to 11.6 dp · on 3 · [picture](tables-more2/marked/picker-fold-unfolded.jpg)
-225. `tour` `extra-widget-*-100` · words over a picture or ornament: «حط طيرة على شاشة تليفونك الرئيسية.» ↔ «draw:DrawBehindElement» · up to 18.4 dp · on 1 · [picture](tour/marked/extra-widget-windows-1366x768-100.jpg)
-226. `tour` `extra-widget-web-wide-1280` · words over a picture or ornament: «حط طيرة على شاشة تليفونك الرئيسية.» ↔ «draw:DrawBehindElement» · up to 18.4 dp · on 1 · [picture](tour/marked/extra-widget-web-wide-1280.jpg)
-227. `tour` `extra-widget-windows-1920x1080-150` · words over a picture or ornament: «حط طيرة على شاشة تليفونك الرئيسية.» ↔ «draw:DrawBehindElement» · up to 18.1 dp · on 1 · [picture](tour/marked/extra-widget-windows-1920x1080-150.jpg)
-228. `tour` `tour-7` · words over a picture or ornament: «ودجت يعرفك: سلسلتك وأصحابك ودورك …» ↔ «draw:DrawBehindElement» · up to 18.4 dp · on 3 · [picture](tour/marked/web-wide-1280_tour-7.jpg)
+1. `dailyhub` `hub-realme-big-text-1-home` · out of its card or button: «5» ↔ «tag:daily-days» · up to 1.9 dp · on 1 · [picture](dailyhub/marked/hub-realme-big-text-1-home.jpg)
+2. `dailyhub` `hub-realme-big-text-2-day5-page5` · out of its card or button: «خذ» ↔ «tag:pass-1» · up to 2.3 dp · on 1 · [picture](dailyhub/marked/hub-realme-big-text-2-day5-page5.jpg)
+3. `dailyhub` `hub-realme-big-text-2-day5-page5` · out of its card or button: «خذ» ↔ «tag:pass-5» · up to 2.3 dp · on 1 · [picture](dailyhub/marked/hub-realme-big-text-2-day5-page5.jpg)
+4. `dailyhub` `hub-realme-big-text-2-day5-page5` · out of its card or button: «خذ» ↔ «tag:pass-2» · up to 2.3 dp · on 1 · [picture](dailyhub/marked/hub-realme-big-text-2-day5-page5.jpg)
+5. `houseads` `phone-landscape-1-silencer-poster-a-open` · text does not fit: «تخطّى بعد 4» · up to 23.5 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-a-open.jpg)
+6. `houseads` `phone-landscape-1-silencer-poster-a-open` · out of its card or button: «تخطّى بعد 4» ↔ «tag:ad-wait» · up to 12.7 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-a-open.jpg)
+7. `houseads` `phone-landscape-1-silencer-poster-a-open` · out of the screen: «تخطّى بعد 4» · up to 4.7 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-a-open.jpg)
+8. `houseads` `phone-landscape-1-silencer-poster-b-skip` · text does not fit: «كمّل» · up to 23.5 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-b-skip.jpg)
+9. `houseads` `phone-landscape-1-silencer-poster-b-skip` · out of its card or button: «كمّل» ↔ «tag:ad-skip» · up to 12.7 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-b-skip.jpg)
+10. `houseads` `phone-landscape-1-silencer-poster-b-skip` · out of the screen: «كمّل» · up to 4.7 dp · on 1 · [picture](houseads/marked/phone-landscape-1-silencer-poster-b-skip.jpg)
+11. `houseads` `phone-landscape-4-cards-a` · text does not fit: «تريد تطبيق مثل طيرة؟» · up to 11.5 dp · on 1 · [picture](houseads/marked/phone-landscape-4-cards-a.jpg)
+12. `houseads` `phone-landscape-4-cards-a` · text does not fit: «شوف» · up to 11.5 dp · on 1 · [picture](houseads/marked/phone-landscape-4-cards-a.jpg)
+13. `insight` `insight-whole-*-1-open` · column not lined up: «أكثر شي تگوله: «غشعنا على وجه الخ…» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 5.2 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
+14. `insight` `insight-whole-*-1-open` · column not lined up: «أكثر شي تگوله: «غشعنا على وجه الخ…» ↔ «لا تخلّي بإيدك مجموع كبير لآخر ال…» · up to 4.4 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
+15. `insight` `insight-whole-*-1-open` · column not lined up: «أكثر شريك لعبت وياه: عبود نفط» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 5.5 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
+16. `insight` `insight-whole-*-1-open` · column not lined up: «أكثر شريك لعبت وياه: عبود نفط» ↔ «لا تخلّي بإيدك مجموع كبير لآخر ال…» · up to 4.7 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
+17. `insight` `insight-whole-*-1-open` · column not lined up: «أسلوبك» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 5.2 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
+18. `insight` `insight-whole-*-1-open` · column not lined up: «أسلوبك» ↔ «لا تخلّي بإيدك مجموع كبير لآخر ال…» · up to 4.4 dp · on 1 · [picture](insight/marked/insight-whole-320-1-open.jpg)
+19. `insight` `insight-whole-360-1-open` · column not lined up: «أكثر شي تگوله: «غشعنا على وجه الخ…» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 6.0 dp · on 1 · [picture](insight/marked/insight-whole-360-1-open.jpg)
+20. `insight` `insight-whole-360-1-open` · column not lined up: «أكثر شريك لعبت وياه: عبود نفط» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 6.3 dp · on 1 · [picture](insight/marked/insight-whole-360-1-open.jpg)
+21. `insight` `insight-whole-360-1-open` · column not lined up: «أسلوبك» ↔ «انتبه لفرصة الاكس أو «طيرة»، جيما…» · up to 6.0 dp · on 1 · [picture](insight/marked/insight-whole-360-1-open.jpg)
+22. `online4` `04-match-found-started` · button over button: «button:?» ↔ «button:أعد الخلط» · up to 10.5 dp · on 2 · [picture](online4/marked/04-match-found-started.jpg)
+23. `online4` `06-feema-baad` · words over a picture or ornament: «فيما بعد» ↔ «draw:DrawBehindElement» · up to 16.4 dp · on 1 · [picture](online4/marked/06-feema-baad.jpg)
+24. `online4` `size-*` · button over button: «button:?» ↔ «button:أعد الخلط» · up to 10.5 dp · on 2 · [picture](online4/marked/size-samsung-s24.jpg)
+25. `online4` `size-*` · button over button: «button:?» ↔ «button:كمّل» · up to 10.5 dp · on 1 · [picture](online4/marked/size-samsung-s24.jpg)
+26. `season` `missions-realme-big-text-page5` · out of its card or button: «خذ» ↔ «tag:pass-days:2» · up to 2.3 dp · on 1 · [picture](season/marked/missions-realme-big-text-page5.jpg)
+27. `season` `missions-realme-big-text-page6` · out of its card or button: «خذ» ↔ «tag:pass-days:2» · up to 2.3 dp · on 1 · [picture](season/marked/missions-realme-big-text-page6.jpg)
+28. `season` `missions-realme-big-text-page7` · out of its card or button: «خذ» ↔ «tag:pass-days:2» · up to 2.3 dp · on 1 · [picture](season/marked/missions-realme-big-text-page7.jpg)
+29. `season` `missions-realme-big-text-page8` · out of its card or button: «خذ» ↔ «tag:pass-days:2» · up to 2.3 dp · on 1 · [picture](season/marked/missions-realme-big-text-page8.jpg)
+30. `season` `winter-small-big-text-1-ticket` · column not lined up: «ثلج على صورتك + 20 دينار» ↔ «أخذتها ✓» · up to 4.7 dp · on 1 · [picture](season/marked/winter-small-big-text-1-ticket.jpg)
+31. `season` `winter-small-big-text-1-ticket` · column not lined up: «ستيكر طيرة ثلج» ↔ «أخذتها ✓» · up to 5.0 dp · on 1 · [picture](season/marked/winter-small-big-text-1-ticket.jpg)
+32. `sweep-bdn-big` `bdn-fs130-*-01-home` · words on words: «فرۆشگەه» ↔ «سەرەکی» · up to 1.1 dp · on 1 · [picture](sweep-bdn-big/marked/bdn-fs130-small-320x568-01-home.jpg)
+33. `sweep-bdn-big` `bdn-fs130-*-06-friends` · text does not fit: «هێشتا کەس نینە. دگەل هەڤالێن خۆ ی…» · up to 26.5 dp · on 1 · [picture](sweep-bdn-big/marked/bdn-fs130-small-320x568-06-friends.jpg)
+34. `sweep-bdn-big` `bdn-fs130-*-09-tutorial` · out of its card or button: «پاشی» ↔ «tag:tutorial-next» · up to 6.1 dp · on 1 · [picture](sweep-bdn-big/marked/bdn-fs130-small-320x568-09-tutorial.jpg)
+35. `sweep-ckb-big` `ckb-fs130-*-06-friends` · text does not fit: «هێشتا کەس نییە. لەگەڵ هاوڕێکانت ی…» · up to 26.5 dp · on 1 · [picture](sweep-ckb-big/marked/ckb-fs130-small-320x568-06-friends.jpg)
+36. `tour` `extra-widget-*-100` · words over a picture or ornament: «حط طيرة على شاشة تليفونك الرئيسية.» ↔ «draw:DrawBehindElement» · up to 18.4 dp · on 1 · [picture](tour/marked/extra-widget-windows-1366x768-100.jpg)
+37. `tour` `extra-widget-web-wide-1280` · words over a picture or ornament: «حط طيرة على شاشة تليفونك الرئيسية.» ↔ «draw:DrawBehindElement» · up to 18.4 dp · on 1 · [picture](tour/marked/extra-widget-web-wide-1280.jpg)
+38. `tour` `extra-widget-windows-1920x1080-150` · words over a picture or ornament: «حط طيرة على شاشة تليفونك الرئيسية.» ↔ «draw:DrawBehindElement» · up to 18.1 dp · on 1 · [picture](tour/marked/extra-widget-windows-1920x1080-150.jpg)
+39. `tour` `tour-7` · words over a picture or ornament: «ودجت يعرفك: سلسلتك وأصحابك ودورك …» ↔ «draw:DrawBehindElement» · up to 18.4 dp · on 3 · [picture](tour/marked/web-wide-1280_tour-7.jpg)
+40. `web` `admin-ads-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-ads-1366x768.jpg)
+41. `web` `admin-ads-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-ads-1366x768.jpg)
+42. `web` `admin-ads-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-ads-1366x768.jpg)
+43. `web` `admin-ads-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-ads-1366x768.jpg)
+44. `web` `admin-audit-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-audit-1366x768.jpg)
+45. `web` `admin-audit-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-audit-1366x768.jpg)
+46. `web` `admin-audit-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-audit-1366x768.jpg)
+47. `web` `admin-audit-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-audit-1366x768.jpg)
+48. `web` `admin-bots-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-bots-1366x768.jpg)
+49. `web` `admin-bots-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-bots-1366x768.jpg)
+50. `web` `admin-bots-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-bots-1366x768.jpg)
+51. `web` `admin-bots-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-bots-1366x768.jpg)
+52. `web` `admin-dash-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-dash-1366x768.jpg)
+53. `web` `admin-dash-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-dash-1366x768.jpg)
+54. `web` `admin-dash-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-dash-1366x768.jpg)
+55. `web` `admin-dash-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-dash-1366x768.jpg)
+56. `web` `admin-dash-*` · out of the screen: «page:page» · up to 11 dp · on 1
+57. `web` `admin-features-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-features-1366x768.jpg)
+58. `web` `admin-features-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-features-1366x768.jpg)
+59. `web` `admin-features-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-features-1366x768.jpg)
+60. `web` `admin-features-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-features-1366x768.jpg)
+61. `web` `admin-features-*` · out of the screen: «page:page» · up to 17 dp · on 1
+62. `web` `admin-live-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-live-1366x768.jpg)
+63. `web` `admin-live-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-live-1366x768.jpg)
+64. `web` `admin-live-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-live-1366x768.jpg)
+65. `web` `admin-live-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-live-1366x768.jpg)
+66. `web` `admin-messages-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-messages-1366x768.jpg)
+67. `web` `admin-messages-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-messages-1366x768.jpg)
+68. `web` `admin-messages-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-messages-1366x768.jpg)
+69. `web` `admin-messages-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-messages-1366x768.jpg)
+70. `web` `admin-players-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-players-1366x768.jpg)
+71. `web` `admin-players-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-players-1366x768.jpg)
+72. `web` `admin-players-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-players-1366x768.jpg)
+73. `web` `admin-players-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-players-1366x768.jpg)
+74. `web` `admin-real-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-real-1366x768.jpg)
+75. `web` `admin-real-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-real-1366x768.jpg)
+76. `web` `admin-real-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-real-1366x768.jpg)
+77. `web` `admin-real-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-real-1366x768.jpg)
+78. `web` `admin-reports-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-reports-1366x768.jpg)
+79. `web` `admin-reports-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-reports-1366x768.jpg)
+80. `web` `admin-reports-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-reports-1366x768.jpg)
+81. `web` `admin-reports-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-reports-1366x768.jpg)
+82. `web` `admin-season-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-season-1366x768.jpg)
+83. `web` `admin-season-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-season-1366x768.jpg)
+84. `web` `admin-season-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-season-1366x768.jpg)
+85. `web` `admin-season-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-season-1366x768.jpg)
+86. `web` `admin-settings-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-settings-1366x768.jpg)
+87. `web` `admin-settings-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-settings-1366x768.jpg)
+88. `web` `admin-settings-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-settings-1366x768.jpg)
+89. `web` `admin-settings-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-settings-1366x768.jpg)
+90. `web` `admin-shop-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-shop-1366x768.jpg)
+91. `web` `admin-shop-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-shop-1366x768.jpg)
+92. `web` `admin-shop-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-shop-1366x768.jpg)
+93. `web` `admin-shop-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-shop-1366x768.jpg)
+94. `web` `admin-signins-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-signins-1366x768.jpg)
+95. `web` `admin-signins-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-signins-1366x768.jpg)
+96. `web` `admin-signins-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-signins-1366x768.jpg)
+97. `web` `admin-signins-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-signins-1366x768.jpg)
+98. `web` `admin-social-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-social-1366x768.jpg)
+99. `web` `admin-social-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-social-1366x768.jpg)
+100. `web` `admin-social-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-social-1366x768.jpg)
+101. `web` `admin-social-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-social-1366x768.jpg)
+102. `web` `admin-stores-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-stores-1366x768.jpg)
+103. `web` `admin-stores-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-stores-1366x768.jpg)
+104. `web` `admin-stores-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-stores-1366x768.jpg)
+105. `web` `admin-stores-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-stores-1366x768.jpg)
+106. `web` `admin-texts-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-texts-1366x768.jpg)
+107. `web` `admin-texts-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-texts-1366x768.jpg)
+108. `web` `admin-texts-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-texts-1366x768.jpg)
+109. `web` `admin-texts-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-texts-1366x768.jpg)
+110. `web` `admin-updates-*` · out of the screen: «Esc يسكّره · ? يفتحه» · up to 147.3 dp · on 6 · [picture](web/marked/admin-updates-1366x768.jpg)
+111. `web` `admin-updates-*` · out of the screen: «الدليل» · up to 89.4 dp · on 3 · [picture](web/marked/admin-updates-1366x768.jpg)
+112. `web` `admin-updates-*` · out of the screen: «×» · up to 437.6 dp · on 3 · [picture](web/marked/admin-updates-1366x768.jpg)
+113. `web` `admin-updates-*` · out of the screen: «علامات ؟ جنب العناوين» · up to 449.4 dp · on 3 · [picture](web/marked/admin-updates-1366x768.jpg)
+114. `web` `site-home-*` · out of its card or button: «طيرة» ↔ «box:H1» · up to 35 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+115. `web` `site-home-*` · out of its card or button: «إي، كلها مجانية.» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+116. `web` `site-home-*` · out of its card or button: «إي. لأن اللعبة مو بالـ App Store، تنصبها» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+117. `web` `site-home-*` · out of its card or button: «الطريقة خطوة خطوة» ↔ «box:DETAILS» · up to 46.2 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+118. `web` `site-home-*` · out of its card or button: «.» ↔ «box:DETAILS» · up to 73.4 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+119. `web` `site-home-*` · out of its card or button: «إي،» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+120. `web` `site-home-*` · out of its card or button: «العب من المتصفح» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+121. `web` `site-home-*` · out of its card or button: «على التليفون أو الكمبيوتر: نفس اللعبة بك» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+122. `web` `site-home-*` · out of its card or button: «إي، أكو نسخة للويندوز:» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+123. `web` `site-home-*` · out of its card or button: «نزّلها من هنا» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+124. `web` `site-home-*` · out of its card or button: «وشغّل الملف. إذا طلع «Windows protected » ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+125. `web` `site-home-*` · out of its card or button: «لا. تكتب اسمك، تختار صورة، وتلعب.» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+126. `web` `site-home-*` · out of its card or button: «اللعبة نفسها تگلك، وبيها زر «نزّلها هسه»» ↔ «box:DETAILS» · up to 19 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+127. `web` `site-home-*` · words on words: «على التليفون أو الكمبيوتر: نفس اللعبة بك» ↔ «وشغّل الملف. إذا طلع «Windows protected » · up to 21.5 dp · on 33 · [picture](web/marked/site-home-320x568.jpg)
+128. `web` `site-home-*` · words on words: «وشغّل الملف. إذا طلع «Windows protected » ↔ «لا. تكتب اسمك، تختار صورة، وتلعب.» · up to 21.5 dp · on 17 · [picture](web/marked/site-home-320x568.jpg)
+129. `web` `site-home-*` · words on words: «على التليفون أو الكمبيوتر: نفس اللعبة بك» ↔ «إي، أكو نسخة للويندوز:» · up to 21.5 dp · on 12 · [picture](web/marked/site-home-320x568.jpg)
+130. `web` `site-home-*` · words on words: «أحتاج حساب؟» ↔ «على التليفون أو الكمبيوتر: نفس اللعبة بك» · up to 23.3 dp · on 9 · [picture](web/marked/site-home-320x568.jpg)
+131. `web` `site-home-*` · words on words: «أحتاج حساب؟» ↔ «وشغّل الملف. إذا طلع «Windows protected » · up to 19.8 dp · on 8 · [picture](web/marked/site-home-320x568.jpg)
+132. `web` `site-home-*` · words on words: «طيرة» ↔ «الدومنة العراقية، ويا جماعتك» · up to 27 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+133. `web` `site-home-*` · words on words: «أگدر ألعب بدون ما أنزّل شي؟» ↔ «الطريقة خطوة خطوة» · up to 19.8 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+134. `web` `site-home-*` · words on words: «أگدر ألعب من الكمبيوتر؟» ↔ «على التليفون أو الكمبيوتر: نفس اللعبة بك» · up to 19.8 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+135. `web` `site-home-*` · words on words: «على التليفون أو الكمبيوتر: نفس اللعبة بك» ↔ «نزّلها من هنا» · up to 21.5 dp · on 6 · [picture](web/marked/site-home-320x568.jpg)
+136. `web` `site-home-*` · words on words: «أگدر ألعب بدون ما أنزّل شي؟» ↔ «إي. لأن اللعبة مو بالـ App Store، تنصبها» · up to 19.8 dp · on 4 · [picture](web/marked/site-home-320x568.jpg)
+137. `web` `site-home-*` · words on words: «شلون أعرف إذا نزل تحديث؟» ↔ «وشغّل الملف. إذا طلع «Windows protected » · up to 23.3 dp · on 4 · [picture](web/marked/site-home-320x568.jpg)
+138. `web` `site-home-*` · words on words: «أگدر ألعب بدون ما أنزّل شي؟» ↔ «.» · up to 3.5 dp · on 2
+139. `web` `site-home-*` · words on words: «على التليفون أو الكمبيوتر: نفس اللعبة بك» ↔ «لا. تكتب اسمك، تختار صورة، وتلعب.» · up to 18 dp · on 2 · [picture](web/marked/site-home-320x568.jpg)
+140. `web` `site-home-*` · words on words: «الطريقة خطوة خطوة» ↔ «إي،» · up to 21.5 dp · on 1 · [picture](web/marked/site-home-320x568.jpg)
+141. `web` `site-home-*` · words on words: «الطريقة خطوة خطوة» ↔ «العب من المتصفح» · up to 14 dp · on 1 · [picture](web/marked/site-home-320x568.jpg)
+142. `web` `site-home-*` · words on words: «.» ↔ «العب من المتصفح» · up to 3.5 dp · on 1 · [picture](web/marked/site-home-320x568.jpg)
+143. `web` `site-home-*` · words on words: «وشغّل الملف. إذا طلع «Windows protected » ↔ «اللعبة نفسها تگلك، وبيها زر «نزّلها هسه»» · up to 18 dp · on 1 · [picture](web/marked/site-home-320x568.jpg)
+144. `web` `site-ios-*` · out of its card or button: «طيرة على الآيفون» ↔ «box:H1» · up to 8 dp · on 6 · [picture](web/marked/site-ios-320x568.jpg)
+145. `web` `site-ios-*` · out of its card or button: «نفس الفكرة: تنصب» ↔ «box:DETAILS» · up to 21 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+146. `web` `site-ios-*` · out of its card or button: «AltServer» ↔ «box:DETAILS» · up to 21 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+147. `web` `site-ios-*` · out of its card or button: «على الكمبيوتر من» ↔ «box:DETAILS» · up to 21 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+148. `web` `site-ios-*` · out of its card or button: «، ومنه تنصب AltStore على التليفون، وبعدي» ↔ «box:DETAILS» · up to 49 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+149. `web` `site-ios-*` · out of its card or button: «بهذا الحساب تشتغل اللعبة سنة كاملة بدل 7» ↔ «box:DETAILS» · up to 21 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+150. `web` `site-ios-*` · out of its card or button: «سوّي الخطوة 6 (الثقة) والخطوة 7 (وضع الم» ↔ «box:DETAILS» · up to 21 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+151. `web` `site-ios-*` · out of its card or button: «طبيعي، اكتب الرمز اللي يوصل لأجهزتك بآبل» ↔ «box:DETAILS» · up to 21 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+152. `web` `site-ios-*` · out of its card or button: «لازم كمبيوتر بس أول مرة وكل 7 أيام (أو م» ↔ «box:DETAILS» · up to 21 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+153. `web` `site-ios-*` · words on words: «سوّي الخطوة 6 (الثقة) والخطوة 7 (وضع الم» ↔ «Sideloadly يگول «Your session has expire» · up to 8 dp · on 47 · [picture](web/marked/site-ios-412x915.jpg)
+154. `web` `site-ios-*` · words on words: «بهذا الحساب تشتغل اللعبة سنة كاملة بدل 7» ↔ «، ومنه تنصب AltStore على التليفون، وبعدي» · up to 23.8 dp · on 42 · [picture](web/marked/site-ios-412x915.jpg)
+155. `web` `site-ios-*` · words on words: «عندي حساب مطوّر بآبل (99$ بالسنة)» ↔ «، ومنه تنصب AltStore على التليفون، وبعدي» · up to 15 dp · on 34 · [picture](web/marked/site-ios-412x915.jpg)
+156. `web` `site-ios-*` · words on words: «بهذا الحساب تشتغل اللعبة سنة كاملة بدل 7» ↔ «طلعلي «Untrusted Developer» أو اللعبة ما» · up to 8 dp · on 30 · [picture](web/marked/site-ios-412x915.jpg)
+157. `web` `site-ios-*` · words on words: «، ومنه تنصب AltStore على التليفون، وبعدي» ↔ «طلعلي «Untrusted Developer» أو اللعبة ما» · up to 9.3 dp · on 30 · [picture](web/marked/site-ios-412x915.jpg)
+158. `web` `site-ios-*` · words on words: «طلعلي «Untrusted Developer» أو اللعبة ما» ↔ «بهذا الحساب تشتغل اللعبة سنة كاملة بدل 7» · up to 16.8 dp · on 23 · [picture](web/marked/site-ios-320x568.jpg)
+159. `web` `site-ios-*` · words on words: «Sideloadly يگول «Your session has expire» ↔ «سوّي الخطوة 6 (الثقة) والخطوة 7 (وضع الم» · up to 16.8 dp · on 23 · [picture](web/marked/site-ios-320x568.jpg)
+160. `web` `site-ios-*` · words on words: «سوّي الخطوة 6 (الثقة) والخطوة 7 (وضع الم» ↔ «، ومنه تنصب AltStore على التليفون، وبعدي» · up to 24.3 dp · on 20 · [picture](web/marked/site-ios-320x568.jpg)
+161. `web` `site-ios-*` · words on words: «، ومنه تنصب AltStore على التليفون، وبعدي» ↔ «Sideloadly يگول «Your session has expire» · up to 10.5 dp · on 16 · [picture](web/marked/site-ios-412x915.jpg)
+162. `web` `site-ios-*` · words on words: «طلعلي «Untrusted Developer» أو اللعبة ما» ↔ «، ومنه تنصب AltStore على التليفون، وبعدي» · up to 15.5 dp · on 14 · [picture](web/marked/site-ios-320x568.jpg)
+163. `web` `site-ios-*` · words on words: «AltServer» ↔ «عندي حساب مطوّر بآبل (99$ بالسنة)» · up to 8 dp · on 12 · [picture](web/marked/site-ios-412x915.jpg)
+164. `web` `site-ios-*` · words on words: «على الكمبيوتر من» ↔ «عندي حساب مطوّر بآبل (99$ بالسنة)» · up to 8 dp · on 12 · [picture](web/marked/site-ios-412x915.jpg)
+165. `web` `site-ios-*` · words on words: «لازم كمبيوتر بس أول مرة وكل 7 أيام (أو م» ↔ «طبيعي، اكتب الرمز اللي يوصل لأجهزتك بآبل» · up to 23.8 dp · on 11 · [picture](web/marked/site-ios-412x915.jpg)
+166. `web` `site-ios-*` · words on words: «ما عندي كمبيوتر» ↔ «طبيعي، اكتب الرمز اللي يوصل لأجهزتك بآبل» · up to 15 dp · on 9 · [picture](web/marked/site-ios-412x915.jpg)
+167. `web` `site-ios-*` · words on words: «نفس الفكرة: تنصب» ↔ «عندي حساب مطوّر بآبل (99$ بالسنة)» · up to 8 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+168. `web` `site-ios-*` · words on words: «طبيعي، اكتب الرمز اللي يوصل لأجهزتك بآبل» ↔ «ما عندي كمبيوتر» · up to 8 dp · on 6 · [picture](web/marked/site-ios-412x915.jpg)
+169. `web` `site-ios-*` · words on words: «عندي حساب مطوّر بآبل (99$ بالسنة)» ↔ «altstore.io» · up to 12 dp · on 3 · [picture](web/marked/site-ios-412x915.jpg)
+170. `web` `site-ios-*` · words on words: «Sideloadly يگول «Your session has expire» ↔ «، ومنه تنصب AltStore على التليفون، وبعدي» · up to 14.3 dp · on 3 · [picture](web/marked/site-ios-320x568.jpg)
+171. `web` `site-ios-*` · words on words: «لازم كمبيوتر بس أول مرة وكل 7 أيام (أو م» ↔ «· Powered by» · up to 20 dp · on 2 · [picture](web/marked/site-ios-320x568.jpg)
+172. `web` `site-ios-*` · words on words: «لازم كمبيوتر بس أول مرة وكل 7 أيام (أو م» ↔ «Tech Vision» · up to 20 dp · on 2 · [picture](web/marked/site-ios-320x568.jpg)
+173. `web` `site-ios-*` · words on words: «عندي حساب مطوّر بآبل (99$ بالسنة)» ↔ «على الكمبيوتر من» · up to 15 dp · on 1 · [picture](web/marked/site-ios-320x568.jpg)
+174. `web` `site-ios-*` · words on words: «لازم كمبيوتر بس أول مرة وكل 7 أيام (أو م» ↔ «Designed by» · up to 8.3 dp · on 1 · [picture](web/marked/site-ios-320x568.jpg)
+175. `web` `site-ios-*` · words on words: «لازم كمبيوتر بس أول مرة وكل 7 أيام (أو م» ↔ «Ali Albasseri» · up to 20 dp · on 1 · [picture](web/marked/site-ios-320x568.jpg)
+176. `web` `site-ios-*` · words on words: «سوّي الخطوة 6 (الثقة) والخطوة 7 (وضع الم» ↔ «بهذا الحساب تشتغل اللعبة سنة كاملة بدل 7» · up to 23.8 dp · on 1 · [picture](web/marked/site-ios-412x915.jpg)
+177. `web` `site-ios-*` · words on words: «بهذا الحساب تشتغل اللعبة سنة كاملة بدل 7» ↔ «Sideloadly يگول «Your session has expire» · up to 9.3 dp · on 1 · [picture](web/marked/site-ios-412x915.jpg)
+178. `web` `site-updates-*` · out of its card or button: «كل الجديد» ↔ «box:H1» · up to 8 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+179. `web` `site-updates-*` · out of its card or button: ««الطيرة باثنين»: صاحب الطاولة يختار بالغ» ↔ «box:v1.9.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+180. `web` `site-updates-*` · out of its card or button: «كل الكلام صار بصوت رجل مصلاوي مسجّل، ويش» ↔ «box:v1.9.0» · up to 157 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+181. `web` `site-updates-*` · out of its card or button: ««دزّ اللنك» بالغرفة يبين كل جماعتك: اللي» ↔ «box:v1.8.2» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+182. `web` `site-updates-*` · out of its card or button: «عبارات جديدة: مليان مليان، بس قليييل، مخ» ↔ «box:v1.9.0» · up to 246 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+183. `web` `site-updates-*` · out of its card or button: «نزلت اللعبة على الويندوز» ↔ «box:v1.8.2» · up to 129 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+184. `web` `site-updates-*` · out of its card or button: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «box:v1.9.0» · up to 335 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+185. `web` `site-updates-*` · out of its card or button: «نزلت اللعبة على الآيفون» ↔ «box:v1.8.2» · up to 162 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+186. `web` `site-updates-*` · out of its card or button: «الأسئلة (تلعب تنطي؟) والتصويت والچات فوگ» ↔ «box:v1.8.1» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+187. `web` `site-updates-*` · out of its card or button: «إذا واحد تأخر بدوره يتثاوب أحد» ↔ «box:v1.9.0» · up to 452 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+188. `web` `site-updates-*` · out of its card or button: «نزلت اللعبة على المتصفح: تلعبها من أي جه» ↔ «box:v1.8.2» · up to 195 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+189. `web` `site-updates-*` · out of its card or button: «زر واحد للأصوات والوجوه، بيه قسمين، فكل » ↔ «box:v1.8.1» · up to 101 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+190. `web` `site-updates-*` · out of its card or button: «استكان چاي وفنجان گهوة على الطاولة، ودخا» ↔ «box:v1.9.0» · up to 485 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+191. `web` `site-updates-*` · out of its card or button: «أيقونة المايك يم كل لاعب ومتفرج: تعرف من» ↔ «box:v1.8.1» · up to 190 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+192. `web` `site-updates-*` · out of its card or button: «المتفرجين يدزون أصوات ووجوه» ↔ «box:v1.9.0» · up to 546 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+193. `web` `site-updates-*` · out of its card or button: «إذا گليت وانطاك اللي قبلك بول يركب، تلعب» ↔ «box:v1.8.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+194. `web` `site-updates-*` · out of its card or button: «البوت باللعب الجماعي يتأنى مثل اللعب ويا» ↔ «box:v1.8.1» · up to 251 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+195. `web` `site-updates-*` · out of its card or button: «ملء الشاشة بالويندوز والمتصفح (من القائم» ↔ «box:v1.9.0» · up to 579 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+196. `web` `site-updates-*` · out of its card or button: «30 ثانية لكل دور: العداد يدور على صورة ا» ↔ «box:v1.8.0» · up to 101 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+197. `web` `site-updates-*` · out of its card or button: «كل الأصوات صارت بنفس العلو» ↔ «box:v1.8.1» · up to 312 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+198. `web` `site-updates-*` · out of its card or button: «رقم نسخة واحد لكل الأجهزة: 1.9.0» ↔ «box:v1.9.0» · up to 640 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+199. `web` `site-updates-*` · out of its card or button: «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» ↔ «box:v1.8.0» · up to 190 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+200. `web` `site-updates-*` · out of its card or button: «بالإبلاغ ترفق صورة الشاشة أو صورة من الص» ↔ «box:v1.8.1» · up to 345 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+201. `web` `site-updates-*` · out of its card or button: «تذكير بالعصر والليل: «يلا نلعب»، «وين ال» ↔ «box:v1.7.2» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+202. `web` `site-updates-*` · out of its card or button: «12 وجه متحرك جنب الأصوات، وصوتين جداد: «» ↔ «box:v1.8.0» · up to 251 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+203. `web` `site-updates-*` · out of its card or button: ««وايفاي» ما تنقسم على سطرين» ↔ «box:v1.8.1» · up to 406 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+204. `web` `site-updates-*` · out of its card or button: «تگدر تطفي التذكيرات من البروفايل» ↔ «box:v1.7.2» · up to 101 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+205. `web` `site-updates-*` · out of its card or button: «الكتابة والأسئلة (تلعب تنطي؟) تطلع فوگ، » ↔ «box:v1.8.0» · up to 340 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+206. `web` `site-updates-*` · out of its card or button: «اضغط على النقاط فوگ: حساب كل گيم من أول » ↔ «box:v1.8.0» · up to 429 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+207. `web` `site-updates-*` · out of its card or button: «صفحة الغرفة صارت ثابتة: الكراسي تصغر حتى» ↔ «box:v1.7.1» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+208. `web` `site-updates-*` · out of its card or button: «بعد ما تخلص المباراة، ترجعون كلكم للغرفة» ↔ «box:v1.8.0» · up to 490 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+209. `web` `site-updates-*` · out of its card or button: «كل الطاولات تبين بـ«تفرّج»: المفتوحة تدخ» ↔ «box:v1.8.0» · up to 551 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+210. `web` `site-updates-*` · out of its card or button: «للطاولة اسم، وصاحب الغرفة يغيّره» ↔ «box:v1.8.0» · up to 640 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+211. `web` `site-updates-*` · out of its card or button: «إشعارات: العزيمة توصلك حتى لو اللعبة مسد» ↔ «box:v1.7.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+212. `web` `site-updates-*` · out of its card or button: «صاحب الغرفة يگدر يبدّل لاعب ويا متفرج» ↔ «box:v1.8.0» · up to 673 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+213. `web` `site-updates-*` · out of its card or button: «البوتات: سهل ومتوسط وصعب، والصعب يگرا ال» ↔ «box:v1.7.0» · up to 101 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+214. `web` `site-updates-*` · out of its card or button: «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» ↔ «box:v1.8.0» · up to 734 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+215. `web` `site-updates-*` · out of its card or button: «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» ↔ «box:v1.7.0» · up to 162 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+216. `web` `site-updates-*` · out of its card or button: «الترتيب 🏆: كأس بزاوية القائمة. نقاط كل » ↔ «box:v1.6.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+217. `web` `site-updates-*` · out of its card or button: «بلّغ عن مشكلة أو اقترح، من القائمة ومن ⋮» ↔ «box:v1.8.0» · up to 795 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+218. `web` `site-updates-*` · out of its card or button: «تعليم اللعبة خطوة بخطوة للاعب الجديد» ↔ «box:v1.7.0» · up to 223 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+219. `web` `site-updates-*` · out of its card or button: «الثنائيات: أقوى شريكين لعبوا ويا بعض» ↔ «box:v1.6.0» · up to 101 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+220. `web` `site-updates-*` · out of its card or button: ««سكّر» صارت «سد»» ↔ «box:v1.8.0» · up to 856 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+221. `web` `site-updates-*` · out of its card or button: «شكل الطاولة: قماش أخضر أو أحمر أو أزرق أ» ↔ «box:v1.7.0» · up to 284 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+222. `web` `site-updates-*` · out of its card or button: «سجل المباريات: من «سجلّي» افتح أي مباراة» ↔ «box:v1.6.0» · up to 162 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+223. `web` `site-updates-*` · out of its card or button: «صاحب الغرفة يگدر يطلّع واحد، أو يقفل الغ» ↔ «box:v1.7.0» · up to 373 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+224. `web` `site-updates-*` · out of its card or button: «القائمة رجعت مرتبة: اسم اللعبة والرسمة ب» ↔ «box:v1.5.1» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+225. `web` `site-updates-*` · out of its card or button: «تنحسب المباراة بالترتيب إذا بكل فريق لاع» ↔ «box:v1.6.0» · up to 251 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+226. `web` `site-updates-*` · out of its card or button: «احظر لاعب: ما توصلك عزايمه، ولا تسمع صوت» ↔ «box:v1.7.0» · up to 434 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+227. `web` `site-updates-*` · out of its card or button: ««ارجع» و«افتح غرفة» بنفس السطر، و«تفرّج»» ↔ «box:v1.5.1» · up to 73 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+228. `web` `site-updates-*` · out of its card or button: «الألقاب: ملك الطيرة، ملك الاكس، بطل الخا» ↔ «box:v1.7.0» · up to 495 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+229. `web` `site-updates-*` · out of its card or button: «من تلعب بدال واحد گالي والبول يركب بجهتي» ↔ «box:v1.5.1» · up to 134 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+230. `web` `site-updates-*` · out of its card or button: «شارات بسجلّك: أول فوز، 5 طيرات، 3 فوزات » ↔ «box:v1.7.0» · up to 556 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+231. `web` `site-updates-*` · out of its card or button: «اللعبات الماشية: تشوف منو دا يلعب وتدخل » ↔ «box:v1.5.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+232. `web` `site-updates-*` · out of its card or button: «البطولات: 4 أو 8 أو 16 فريق، والفايز يتأ» ↔ «box:v1.7.0» · up to 617 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+233. `web` `site-updates-*` · out of its card or button: «اللعبة تبين بالقائمة بس إذا واحد من لاعب» ↔ «box:v1.5.0» · up to 73 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+234. `web` `site-updates-*` · out of its card or button: «القائمة رجعت ثابتة: ما تتحرك حتى ويا زر » ↔ «box:v1.4.2» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+235. `web` `site-updates-*` · out of its card or button: «من تنزل نسخة جديدة، تطلعلك نافذة بيها زر» ↔ «box:v1.4.1» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+236. `web` `site-updates-*` · out of its card or button: «إذا طلعت من الگيم أو انقطع النت، ترجع لك» ↔ «box:v1.4.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+237. `web` `site-updates-*` · out of its card or button: «المتفرج يگدر يلعب بدال اللي انقطع، ومن ي» ↔ «box:v1.4.0» · up to 73 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+238. `web` `site-updates-*` · out of its card or button: «المتفرج يشوف بولات كل اللي مخلّين بولاته» ↔ «box:v1.4.0» · up to 134 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+239. `web` `site-updates-*` · out of its card or button: «السيرفر صار يحفظ اللعّابين وكل مباراة وك» ↔ «box:v1.3.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+240. `web` `site-updates-*` · out of its card or button: «الست صارت تنرسم صح على البول» ↔ «box:v1.4.0» · up to 223 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+241. `web` `site-updates-*` · out of its card or button: «سجلّي بالبروفايل: كم مباراة لعبت، كم فزت» ↔ «box:v1.3.0» · up to 73 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+242. `web` `site-updates-*` · out of its card or button: «البوت يتأنى شوية قبل لا يلعب» ↔ «box:v1.4.0» · up to 256 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+243. `web` `site-updates-*` · out of its card or button: «غيّر النقاط (مثلاً 201 ← 251) إذا وافق ا» ↔ «box:v1.4.0» · up to 289 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+244. `web` `site-updates-*` · out of its card or button: «تشوف خطوات الگيم بعد ما يخلص: منو لعب شن» ↔ «box:v1.2.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+245. `web` `site-updates-*` · out of its card or button: «صوت جديد: سبلوش» ↔ «box:v1.4.0» · up to 350 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+246. `web` `site-updates-*` · out of its card or button: «رتّب بولاتك بكيفك: اضغط على البول وخلّي » ↔ «box:v1.2.0» · up to 101 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+247. `web` `site-updates-*` · out of its card or button: «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» ↔ «box:v1.4.0» · up to 383 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+248. `web` `site-updates-*` · out of its card or button: «الطاولة تتحرك بنعومة من تنزل البولات» ↔ «box:v1.2.0» · up to 190 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+249. `web` `site-updates-*` · out of its card or button: «تگدر تكبّر الطاولة بإصبعين» ↔ «box:v1.4.0» · up to 472 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+250. `web` `site-updates-*` · out of its card or button: «ناخذ خاوة: تصويت على الفريق الثاني» ↔ «box:v1.1.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+251. `web` `site-updates-*` · out of its card or button: «زر واحد بس: دزّ اللنك» ↔ «box:v1.2.0» · up to 251 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+252. `web` `site-updates-*` · out of its card or button: «التليفون يعرف طيرة كلعبة» ↔ «box:v1.4.0» · up to 505 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+253. `web` `site-updates-*` · out of its card or button: «بول الفتحة ينزل گدام صاحبه، والطاولة ثاب» ↔ «box:v1.1.0» · up to 73 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+254. `web` `site-updates-*` · out of its card or button: «كلمة «حط بوت» تبين على كل الكراسي الفاضي» ↔ «box:v1.2.0» · up to 284 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+255. `web` `site-updates-*` · out of its card or button: «يبين ليش انعاد الخلط، أو ليش الفتحة راحت» ↔ «box:v1.4.0» · up to 538 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+256. `web` `site-updates-*` · out of its card or button: «متفرجين يحچون ويكتبون، واللاعب يگدر يخلي» ↔ «box:v1.1.0» · up to 134 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+257. `web` `site-updates-*` · out of its card or button: ««حجاري» صارت «بولاتي»» ↔ «box:v1.2.0» · up to 345 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+258. `web` `site-updates-*` · out of its card or button: «اللنك يفتح اللعبة ويدخلك للغرفة مباشرة» ↔ «box:v1.0.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+259. `web` `site-updates-*` · out of its card or button: «كتابة بالطاولة (چات)» ↔ «box:v1.1.0» · up to 195 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+260. `web` `site-updates-*` · out of its card or button: «هاي الصفحة: تاريخ التحديثات» ↔ «box:v1.2.0» · up to 378 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+261. `web` `site-updates-*` · out of its card or button: «جماعتي: تضيف أصدقاءك بكودهم وتعزمهم من د» ↔ «box:v1.0.0» · up to 73 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+262. `web` `site-updates-*` · out of its card or button: ««برطو» و«هاااي الزلم» من تنزل بولات الطي» ↔ «box:v1.1.0» · up to 228 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+263. `web` `site-updates-*` · out of its card or button: «إذا انقطع النت ترجع لنفس الغرفة» ↔ «box:v1.0.0» · up to 134 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+264. `web` `site-updates-*` · out of its card or button: «صورة الحساب والاسم يبينون على الطاولة» ↔ «box:v0.9.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+265. `web` `site-updates-*` · out of its card or button: «اللاعبين حوالي الطاولة: شريكك فوگ والخصو» ↔ «box:v0.9.0» · up to 73 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+266. `web` `site-updates-*` · out of its card or button: «كلمات عراقية: چفت، گيم، قفلت، گلى» ↔ «box:v0.9.0» · up to 134 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+267. `web` `site-updates-*` · out of its card or button: «خط عربي جديد» ↔ «box:v0.8.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+268. `web` `site-updates-*` · out of its card or button: «أصوات جديدة: بالله ما طيغ، يلا شباب خلي » ↔ «box:v0.9.0» · up to 195 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+269. `web` `site-updates-*` · out of its card or button: «صفحة قوانين اللعبة» ↔ «box:v0.8.0» · up to 45 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+270. `web` `site-updates-*` · out of its card or button: ««العب الچفت» بداية الگيم» ↔ «box:v0.9.0» · up to 256 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+271. `web` `site-updates-*` · out of its card or button: «الفرق تنسمّى بأسماء لاعبيها، والاكس تبين» ↔ «box:v0.8.0» · up to 78 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+272. `web` `site-updates-*` · out of its card or button: «حچي بالصوت بين اللاعبين» ↔ «box:v0.7.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+273. `web` `site-updates-*` · out of its card or button: «اسم اللعبة طيرة وأيقونة جديدة» ↔ «box:v0.7.0» · up to 45 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+274. `web` `site-updates-*` · out of its card or button: «اللعب أونلاين على السيرفر، كل واحد من بي» ↔ «box:v0.6.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+275. `web` `site-updates-*` · out of its card or button: «دزّ الكود لجماعتك» ↔ «box:v0.6.0» · up to 73 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+276. `web` `site-updates-*` · out of its card or button: «اللعب على نفس الواي فاي» ↔ «box:v0.5.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+277. `web` `site-updates-*` · out of its card or button: «أصوات البولات والموسيقى وأزرار الأصوات» ↔ «box:v0.5.0» · up to 45 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+278. `web` `site-updates-*` · out of its card or button: «أول طاولة: تلعب ضد البوتات» ↔ «box:v0.3.0» · up to 12 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+279. `web` `site-updates-*` · words on words: «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» ↔ «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» · up to 17.5 dp · on 27 · [picture](web/marked/site-updates-1366x768.jpg)
+280. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» · up to 21.1 dp · on 25 · [picture](web/marked/site-updates-320x568.jpg)
+281. `web` `site-updates-*` · words on words: «البطولات: 4 أو 8 أو 16 فريق، والفايز يتأ» ↔ «اللعبة تبين بالقائمة بس إذا واحد من لاعب» · up to 17.5 dp · on 21 · [picture](web/marked/site-updates-1366x768.jpg)
+282. `web` `site-updates-*` · words on words: «جماعتي: تضيف أصدقاءك بكودهم وتعزمهم من د» ↔ «5 تشرين الثاني 2026» · up to 20.5 dp · on 17 · [picture](web/marked/site-updates-320x568.jpg)
+283. `web` `site-updates-*` · words on words: «5 تشرين الثاني 2026» ↔ «الفرق تنسمّى بأسماء لاعبيها، والاكس تبين» · up to 22.5 dp · on 17 · [picture](web/marked/site-updates-320x568.jpg)
+284. `web` `site-updates-*` · words on words: «من تلعب بدال واحد گالي والبول يركب بجهتي» ↔ «شارات بسجلّك: أول فوز، 5 طيرات، 3 فوزات » · up to 8 dp · on 15 · [picture](web/marked/site-updates-1366x768.jpg)
+285. `web` `site-updates-*` · words on words: «شارات بسجلّك: أول فوز، 5 طيرات، 3 فوزات » ↔ «اللعبات الماشية: تشوف منو دا يلعب وتدخل » · up to 17.5 dp · on 15 · [picture](web/marked/site-updates-1366x768.jpg)
+286. `web` `site-updates-*` · words on words: «غيّر النقاط (مثلاً 201 ← 251) إذا وافق ا» ↔ «تشوف خطوات الگيم بعد ما يخلص: منو لعب شن» · up to 9 dp · on 15 · [picture](web/marked/site-updates-1366x768.jpg)
+287. `web` `site-updates-*` · words on words: «بول الفتحة ينزل گدام صاحبه، والطاولة ثاب» ↔ «6 تشرين الثاني 2026» · up to 4.9 dp · on 15 · [picture](web/marked/site-updates-412x915.jpg)
+288. `web` `site-updates-*` · words on words: «اسم اللعبة طيرة وأيقونة جديدة» ↔ «5 تشرين الثاني 2026» · up to 4.9 dp · on 15 · [picture](web/marked/site-updates-412x915.jpg)
+289. `web` `site-updates-*` · words on words: «أصوات البولات والموسيقى وأزرار الأصوات» ↔ «4 تشرين الثاني 2026» · up to 4.9 dp · on 15 · [picture](web/marked/site-updates-412x915.jpg)
+290. `web` `site-updates-*` · words on words: «تشوف خطوات الگيم بعد ما يخلص: منو لعب شن» ↔ «غيّر النقاط (مثلاً 201 ← 251) إذا وافق ا» · up to 22 dp · on 15 · [picture](web/marked/site-updates-360x800.jpg)
+291. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» · up to 21.1 dp · on 14 · [picture](web/marked/site-updates-320x568.jpg)
+292. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «من تلعب بدال واحد گالي والبول يركب بجهتي» · up to 18.9 dp · on 14 · [picture](web/marked/site-updates-320x568.jpg)
+293. `web` `site-updates-*` · words on words: «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» ↔ «6 تشرين الثاني 2026» · up to 21.9 dp · on 14 · [picture](web/marked/site-updates-1366x768.jpg)
+294. `web` `site-updates-*` · words on words: «اللاعبين حوالي الطاولة: شريكك فوگ والخصو» ↔ «5 تشرين الثاني 2026» · up to 20.5 dp · on 14 · [picture](web/marked/site-updates-320x568.jpg)
+295. `web` `site-updates-*` · words on words: «7 تشرين الثاني 2026» ↔ «المتفرج يشوف بولات كل اللي مخلّين بولاته» · up to 16.6 dp · on 13 · [picture](web/marked/site-updates-412x915.jpg)
+296. `web` `site-updates-*` · words on words: «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» ↔ «الترتيب 🏆: كأس بزاوية القائمة. نقاط كل » · up to 24 dp · on 13 · [picture](web/marked/site-updates-360x800.jpg)
+297. `web` `site-updates-*` · words on words: ««الطيرة باثنين»: صاحب الطاولة يختار بالغ» ↔ «نسخة 1.8.2» · up to 5 dp · on 12 · [picture](web/marked/site-updates-412x915.jpg)
+298. `web` `site-updates-*` · words on words: «استكان چاي وفنجان گهوة على الطاولة، ودخا» ↔ «9 تشرين الثاني 2026» · up to 19.9 dp · on 12 · [picture](web/marked/site-updates-360x800.jpg)
+299. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «أيقونة المايك يم كل لاعب ومتفرج: تعرف من» · up to 21.1 dp · on 12 · [picture](web/marked/site-updates-320x568.jpg)
+300. `web` `site-updates-*` · words on words: «ملء الشاشة بالويندوز والمتصفح (من القائم» ↔ «30 ثانية لكل دور: العداد يدور على صورة ا» · up to 7.5 dp · on 12 · [picture](web/marked/site-updates-1366x768.jpg)
+301. `web` `site-updates-*` · words on words: «كل الأصوات صارت بنفس العلو» ↔ «9 تشرين الثاني 2026» · up to 13.4 dp · on 12 · [picture](web/marked/site-updates-1366x768.jpg)
+302. `web` `site-updates-*` · words on words: «رقم نسخة واحد لكل الأجهزة: 1.9.0» ↔ «9 تشرين الثاني 2026» · up to 20.4 dp · on 12 · [picture](web/marked/site-updates-1366x768.jpg)
+303. `web` `site-updates-*` · words on words: «الكتابة والأسئلة (تلعب تنطي؟) تطلع فوگ، » ↔ «9 تشرين الثاني 2026» · up to 13.4 dp · on 12 · [picture](web/marked/site-updates-1366x768.jpg)
+304. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» · up to 17.6 dp · on 12 · [picture](web/marked/site-updates-1366x768.jpg)
+305. `web` `site-updates-*` · words on words: «4 ملاحظات» ↔ «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» · up to 17.5 dp · on 12 · [picture](web/marked/site-updates-1366x768.jpg)
+306. `web` `site-updates-*` · words on words: «شكل الطاولة: قماش أخضر أو أحمر أو أزرق أ» ↔ «9 تشرين الثاني 2026» · up to 13.4 dp · on 12 · [picture](web/marked/site-updates-1366x768.jpg)
+307. `web` `site-updates-*` · words on words: «6 تشرين الثاني 2026» ↔ «الطاولة تتحرك بنعومة من تنزل البولات» · up to 21.1 dp · on 12 · [picture](web/marked/site-updates-320x568.jpg)
+308. `web` `site-updates-*` · words on words: «صفحة قوانين اللعبة» ↔ «نسخة 0.7.0» · up to 10 dp · on 12 · [picture](web/marked/site-updates-412x915.jpg)
+309. `web` `site-updates-*` · words on words: «نسخة 0.7.0» ↔ «الفرق تنسمّى بأسماء لاعبيها، والاكس تبين» · up to 16 dp · on 12 · [picture](web/marked/site-updates-412x915.jpg)
+310. `web` `site-updates-*` · words on words: «اسم اللعبة طيرة وأيقونة جديدة» ↔ «نسخة 0.6.0» · up to 10 dp · on 12 · [picture](web/marked/site-updates-412x915.jpg)
+311. `web` `site-updates-*` · words on words: «أصوات البولات والموسيقى وأزرار الأصوات» ↔ «نسخة 0.3.0» · up to 10 dp · on 12 · [picture](web/marked/site-updates-412x915.jpg)
+312. `web` `site-updates-*` · words on words: «10 تشرين الثاني 2026» ↔ ««الطيرة باثنين»: صاحب الطاولة يختار بالغ» · up to 20.1 dp · on 12 · [picture](web/marked/site-updates-412x915.jpg)
+313. `web` `site-updates-*` · words on words: «شارات بسجلّك: أول فوز، 5 طيرات، 3 فوزات » ↔ «8 تشرين الثاني 2026» · up to 23 dp · on 12 · [picture](web/marked/site-updates-320x568.jpg)
+314. `web` `site-updates-*` · words on words: «كل الطاولات تبين بـ«تفرّج»: المفتوحة تدخ» ↔ «9 تشرين الثاني 2026» · up to 21.9 dp · on 11 · [picture](web/marked/site-updates-1366x768.jpg)
+315. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «سجل المباريات: من «سجلّي» افتح أي مباراة» · up to 21.1 dp · on 11 · [picture](web/marked/site-updates-320x568.jpg)
+316. `web` `site-updates-*` · words on words: ««برطو» و«هاااي الزلم» من تنزل بولات الطي» ↔ «5 تشرين الثاني 2026» · up to 23 dp · on 11 · [picture](web/marked/site-updates-320x568.jpg)
+317. `web` `site-updates-*` · words on words: «12 وجه متحرك جنب الأصوات، وصوتين جداد: «» ↔ ««وايفاي» ما تنقسم على سطرين» · up to 21 dp · on 10 · [picture](web/marked/site-updates-360x800.jpg)
+318. `web` `site-updates-*` · words on words: «بول الفتحة ينزل گدام صاحبه، والطاولة ثاب» ↔ «نسخة 1.0.0» · up to 10 dp · on 10 · [picture](web/marked/site-updates-412x915.jpg)
+319. `web` `site-updates-*` · words on words: «جماعتي: تضيف أصدقاءك بكودهم وتعزمهم من د» ↔ «نسخة 0.9.0» · up to 10 dp · on 10 · [picture](web/marked/site-updates-412x915.jpg)
+320. `web` `site-updates-*` · words on words: «صفحة قوانين اللعبة» ↔ «5 تشرين الثاني 2026» · up to 4.9 dp · on 10 · [picture](web/marked/site-updates-412x915.jpg)
+321. `web` `site-updates-*` · words on words: «10 تشرين الثاني 2026» ↔ «كل الكلام صار بصوت رجل مصلاوي مسجّل، ويش» · up to 15.1 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+322. `web` `site-updates-*` · words on words: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «10 تشرين الثاني 2026» · up to 8.4 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+323. `web` `site-updates-*` · words on words: «زر واحد للأصوات والوجوه، بيه قسمين، فكل » ↔ «9 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+324. `web` `site-updates-*` · words on words: «إذا گليت وانطاك اللي قبلك بول يركب، تلعب» ↔ «ملء الشاشة بالويندوز والمتصفح (من القائم» · up to 9.5 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+325. `web` `site-updates-*` · words on words: «30 ثانية لكل دور: العداد يدور على صورة ا» ↔ «نسخة 1.7.2» · up to 10 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+326. `web` `site-updates-*` · words on words: «30 ثانية لكل دور: العداد يدور على صورة ا» ↔ «رقم نسخة واحد لكل الأجهزة: 1.9.0» · up to 9.5 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+327. `web` `site-updates-*` · words on words: «30 ثانية لكل دور: العداد يدور على صورة ا» ↔ «9 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+328. `web` `site-updates-*` · words on words: «تگدر تطفي التذكيرات من البروفايل» ↔ «9 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+329. `web` `site-updates-*` · words on words: «البوتات: سهل ومتوسط وصعب، والصعب يگرا ال» ↔ «9 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+330. `web` `site-updates-*` · words on words: «نسخة 1.6.0» ↔ «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» · up to 16 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+331. `web` `site-updates-*` · words on words: «الثنائيات: أقوى شريكين لعبوا ويا بعض» ↔ «9 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+332. `web` `site-updates-*` · words on words: ««ارجع» و«افتح غرفة» بنفس السطر، و«تفرّج»» ↔ «9 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+333. `web` `site-updates-*` · words on words: «الألقاب: ملك الطيرة، ملك الاكس، بطل الخا» ↔ «9 تشرين الثاني 2026» · up to 21.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+334. `web` `site-updates-*` · words on words: «اللعبة تبين بالقائمة بس إذا واحد من لاعب» ↔ «9 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+335. `web` `site-updates-*` · words on words: «المتفرج يگدر يلعب بدال اللي انقطع، ومن ي» ↔ «7 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+336. `web` `site-updates-*` · words on words: «سجلّي بالبروفايل: كم مباراة لعبت، كم فزت» ↔ «7 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+337. `web` `site-updates-*` · words on words: «البوت يتأنى شوية قبل لا يلعب» ↔ «7 تشرين الثاني 2026» · up to 13.4 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+338. `web` `site-updates-*` · words on words: «رتّب بولاتك بكيفك: اضغط على البول وخلّي » ↔ «6 تشرين الثاني 2026» · up to 4.9 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+339. `web` `site-updates-*` · words on words: «كلمة «حط بوت» تبين على كل الكراسي الفاضي» ↔ «6 تشرين الثاني 2026» · up to 13.4 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+340. `web` `site-updates-*` · words on words: «6 تشرين الثاني 2026» ↔ «يبين ليش انعاد الخلط، أو ليش الفتحة راحت» · up to 17.6 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+341. `web` `site-updates-*` · words on words: «6 تشرين الثاني 2026» ↔ «متفرجين يحچون ويكتبون، واللاعب يگدر يخلي» · up to 10.1 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+342. `web` `site-updates-*` · words on words: ««برطو» و«هاااي الزلم» من تنزل بولات الطي» ↔ «5 ملاحظات» · up to 22 dp · on 9 · [picture](web/marked/site-updates-360x800.jpg)
+343. `web` `site-updates-*` · words on words: «5 تشرين الثاني 2026» ↔ «إذا انقطع النت ترجع لنفس الغرفة» · up to 10.1 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+344. `web` `site-updates-*` · words on words: «5 تشرين الثاني 2026» ↔ «كلمات عراقية: چفت، گيم، قفلت، گلى» · up to 10.1 dp · on 9 · [picture](web/marked/site-updates-1366x768.jpg)
+345. `web` `site-updates-*` · words on words: «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» ↔ «كل الطاولات تبين بـ«تفرّج»: المفتوحة تدخ» · up to 23.5 dp · on 9 · [picture](web/marked/site-updates-412x915.jpg)
+346. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ ««ارجع» و«افتح غرفة» بنفس السطر، و«تفرّج»» · up to 15.1 dp · on 9 · [picture](web/marked/site-updates-412x915.jpg)
+347. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «اللعبة تبين بالقائمة بس إذا واحد من لاعب» · up to 15.1 dp · on 9 · [picture](web/marked/site-updates-412x915.jpg)
+348. `web` `site-updates-*` · words on words: «البطولات: 4 أو 8 أو 16 فريق، والفايز يتأ» ↔ «من تنزل نسخة جديدة، تطلعلك نافذة بيها زر» · up to 15 dp · on 9 · [picture](web/marked/site-updates-360x800.jpg)
+349. `web` `site-updates-*` · words on words: «7 تشرين الثاني 2026» ↔ «سجلّي بالبروفايل: كم مباراة لعبت، كم فزت» · up to 15.1 dp · on 9 · [picture](web/marked/site-updates-412x915.jpg)
+350. `web` `site-updates-*` · words on words: «تذكير بالعصر والليل: «يلا نلعب»، «وين ال» ↔ «12 وجه متحرك جنب الأصوات، وصوتين جداد: «» · up to 20.3 dp · on 8 · [picture](web/marked/site-updates-360x800.jpg)
+351. `web` `site-updates-*` · words on words: «اللاعبين حوالي الطاولة: شريكك فوگ والخصو» ↔ «نسخة 0.8.0» · up to 10 dp · on 8 · [picture](web/marked/site-updates-412x915.jpg)
+352. `web` `site-updates-*` · words on words: «دزّ الكود لجماعتك» ↔ «نسخة 0.5.0» · up to 10 dp · on 8 · [picture](web/marked/site-updates-412x915.jpg)
+353. `web` `site-updates-*` · words on words: «دزّ الكود لجماعتك» ↔ «5 تشرين الثاني 2026» · up to 4.9 dp · on 8 · [picture](web/marked/site-updates-412x915.jpg)
+354. `web` `site-updates-*` · words on words: «كل الكلام صار بصوت رجل مصلاوي مسجّل، ويش» ↔ ««دزّ اللنك» بالغرفة يبين كل جماعتك: اللي» · up to 21.5 dp · on 8 · [picture](web/marked/site-updates-412x915.jpg)
+355. `web` `site-updates-*` · words on words: «نسخة 1.8.0» ↔ «جو المقهى: همهمة، أرگيلة، استكانات، ناس » · up to 25 dp · on 8 · [picture](web/marked/site-updates-412x915.jpg)
+356. `web` `site-updates-*` · words on words: «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» ↔ «ملء الشاشة بالويندوز والمتصفح (من القائم» · up to 6.8 dp · on 8 · [picture](web/marked/site-updates-320x568.jpg)
+357. `web` `site-updates-*` · words on words: «تذكير بالعصر والليل: «يلا نلعب»، «وين ال» ↔ «ملء الشاشة بالويندوز والمتصفح (من القائم» · up to 22 dp · on 8 · [picture](web/marked/site-updates-412x915.jpg)
+358. `web` `site-updates-*` · words on words: «ملء الشاشة بالويندوز والمتصفح (من القائم» ↔ «12 وجه متحرك جنب الأصوات، وصوتين جداد: «» · up to 12 dp · on 8 · [picture](web/marked/site-updates-360x800.jpg)
+359. `web` `site-updates-*` · words on words: «احظر لاعب: ما توصلك عزايمه، ولا تسمع صوت» ↔ «9 تشرين الثاني 2026» · up to 23 dp · on 8 · [picture](web/marked/site-updates-360x800.jpg)
+360. `web` `site-updates-*` · words on words: «7 تشرين الثاني 2026» ↔ «المتفرج يگدر يلعب بدال اللي انقطع، ومن ي» · up to 15.1 dp · on 8 · [picture](web/marked/site-updates-412x915.jpg)
+361. `web` `site-updates-*` · words on words: «البوت باللعب الجماعي يتأنى مثل اللعب ويا» ↔ «ملء الشاشة بالويندوز والمتصفح (من القائم» · up to 22 dp · on 7 · [picture](web/marked/site-updates-412x915.jpg)
+362. `web` `site-updates-*` · words on words: «3 ملاحظات» ↔ «سجل المباريات: من «سجلّي» افتح أي مباراة» · up to 21.5 dp · on 7 · [picture](web/marked/site-updates-360x800.jpg)
+363. `web` `site-updates-*` · words on words: «كلمة «حط بوت» تبين على كل الكراسي الفاضي» ↔ «3 ملاحظات» · up to 22 dp · on 7 · [picture](web/marked/site-updates-360x800.jpg)
+364. `web` `site-updates-*` · words on words: «3 ملاحظات» ↔ «متفرجين يحچون ويكتبون، واللاعب يگدر يخلي» · up to 21.5 dp · on 7 · [picture](web/marked/site-updates-360x800.jpg)
+365. `web` `site-updates-*` · words on words: «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» ↔ «بول الفتحة ينزل گدام صاحبه، والطاولة ثاب» · up to 22 dp · on 7 · [picture](web/marked/site-updates-360x800.jpg)
+366. `web` `site-updates-*` · words on words: «الترتيب 🏆: كأس بزاوية القائمة. نقاط كل » ↔ «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» · up to 23.5 dp · on 7 · [picture](web/marked/site-updates-412x915.jpg)
+367. `web` `site-updates-*` · words on words: «غيّر النقاط (مثلاً 201 ← 251) إذا وافق ا» ↔ «6 تشرين الثاني 2026» · up to 9.9 dp · on 7 · [picture](web/marked/site-updates-412x915.jpg)
+368. `web` `site-updates-*` · words on words: «نسخة 1.8.2» ↔ «كل الكلام صار بصوت رجل مصلاوي مسجّل، ويش» · up to 21 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+369. `web` `site-updates-*` · words on words: «4 ملاحظات» ↔ «كل الكلام صار بصوت رجل مصلاوي مسجّل، ويش» · up to 15 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+370. `web` `site-updates-*` · words on words: «نزلت اللعبة على الويندوز» ↔ «نسخة 1.8.1» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+371. `web` `site-updates-*` · words on words: «نزلت اللعبة على الويندوز» ↔ «10 تشرين الثاني 2026» · up to 4.9 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+372. `web` `site-updates-*` · words on words: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «نسخة 1.8.1» · up to 13.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+373. `web` `site-updates-*` · words on words: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «7 ملاحظات» · up to 7.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+374. `web` `site-updates-*` · words on words: «نسخة 1.8.1» ↔ «جو المقهى: همهمة، أرگيلة، استكانات، ناس » · up to 17.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+375. `web` `site-updates-*` · words on words: «نسخة 1.8.1» ↔ «نزلت اللعبة على الآيفون» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+376. `web` `site-updates-*` · words on words: «10 تشرين الثاني 2026» ↔ «نزلت اللعبة على الآيفون» · up to 10.1 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+377. `web` `site-updates-*` · words on words: «الأسئلة (تلعب تنطي؟) والتصويت والچات فوگ» ↔ «نزلت اللعبة على المتصفح: تلعبها من أي جه» · up to 21 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+378. `web` `site-updates-*` · words on words: «زر واحد للأصوات والوجوه، بيه قسمين، فكل » ↔ «نسخة 1.8.0» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+379. `web` `site-updates-*` · words on words: «استكان چاي وفنجان گهوة على الطاولة، ودخا» ↔ «نسخة 1.8.0» · up to 17 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+380. `web` `site-updates-*` · words on words: «استكان چاي وفنجان گهوة على الطاولة، ودخا» ↔ «13 ملاحظة» · up to 11 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+381. `web` `site-updates-*` · words on words: «نسخة 1.8.0» ↔ «أيقونة المايك يم كل لاعب ومتفرج: تعرف من» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+382. `web` `site-updates-*` · words on words: «نسخة 1.8.0» ↔ «المتفرجين يدزون أصوات ووجوه» · up to 9 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+383. `web` `site-updates-*` · words on words: «13 ملاحظة» ↔ «أيقونة المايك يم كل لاعب ومتفرج: تعرف من» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+384. `web` `site-updates-*` · words on words: «30 ثانية لكل دور: العداد يدور على صورة ا» ↔ «كل الأصوات صارت بنفس العلو» · up to 16.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+385. `web` `site-updates-*` · words on words: «كل الأصوات صارت بنفس العلو» ↔ «نسخة 1.7.2» · up to 18.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+386. `web` `site-updates-*` · words on words: «كل الأصوات صارت بنفس العلو» ↔ «رقم نسخة واحد لكل الأجهزة: 1.9.0» · up to 18 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+387. `web` `site-updates-*` · words on words: «نسخة 1.7.2» ↔ «رقم نسخة واحد لكل الأجهزة: 1.9.0» · up to 25 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+388. `web` `site-updates-*` · words on words: «نسخة 1.7.2» ↔ «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+389. `web` `site-updates-*` · words on words: «نسخة 1.7.2» ↔ «بالإبلاغ ترفق صورة الشاشة أو صورة من الص» · up to 7.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+390. `web` `site-updates-*` · words on words: «رقم نسخة واحد لكل الأجهزة: 1.9.0» ↔ «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» · up to 7.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+391. `web` `site-updates-*` · words on words: «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» ↔ «بالإبلاغ ترفق صورة الشاشة أو صورة من الص» · up to 21 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+392. `web` `site-updates-*` · words on words: «تگدر تطفي التذكيرات من البروفايل» ↔ «نسخة 1.7.1» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+393. `web` `site-updates-*` · words on words: «الكتابة والأسئلة (تلعب تنطي؟) تطلع فوگ، » ↔ «نسخة 1.7.1» · up to 18.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+394. `web` `site-updates-*` · words on words: «نسخة 1.7.1» ↔ «اضغط على النقاط فوگ: حساب كل گيم من أول » · up to 7.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+395. `web` `site-updates-*` · words on words: «نسخة 1.7.0» ↔ «كل الطاولات تبين بـ«تفرّج»: المفتوحة تدخ» · up to 25 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+396. `web` `site-updates-*` · words on words: «كل الطاولات تبين بـ«تفرّج»: المفتوحة تدخ» ↔ «10 ملاحظات» · up to 21 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+397. `web` `site-updates-*` · words on words: «البوتات: سهل ومتوسط وصعب، والصعب يگرا ال» ↔ «نسخة 1.6.0» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+398. `web` `site-updates-*` · words on words: «نسخة 1.6.0» ↔ «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» · up to 23.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+399. `web` `site-updates-*` · words on words: «4 ملاحظات» ↔ «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+400. `web` `site-updates-*` · words on words: «الثنائيات: أقوى شريكين لعبوا ويا بعض» ↔ «نسخة 1.5.1» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+401. `web` `site-updates-*` · words on words: ««سكّر» صارت «سد»» ↔ «نسخة 1.5.1» · up to 11 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+402. `web` `site-updates-*` · words on words: ««سكّر» صارت «سد»» ↔ «9 تشرين الثاني 2026» · up to 5.9 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+403. `web` `site-updates-*` · words on words: «شكل الطاولة: قماش أخضر أو أحمر أو أزرق أ» ↔ «نسخة 1.5.1» · up to 18.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+404. `web` `site-updates-*` · words on words: «شكل الطاولة: قماش أخضر أو أحمر أو أزرق أ» ↔ «3 ملاحظات» · up to 12.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+405. `web` `site-updates-*` · words on words: «نسخة 1.5.1» ↔ «سجل المباريات: من «سجلّي» افتح أي مباراة» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+406. `web` `site-updates-*` · words on words: «نسخة 1.5.1» ↔ «صاحب الغرفة يگدر يطلّع واحد، أو يقفل الغ» · up to 7.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+407. `web` `site-updates-*` · words on words: ««ارجع» و«افتح غرفة» بنفس السطر، و«تفرّج»» ↔ «نسخة 1.5.0» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+408. `web` `site-updates-*` · words on words: «نسخة 1.5.0» ↔ «الألقاب: ملك الطيرة، ملك الاكس، بطل الخا» · up to 25 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+409. `web` `site-updates-*` · words on words: «نسخة 1.5.0» ↔ «من تلعب بدال واحد گالي والبول يركب بجهتي» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+410. `web` `site-updates-*` · words on words: «اللعبة تبين بالقائمة بس إذا واحد من لاعب» ↔ «نسخة 1.4.2» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+411. `web` `site-updates-*` · words on words: «المتفرج يگدر يلعب بدال اللي انقطع، ومن ي» ↔ «نسخة 1.3.0» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+412. `web` `site-updates-*` · words on words: «نسخة 1.3.0» ↔ «المتفرج يشوف بولات كل اللي مخلّين بولاته» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+413. `web` `site-updates-*` · words on words: «سجلّي بالبروفايل: كم مباراة لعبت، كم فزت» ↔ «نسخة 1.2.0» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+414. `web` `site-updates-*` · words on words: «البوت يتأنى شوية قبل لا يلعب» ↔ «نسخة 1.2.0» · up to 18.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+415. `web` `site-updates-*` · words on words: «نسخة 1.2.0» ↔ «غيّر النقاط (مثلاً 201 ← 251) إذا وافق ا» · up to 7.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+416. `web` `site-updates-*` · words on words: «رتّب بولاتك بكيفك: اضغط على البول وخلّي » ↔ «نسخة 1.1.0» · up to 10 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+417. `web` `site-updates-*` · words on words: «رتّب بولاتك بكيفك: اضغط على البول وخلّي » ↔ «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» · up to 17 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+418. `web` `site-updates-*` · words on words: «نسخة 1.1.0» ↔ «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» · up to 25 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+419. `web` `site-updates-*` · words on words: «نسخة 1.1.0» ↔ «الطاولة تتحرك بنعومة من تنزل البولات» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+420. `web` `site-updates-*` · words on words: «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» ↔ «5 ملاحظات» · up to 21 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+421. `web` `site-updates-*` · words on words: «5 ملاحظات» ↔ «الطاولة تتحرك بنعومة من تنزل البولات» · up to 7.8 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+422. `web` `site-updates-*` · words on words: «كلمة «حط بوت» تبين على كل الكراسي الفاضي» ↔ «نسخة 1.0.0» · up to 18.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+423. `web` `site-updates-*` · words on words: «نسخة 1.0.0» ↔ «يبين ليش انعاد الخلط، أو ليش الفتحة راحت» · up to 23.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+424. `web` `site-updates-*` · words on words: «نسخة 1.0.0» ↔ «متفرجين يحچون ويكتبون، واللاعب يگدر يخلي» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+425. `web` `site-updates-*` · words on words: «نسخة 1.0.0» ↔ ««حجاري» صارت «بولاتي»» · up to 7.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+426. `web` `site-updates-*` · words on words: «3 ملاحظات» ↔ «يبين ليش انعاد الخلط، أو ليش الفتحة راحت» · up to 17.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+427. `web` `site-updates-*` · words on words: «جماعتي: تضيف أصدقاءك بكودهم وتعزمهم من د» ↔ ««برطو» و«هاااي الزلم» من تنزل بولات الطي» · up to 21 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+428. `web` `site-updates-*` · words on words: ««برطو» و«هاااي الزلم» من تنزل بولات الطي» ↔ «نسخة 0.9.0» · up to 18.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+429. `web` `site-updates-*` · words on words: «نسخة 0.9.0» ↔ «إذا انقطع النت ترجع لنفس الغرفة» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+430. `web` `site-updates-*` · words on words: «نسخة 0.8.0» ↔ «كلمات عراقية: چفت، گيم، قفلت، گلى» · up to 16 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+431. `web` `site-updates-*` · words on words: ««العب الچفت» بداية الگيم» ↔ «نسخة 0.7.0» · up to 18.5 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+432. `web` `site-updates-*` · words on words: ««العب الچفت» بداية الگيم» ↔ «5 تشرين الثاني 2026» · up to 13.4 dp · on 6 · [picture](web/marked/site-updates-1366x768.jpg)
+433. `web` `site-updates-*` · words on words: «نسخة 1.8.2» ↔ ««الطيرة باثنين»: صاحب الطاولة يختار بالغ» · up to 25 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+434. `web` `site-updates-*` · words on words: ««الطيرة باثنين»: صاحب الطاولة يختار بالغ» ↔ «4 ملاحظات» · up to 15.5 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+435. `web` `site-updates-*` · words on words: «4 ملاحظات» ↔ ««الطيرة باثنين»: صاحب الطاولة يختار بالغ» · up to 20 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+436. `web` `site-updates-*` · words on words: ««دزّ اللنك» بالغرفة يبين كل جماعتك: اللي» ↔ «نسخة 1.8.1» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+437. `web` `site-updates-*` · words on words: «نسخة 1.8.1» ↔ «كل الكلام صار بصوت رجل مصلاوي مسجّل، ويش» · up to 25 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+438. `web` `site-updates-*` · words on words: «نسخة 1.8.1» ↔ ««دزّ اللنك» بالغرفة يبين كل جماعتك: اللي» · up to 25 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+439. `web` `site-updates-*` · words on words: «الأسئلة (تلعب تنطي؟) والتصويت والچات فوگ» ↔ «نسخة 1.8.0» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+440. `web` `site-updates-*` · words on words: «نسخة 1.8.0» ↔ «نزلت اللعبة على المتصفح: تلعبها من أي جه» · up to 22 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+441. `web` `site-updates-*` · words on words: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «زر واحد للأصوات والوجوه، بيه قسمين، فكل » · up to 18 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+442. `web` `site-updates-*` · words on words: «إذا گليت وانطاك اللي قبلك بول يركب، تلعب» ↔ «نسخة 1.7.2» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+443. `web` `site-updates-*` · words on words: «تذكير بالعصر والليل: «يلا نلعب»، «وين ال» ↔ «نسخة 1.7.1» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+444. `web` `site-updates-*` · words on words: «بالإبلاغ ترفق صورة الشاشة أو صورة من الص» ↔ «ملء الشاشة بالويندوز والمتصفح (من القائم» · up to 10.8 dp · on 6 · [picture](web/marked/site-updates-320x568.jpg)
+445. `web` `site-updates-*` · words on words: «صفحة الغرفة صارت ثابتة: الكراسي تصغر حتى» ↔ «نسخة 1.7.0» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+446. `web` `site-updates-*` · words on words: «إشعارات: العزيمة توصلك حتى لو اللعبة مسد» ↔ «نسخة 1.6.0» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+447. `web` `site-updates-*` · words on words: «الترتيب 🏆: كأس بزاوية القائمة. نقاط كل » ↔ «نسخة 1.5.1» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+448. `web` `site-updates-*` · words on words: «القائمة رجعت مرتبة: اسم اللعبة والرسمة ب» ↔ «نسخة 1.5.0» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+449. `web` `site-updates-*` · words on words: «نسخة 1.5.0» ↔ ««ارجع» و«افتح غرفة» بنفس السطر، و«تفرّج»» · up to 21 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+450. `web` `site-updates-*` · words on words: «نسخة 1.4.2» ↔ «احظر لاعب: ما توصلك عزايمه، ولا تسمع صوت» · up to 25 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+451. `web` `site-updates-*` · words on words: «نسخة 1.4.2» ↔ «من تلعب بدال واحد گالي والبول يركب بجهتي» · up to 25 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+452. `web` `site-updates-*` · words on words: «نسخة 1.4.2» ↔ «اللعبة تبين بالقائمة بس إذا واحد من لاعب» · up to 21 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+453. `web` `site-updates-*` · words on words: «القائمة رجعت ثابتة: ما تتحرك حتى ويا زر » ↔ «نسخة 1.4.1» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+454. `web` `site-updates-*` · words on words: «نسخة 1.4.1» ↔ «شارات بسجلّك: أول فوز، 5 طيرات، 3 فوزات » · up to 25 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+455. `web` `site-updates-*` · words on words: «من تنزل نسخة جديدة، تطلعلك نافذة بيها زر» ↔ «نسخة 1.4.0» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+456. `web` `site-updates-*` · words on words: «إذا طلعت من الگيم أو انقطع النت، ترجع لك» ↔ «نسخة 1.3.0» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+457. `web` `site-updates-*` · words on words: «نسخة 1.3.0» ↔ «المتفرج يگدر يلعب بدال اللي انقطع، ومن ي» · up to 21 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+458. `web` `site-updates-*` · words on words: «السيرفر صار يحفظ اللعّابين وكل مباراة وك» ↔ «نسخة 1.2.0» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+459. `web` `site-updates-*` · words on words: «نسخة 1.2.0» ↔ «سجلّي بالبروفايل: كم مباراة لعبت، كم فزت» · up to 21 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+460. `web` `site-updates-*` · words on words: «تشوف خطوات الگيم بعد ما يخلص: منو لعب شن» ↔ «نسخة 1.1.0» · up to 5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+461. `web` `site-updates-*` · words on words: «غيّر النقاط (مثلاً 201 ← 251) إذا وافق ا» ↔ «نسخة 1.1.0» · up to 15 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+462. `web` `site-updates-*` · words on words: «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» ↔ «نسخة 1.0.0» · up to 18.5 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+463. `web` `site-updates-*` · words on words: «الطاولة تتحرك بنعومة من تنزل البولات» ↔ «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» · up to 22 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+464. `web` `site-updates-*` · words on words: «نسخة 0.9.0» ↔ «جماعتي: تضيف أصدقاءك بكودهم وتعزمهم من د» · up to 21 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+465. `web` `site-updates-*` · words on words: «نسخة 0.8.0» ↔ «اللاعبين حوالي الطاولة: شريكك فوگ والخصو» · up to 21 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+466. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «زر واحد للأصوات والوجوه، بيه قسمين، فكل » · up to 15.1 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+467. `web` `site-updates-*` · words on words: «نسخة 1.7.2» ↔ «30 ثانية لكل دور: العداد يدور على صورة ا» · up to 21 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+468. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «البوت باللعب الجماعي يتأنى مثل اللعب ويا» · up to 16.1 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+469. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «30 ثانية لكل دور: العداد يدور على صورة ا» · up to 15.1 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+470. `web` `site-updates-*` · words on words: «ملء الشاشة بالويندوز والمتصفح (من القائم» ↔ «نسخة 1.7.1» · up to 24 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+471. `web` `site-updates-*` · words on words: «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» ↔ «صاحب الغرفة يگدر يبدّل لاعب ويا متفرج» · up to 23 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+472. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «الثنائيات: أقوى شريكين لعبوا ويا بعض» · up to 15.1 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+473. `web` `site-updates-*` · words on words: «6 تشرين الثاني 2026» ↔ «رتّب بولاتك بكيفك: اضغط على البول وخلّي » · up to 15.1 dp · on 6 · [picture](web/marked/site-updates-412x915.jpg)
+474. `web` `site-updates-*` · words on words: «5 تشرين الثاني 2026» ↔ ««برطو» و«هاااي الزلم» من تنزل بولات الطي» · up to 11.1 dp · on 6 · [picture](web/marked/site-updates-360x800.jpg)
+475. `web` `site-updates-*` · words on words: «كلمة «حط بوت» تبين على كل الكراسي الفاضي» ↔ «يبين ليش انعاد الخلط، أو ليش الفتحة راحت» · up to 17 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+476. `web` `site-updates-*` · words on words: «متفرجين يحچون ويكتبون، واللاعب يگدر يخلي» ↔ ««حجاري» صارت «بولاتي»» · up to 21 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+477. `web` `site-updates-*` · words on words: «كتابة بالطاولة (چات)» ↔ «هاي الصفحة: تاريخ التحديثات» · up to 21 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+478. `web` `site-updates-*` · words on words: «ملاحظتين» ↔ «الفرق تنسمّى بأسماء لاعبيها، والاكس تبين» · up to 21.5 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+479. `web` `site-updates-*` · words on words: «كل الكلام صار بصوت رجل مصلاوي مسجّل، ويش» ↔ «10 تشرين الثاني 2026» · up to 20.1 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+480. `web` `site-updates-*` · words on words: «10 تشرين الثاني 2026» ↔ ««دزّ اللنك» بالغرفة يبين كل جماعتك: اللي» · up to 20.1 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+481. `web` `site-updates-*` · words on words: «عبارات جديدة: مليان مليان، بس قليييل، مخ» ↔ «الأسئلة (تلعب تنطي؟) والتصويت والچات فوگ» · up to 13 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+482. `web` `site-updates-*` · words on words: «نزلت اللعبة على المتصفح: تلعبها من أي جه» ↔ «جو المقهى: همهمة، أرگيلة، استكانات، ناس » · up to 9.8 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+483. `web` `site-updates-*` · words on words: «زر واحد للأصوات والوجوه، بيه قسمين، فكل » ↔ «جو المقهى: همهمة، أرگيلة، استكانات، ناس » · up to 10.8 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+484. `web` `site-updates-*` · words on words: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «9 تشرين الثاني 2026» · up to 20.9 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+485. `web` `site-updates-*` · words on words: «30 ثانية لكل دور: العداد يدور على صورة ا» ↔ «استكان چاي وفنجان گهوة على الطاولة، ودخا» · up to 11.8 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+486. `web` `site-updates-*` · words on words: «استكان چاي وفنجان گهوة على الطاولة، ودخا» ↔ «30 ثانية لكل دور: العداد يدور على صورة ا» · up to 12 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+487. `web` `site-updates-*` · words on words: «البوت باللعب الجماعي يتأنى مثل اللعب ويا» ↔ «30 ثانية لكل دور: العداد يدور على صورة ا» · up to 24 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+488. `web` `site-updates-*` · words on words: «12 وجه متحرك جنب الأصوات، وصوتين جداد: «» ↔ «صفحة الغرفة صارت ثابتة: الكراسي تصغر حتى» · up to 25 dp · on 5 · [picture](web/marked/site-updates-412x915.jpg)
+489. `web` `site-updates-*` · words on words: «12 وجه متحرك جنب الأصوات، وصوتين جداد: «» ↔ «رقم نسخة واحد لكل الأجهزة: 1.9.0» · up to 6.8 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+490. `web` `site-updates-*` · words on words: «بعد ما تخلص المباراة، ترجعون كلكم للغرفة» ↔ «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» · up to 12 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+491. `web` `site-updates-*` · words on words: «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» ↔ «صاحب الغرفة يگدر يطلّع واحد، أو يقفل الغ» · up to 17 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+492. `web` `site-updates-*` · words on words: «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» ↔ «تنحسب المباراة بالترتيب إذا بكل فريق لاع» · up to 16 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+493. `web` `site-updates-*` · words on words: «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» ↔ «من تلعب بدال واحد گالي والبول يركب بجهتي» · up to 10 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+494. `web` `site-updates-*` · words on words: «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» ↔ «اللعبات الماشية: تشوف منو دا يلعب وتدخل » · up to 9 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+495. `web` `site-updates-*` · words on words: «اللعبات الماشية: تشوف منو دا يلعب وتدخل » ↔ «نسخة 1.4.2» · up to 5 dp · on 5 · [picture](web/marked/site-updates-412x915.jpg)
+496. `web` `site-updates-*` · words on words: «بلّغ عن مشكلة أو اقترح، من القائمة ومن ⋮» ↔ «9 تشرين الثاني 2026» · up to 16.9 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+497. `web` `site-updates-*` · words on words: «نسخة 1.2.0» ↔ «المتفرج يشوف بولات كل اللي مخلّين بولاته» · up to 25 dp · on 5 · [picture](web/marked/site-updates-320x568.jpg)
+498. `web` `site-updates-*` · words on words: «نسخة 1.0.0» ↔ «بول الفتحة ينزل گدام صاحبه، والطاولة ثاب» · up to 21 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+499. `web` `site-updates-*` · words on words: «يبين ليش انعاد الخلط، أو ليش الفتحة راحت» ↔ «نسخة 0.9.0» · up to 25 dp · on 5 · [picture](web/marked/site-updates-412x915.jpg)
+500. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «تنحسب المباراة بالترتيب إذا بكل فريق لاع» · up to 16.1 dp · on 5 · [picture](web/marked/site-updates-360x800.jpg)
+501. `web` `site-updates-*` · words on words: ««دزّ اللنك» بالغرفة يبين كل جماعتك: اللي» ↔ «عبارات جديدة: مليان مليان، بس قليييل، مخ» · up to 23.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+502. `web` `site-updates-*` · words on words: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «نزلت اللعبة على الآيفون» · up to 23.5 dp · on 4 · [picture](web/marked/site-updates-1366x768.jpg)
+503. `web` `site-updates-*` · words on words: «القائمة رجعت مرتبة: اسم اللعبة والرسمة ب» ↔ «تنحسب المباراة بالترتيب إذا بكل فريق لاع» · up to 21 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+504. `web` `site-updates-*` · words on words: «سجلّي بالبروفايل: كم مباراة لعبت، كم فزت» ↔ «البوت يتأنى شوية قبل لا يلعب» · up to 21 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+505. `web` `site-updates-*` · words on words: «صوت جديد: سبلوش» ↔ «رتّب بولاتك بكيفك: اضغط على البول وخلّي » · up to 9 dp · on 4 · [picture](web/marked/site-updates-1366x768.jpg)
+506. `web` `site-updates-*` · words on words: «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» ↔ «الطاولة تتحرك بنعومة من تنزل البولات» · up to 9 dp · on 4 · [picture](web/marked/site-updates-1366x768.jpg)
+507. `web` `site-updates-*` · words on words: «الطاولة تتحرك بنعومة من تنزل البولات» ↔ «تگدر تكبّر الطاولة بإصبعين» · up to 17 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+508. `web` `site-updates-*` · words on words: «زر واحد بس: دزّ اللنك» ↔ «التليفون يعرف طيرة كلعبة» · up to 17 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+509. `web` `site-updates-*` · words on words: «بول الفتحة ينزل گدام صاحبه، والطاولة ثاب» ↔ «كلمة «حط بوت» تبين على كل الكراسي الفاضي» · up to 21 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+510. `web` `site-updates-*` · words on words: «هاي الصفحة: تاريخ التحديثات» ↔ «جماعتي: تضيف أصدقاءك بكودهم وتعزمهم من د» · up to 9 dp · on 4 · [picture](web/marked/site-updates-1366x768.jpg)
+511. `web` `site-updates-*` · words on words: «خط عربي جديد» ↔ «أصوات جديدة: بالله ما طيغ، يلا شباب خلي » · up to 18.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+512. `web` `site-updates-*` · words on words: «7 ملاحظات» ↔ «عبارات جديدة: مليان مليان، بس قليييل، مخ» · up to 18.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+513. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «نزلت اللعبة على المتصفح: تلعبها من أي جه» · up to 16.1 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+514. `web` `site-updates-*` · words on words: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «نزلت اللعبة على المتصفح: تلعبها من أي جه» · up to 16.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+515. `web` `site-updates-*` · words on words: «جو المقهى: همهمة، أرگيلة، استكانات، ناس » ↔ «إذا گليت وانطاك اللي قبلك بول يركب، تلعب» · up to 7 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+516. `web` `site-updates-*` · words on words: «استكان چاي وفنجان گهوة على الطاولة، ودخا» ↔ «البوت باللعب الجماعي يتأنى مثل اللعب ويا» · up to 13 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+517. `web` `site-updates-*` · words on words: «نسخة 1.7.1» ↔ «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» · up to 25 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+518. `web` `site-updates-*` · words on words: «ملء الشاشة بالويندوز والمتصفح (من القائم» ↔ «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» · up to 24.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+519. `web` `site-updates-*` · words on words: «ملء الشاشة بالويندوز والمتصفح (من القائم» ↔ «بالإبلاغ ترفق صورة الشاشة أو صورة من الص» · up to 13 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+520. `web` `site-updates-*` · words on words: «بالإبلاغ ترفق صورة الشاشة أو صورة من الص» ↔ «12 وجه متحرك جنب الأصوات، وصوتين جداد: «» · up to 24 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+521. `web` `site-updates-*` · words on words: «رقم نسخة واحد لكل الأجهزة: 1.9.0» ↔ «12 وجه متحرك جنب الأصوات، وصوتين جداد: «» · up to 17 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+522. `web` `site-updates-*` · words on words: «رقم نسخة واحد لكل الأجهزة: 1.9.0» ↔ ««وايفاي» ما تنقسم على سطرين» · up to 13 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+523. `web` `site-updates-*` · words on words: «نسخة 1.6.0» ↔ «إشعارات: العزيمة توصلك حتى لو اللعبة مسد» · up to 25 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+524. `web` `site-updates-*` · words on words: «نسخة 1.5.1» ↔ «10 گيمات: خيار جديد ويا 201 و251، وبالآخ» · up to 25 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+525. `web` `site-updates-*` · words on words: «شكل الطاولة: قماش أخضر أو أحمر أو أزرق أ» ↔ «سجل المباريات: من «سجلّي» افتح أي مباراة» · up to 24 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+526. `web` `site-updates-*` · words on words: «صاحب الغرفة يگدر يطلّع واحد، أو يقفل الغ» ↔ «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» · up to 5 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+527. `web` `site-updates-*` · words on words: «تنحسب المباراة بالترتيب إذا بكل فريق لاع» ↔ «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» · up to 6 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+528. `web` `site-updates-*` · words on words: «من تلعب بدال واحد گالي والبول يركب بجهتي» ↔ «اللعبات الماشية: تشوف منو دا يلعب وتدخل » · up to 24 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+529. `web` `site-updates-*` · words on words: «من تلعب بدال واحد گالي والبول يركب بجهتي» ↔ «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» · up to 12 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+530. `web` `site-updates-*` · words on words: «اللعبات الماشية: تشوف منو دا يلعب وتدخل » ↔ «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» · up to 13 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+531. `web` `site-updates-*` · words on words: «المتفرج يشوف بولات كل اللي مخلّين بولاته» ↔ «السيرفر صار يحفظ اللعّابين وكل مباراة وك» · up to 24 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+532. `web` `site-updates-*` · words on words: «ناخذ خاوة: تصويت على الفريق الثاني» ↔ «إذا أحد أخذ سكرين شوت، الباقين تومض شاشت» · up to 23 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+533. `web` `site-updates-*` · words on words: «صورة الحساب والاسم يبينون على الطاولة» ↔ «نسخة 0.8.0» · up to 5 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+534. `web` `site-updates-*` · words on words: «نسخة 0.7.0» ↔ «أصوات جديدة: بالله ما طيغ، يلا شباب خلي » · up to 23.8 dp · on 4 · [picture](web/marked/site-updates-320x568.jpg)
+535. `web` `site-updates-*` · words on words: «نسخة 0.5.0» ↔ «دزّ الكود لجماعتك» · up to 21 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+536. `web` `site-updates-*` · words on words: «نزلت اللعبة على المتصفح: تلعبها من أي جه» ↔ «نسخة 1.8.0» · up to 11.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+537. `web` `site-updates-*` · words on words: «نسخة 1.8.0» ↔ «زر واحد للأصوات والوجوه، بيه قسمين، فكل » · up to 21 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+538. `web` `site-updates-*` · words on words: «استكان چاي وفنجان گهوة على الطاولة، ودخا» ↔ «نسخة 1.7.2» · up to 25 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+539. `web` `site-updates-*` · words on words: «نسخة 1.7.2» ↔ «البوت باللعب الجماعي يتأنى مثل اللعب ويا» · up to 22 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+540. `web` `site-updates-*` · words on words: «نسخة 1.5.1» ↔ «الثنائيات: أقوى شريكين لعبوا ويا بعض» · up to 21 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+541. `web` `site-updates-*` · words on words: «ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج» ↔ «سجل المباريات: من «سجلّي» افتح أي مباراة» · up to 21 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+542. `web` `site-updates-*` · words on words: «بلّغ عن مشكلة أو اقترح، من القائمة ومن ⋮» ↔ «نسخة 1.5.0» · up to 21.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+543. `web` `site-updates-*` · words on words: «نسخة 1.5.0» ↔ «تنحسب المباراة بالترتيب إذا بكل فريق لاع» · up to 22 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+544. `web` `site-updates-*` · words on words: «نسخة 1.1.0» ↔ «رتّب بولاتك بكيفك: اضغط على البول وخلّي » · up to 21 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+545. `web` `site-updates-*` · words on words: «نسخة 1.0.0» ↔ «تگدر تكبّر الطاولة بإصبعين» · up to 19 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+546. `web` `site-updates-*` · words on words: «كتابة بالطاولة (چات)» ↔ «نسخة 0.9.0» · up to 11.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+547. `web` `site-updates-*` · words on words: «هاي الصفحة: تاريخ التحديثات» ↔ «نسخة 0.9.0» · up to 20 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+548. `web` `site-updates-*` · words on words: «هاي الصفحة: تاريخ التحديثات» ↔ «5 تشرين الثاني 2026» · up to 14.9 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+549. `web` `site-updates-*` · words on words: «نسخة 0.9.0» ↔ ««برطو» و«هاااي الزلم» من تنزل بولات الطي» · up to 17 dp · on 4 · [picture](web/marked/site-updates-360x800.jpg)
+550. `web` `site-updates-*` · words on words: «أصوات جديدة: بالله ما طيغ، يلا شباب خلي » ↔ «نسخة 0.7.0» · up to 11.5 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+551. `web` `site-updates-*` · words on words: «9 تشرين الثاني 2026» ↔ «رقم نسخة واحد لكل الأجهزة: 1.9.0» · up to 12.1 dp · on 4 · [picture](web/marked/site-updates-412x915.jpg)
+552. `web` `site-updates-*` · words on words: «نزلت اللعبة على الويندوز» ↔ «جو المقهى: همهمة، أرگيلة، استكانات، ناس » · up to 21.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+553. `web` `site-updates-*` · words on words: «الأسئلة (تلعب تنطي؟) والتصويت والچات فوگ» ↔ «إذا واحد تأخر بدوره يتثاوب أحد» · up to 18 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+554. `web` `site-updates-*` · words on words: «إذا واحد تأخر بدوره يتثاوب أحد» ↔ «نزلت اللعبة على المتصفح: تلعبها من أي جه» · up to 23.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+555. `web` `site-updates-*` · words on words: «زر واحد للأصوات والوجوه، بيه قسمين، فكل » ↔ «استكان چاي وفنجان گهوة على الطاولة، ودخا» · up to 18 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+556. `web` `site-updates-*` · words on words: «أيقونة المايك يم كل لاعب ومتفرج: تعرف من» ↔ «المتفرجين يدزون أصوات ووجوه» · up to 18 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+557. `web` `site-updates-*` · words on words: «المتفرجين يدزون أصوات ووجوه» ↔ «إذا گليت وانطاك اللي قبلك بول يركب، تلعب» · up to 7.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+558. `web` `site-updates-*` · words on words: «إذا گليت وانطاك اللي قبلك بول يركب، تلعب» ↔ «البوت باللعب الجماعي يتأنى مثل اللعب ويا» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+559. `web` `site-updates-*` · words on words: «ملاحظتين» ↔ «إشعار «دورك» يجي مرة وحدة بس لما تكون طا» · up to 10 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+560. `web` `site-updates-*` · words on words: «بالإبلاغ ترفق صورة الشاشة أو صورة من الص» ↔ «تذكير بالعصر والليل: «يلا نلعب»، «وين ال» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+561. `web` `site-updates-*` · words on words: «تذكير بالعصر والليل: «يلا نلعب»، «وين ال» ↔ ««وايفاي» ما تنقسم على سطرين» · up to 8 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+562. `web` `site-updates-*` · words on words: ««وايفاي» ما تنقسم على سطرين» ↔ «تگدر تطفي التذكيرات من البروفايل» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+563. `web` `site-updates-*` · words on words: «تگدر تطفي التذكيرات من البروفايل» ↔ «الكتابة والأسئلة (تلعب تنطي؟) تطلع فوگ، » · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+564. `web` `site-updates-*` · words on words: «الكتابة والأسئلة (تلعب تنطي؟) تطلع فوگ، » ↔ «ملاحظة وحدة» · up to 12.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+565. `web` `site-updates-*` · words on words: «اضغط على النقاط فوگ: حساب كل گيم من أول » ↔ «صفحة الغرفة صارت ثابتة: الكراسي تصغر حتى» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+566. `web` `site-updates-*` · words on words: «صفحة الغرفة صارت ثابتة: الكراسي تصغر حتى» ↔ «بعد ما تخلص المباراة، ترجعون كلكم للغرفة» · up to 8 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+567. `web` `site-updates-*` · words on words: «للطاولة اسم، وصاحب الغرفة يغيّره» ↔ «إشعارات: العزيمة توصلك حتى لو اللعبة مسد» · up to 17.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+568. `web` `site-updates-*` · words on words: «صاحب الغرفة يگدر يبدّل لاعب ويا متفرج» ↔ «البوتات: سهل ومتوسط وصعب، والصعب يگرا ال» · up to 17.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+569. `web` `site-updates-*` · words on words: «الترتيب 🏆: كأس بزاوية القائمة. نقاط كل » ↔ «بلّغ عن مشكلة أو اقترح، من القائمة ومن ⋮» · up to 24 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+570. `web` `site-updates-*` · words on words: «الترتيب 🏆: كأس بزاوية القائمة. نقاط كل » ↔ «تعليم اللعبة خطوة بخطوة للاعب الجديد» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+571. `web` `site-updates-*` · words on words: «بلّغ عن مشكلة أو اقترح، من القائمة ومن ⋮» ↔ «تعليم اللعبة خطوة بخطوة للاعب الجديد» · up to 17.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+572. `web` `site-updates-*` · words on words: «الثنائيات: أقوى شريكين لعبوا ويا بعض» ↔ ««سكّر» صارت «سد»» · up to 24 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+573. `web` `site-updates-*` · words on words: «الثنائيات: أقوى شريكين لعبوا ويا بعض» ↔ «شكل الطاولة: قماش أخضر أو أحمر أو أزرق أ» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+574. `web` `site-updates-*` · words on words: ««سكّر» صارت «سد»» ↔ «شكل الطاولة: قماش أخضر أو أحمر أو أزرق أ» · up to 17.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+575. `web` `site-updates-*` · words on words: «سجل المباريات: من «سجلّي» افتح أي مباراة» ↔ «صاحب الغرفة يگدر يطلّع واحد، أو يقفل الغ» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+576. `web` `site-updates-*` · words on words: «صاحب الغرفة يگدر يطلّع واحد، أو يقفل الغ» ↔ «القائمة رجعت مرتبة: اسم اللعبة والرسمة ب» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+577. `web` `site-updates-*` · words on words: «القائمة رجعت مرتبة: اسم اللعبة والرسمة ب» ↔ «احظر لاعب: ما توصلك عزايمه، ولا تسمع صوت» · up to 8 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+578. `web` `site-updates-*` · words on words: «تنحسب المباراة بالترتيب إذا بكل فريق لاع» ↔ «احظر لاعب: ما توصلك عزايمه، ولا تسمع صوت» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+579. `web` `site-updates-*` · words on words: «احظر لاعب: ما توصلك عزايمه، ولا تسمع صوت» ↔ ««ارجع» و«افتح غرفة» بنفس السطر، و«تفرّج»» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+580. `web` `site-updates-*` · words on words: ««ارجع» و«افتح غرفة» بنفس السطر، و«تفرّج»» ↔ «الألقاب: ملك الطيرة، ملك الاكس، بطل الخا» · up to 8 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+581. `web` `site-updates-*` · words on words: «الألقاب: ملك الطيرة، ملك الاكس، بطل الخا» ↔ «ملاحظتين» · up to 21 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+582. `web` `site-updates-*` · words on words: «الألقاب: ملك الطيرة، ملك الاكس، بطل الخا» ↔ «من تلعب بدال واحد گالي والبول يركب بجهتي» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+583. `web` `site-updates-*` · words on words: «ملاحظتين» ↔ «من تلعب بدال واحد گالي والبول يركب بجهتي» · up to 10 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+584. `web` `site-updates-*` · words on words: «ملاحظتين» ↔ «المتفرج يشوف بولات كل اللي مخلّين بولاته» · up to 10 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+585. `web` `site-updates-*` · words on words: «السيرفر صار يحفظ اللعّابين وكل مباراة وك» ↔ «الست صارت تنرسم صح على البول» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+586. `web` `site-updates-*` · words on words: «تشوف خطوات الگيم بعد ما يخلص: منو لعب شن» ↔ «صوت جديد: سبلوش» · up to 8 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+587. `web` `site-updates-*` · words on words: «تگدر تكبّر الطاولة بإصبعين» ↔ «ناخذ خاوة: تصويت على الفريق الثاني» · up to 17.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+588. `web` `site-updates-*` · words on words: «تگدر تكبّر الطاولة بإصبعين» ↔ «زر واحد بس: دزّ اللنك» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+589. `web` `site-updates-*` · words on words: «ناخذ خاوة: تصويت على الفريق الثاني» ↔ «زر واحد بس: دزّ اللنك» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+590. `web` `site-updates-*` · words on words: «التليفون يعرف طيرة كلعبة» ↔ «بول الفتحة ينزل گدام صاحبه، والطاولة ثاب» · up to 17.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+591. `web` `site-updates-*` · words on words: «التليفون يعرف طيرة كلعبة» ↔ «كلمة «حط بوت» تبين على كل الكراسي الفاضي» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+592. `web` `site-updates-*` · words on words: «يبين ليش انعاد الخلط، أو ليش الفتحة راحت» ↔ «متفرجين يحچون ويكتبون، واللاعب يگدر يخلي» · up to 17.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+593. `web` `site-updates-*` · words on words: «يبين ليش انعاد الخلط، أو ليش الفتحة راحت» ↔ ««حجاري» صارت «بولاتي»» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+594. `web` `site-updates-*` · words on words: ««حجاري» صارت «بولاتي»» ↔ «اللنك يفتح اللعبة ويدخلك للغرفة مباشرة» · up to 9 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+595. `web` `site-updates-*` · words on words: «اللنك يفتح اللعبة ويدخلك للغرفة مباشرة» ↔ «كتابة بالطاولة (چات)» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+596. `web` `site-updates-*` · words on words: «اللنك يفتح اللعبة ويدخلك للغرفة مباشرة» ↔ «هاي الصفحة: تاريخ التحديثات» · up to 8 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+597. `web` `site-updates-*` · words on words: «صفحة قوانين اللعبة» ↔ ««العب الچفت» بداية الگيم» · up to 16.5 dp · on 3 · [picture](web/marked/site-updates-1366x768.jpg)
+598. `web` `site-updates-*` · words on words: ««الطيرة باثنين»: صاحب الطاولة يختار بالغ» ↔ ««دزّ اللنك» بالغرفة يبين كل جماعتك: اللي» · up to 12.3 dp · on 3 · [picture](web/marked/site-updates-320x568.jpg)
+599. `web` `site-updates-*` · words on words: ««دزّ اللنك» بالغرفة يبين كل جماعتك: اللي» ↔ «كل الكلام صار بصوت رجل مصلاوي مسجّل، ويش» · up to 4.8 dp · on 3 · [picture](web/marked/site-updates-320x568.jpg)
+600. `web` `site-updates-*` · words on words: «عبارات جديدة: مليان مليان، بس قليييل، مخ» ↔ «نزلت اللعبة على الويندوز» · up to 21.5 dp · on 3 · [picture](web/marked/site-updates-412x915.jpg)
+
+… and 463 more in problems.json.gz
 
 ## allow.txt lines that matched nothing
 
 - `cut-text | * | [0-9]* | `
+- `lineup-column | * | – | *`
 - `lineup-column | offer-* | * | سكّر`
+- `overlap-buttons | *-ad-* | button:tag:store-section-* | button:إعلان*`
+- `overlap-buttons | *full-screen* | * | button:اطلع من ملء الشاشة*`
+- `overlap-buttons | *full-screen* | button:اطلع من ملء الشاشة* | *`
 - `overlap-picture | * | New | draw:tag:store-*`
 - `overlap-picture | * | [0-9]* | img:tag:tab:*`
 - `overlap-picture | * | جديد | draw:tag:store-*`
 - `overlap-picture | * | نوی | draw:tag:store-*`
 - `overlap-picture | * | نوێ | draw:tag:store-*`
+- `overlap-picture | picker-* | * | draw:*`
+- `overlap-text | *full-screen* | * | اطلع من ملء الشاشة*`
 
 <details><summary>Reader notes</summary>
 
