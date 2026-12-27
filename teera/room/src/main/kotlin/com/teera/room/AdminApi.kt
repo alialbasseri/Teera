@@ -18,6 +18,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
+import io.ktor.websocket.send
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -376,7 +377,8 @@ fun Route.adminApi(context: AdminContext) = route("/admin/api") {
         call.audit("حظر $id: $reason")
         // Off the server now: every app they have open is told and let go.
         registry.online[id]?.sessions?.toList()?.forEach { session ->
-            session.trySend(ServerMessage.Failure(ErrorCode.INTERNAL, BANNED_WORDS))
+            // Sent straight, not through the connection's queue: the close right after must not beat it.
+            runCatching { session.send(com.teera.core.Protocol.encode(ServerMessage.Failure(ErrorCode.INTERNAL, BANNED_WORDS))) }
             runCatching { session.close(CloseReason(CloseReason.Codes.NORMAL, "banned")) }
         }
         call.ok()
