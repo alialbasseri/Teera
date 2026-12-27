@@ -1,30 +1,31 @@
 # Teera alignment check
 
-Commit `4d7f0725` · [run](https://github.com/alialbasseri/Teera/actions/runs/52080112933)
+Commit `c2ca1316` · [run](https://github.com/alialbasseri/Teera/actions/runs/52081964848)
 
-**1 problems** (1 different ones, the rest the same problem on other sizes) in 35 checked pictures of 35. 3 intended cases left out by allow.txt.
+**0 problems** (0 different ones, the rest the same problem on other sizes) in 298 checked pictures of 298. 4 intended cases left out by allow.txt.
 
 | Kind | Count |
 |---|---:|
-| words on words (`overlap-text`) | 1 |
 
 ## Per part
 
 | Part | Pictures checked | Problems | Pictures with problems | Errors |
 |---|---:|---:|---:|---:|
-| online4 | 35 of 35 | 1 | 1 | 0 |
+| online4 | 35 of 35 | 0 | 0 | 0 |
+| screens | 151 of 151 | 0 | 0 | 0 |
+| tables-camera | 22 of 22 | 0 | 0 | 0 |
+| tables-more | 68 of 68 | 0 | 0 | 0 |
+| tables-old | 22 of 22 | 0 | 0 | 0 |
 
 ## Per screen (all sizes together)
 
 | Part | Screen | Problems | Different | Sizes |
 |---|---|---:|---:|---:|
-| online4 | `06-feema-baad` | 1 | 1 | 1 |
 
 ## The list for the final alignment pass
 
 Each line is one problem; *on N* is how many pictures (sizes, languages) show it. Red box: the first item, orange box: the second.
 
-1. `online4` `06-feema-baad` · words on words: «3» ↔ «فيما بعد» · up to 10.0 dp · on 1 · [picture](online4/marked/06-feema-baad.jpg)
 
 ## allow.txt lines that matched nothing
 
@@ -41,6 +42,7 @@ Each line is one problem; *on N* is how many pictures (sizes, languages) show it
 - `overlap-buttons | 04-match-found-started | button:? | button:*`
 - `overlap-buttons | play-* | button:? | button:طيّر`
 - `overlap-buttons | play-* | button:? | button:كمّل للاكس`
+- `overlap-buttons | size-* | button:? | button:*`
 - `overlap-picture | * | New | draw:tag:store-*`
 - `overlap-picture | * | [0-9]* | img:tag:tab:*`
 - `overlap-picture | * | جديد | draw:tag:store-*`

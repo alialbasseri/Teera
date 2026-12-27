@@ -1,19 +1,37 @@
 {
- "problems": 1,
- "distinct": 1,
- "allowed": 3,
- "pictures": 35,
- "checked": 35,
- "by_check": {
-  "overlap-text": 1
- },
- "sha": "4d7f0725",
- "run": "https://github.com/alialbasseri/Teera/actions/runs/52080112933",
+ "problems": 0,
+ "distinct": 0,
+ "allowed": 4,
+ "pictures": 298,
+ "checked": 298,
+ "by_check": {},
+ "sha": "c2ca1316",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52081964848",
  "parts": {
   "online4": {
    "checked": 35,
    "pictures": 35,
-   "problems": 1
+   "problems": 0
+  },
+  "screens": {
+   "checked": 151,
+   "pictures": 151,
+   "problems": 0
+  },
+  "tables-camera": {
+   "checked": 22,
+   "pictures": 22,
+   "problems": 0
+  },
+  "tables-more": {
+   "checked": 68,
+   "pictures": 68,
+   "problems": 0
+  },
+  "tables-old": {
+   "checked": 22,
+   "pictures": 22,
+   "problems": 0
   }
  }
 }
