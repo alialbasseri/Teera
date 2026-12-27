@@ -171,8 +171,9 @@ internal fun ChunkTile(
                 val disc = minOf(maxHeight - 4.dp, 42.dp)
                 if (disc >= 20.dp) GoldDisc(icon, disc)
             }
-            Text(title, color = Felt.Parchment, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub.isNotEmpty()) Text(sub, color = Home3.Soft, fontSize = 11.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Each a line that gets a little smaller in a long translation rather than end in «…» (alignment round, Dec 27).
+            FitLine(title, color = Felt.Parchment, style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold))
+            if (sub.isNotEmpty()) FitLine(sub, color = Home3.Soft, style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 11.sp, lineHeight = 15.sp))
         }
         if (badge != null) {
             Text(
