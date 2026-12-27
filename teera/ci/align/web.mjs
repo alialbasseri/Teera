@@ -94,10 +94,12 @@ function inspect() {
   const sw = document.documentElement.scrollWidth;
   if (sw > W + 1) {
     // The thing that sticks out furthest, seen or not (a hidden thing can still widen the page).
-    let widest = null, right = W + 1;
+    // A right-to-left page widens to the left as well, by anything left of its edge.
+    let widest = null, over = 1;
     for (const e of document.body.querySelectorAll("*")) {
       const b = e.getBoundingClientRect();
-      if (b.width > 0 && b.right > right) { widest = e; right = b.right; }
+      const o = Math.max(b.right - W, -b.left);
+      if (b.width > 0 && o > over) { widest = e; over = o; }
     }
     const b = widest ? widest.getBoundingClientRect() : { left: 0, top: 0, right: sw, bottom: 10 };
     const who = widest ? (widest.tagName.toLowerCase() + (widest.id ? "#" + widest.id : "") + (typeof widest.className === "string" && widest.className ? "." + widest.className.trim().split(/\s+/).join(".") : "") + " " + short(widest.innerText || "")) : "page";
