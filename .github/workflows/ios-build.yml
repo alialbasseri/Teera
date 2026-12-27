@@ -17,7 +17,7 @@ on:
 jobs:
   build-ios:
     name: Build Teera iOS App
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 110
     env:
       # The Android app is not part of this build.
