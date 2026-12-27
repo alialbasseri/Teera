@@ -629,6 +629,8 @@ def main():
     for dp_, dirs, files in os.walk(a.shots):
         pngs += sum(1 for f in files if f.endswith(".png"))
     dumps = sorted(dumps)
+    if pngs == 0:
+        errors.append({"file": "(none)", "text": "no pictures were drawn for this part: the render step failed, so nothing was checked"})
     from collections import Counter
     by_check, pairs = Counter(), {}
     rows = []

@@ -125,8 +125,13 @@ jobs:
           out="/tmp/shots/$PART"; mkdir -p "$out"
           # A failing assertion in an old render test must not hide the layout of the pictures it made.
           set -f; tests=""; for f in $FILTER; do tests="$tests --tests $f"; done
-          xvfb-run -a ./gradlew :desktop:test $tests -Pteera.screens="$out" -Pteera.options="$out" \
-            -Pteera.audit=1 $EXTRA --console=plain --rerun --continue || echo "::warning::$PART: some render tests failed"
+          # Maven Central sometimes answers "too many requests" while the build starts: try again.
+          for try in 1 2 3; do
+            xvfb-run -a ./gradlew :desktop:test $tests -Pteera.screens="$out" -Pteera.options="$out" \
+              -Pteera.audit=1 $EXTRA --console=plain --rerun --continue || echo "::warning::$PART: some render tests failed"
+            [ "$(find "$out" -name '*.png' | wc -l)" -gt 0 ] && break
+            echo "::warning::$PART: no pictures on try $try"; sleep 90
+          done
           echo "$PART: $(find "$out" -name '*.png' | wc -l) pictures, $(find "$out" -name '*.layout.json.gz' | wc -l) layouts" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check the layout
