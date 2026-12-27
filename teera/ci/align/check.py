@@ -224,26 +224,32 @@ def analyse_root(root, shot, img=None):
         # Not in the placed layout: composed ahead (a pager's next page) but not on screen.
         if n is None or n["_alpha"] < 0.05: continue
         lines = []
-        raw = [l for l in tl.get("lines", []) if l[2] - l[0] >= 0.5]
-        # Compose lays a text out at its widest allowed width and reports the lines in that
-        # paragraph's space; a right-to-left or centred line then reads further right than the
-        # text node that draws it. Bring the lines back inside the node, as they are drawn.
-        shift = 0.0
+        # The lines come in the text's own space, put at the node's corner. The node can be
+        # larger than the text (padding written before the text, inside the same node): the
+        # letters sit in the middle of it. And Compose lays a text out at its widest allowed
+        # width, so a right-to-left or centred line reads further right than where it is drawn.
+        nr = s["r"]
+        sw, sh = tl["size"][0], tl["size"][1]
+        cl = nr[0] + max(0.0, (nr[2] - nr[0]) - sw) / 2
+        ct = nr[1] + max(0.0, (nr[3] - nr[1]) - sh) / 2
+        rel = [[l[0] - nr[0], l[1] - nr[1], l[2] - nr[0], l[3] - nr[1]] + l[4:] for l in tl.get("lines", [])]
         if tl.get("pw", 0) > 1e8:
-            # No width limit (a row that scrolls sideways): the paragraph is "infinitely" wide and
-            # the line positions lose their precision. The node itself is the text's width.
-            nr = s["r"]
-            raw = []
-            lines_src = [[nr[0], l[1], nr[2], l[3]] + l[4:] for l in tl.get("lines", [])]
-        else:
-            lines_src = tl.get("lines", [])
-        if raw:
-            nr = s["r"]
-            lo, hi = min(l[0] for l in raw), max(l[2] for l in raw)
-            if hi > nr[2] + 0.5 and lo > nr[0]:
-                shift = min(hi - nr[2], lo - nr[0])
+            # No width limit (a row that scrolls sideways): positions lose their precision; the text is its own width.
+            rel = [[0.0, l[1], float(sw), l[3]] + l[4:] for l in rel]
+        shift = 0.0
+        vis = [l for l in rel if l[2] - l[0] >= 0.5]
+        if vis:
+            lo, hi = min(l[0] for l in vis), max(l[2] for l in vis)
+            if hi > sw + 0.5 and lo > 0:
+                shift = min(hi - sw, lo)
+        # A line wider than the text's own box is cut there (reported as cut-text below); what
+        # shows of it is the box, so overlaps are measured inside the box.
+        over_w = max([0.0] + [(l[2] - l[0]) - sw for l in vis])
+        if over_w > 0.5:
+            rel = [[max(l[0] - shift, 0.0) + shift, l[1], min(l[2] - shift, float(sw)) + shift, l[3]] + l[4:] for l in rel]
+        lines_src = [[cl + l[0] - shift, ct + l[1], cl + l[2] - shift, ct + l[3]] + l[4:] for l in rel]
         for l in lines_src:
-            r = [l[0] - shift, l[1], l[2] - shift, l[3]]
+            r = l[:4]
             if r[2] - r[0] < 0.5: continue
             h = r[3] - r[1]
             ink = [r[0], r[1] + h * TEXT_SHRINK, r[2], r[3] - h * TEXT_SHRINK]
@@ -255,7 +261,7 @@ def analyse_root(root, shot, img=None):
         # A text that is in the tree but not drawn (a page behind another, faded out): the
         # picture is one flat colour where its letters would be.
         if root["i"] == 0 and drawn(img, union([l["ink"] for l in lines])) is False: continue
-        texts.append({"s": s, "n": n, "lines": lines, "box": allr, "label": label_of(s), "anc": sem_anc(s)})
+        texts.append({"s": s, "n": n, "lines": lines, "box": allr, "label": label_of(s), "anc": sem_anc(s), "over_w": over_w})
 
     pictures, drawings = [], []
     for n in layout:
@@ -388,7 +394,7 @@ def analyse_root(root, shot, img=None):
             # they are true for most texts; measure the lines themselves instead.
             line_h = max((l["r"][3] - l["r"][1]) for l in T["lines"])
             hidden_h = tl.get("ph", 0) - tl["size"][1]
-            widest = max((l["r"][2] - l["r"][0]) for l in T["lines"])
+            widest = max((l["r"][2] - l["r"][0]) for l in T["lines"]) + T.get("over_w", 0)
             if hidden_h > 2 * TEXT_SHRINK * line_h + dp(1):
                 add("cut-text", T["label"], "", [T["box"]], hidden_h, "taller than its space: lines lost")
             elif widest > tl["size"][0] + dp(1):
@@ -594,12 +600,10 @@ def main():
     for dp_, dirs, files in os.walk(a.shots):
         pngs += sum(1 for f in files if f.endswith(".png"))
     dumps = sorted(dumps)
-    step = max(1, len(dumps) // max(1, a.samples))
-    sample_idx = set(range(0, len(dumps), step)) if a.samples else set()
-    marked_count = [0]
     from collections import Counter
     by_check, pairs = Counter(), {}
-    for idx, path in enumerate(dumps):
+    rows = []
+    for path in dumps:
         try:
             dump, findings, notes = analyse(path)
         except Exception as e:
@@ -609,34 +613,43 @@ def main():
         for f in findings:
             r = allowed(rules, f)
             (allowed_ if r else kept).append(f if not r else dict(f, reason=r["reason"]))
-        shot = dump["name"]
-        png = path[: -len(".layout.json.gz")] + ".png"
         rel = os.path.relpath(os.path.dirname(path), a.shots)
         sub = "" if rel == "." else rel.replace(os.sep, "_") + "_"
-        pic = None
-        if kept and marked_count[0] < a.max_marked and mark(png, dump, kept[:a.max_marks], os.path.join(a.out, "marked", sub + shot + ".jpg"), a.jpeg_scale):
-            marked_count[0] += 1
-            pic = "marked/" + sub + shot + ".jpg"
-            # a clean copy too, so the marks can be drawn again after the rules change
-            if Image is not None:
-                im = Image.open(png).convert("RGB")
-                im = im.resize((max(1, int(im.width * a.jpeg_scale)), max(1, int(im.height * a.jpeg_scale))))
-                os.makedirs(os.path.join(a.out, "clean"), exist_ok=True)
-                im.save(os.path.join(a.out, "clean", sub + shot + ".jpg"), "JPEG", quality=75)
-        if idx in sample_idx:
-            os.makedirs(os.path.join(a.out, "sample"), exist_ok=True)
-            with open(path, "rb") as src, open(os.path.join(a.out, "sample", sub + os.path.basename(path)), "wb") as dst:
-                dst.write(src.read())
-            if Image is not None and os.path.exists(png):
-                im = Image.open(png).convert("RGB")
-                im.save(os.path.join(a.out, "sample", sub + shot + ".jpg"), "JPEG", quality=80)
+        rows.append({"path": path, "dump": dump, "kept": kept, "allowed": allowed_, "sub": sub,
+                     "png": path[: -len(".layout.json.gz")] + ".png"})
         for f in kept:
             by_check[f["check"]] += 1
             pair = (f["check"], f["a"], f["b"])
-            if pair not in pairs: pairs[pair] = [0, shot]
+            if pair not in pairs: pairs[pair] = [0, dump["name"]]
             pairs[pair][0] += 1
-        results.append({"shot": shot, "file": sub + shot, "key": screen_key(shot), "problems": kept,
-                        "allowed": allowed_, "picture": pic})
+
+    # Which pictures to keep marked: each new kind of problem first, so the kept pictures show
+    # as many different problems as they can (big text and small phones included).
+    chosen, seen = [], set()
+    def sig(r): return {(f["check"], f["a"], f["b"], screen_key(r["dump"]["name"])) for f in r["kept"]}
+    left = [r for r in rows if r["kept"]]
+    while left and len(chosen) < a.max_marked:
+        best = max(left, key=lambda r: (len(sig(r) - seen), len(r["kept"])))
+        if not (sig(best) - seen) and chosen: break
+        chosen.append(best); seen |= sig(best); left.remove(best)
+    chosen_ids = {id(r) for r in chosen}
+    clean_rows = [r for r in rows if not r["kept"]]
+    step = max(1, len(clean_rows) // max(1, a.samples)) if clean_rows else 1
+    sample_ids = chosen_ids | ({id(r) for r in clean_rows[::step][: a.samples]} if a.samples else set())
+
+    for r in rows:
+        shot, png, sub = r["dump"]["name"], r["png"], r["sub"]
+        pic = None
+        if id(r) in chosen_ids and mark(png, r["dump"], r["kept"][:a.max_marks], os.path.join(a.out, "marked", sub + shot + ".jpg"), a.jpeg_scale):
+            pic = "marked/" + sub + shot + ".jpg"
+        if id(r) in sample_ids:
+            os.makedirs(os.path.join(a.out, "sample"), exist_ok=True)
+            with open(r["path"], "rb") as src, open(os.path.join(a.out, "sample", sub + os.path.basename(r["path"])), "wb") as dst:
+                dst.write(src.read())
+            if Image is not None and os.path.exists(png):
+                Image.open(png).convert("RGB").save(os.path.join(a.out, "sample", sub + shot + ".jpg"), "JPEG", quality=80)
+        results.append({"shot": shot, "file": sub + shot, "key": screen_key(shot), "problems": r["kept"],
+                        "allowed": r["allowed"], "picture": pic})
     summary = {
         "part": a.part, "pictures": pngs, "checked": len(results),
         "problems": sum(len(r["problems"]) for r in results),
