@@ -1,0 +1,25 @@
+name: "Alignment fixes - teera-test live check"
+
+# Reads teera-test from GitHub's machines (this cloud box can't reach it): the server's health
+# and whether the site carries the alignment round's title fix. Reads only.
+
+on:
+  push:
+    branches: ['claude/project-thread-ab2gsx']
+    paths: ['teera/ci/livecheck.txt']
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: teera-test health and new site
+        run: |
+          for i in $(seq 1 20); do
+            h=$(curl -s -m 30 https://teera-test.onrender.com/health || true)
+            n=$(curl -s -m 30 https://teera-test.onrender.com/ | grep -c "margin:4px 0 0" || true)
+            echo "$(date -u +%H:%M) health=[$h] new-site=$n"
+            if [ "$n" != "0" ]; then echo "LIVE: new build"; exit 0; fi
+            sleep 60
+          done
+          echo "::error::teera-test still shows the old site"; exit 1
