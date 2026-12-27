@@ -24,6 +24,12 @@ function inspect() {
   const out = [];
   const short = (s) => (s || "").trim().replace(/\s+/g, " ").slice(0, 40);
   const shown = (el) => {
+    // Inside a folded <details> (but not its <summary>), or kept from readers and eyes alike
+    // (aria-hidden, as the guide's side panel while it is shut): not on the page for anyone.
+    const fold = el.closest("details:not([open])");
+    if (fold && !el.closest("summary")) return false;
+    if (el.closest('[aria-hidden="true"]')) return false;
+    if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) return false;
     for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
       const cs = getComputedStyle(e);
       if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse" || parseFloat(cs.opacity) < 0.05) return false;
@@ -90,6 +96,7 @@ function inspect() {
     add("outside-screen", "page:" + short(widest ? widest.innerText || widest.tagName : "page"), "", [[b.left, b.top, b.right, b.bottom]], sw - W, "the page scrolls sideways");
   }
   for (const u of runs) {
+    if (u.v[0] >= W || u.v[2] <= 0) continue; // wholly off the screen on purpose (a drawer, another slide)
     if (u.v[2] > W + 1.5 || u.v[0] < -1.5) add("outside-screen", u.text, "", [u.v], Math.max(u.v[2] - W, -u.v[0]));
   }
   // Text cut with «…» (or cut short by its own box).
@@ -108,6 +115,7 @@ function inspect() {
     if (!scrolls) add("cut-text", u.text, "", [u.r], (u.r[2] - u.r[0]) - (u.v[2] - u.v[0]), "cut by its box");
   }
   // Text over text.
+  for (let i = runs.length - 1; i >= 0; i--) if (runs[i].v[0] >= W || runs[i].v[2] <= 0) runs.splice(i, 1);
   runs.sort((p, q) => p.v[1] - q.v[1]);
   for (let i = 0; i < runs.length; i++) {
     const p = runs[i];
