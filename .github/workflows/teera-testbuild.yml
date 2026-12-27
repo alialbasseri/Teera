@@ -32,7 +32,9 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          ./gradlew :app:assembleDebug :web:wasmJsBrowserDistribution --console=plain
+          # testbuild-live-*: the build that goes to the live branch, so it talks to the live server.
+          extra=""; case "$GITHUB_REF_NAME" in testbuild-live*) extra="-Pteera.server=wss://teera.techvisi0n.com/ws" ;; esac
+          ./gradlew :app:assembleDebug :web:wasmJsBrowserDistribution $extra --console=plain
       - name: Put them where teera-test serves them, and commit
         run: |
           cp "$(ls app/build/outputs/apk/debug/*.apk | head -1)" downloads/teera.apk
@@ -43,4 +45,4 @@ jobs:
           git config user.name teera-ci
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add downloads/teera.apk room/src/main/resources/play
-          git commit -m "Debug APK and web build of ${GITHUB_SHA::8} for teera-test" && git push
+          git commit -m "Debug APK and web build of ${GITHUB_SHA::8} for ${GITHUB_REF_NAME}" && git push
