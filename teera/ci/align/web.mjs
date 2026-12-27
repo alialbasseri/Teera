@@ -98,7 +98,9 @@ function inspect() {
     let widest = null, over = 1;
     for (const e of document.body.querySelectorAll("*")) {
       const b = e.getBoundingClientRect();
-      const o = Math.max(b.right - W, -b.left);
+      // What a scrolling or clipping box holds past the edge does not widen the page.
+      const c = clipOf(e);
+      const o = Math.max(Math.min(b.right, c[2]) - W, -Math.max(b.left, c[0]));
       if (b.width > 0 && o > over) { widest = e; over = o; }
     }
     const b = widest ? widest.getBoundingClientRect() : { left: 0, top: 0, right: sw, bottom: 10 };
