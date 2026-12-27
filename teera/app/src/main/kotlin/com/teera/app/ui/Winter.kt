@@ -803,7 +803,14 @@ private fun RoadStop(stop: SeasonStop, number: Int, now: Boolean, tight: Boolean
             }
         }
         Text(stop.task, color = Winter.Snow, fontSize = if (large) 16.sp else 12.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = if (large) 21.sp else 16.sp, modifier = Modifier.padding(top = 4.dp))
-        Text(
+        if (prizeLines == 1) {
+            // One line on a small phone at big text: a little smaller rather than cut with «…» (alignment round, Dec 27).
+            FitLine(
+                stop.reward, color = if (now || canTake) Color(0xFFFFE9A8) else Winter.IceText,
+                style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = if (large) 14.sp else 11.sp, lineHeight = if (large) 19.sp else 14.sp),
+                minScale = 0.6f,
+            )
+        } else Text(
             stop.reward, color = if (now || canTake) Color(0xFFFFE9A8) else Winter.IceText, fontSize = if (large) 14.sp else 11.sp, textAlign = TextAlign.Center,
             maxLines = prizeLines, overflow = TextOverflow.Ellipsis, lineHeight = if (large) 19.sp else 14.sp,
         )

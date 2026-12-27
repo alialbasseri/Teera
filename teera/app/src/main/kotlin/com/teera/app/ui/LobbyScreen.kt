@@ -538,7 +538,7 @@ private fun SeatChair(
  * it is given. Taps land where they look, since the shrinking is a drawing layer.
  */
 @Composable
-private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun FitHeight(modifier: Modifier = Modifier, grow: Boolean = true, content: @Composable () -> Unit) {
     androidx.compose.ui.layout.SubcomposeLayout(modifier) { constraints ->
         val width = constraints.maxWidth
         val tall = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity)
@@ -551,7 +551,7 @@ private fun FitHeight(modifier: Modifier = Modifier, content: @Composable () -> 
         // at phone size looked lost in the middle (item 20): at most half again, and never so much
         // that the chairs' row gets narrower than a phone.
         var k = if (probe.height > 0) height.toFloat() / probe.height else 1f
-        if (k > 1f) k = minOf(k, MAX_GROW, width.toFloat() / MIN_ROW.roundToPx()).coerceAtLeast(1f)
+        if (k > 1f) k = if (!grow) 1f else minOf(k, MAX_GROW, width.toFloat() / MIN_ROW.roundToPx()).coerceAtLeast(1f)
         // Laid out again at that size (the screen's density times k), not drawn bigger or smaller
         // as a picture: every chair then sits exactly where its taps land, and nothing spills out
         // over the words under the table (item 20: «أنت» ran over the rules on small phones).

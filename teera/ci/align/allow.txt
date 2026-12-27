@@ -20,3 +20,5 @@ overlap-buttons  | *-ad-*        | button:tag:store-section-* | button:إعلا�
 overlap-picture  | *widget*      | *              | draw:DrawBehindElement | the widget preview in the tour is drawn smaller than its layout box (a graphics layer); its words sit under the drawn card (checked on extra-widget-web-wide-1280)
 overlap-picture  | tour-7        | *              | draw:DrawBehindElement | the same widget preview, on the tour's seventh page
 overlap-picture  | 06-feema-baad | فيما بعد       | *              | a sound's bubble pops up for a few seconds over the table's edge nearest the player who pressed it, by design
+overlap-buttons  | 04-match-found-started | button:? | button:* | the four-doubles question card sits over the top chairs for its few seconds at the start; the chairs' pictures under it cannot be tapped meanwhile, by design
+overlap-buttons  | size-*        | button:?       | button:*       | the same four-doubles question card, at other screen sizes
