@@ -1,0 +1,27 @@
+{
+ "problems": 0,
+ "distinct": 0,
+ "allowed": 5,
+ "pictures": 244,
+ "checked": 242,
+ "by_check": {},
+ "sha": "affacaff",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52108747775",
+ "parts": {
+  "fullscreen": {
+   "checked": 56,
+   "pictures": 58,
+   "problems": 0
+  },
+  "online4": {
+   "checked": 35,
+   "pictures": 35,
+   "problems": 0
+  },
+  "screens": {
+   "checked": 151,
+   "pictures": 151,
+   "problems": 0
+  }
+ }
+}
