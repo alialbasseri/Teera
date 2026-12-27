@@ -423,10 +423,13 @@ fun TileBacks(count: Int, lying: Boolean, small: Boolean = false) {
 @Composable
 fun Initial(name: String, size: Dp) {
     Box(Modifier.size(size).background(Felt.Lapis), contentAlignment = Alignment.Center) {
+        // The circle keeps its size at the phone's big text, so its letter does too (alignment
+        // round, Dec 27): at the usual text size nothing changes.
+        val style = MaterialTheme.typography.titleMedium
         Text(
             name.trim().take(1).ifEmpty { "؟" },
             color = Felt.Parchment,
-            style = MaterialTheme.typography.titleMedium,
+            style = style.copy(fontSize = style.fontSize.capped(1f), lineHeight = style.lineHeight.capped(1f)),
         )
     }
 }

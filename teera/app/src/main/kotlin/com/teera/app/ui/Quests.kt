@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -434,11 +435,12 @@ internal fun LeaguePage(quests: Quests, myId: String, onRanking: () -> Unit, onB
                 TierMedal(league.tier, 50.dp)
                 Column(Modifier.weight(1f)) {
                     Text("دوري ${LEAGUE_TIERS.getOrElse(league.tier) { "" }}", color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text(
+                    // Each a line that gets a little smaller in a long translation at big text, not cut.
+                    FitLine(
                         if (league.rank > 0) "مركزك ${league.rank} · ${league.xp} نقطة" else "العب جيم ويا ناس وتدخل مجموعة",
-                        color = Home3.Cream, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = Home3.Cream, style = LocalTextStyle.current.copy(fontSize = 12.sp), textAlign = TextAlign.Start,
                     )
-                    Text("يخلص بعد $days يوم و$hours ساعة", color = Felt.Muted, fontSize = 11.sp, maxLines = 1)
+                    FitLine("يخلص بعد $days يوم و$hours ساعة", color = Felt.Muted, style = LocalTextStyle.current.copy(fontSize = 11.sp), textAlign = TextAlign.Start)
                 }
                 GoldSlab(Modifier.width(76.dp).height(40.dp).testTag("ranking"), corner = 12.dp, onClick = onRanking) {
                     Text("الترتيب", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)

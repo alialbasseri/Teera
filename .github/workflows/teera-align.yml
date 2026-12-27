@@ -14,6 +14,7 @@ on:
       - 'teera/desktop/**'
       - 'teera/core/src/main/**'
       - 'teera/ci/align/**'
+      - 'teera/room/src/main/resources/**'
       - '.github/workflows/teera-align.yml'
   workflow_dispatch:
     inputs:
@@ -141,9 +142,81 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  web:
+    name: Website and admin page
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: teera
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip unless asked for
+        id: want
+        working-directory: .
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -z "$ONLY" ] && [ -f teera/ci/align/only.txt ]; then ONLY=$(grep -v '^#' teera/ci/align/only.txt | tr -d ' \n'); fi
+          if [ -z "$ONLY" ] || echo ",$ONLY," | tr -d ' ' | grep -q ",web,"; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-java@v4
+        if: steps.want.outputs.go == '1'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.want.outputs.go == '1'
+        with:
+          cache-read-only: true
+      - name: The pages, as the server makes them
+        if: steps.want.outputs.go == '1'
+        run: |
+          ./gradlew :server:test --tests '*AdminPagePreview*' --tests '*ReleasesTest*' --console=plain || echo "::warning::server preview tests failed"
+          ls -la server/build/*.html || true
+      - name: Fonts, Pillow and the browser driver
+        if: steps.want.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-color-emoji fonts-noto-core fonts-dejavu-core > /dev/null
+          python3 -m pip install --quiet pillow
+          mkdir -p /tmp/webcheck && cp ci/align/web.mjs /tmp/webcheck/ && cd /tmp/webcheck && npm init -y > /dev/null && npm install --silent puppeteer-core@23
+      - name: Look at every page at every size
+        if: steps.want.outputs.go == '1'
+        run: |
+          site=/tmp/site; mkdir -p $site
+          cp -r room/src/main/resources/site/. $site/
+          for f in ios privacy terms; do sed -i 's#{{SITE}}#https://teera.techvisi0n.com#g; s#{{BASE}}#https://teera.techvisi0n.com#g' $site/$f.html; done
+          [ -f server/build/landing-preview.html ] && cp server/build/landing-preview.html $site/home.html
+          [ -f server/build/updates-preview.html ] && cp server/build/updates-preview.html $site/updates-page.html
+          [ -f server/build/admin-preview.html ] && cp server/build/admin-preview.html $site/admin.html
+          python3 - <<'PY'
+          import json, os
+          site = "/tmp/site"
+          pages = []
+          for name, f in [("site-home", "home.html"), ("site-updates", "updates-page.html"), ("site-ios", "ios.html"), ("site-privacy", "privacy.html"), ("site-terms", "terms.html")]:
+              if os.path.exists(os.path.join(site, f)): pages.append({"name": name, "file": os.path.join(site, f)})
+          if os.path.exists(os.path.join(site, "admin.html")):
+              for p in ["dash", "live", "players", "signins", "bots", "real", "reports", "ads", "audit", "features", "messages", "season", "settings", "shop", "social", "stores", "texts", "updates"]:
+                  pages.append({"name": "admin-" + p, "file": os.path.join(site, "admin.html"), "admin": p})
+          json.dump(pages, open("/tmp/webcheck/pages.json", "w"))
+          print(len(pages), "pages")
+          PY
+          cd /tmp/webcheck && node web.mjs /tmp/shots/web /tmp/webcheck/pages.json
+      - name: Check
+        if: steps.want.outputs.go == '1'
+        run: python3 ci/align/webcheck.py /tmp/shots/web --part web --out /tmp/align/web --allow ci/align/allow.txt
+      - name: Keep the results
+        if: always() && steps.want.outputs.go == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: align-web
+          path: /tmp/align/web/
+          if-no-files-found: warn
+          retention-days: 30
+
   report:
     name: Report (red marks, counts per screen)
-    needs: render
+    needs: [render, web]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20

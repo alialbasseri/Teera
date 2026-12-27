@@ -11,3 +11,5 @@ overlap-picture  | *             | New            | draw:tag:store-* | the same 
 overlap-picture  | *             | نوێ            | draw:tag:store-* | the same «new» sticker in Sorani
 overlap-picture  | *             | نوی            | draw:tag:store-* | the same «new» sticker in Badini
 lineup-column    | offer-*       | *              | سكّر           | the close word «سكّر»: its shadda mark makes the word's box 4dp wider on one side; the drawn word sits in the middle (checked on offer-small-320x568-frame-buy)
+overlap-buttons  | *full-screen* | *              | button:اطلع من ملء الشاشة* | the exit-full-screen pill slides in over the top only while the mouse is at the top edge, like a browser's own hint (item 17, the idea Ali picked)
+overlap-buttons  | *full-screen* | button:اطلع من ملء الشاشة* | *      | the same pill, named the other way round
