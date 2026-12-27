@@ -182,9 +182,10 @@ fun SeatAtTable(
             // shows there only while nothing else does.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (narrow && (status.isEmpty() || !atSide)) mic()
-                Text(
+                // A little smaller in a narrow card rather than cut with «…» (alignment round, Dec 27).
+                FitLine(
                     status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall.inCard(), textAlign = align,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
             }
         }

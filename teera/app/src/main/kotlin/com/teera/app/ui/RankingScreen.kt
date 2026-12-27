@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.teera.app.ui.theme.Felt
 import com.teera.core.Leaderboard
@@ -76,20 +77,31 @@ fun RankingScreen(
                 style = MaterialTheme.typography.displayLarge,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
-            Row(
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(vertical = 10.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(20.dp)),
-            ) {
-                // Each tab's share of the row follows the length of its word in the player's language, so a
-                // long word (Kurdish, big text) takes the room the short ones leave and is not cut (alignment round, Dec 27).
-                fun share(word: String) = Modifier.weight(tr(word).length.coerceAtLeast(4).toFloat(), fill = false)
-                Tab("اللاعبين", tab == 0, "tab-players", share("اللاعبين")) { tab = 0 }
-                Tab("الثنائيات", tab == 1, "tab-pairs", share("الثنائيات")) { tab = 1 }
-                Tab("الألقاب", tab == 2, "tab-titles", share("الألقاب")) { tab = 2 }
-                Tab("البطولات", tab == 3, "tab-tournaments", share("البطولات")) { tab = 3 }
+            // The four words share one size, the largest at which all four fit the row in the
+            // player's language at their text size: a long Kurdish word is never cut (alignment round, Dec 27).
+            val words = listOf("اللاعبين", "الثنائيات", "الألقاب", "البطولات")
+            val base = MaterialTheme.typography.labelLarge
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val pad = with(androidx.compose.ui.platform.LocalDensity.current) { (TAB_PAD * 2 * words.size + 2.dp).roundToPx() }
+                val room = constraints.maxWidth - pad
+                val k = androidx.compose.runtime.remember(room, base, Lang.current) {
+                    val natural = words.sumOf { measurer.measure(tr(it), base, maxLines = 1, softWrap = false).size.width }
+                    if (natural <= room) 1f else (room.toFloat() / natural * 0.98f).coerceIn(0.55f, 1f)
+                }
+                val style = base.copy(fontSize = base.fontSize * k, lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * k else base.lineHeight)
+                Row(
+                    Modifier
+                        .align(Alignment.Center)
+                        .padding(vertical = 10.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(20.dp)),
+                ) {
+                    Tab(words[0], tab == 0, "tab-players", style) { tab = 0 }
+                    Tab(words[1], tab == 1, "tab-pairs", style) { tab = 1 }
+                    Tab(words[2], tab == 2, "tab-titles", style) { tab = 2 }
+                    Tab(words[3], tab == 3, "tab-tournaments", style) { tab = 3 }
+                }
             }
 
             if (tab == 3) {
@@ -174,18 +186,21 @@ fun RankingScreen(
 }
 
 @Composable
-private fun Tab(text: String, chosen: Boolean, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun Tab(text: String, chosen: Boolean, tag: String, style: androidx.compose.ui.text.TextStyle, onClick: () -> Unit) {
     androidx.compose.foundation.layout.Box(
-        modifier
+        Modifier
             .background(if (chosen) Felt.Brass else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .padding(horizontal = TAB_PAD, vertical = 8.dp)
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        FitLine(text, color = if (chosen) Felt.Ink else Felt.Parchment, style = MaterialTheme.typography.labelLarge, minScale = 0.6f)
+        Text(text, color = if (chosen) Felt.Ink else Felt.Parchment, style = style, maxLines = 1, softWrap = false)
     }
 }
+
+/** The room each side of a tab's word. */
+private val TAB_PAD = 10.dp
 
 @Composable
 private fun Note(text: String) = Text(

@@ -398,8 +398,14 @@ internal fun ProfileStrip(
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(name.trim().ifEmpty { "لاعب" }, color = Felt.Parchment, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!title.isNullOrBlank()) Text(title, color = Home3.Cream, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // A little smaller, then the first name alone, rather than cut with «…» (alignment round, Dec 27).
+            val shownName = name.trim().ifEmpty { "لاعب" }
+            FitLine(
+                shownName, color = Felt.Parchment, textAlign = TextAlign.Start,
+                style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold),
+                short = shownName.substringBefore(' ').takeIf { it != shownName },
+            )
+            if (!title.isNullOrBlank()) FitLine(title, color = Home3.Cream, textAlign = TextAlign.Start, style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 12.sp))
         }
         if (streak != null) Chip("🔥", "$streak", onStreak)
         if (dinars != null) Chip("🪙", grouped(dinars))
