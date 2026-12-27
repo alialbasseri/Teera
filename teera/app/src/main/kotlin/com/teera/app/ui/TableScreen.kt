@@ -322,23 +322,25 @@ fun TableScreen(
 
         // Watchers choose whose shoulder to look over, or take a dropped player's chair;
         // players choose whether to be looked at.
-        val options = if (view.spectating) {
+        // The whole «if» in brackets: without them the list below joined only its last branch, so a
+        // stand-in (everybody who takes a bot's chair in «العب ويا ناس») got one line and none of the
+        // table view, block, mute, report or the other choices a friends' table has (Dec 27).
+        val options = (if (view.spectating) {
             (0 until 4).map { seat ->
                 val showing = if (seat in view.showingHands) " (بولاته تنشاف)" else ""
                 MenuOption("تفرّج من ورا ${view.seatName(seat)}$showing", lit = seat == view.yourSeat) { onWatch(seat) }
             } + view.openChairs().map { seat ->
                 MenuOption("العب بدال ${view.seatName(seat)}") { onStandIn(seat) }
             }
-        } else if (standingIn) {
-            listOf(MenuOption("رجّع الكرسي وارجع تفرّج") { onStandIn(null) })
-        } else if (onChat != null) {
-            val showing = view.yourSeat in view.showingHands
-            listOf(
-                MenuOption(if (showing) "المتفرجين يشوفون بولاتي" else "بولاتي مخفية عن المتفرجين", lit = showing) { onShowHand(!showing) },
-            )
         } else {
-            emptyList()
-        } + listOfNotNull(
+            val showing = view.yourSeat in view.showingHands
+            listOfNotNull(
+                if (standingIn) MenuOption("رجّع الكرسي وارجع تفرّج") { onStandIn(null) } else null,
+                if (onChat != null) {
+                    MenuOption(if (showing) "المتفرجين يشوفون بولاتي" else "بولاتي مخفية عن المتفرجين", lit = showing) { onShowHand(!showing) }
+                } else null,
+            )
+        }) + listOfNotNull(
             onLock?.takeIf { isHost && onChat != null }?.let { lock ->
                 MenuOption(if (locked) "الغرفة مقفولة لجماعتك" else "اقفل الغرفة على جماعتك", lit = locked) { lock(!locked) }
             },

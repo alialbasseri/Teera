@@ -497,13 +497,15 @@ private fun CreditLine(lead: String, name: String, open: () -> Unit) {
 /** How hard the bots play: picked before each game against them. */
 @Composable
 private fun LevelDialog(onPick: (com.teera.core.Difficulty, com.teera.core.Rules) -> Unit, onClose: () -> Unit) {
+    // 0 stands for the 10-games match (Rules.GAMES), as in the friends' room.
     var target by remember { mutableStateOf(com.teera.core.Rules.DEFAULT.target) }
     var teera by remember { mutableStateOf(1) }
-    val rules = com.teera.core.Rules.DEFAULT.copy(target = target, teeraLimit = teera)
+    val rules = if (target == 0) com.teera.core.Rules.DEFAULT.copy(games = com.teera.core.Rules.GAMES, teeraLimit = teera)
+    else com.teera.core.Rules.DEFAULT.copy(target = target, games = 0, teeraLimit = teera)
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
         Plaque {
             Text("المباراة لـ", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
-            ChoiceRow(listOf(151, 201, 251, 301), target, { it.toString() }, "target") { target = it }
+            ChoiceRow(listOf(151, 201, 251, 301, 0), target, { if (it == 0) "${com.teera.core.Rules.GAMES} گيمات" else it.toString() }, "target") { target = it }
             Text("الطيرة", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
             ChoiceRow(com.teera.core.Rules.TEERA_LIMITS, teera, ::teeraWord, "teera") { teera = it }
             Spacer(Modifier.height(6.dp))
@@ -528,8 +530,14 @@ private fun LevelDialog(onPick: (com.teera.core.Difficulty, com.teera.core.Rules
 
 /** A row of small choices, the chosen one lit. */
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun <T> ChoiceRow(options: List<T>, chosen: T, label: (T) -> String, tag: String, onChoose: (T) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+    // Wraps to a second line only where the row does not fit (a narrow phone, large text).
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(vertical = 4.dp),
+    ) {
         options.forEach { option ->
             val lit = option == chosen
             Box(

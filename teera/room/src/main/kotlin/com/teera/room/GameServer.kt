@@ -568,7 +568,7 @@ fun Application.gameServer(
                                 } ?: records.cupsOf(listOf(visitor))[visitor]?.let { registry.cups[visitor] = it }
                                 trySend(ServerMessage.Progress(progress.view(visitor, economy), progress.takeNote(visitor)))
                             }
-                            send(Protocol.encode(ServerMessage.Welcome(playerId!!)))
+                            trySend(ServerMessage.Welcome(playerId!!))
                             identities.keys?.let { trySend(it) }
                             // The developer's switches (ads, unlocks, ratings), and the player's dinars.
                             trySend(ServerMessage.Config(admin.settings.app))
@@ -635,7 +635,7 @@ fun Application.gameServer(
 
                         // Answered anywhere, in a room or not: the app pings to keep a
                         // free host from putting the server to sleep mid-match.
-                        ClientMessage.Ping -> send(Protocol.encode(ServerMessage.Pong))
+                        ClientMessage.Ping -> trySend(ServerMessage.Pong)
 
                         // Friends: who is around, who a code belongs to, and invitations.
                         is ClientMessage.WhoIsOnline -> {
@@ -1013,6 +1013,7 @@ fun Application.gameServer(
                 if (current != null && me != null && current.sessions.remove(me, this)) {
                     current.lock.withLock { publish(current, current.room.disconnect(me), records) }
                 }
+                endLineOut(this)
             }
         }
     }
@@ -1429,15 +1430,52 @@ internal suspend fun publish(holder: RoomRegistry.Holder, output: Room.Output, r
     if (room.game?.phase == Phase.MATCH_OVER) holder.lastActivity = System.currentTimeMillis()
 }
 
-/** A dead socket must never take a room down with it. */
+/** How many messages may wait for one slow connection before the oldest news is dropped for it. */
+private const val OUT_QUEUE = 512
+
+/**
+ * Each connection's own line out (Dec 27, online lag): messages wait here in order and one
+ * writer per connection sends them. A room's messages are sent while its lock is held, and a
+ * phone on a weak line used to hold the lock (the socket's own small queue full, the send
+ * waiting) while the whole table waited for it: every player's move stuck behind the slowest.
+ */
+private val linesOut = java.util.WeakHashMap<WebSocketSession, kotlinx.coroutines.channels.Channel<String>>()
+
+private fun lineOut(session: WebSocketSession): kotlinx.coroutines.channels.Channel<String> = synchronized(linesOut) {
+    linesOut.getOrPut(session) {
+        kotlinx.coroutines.channels.Channel<String>(OUT_QUEUE).also { queue ->
+            session.launch {
+                for (text in queue) {
+                    try {
+                        session.send(text)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        log.debug("dropping frame for a closed socket: {}", e.message)
+                        break
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The connection is done: its writer stops (called as its handler ends). */
+internal fun endLineOut(session: WebSocketSession) {
+    synchronized(linesOut) { linesOut.remove(session) }?.close()
+}
+
+/** A dead or slow socket must never take a room down with it, nor hold it up. */
 internal suspend fun WebSocketSession.trySend(message: ServerMessage) {
-    try {
-        send(Protocol.encode(message))
+    val text = try {
+        Protocol.encode(message)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        log.debug("dropping frame for a closed socket: {}", e.message)
+        log.debug("could not write a message: {}", e.message)
+        return
     }
+    if (lineOut(this).trySend(text).isFailure) log.debug("a slow socket's line is full; a message was dropped")
 }
 
 /**

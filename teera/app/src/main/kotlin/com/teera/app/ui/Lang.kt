@@ -88,6 +88,12 @@ object Words {
 
     fun tr(text: String, language: Language): String {
         if (language == Language.AR || text.isEmpty() || !hasArabic(text)) return text
+        // One look-up at a time: on a phone the notifications, the widgets and the screen ask from
+        // different threads, and these plain maps break when two of them change them at once (Dec 27).
+        return synchronized(this) { look(text, language) }
+    }
+
+    private fun look(text: String, language: Language): String {
         val memo = cache.getOrPut(language) { HashMap() }
         memo[text]?.let { return it }
         val table = tables.getOrPut(language) { load(language) }
@@ -180,7 +186,9 @@ object Words {
         }
         flush()
         if (slots == 0) return null
-        val bare = key.replace(Regex("\\{\\d+}"), "")
+        // Both braces escaped: Android reads patterns with ICU, which refuses a bare «}» that a
+        // computer and a browser let pass, and the app closed on picking any language but Arabic (Dec 27).
+        val bare = key.replace(Regex("\\{\\d+\\}"), "")
         if (!hasArabic(bare)) return null
         return runCatching { Regex(sb.toString()) }.getOrNull()
     }
