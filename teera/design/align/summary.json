@@ -1,172 +1,35 @@
 {
- "problems": 4209,
- "distinct": 1269,
- "allowed": 670,
- "pictures": 3038,
- "checked": 2942,
+ "problems": 499,
+ "distinct": 49,
+ "allowed": 0,
+ "pictures": 384,
+ "checked": 384,
  "by_check": {
-  "overlap-buttons": 6,
-  "outside-box": 417,
-  "lineup-column": 242,
-  "cut-text": 138,
-  "outside-screen": 14,
-  "overlap-picture": 1782,
-  "lineup-row": 51,
-  "overlap-text": 1511,
-  "clipped": 48
+  "lineup-column": 403,
+  "overlap-picture": 96
  },
- "sha": "d3a679e4",
- "run": "https://github.com/alialbasseri/Teera/actions/runs/52024572733",
+ "sha": "a459b1b5",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52032466117",
  "parts": {
-  "adreward": {
-   "checked": 73,
-   "pictures": 73,
-   "problems": 2
+  "room-ar": {
+   "checked": 96,
+   "pictures": 96,
+   "problems": 100
   },
-  "ceremony": {
-   "checked": 82,
-   "pictures": 154,
-   "problems": 0
+  "room-bdn": {
+   "checked": 96,
+   "pictures": 96,
+   "problems": 126
   },
-  "cups": {
-   "checked": 4,
-   "pictures": 4,
-   "problems": 0
+  "room-ckb": {
+   "checked": 96,
+   "pictures": 96,
+   "problems": 164
   },
-  "dailyhub": {
-   "checked": 84,
-   "pictures": 84,
-   "problems": 4
-  },
-  "doublewin": {
-   "checked": 17,
-   "pictures": 17,
-   "problems": 0
-  },
-  "fullscreen": {
-   "checked": 56,
-   "pictures": 58,
-   "problems": 5
-  },
-  "houseads": {
-   "checked": 112,
-   "pictures": 112,
-   "problems": 8
-  },
-  "insight": {
-   "checked": 33,
-   "pictures": 33,
-   "problems": 13
-  },
-  "names": {
-   "checked": 55,
-   "pictures": 55,
-   "problems": 0
-  },
-  "notify": {
-   "checked": 44,
-   "pictures": 44,
-   "problems": 0
-  },
-  "online4": {
-   "checked": 35,
-   "pictures": 35,
-   "problems": 1
-  },
-  "profile": {
-   "checked": 220,
-   "pictures": 220,
-   "problems": 37
-  },
-  "quests": {
-   "checked": 5,
-   "pictures": 5,
-   "problems": 0
-  },
-  "screens": {
-   "checked": 151,
-   "pictures": 151,
-   "problems": 4
-  },
-  "season": {
-   "checked": 89,
-   "pictures": 89,
-   "problems": 43
-  },
-  "social": {
-   "checked": 0,
-   "pictures": 0,
-   "problems": 0
-  },
-  "store": {
-   "checked": 310,
-   "pictures": 310,
-   "problems": 246
-  },
-  "sweep-ar-big": {
-   "checked": 144,
-   "pictures": 144,
-   "problems": 569
-  },
-  "sweep-ar": {
-   "checked": 144,
-   "pictures": 144,
-   "problems": 154
-  },
-  "sweep-bdn-big": {
-   "checked": 144,
-   "pictures": 144,
-   "problems": 573
-  },
-  "sweep-bdn": {
-   "checked": 144,
-   "pictures": 144,
-   "problems": 217
-  },
-  "sweep-ckb-big": {
-   "checked": 144,
-   "pictures": 144,
-   "problems": 622
-  },
-  "sweep-ckb": {
-   "checked": 144,
-   "pictures": 144,
-   "problems": 179
-  },
-  "sweep-en-big": {
-   "checked": 144,
-   "pictures": 144,
-   "problems": 1167
-  },
-  "sweep-en": {
-   "checked": 144,
-   "pictures": 144,
-   "problems": 317
-  },
-  "switchers": {
-   "checked": 66,
-   "pictures": 66,
-   "problems": 20
-  },
-  "tables-camera": {
-   "checked": 22,
-   "pictures": 22,
-   "problems": 0
-  },
-  "tables-edges": {
-   "checked": 22,
-   "pictures": 22,
-   "problems": 0
-  },
-  "tables-more": {
-   "checked": 68,
-   "pictures": 68,
-   "problems": 0
-  },
-  "tour": {
-   "checked": 242,
-   "pictures": 264,
-   "problems": 28
+  "room-en": {
+   "checked": 96,
+   "pictures": 96,
+   "problems": 109
   }
  }
 }
