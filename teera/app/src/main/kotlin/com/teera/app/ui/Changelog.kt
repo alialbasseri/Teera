@@ -38,15 +38,22 @@ fun ChangelogDialog(onClose: () -> Unit, onTour: (() -> Unit)? = null) {
     // Opening the list once takes the «جديد» dot off «شنو الجديد» for this version.
     androidx.compose.runtime.LaunchedEffect(Unit) { NewsDot.onSeen() }
     Dialog(onDismissRequest = onClose) {
+      // The list takes what the window leaves after the title and the buttons, at most 460dp,
+      // so on a short phone (320x568) «رجوع» stays on the screen (alignment round, Dec 27).
+      androidx.compose.foundation.layout.BoxWithConstraints {
+        val listMax = if (maxHeight == androidx.compose.ui.unit.Dp.Infinity) 460.dp
+            else (maxHeight - (if (onTour != null) 240.dp else 180.dp)).coerceIn(160.dp, 460.dp)
         Plaque {
             Text("تاريخ التحديثات", color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
+            // Each line is its own block, so a long version goes on over the pages a line at a
+            // time instead of running under the page arrows (alignment round, Dec 27).
             PagedLazy(
-                Modifier.fillMaxWidth().heightIn(max = 460.dp).testTag("changelog"),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.fillMaxWidth().heightIn(max = listMax).testTag("changelog"),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                items(CHANGELOG) { release ->
-                    Column(Modifier.fillMaxWidth()) {
-                        Row {
+                CHANGELOG.forEachIndexed { r, release ->
+                    item {
+                        Row(Modifier.padding(top = if (r == 0) 0.dp else 8.dp)) {
                             Text(
                                 "نسخة ${release.version}",
                                 color = Felt.Brass,
@@ -56,15 +63,20 @@ fun ChangelogDialog(onClose: () -> Unit, onTour: (() -> Unit)? = null) {
                             Text(release.date, color = Felt.Muted, style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.padding(top = 4.dp))
                         }
-                        release.notes.forEach { note ->
-                            Text(
-                                "• $note",
-                                color = Felt.Parchment,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(top = 2.dp),
-                            )
+                    }
+                    release.notes.forEachIndexed { i, note ->
+                        item {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(
+                                    "• $note",
+                                    color = Felt.Parchment,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                if (i == release.notes.lastIndex) {
+                                    HorizontalDivider(Modifier.padding(top = 8.dp), color = Felt.Brass.copy(alpha = 0.25f))
+                                }
+                            }
                         }
-                        HorizontalDivider(Modifier.padding(top = 8.dp), color = Felt.Brass.copy(alpha = 0.25f))
                     }
                 }
             }
@@ -81,5 +93,6 @@ fun ChangelogDialog(onClose: () -> Unit, onTour: (() -> Unit)? = null) {
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("رجوع", style = MaterialTheme.typography.labelLarge) }
         }
+      }
     }
 }

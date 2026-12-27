@@ -864,7 +864,10 @@ internal fun Home3Body(
                 val medal = (room - 120.dp).coerceIn(0.dp, 156.dp)
                 if (medal >= 64.dp) RosetteMedallion(medal)
                 if (room >= 44.dp) GoldLogo(if (room >= 200.dp) 62.sp else if (room >= 120.dp) 50.sp else if (room >= 70.dp) 36.sp else 28.sp)
-                if (room >= 150.dp) Text("دومينا عراقية · أربعة · فريقين", color = Home3.Cream, fontSize = 14.sp, maxLines = 1)
+                if (room >= 150.dp) FitLine(
+                    "دومينا عراقية · أربعة · فريقين", color = Home3.Cream,
+                    style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 14.sp),
+                )
             }
         }
         profile(Modifier)

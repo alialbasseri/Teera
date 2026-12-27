@@ -10,3 +10,4 @@ overlap-picture  | *             | جديد           | draw:tag:store-* | the r
 overlap-picture  | *             | New            | draw:tag:store-* | the same «new» sticker in English
 overlap-picture  | *             | نوێ            | draw:tag:store-* | the same «new» sticker in Sorani
 overlap-picture  | *             | نوی            | draw:tag:store-* | the same «new» sticker in Badini
+lineup-column    | offer-*       | *              | سكّر           | the close word «سكّر»: its shadda mark makes the word's box 4dp wider on one side; the drawn word sits in the middle (checked on offer-small-320x568-frame-buy)

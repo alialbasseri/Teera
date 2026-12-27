@@ -475,7 +475,8 @@ private fun SeatChair(
         }
         }
         val words: @Composable () -> Unit = {
-        Text(
+        // A long name at big text gets smaller to fit the chair, never cut (alignment round, Dec 27).
+        FitLine(
             when {
                 mine -> "أنت"
                 human -> info?.name.orEmpty() + cupsMark(info?.cups ?: 0)
@@ -484,19 +485,18 @@ private fun SeatChair(
             },
             color = if (empty) Felt.Muted else Felt.Parchment,
             style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
         )
-        Text(
+        FitLine(
             // A tournament match names the teams; otherwise it is yours or theirs.
             room.teamNames.getOrNull(seat % 2) ?: if (partnered) "فريقك" else "الخصم",
             color = if (partnered) Felt.Playable else Felt.Muted,
             style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
         )
         // The host can send somebody else out of their chair.
         if (isHost && onKick != null && info != null && !bot && !empty && info.playerId != myId) {
-            Text(
+            // One line that gets a little smaller in a long translation, never two lines that
+            // spill past the chair (alignment round, Dec 27).
+            FitLine(
                 "طلّع",
                 color = Felt.Danger,
                 style = MaterialTheme.typography.labelSmall,
@@ -509,7 +509,7 @@ private fun SeatChair(
             )
         }
         if (isHost && (empty || bot)) {
-            Text(
+            FitLine(
                 if (bot) "شيل البوت" else "حط بوت",
                 color = Felt.Brass,
                 style = MaterialTheme.typography.labelSmall,

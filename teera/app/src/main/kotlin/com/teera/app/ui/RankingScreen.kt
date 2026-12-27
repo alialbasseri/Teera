@@ -83,10 +83,11 @@ fun RankingScreen(
                     .clip(RoundedCornerShape(20.dp))
                     .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(20.dp)),
             ) {
-                Tab("اللاعبين", tab == 0, "tab-players") { tab = 0 }
-                Tab("الثنائيات", tab == 1, "tab-pairs") { tab = 1 }
-                Tab("الألقاب", tab == 2, "tab-titles") { tab = 2 }
-                Tab("البطولات", tab == 3, "tab-tournaments") { tab = 3 }
+                // Each tab at most a quarter of the row: a long word (Kurdish, big text) gets smaller rather than cut.
+                Tab("اللاعبين", tab == 0, "tab-players", Modifier.weight(1f, fill = false)) { tab = 0 }
+                Tab("الثنائيات", tab == 1, "tab-pairs", Modifier.weight(1f, fill = false)) { tab = 1 }
+                Tab("الألقاب", tab == 2, "tab-titles", Modifier.weight(1f, fill = false)) { tab = 2 }
+                Tab("البطولات", tab == 3, "tab-tournaments", Modifier.weight(1f, fill = false)) { tab = 3 }
             }
 
             if (tab == 3) {
@@ -171,17 +172,17 @@ fun RankingScreen(
 }
 
 @Composable
-private fun Tab(text: String, chosen: Boolean, tag: String, onClick: () -> Unit) {
-    Text(
-        text,
-        color = if (chosen) Felt.Ink else Felt.Parchment,
-        style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier
+private fun Tab(text: String, chosen: Boolean, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        modifier
             .background(if (chosen) Felt.Brass else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag(tag),
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        FitLine(text, color = if (chosen) Felt.Ink else Felt.Parchment, style = MaterialTheme.typography.labelLarge, minScale = 0.6f)
+    }
 }
 
 @Composable

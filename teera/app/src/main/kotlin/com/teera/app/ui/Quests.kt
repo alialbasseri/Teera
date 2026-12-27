@@ -238,7 +238,7 @@ private fun MissionCard(m: MissionView, onClaim: (String) -> Unit) {
         when {
             m.claimed -> Text("✓", color = green, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
             m.done -> GoldSlab(Modifier.width(84.dp).height(40.dp).testTag("claim-${m.id}"), corner = 12.dp, onClick = { onClaim(m.id) }) {
-                CoinText("خذ ${m.reward} 🪙", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                CoinText("خذ ${m.reward} 🪙", color = Home3.GoldInk, fontSize = 13.sp.capped(), fontWeight = FontWeight.Bold, maxLines = 1)
             }
             else -> CoinText("${m.reward} 🪙", color = Home3.Cream, fontSize = 14.sp, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
         }
@@ -426,7 +426,8 @@ internal fun LeaguePage(quests: Quests, myId: String, onRanking: () -> Unit, onB
             val hours = (left / 3_600_000L) % 24
             val shape = RoundedCornerShape(18.dp)
             Row(
-                Modifier.fillMaxWidth().height(76.dp).goldCard(shape).padding(horizontal = 14.dp),
+                // At least the card's usual height; with big text it grows rather than cut its last line (alignment round).
+                Modifier.fillMaxWidth().heightIn(min = 76.dp).goldCard(shape).padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
