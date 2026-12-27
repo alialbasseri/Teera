@@ -43,7 +43,7 @@ def main():
     errors, notes, unused = [], set(), set()
     for d, s in parts:
         part = s.get("part") or os.path.basename(d)
-        for sub in ("marked", "sample"):
+        for sub in ("marked", "sample", "showcase"):
             if os.path.isdir(os.path.join(d, sub)):
                 shutil.copytree(os.path.join(d, sub), os.path.join(a.out, part, sub))
         n = s["problems"]; total += n; allowed += s["allowed"]; pictures += s["pictures"]; checked += s["checked"]

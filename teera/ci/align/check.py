@@ -659,8 +659,15 @@ def main():
     step = max(1, len(clean_rows) // max(1, a.samples)) if clean_rows else 1
     sample_ids = chosen_ids | ({id(r) for r in clean_rows[::step][: a.samples]} if a.samples else set())
 
+    show = []
+    sp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "showcase.txt")
+    if os.path.exists(sp):
+        show = [l.strip() for l in open(sp, encoding="utf-8") if l.strip() and not l.startswith("#")]
     for r in rows:
         shot, png, sub = r["dump"]["name"], r["png"], r["sub"]
+        if Image is not None and os.path.exists(png) and any(fnmatch.fnmatchcase(sub + shot, g) for g in show):
+            os.makedirs(os.path.join(a.out, "showcase"), exist_ok=True)
+            Image.open(png).convert("RGB").save(os.path.join(a.out, "showcase", sub + shot + ".jpg"), "JPEG", quality=85)
         pic = None
         if id(r) in chosen_ids and mark(png, r["dump"], r["kept"][:a.max_marks], os.path.join(a.out, "marked", sub + shot + ".jpg"), a.jpeg_scale):
             pic = "marked/" + sub + shot + ".jpg"
