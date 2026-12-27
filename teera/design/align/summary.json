@@ -1,24 +1,19 @@
 {
- "problems": 3,
- "distinct": 2,
- "allowed": 1,
- "pictures": 186,
- "checked": 186,
+ "problems": 1,
+ "distinct": 1,
+ "allowed": 3,
+ "pictures": 35,
+ "checked": 35,
  "by_check": {
-  "overlap-buttons": 3
+  "overlap-text": 1
  },
- "sha": "3c417540",
- "run": "https://github.com/alialbasseri/Teera/actions/runs/52077510085",
+ "sha": "4d7f0725",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52080112933",
  "parts": {
   "online4": {
    "checked": 35,
    "pictures": 35,
-   "problems": 3
-  },
-  "screens": {
-   "checked": 151,
-   "pictures": 151,
-   "problems": 0
+   "problems": 1
   }
  }
 }
