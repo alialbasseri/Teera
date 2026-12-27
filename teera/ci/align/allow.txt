@@ -26,3 +26,5 @@ lineup-column    | insight-*     | *              | لا تخلّي بإيدك* 
 lineup-column    | insight-*     | *              | انتبه لفرصة الاكس* | the same tip cards
 cut-text         | phone-landscape-4-cards-* | *    |                | a test sheet that lists all four house cards at once, taller than a phone on its side; the last card runs past the sheet's bottom (in the game one card shows at a time)
 cut-ellipsis     | phone-landscape-4-cards-* | *    |                | the same test sheet of four cards
+overlap-buttons  | play-*        | button:?       | button:كمّل للاكس | the «تقدر تطير بواحد» choice card comes down over the top of the table and hides the chairs under it for that moment; the chairs' pictures under it can't be seen or pressed (checked on play-xiaomi-redmi)
+overlap-buttons  | play-*        | button:?       | button:طيّر    | the same choice card's other button
