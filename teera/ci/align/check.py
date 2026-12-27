@@ -387,6 +387,10 @@ def analyse_root(root, shot, img=None):
     for T in texts:
         tl = T["s"]["tl"]
         ell = [l for l in T["lines"] if l["ell"]]
+        # Some platforms report no ellipsis per line; a paragraph set to end in «…» that ran
+        # over its last allowed line was cut all the same.
+        if not ell and tl.get("over") == "Ellipsis" and tl.get("oh") and T["lines"] and len(T["lines"]) >= (tl.get("max") or 10**9):
+            ell = [T["lines"][-1]]
         if ell:
             add("cut-ellipsis", T["label"], "", [ell[0]["r"]], 0, "line ends in …")
         else:
