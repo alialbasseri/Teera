@@ -1,7 +1,7 @@
 name: Teera test build
 
 # Builds the debug APK (talks to teera-test) and the web game from a testbuild-* branch and
-# commits them where teera-test serves them: teera/downloads/teera.apk and the web game's files in
+# commits them where teera-test serves them (first run: Dec 27 quick fixes): teera/downloads/teera.apk and the web game's files in
 # teera/room/src/main/resources/play/. Builds and commits only; it deploys nothing by itself.
 
 on:
