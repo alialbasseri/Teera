@@ -46,6 +46,10 @@ jobs:
           - { part: sweep-bdn-big, filter: '*AlignSweep*',            extra: '-Pteera.lang=bdn -Pteera.fontScale=1.3' }
           - { part: sweep-en,      filter: '*AlignSweep*',            extra: '-Pteera.lang=en -Pteera.fontScale=1' }
           - { part: sweep-en-big,  filter: '*AlignSweep*',            extra: '-Pteera.lang=en -Pteera.fontScale=1.3' }
+          - { part: room-ar,       filter: '*AlignSweep.room*',       extra: '-Pteera.lang=ar' }
+          - { part: room-ckb,      filter: '*AlignSweep.room*',       extra: '-Pteera.lang=ckb' }
+          - { part: room-bdn,      filter: '*AlignSweep.room*',       extra: '-Pteera.lang=bdn' }
+          - { part: room-en,       filter: '*AlignSweep.room*',       extra: '-Pteera.lang=en' }
           - { part: screens,       filter: '*ScreensRender*',         extra: '' }
           - { part: tables-row,    filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=row' }
           - { part: tables-edges,  filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=edges' }

@@ -1,0 +1,2 @@
+# Alignment round 1 (friends room): only the room parts run on a push. Delete for a full run.
+room-ar,room-ckb,room-bdn,room-en

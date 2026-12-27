@@ -152,4 +152,70 @@ class AlignSweep {
         }
         Lang.set(Language.AR)
     }
+
+    /**
+     * The friends' room only (alignment round 1, Dec 27): alone, full with long names and a bot,
+     * a Wi-Fi table, and a table the server is filling, on every size, language and text size.
+     * gradlew :desktop:test --tests '*AlignSweep.room*' -Pteera.screens=<dir> -Pteera.audit=1 [-Pteera.lang=ar]
+     */
+    @Test
+    fun room() {
+        if (out == null) return
+        val onlyLang = System.getProperty("teera.lang")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        val languages = Language.entries.filter { onlyLang.isEmpty() || it.code in onlyLang }
+        val scales = System.getProperty("teera.fontScale")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.takeIf { it.isNotEmpty() } ?: listOf(1f, 1.3f)
+        val onlySizes = System.getProperty("teera.sizes")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        val sizes = allSizes.filter { onlySizes.isEmpty() || it.first in onlySizes }
+        val rules = com.teera.core.Rules()
+        val alone = listOf(
+            com.teera.core.Seat(0, "me", "علي البصري"), com.teera.core.Seat(1, "", ""),
+            com.teera.core.Seat(2, "", ""), com.teera.core.Seat(3, "", ""),
+        )
+        val full = listOf(
+            com.teera.core.Seat(0, "me", "علي البصري"),
+            com.teera.core.Seat(1, "p1", "عبدالرحمن الموسوي"),
+            com.teera.core.Seat(2, "p2", "مصطفى عبد الحسين"),
+            com.teera.core.Seat(3, "", "بوت", isBot = true),
+        )
+        for (language in languages) for (scale in scales) for ((name, size) in sizes) {
+            Lang.set(language)
+            val model = GameViewModel(DesktopApp(kotlin.io.path.createTempDirectory("teera-room").toFile()))
+            Lang.set(language)
+            javax.swing.SwingUtilities.invokeAndWait { model.setName("علي البصري") }
+            val field = GameViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST")
+            val flow = field.get(model) as kotlinx.coroutines.flow.MutableStateFlow<UiState>
+            fun set(f: (UiState) -> UiState) = javax.swing.SwingUtilities.invokeAndWait { flow.value = f(flow.value) }
+            val room = com.teera.core.RoomInfo(code = "YJW4", hostId = "me", rules = rules, name = "طاولة علي", seats = alone)
+            set { it.copy(myId = "me", screen = Screen.Lobby, offline = false, room = room) }
+            val tag = "${language.code}-fs${(scale * 100).toInt()}-$name"
+            runCatching {
+                runDesktopComposeUiTest(size.first * 2, size.second * 2) {
+                    mainClock.autoAdvance = false
+                    setContent {
+                        CompositionLocalProvider(LocalDensity provides Density(2f, scale)) {
+                            TeeraTheme(dark = true) {
+                                androidx.compose.foundation.layout.Box(
+                                    androidx.compose.ui.Modifier.fillMaxSize().testTag("screen"),
+                                ) { TeeraApp(sound = null, viewModel = model) }
+                            }
+                        }
+                    }
+                    mainClock.advanceTimeBy(1500)
+                    shot("$tag-10-room-alone")
+                    set { it.copy(room = room.copy(seats = full)) }
+                    mainClock.advanceTimeBy(1200)
+                    shot("$tag-11-room-full")
+                    set { it.copy(offline = true, wifiAddress = "192.168.1.5", room = room.copy(seats = full)) }
+                    mainClock.advanceTimeBy(1200)
+                    shot("$tag-13-room-wifi")
+                    set { it.copy(offline = false, wifiAddress = null, room = room.copy(matchmade = true, hostId = "", seats = alone.take(2) + listOf(com.teera.core.Seat(2, "", ""), com.teera.core.Seat(3, "", "")))) }
+                    mainClock.advanceTimeBy(1200)
+                    shot("$tag-14-room-matchmade")
+                }
+            }.onFailure { File(out, "$tag.error.txt").writeText(it.stackTraceToString()) }
+            model.close()
+        }
+        Lang.set(Language.AR)
+    }
 }
