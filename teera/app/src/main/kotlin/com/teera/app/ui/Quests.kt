@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -238,7 +239,7 @@ private fun MissionCard(m: MissionView, onClaim: (String) -> Unit) {
         when {
             m.claimed -> Text("✓", color = green, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
             m.done -> GoldSlab(Modifier.width(84.dp).height(40.dp).testTag("claim-${m.id}"), corner = 12.dp, onClick = { onClaim(m.id) }) {
-                CoinText("خذ ${m.reward} 🪙", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                CoinText("خذ ${m.reward} 🪙", color = Home3.GoldInk, fontSize = 13.sp.capped(), fontWeight = FontWeight.Bold, maxLines = 1)
             }
             else -> CoinText("${m.reward} 🪙", color = Home3.Cream, fontSize = 14.sp, modifier = Modifier.width(84.dp), textAlign = TextAlign.Center)
         }
@@ -426,18 +427,20 @@ internal fun LeaguePage(quests: Quests, myId: String, onRanking: () -> Unit, onB
             val hours = (left / 3_600_000L) % 24
             val shape = RoundedCornerShape(18.dp)
             Row(
-                Modifier.fillMaxWidth().height(76.dp).goldCard(shape).padding(horizontal = 14.dp),
+                // At least the card's usual height; with big text it grows rather than cut its last line (alignment round).
+                Modifier.fillMaxWidth().heightIn(min = 76.dp).goldCard(shape).padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 TierMedal(league.tier, 50.dp)
                 Column(Modifier.weight(1f)) {
                     Text("دوري ${LEAGUE_TIERS.getOrElse(league.tier) { "" }}", color = Felt.Parchment, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    // Whole, on two lines where a long translation at big text needs them; the card grows (alignment round, Dec 27).
                     Text(
                         if (league.rank > 0) "مركزك ${league.rank} · ${league.xp} نقطة" else "العب جيم ويا ناس وتدخل مجموعة",
-                        color = Home3.Cream, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = Home3.Cream, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2,
                     )
-                    Text("يخلص بعد $days يوم و$hours ساعة", color = Felt.Muted, fontSize = 11.sp, maxLines = 1)
+                    Text("يخلص بعد $days يوم و$hours ساعة", color = Felt.Muted, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2)
                 }
                 GoldSlab(Modifier.width(76.dp).height(40.dp).testTag("ranking"), corner = 12.dp, onClick = onRanking) {
                     Text("الترتيب", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)

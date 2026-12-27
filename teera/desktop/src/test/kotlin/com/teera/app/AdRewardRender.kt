@@ -32,7 +32,7 @@ class AdRewardRender {
     private val out = System.getProperty("teera.screens")?.takeIf { it.isNotBlank() }?.let { File(it).apply { mkdirs() } }
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     /** -Pteera.size=a,b: only these sizes (to finish a run that was cut short). */

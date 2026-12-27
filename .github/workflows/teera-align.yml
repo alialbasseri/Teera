@@ -1,0 +1,265 @@
+name: Teera alignment check
+
+# The automatic alignment check (Dec 26, teera/ci/align/README.md). Every render picture of the
+# game is drawn with its layout read from Compose (where each word, button and picture really is),
+# then check.py looks for overlaps, cut text, things outside the screen or their box, and rows
+# that do not line up, and marks each problem in red on the picture.
+# Builds and checks only: nothing here deploys anywhere.
+
+on:
+  push:
+    branches: ['claude/project-thread-ab2gsx', 'align-*']
+    paths:
+      - 'teera/app/src/**'
+      - 'teera/desktop/**'
+      - 'teera/core/src/main/**'
+      - 'teera/ci/align/**'
+      - 'teera/room/src/main/resources/**'
+      - '.github/workflows/teera-align.yml'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only these parts (names from the list below, comma separated; empty: all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teera-align-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Pictures and layout · ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: sweep-ar,      filter: '*AlignSweep*',            extra: '-Pteera.lang=ar -Pteera.fontScale=1' }
+          - { part: sweep-ar-big,  filter: '*AlignSweep*',            extra: '-Pteera.lang=ar -Pteera.fontScale=1.3' }
+          - { part: sweep-ckb,     filter: '*AlignSweep*',            extra: '-Pteera.lang=ckb -Pteera.fontScale=1' }
+          - { part: sweep-ckb-big, filter: '*AlignSweep*',            extra: '-Pteera.lang=ckb -Pteera.fontScale=1.3' }
+          - { part: sweep-bdn,     filter: '*AlignSweep*',            extra: '-Pteera.lang=bdn -Pteera.fontScale=1' }
+          - { part: sweep-bdn-big, filter: '*AlignSweep*',            extra: '-Pteera.lang=bdn -Pteera.fontScale=1.3' }
+          - { part: sweep-en,      filter: '*AlignSweep*',            extra: '-Pteera.lang=en -Pteera.fontScale=1' }
+          - { part: sweep-en-big,  filter: '*AlignSweep*',            extra: '-Pteera.lang=en -Pteera.fontScale=1.3' }
+          - { part: room-ar,       filter: '*AlignSweep.room*',       extra: '-Pteera.lang=ar' }
+          - { part: room-ckb,      filter: '*AlignSweep.room*',       extra: '-Pteera.lang=ckb' }
+          - { part: room-bdn,      filter: '*AlignSweep.room*',       extra: '-Pteera.lang=bdn' }
+          - { part: room-en,       filter: '*AlignSweep.room*',       extra: '-Pteera.lang=en' }
+          - { part: screens,       filter: '*ScreensRender*',         extra: '' }
+          - { part: tables-row,    filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=row' }
+          - { part: tables-edges,  filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=edges' }
+          - { part: tables-camera, filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=camera' }
+          - { part: tables-old,    filter: '*SeatOptionsRender.everyView*', extra: '-Pteera.views=old' }
+          - { part: tables-more,   filter: '*SeatOptionsRender.options *SeatOptionsRender.asAli *SeatOptionsRender.botsView', extra: '' }
+          - { part: tables-more2,  filter: '*SeatOptionsRender.watcherView *SeatOptionsRender.pickerView *SeatOptionsRender.oldBendView', extra: '' }
+          - { part: online4,       filter: '*OnlineFourRender*',      extra: '' }
+          - { part: quests,        filter: '*QuestsRender*',          extra: '' }
+          - { part: dailyhub,      filter: '*DailyHubRender*',        extra: '' }
+          - { part: store,         filter: '*StoreRender*',           extra: '' }
+          - { part: profile,       filter: '*ProfileRender*',         extra: '' }
+          - { part: season,        filter: '*SeasonRender*',          extra: '' }
+          - { part: adreward,      filter: '*AdRewardRender*',        extra: '' }
+          - { part: cups,          filter: '*CupRender*',             extra: '' }
+          - { part: ceremony,      filter: '*CeremonyRender*',        extra: '' }
+          - { part: insight,       filter: '*InsightRender*',         extra: '' }
+          - { part: notify,        filter: '*NotifyRender*',          extra: '' }
+          - { part: social,        filter: '*SocialRender*',          extra: '' }
+          - { part: switchers,     filter: '*SwitcherRender*',        extra: '' }
+          - { part: tour,          filter: '*TourRender*',            extra: '' }
+          - { part: houseads,      filter: '*HouseAdsRender*',        extra: '' }
+          - { part: fullscreen,    filter: '*FullScreenRender*',      extra: '' }
+          - { part: doublewin,     filter: '*DoubleWinRender*',       extra: '' }
+          - { part: names,         filter: '*NamesRender*',           extra: '' }
+    defaults:
+      run:
+        working-directory: teera
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip parts not asked for
+        id: want
+        working-directory: .
+        env:
+          ONLY: ${{ inputs.only }}
+          PART: ${{ matrix.part }}
+        run: |
+          # "Run workflow" names the parts; on a push, teera/ci/align/only.txt may (one line, comma separated).
+          if [ -z "$ONLY" ] && [ -f teera/ci/align/only.txt ]; then ONLY=$(grep -v '^#' teera/ci/align/only.txt | tr -d ' \n'); fi
+          if [ -z "$ONLY" ] || echo ",$ONLY," | tr -d ' ' | grep -q ",$PART,"; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-java@v4
+        if: steps.want.outputs.go == '1'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.want.outputs.go == '1'
+        with:
+          cache-read-only: true
+
+      - name: Fonts (emoji, Arabic fallbacks) and Pillow
+        if: steps.want.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-color-emoji fonts-noto-core fonts-dejavu-core xvfb > /dev/null
+          python3 -m pip install --quiet pillow
+
+      - name: Draw the pictures with their layout
+        if: steps.want.outputs.go == '1'
+        # A table render now and then hangs; what it drew by then is still checked.
+        timeout-minutes: 55
+        env:
+          FILTER: ${{ matrix.filter }}
+          EXTRA: ${{ matrix.extra }}
+          PART: ${{ matrix.part }}
+        run: |
+          out="/tmp/shots/$PART"; mkdir -p "$out"
+          # A failing assertion in an old render test must not hide the layout of the pictures it made.
+          set -f; tests=""; for f in $FILTER; do tests="$tests --tests $f"; done
+          # Maven Central sometimes answers "too many requests" while the build starts: try again.
+          for try in 1 2 3; do
+            xvfb-run -a ./gradlew :desktop:test $tests -Pteera.screens="$out" -Pteera.options="$out" \
+              -Pteera.audit=1 $EXTRA --console=plain --rerun --continue || echo "::warning::$PART: some render tests failed"
+            [ "$(find "$out" -name '*.png' | wc -l)" -gt 0 ] && break
+            echo "::warning::$PART: no pictures on try $try"; sleep 90
+          done
+          echo "$PART: $(find "$out" -name '*.png' | wc -l) pictures, $(find "$out" -name '*.layout.json.gz' | wc -l) layouts" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the layout
+        if: always() && steps.want.outputs.go == '1'
+        env:
+          PART: ${{ matrix.part }}
+        run: python3 ci/align/check.py "/tmp/shots/$PART" --part "$PART" --out "/tmp/align/$PART" --allow ci/align/allow.txt
+
+      - name: Keep the results
+        if: always() && steps.want.outputs.go == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: align-${{ matrix.part }}
+          path: /tmp/align/${{ matrix.part }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+  web:
+    name: Website and admin page
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: teera
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip unless asked for
+        id: want
+        working-directory: .
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -z "$ONLY" ] && [ -f teera/ci/align/only.txt ]; then ONLY=$(grep -v '^#' teera/ci/align/only.txt | tr -d ' \n'); fi
+          if [ -z "$ONLY" ] || echo ",$ONLY," | tr -d ' ' | grep -q ",web,"; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "go=0" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-java@v4
+        if: steps.want.outputs.go == '1'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.want.outputs.go == '1'
+        with:
+          cache-read-only: true
+      - name: The pages, as the server makes them
+        if: steps.want.outputs.go == '1'
+        run: |
+          ./gradlew :server:test --tests '*AdminPagePreview*' --tests '*ReleasesTest*' --console=plain || echo "::warning::server preview tests failed"
+          ls -la server/build/*.html || true
+      - name: Fonts, Pillow and the browser driver
+        if: steps.want.outputs.go == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-color-emoji fonts-noto-core fonts-dejavu-core > /dev/null
+          python3 -m pip install --quiet pillow
+          mkdir -p /tmp/webcheck && cp ci/align/web.mjs /tmp/webcheck/ && cd /tmp/webcheck && npm init -y > /dev/null && npm install --silent puppeteer-core@23
+      - name: Look at every page at every size
+        if: steps.want.outputs.go == '1'
+        run: |
+          site=/tmp/site; mkdir -p $site
+          cp -r room/src/main/resources/site/. $site/
+          for f in ios privacy terms; do sed -i 's#{{SITE}}#https://teera.techvisi0n.com#g; s#{{BASE}}#https://teera.techvisi0n.com#g' $site/$f.html; done
+          [ -f server/build/landing-preview.html ] && cp server/build/landing-preview.html $site/home.html
+          [ -f server/build/updates-preview.html ] && cp server/build/updates-preview.html $site/updates-page.html
+          [ -f server/build/admin-preview.html ] && cp server/build/admin-preview.html $site/admin.html
+          python3 - <<'PY'
+          import json, os
+          site = "/tmp/site"
+          pages = []
+          for name, f in [("site-home", "home.html"), ("site-updates", "updates-page.html"), ("site-ios", "ios.html"), ("site-privacy", "privacy.html"), ("site-terms", "terms.html")]:
+              if os.path.exists(os.path.join(site, f)): pages.append({"name": name, "file": os.path.join(site, f)})
+          if os.path.exists(os.path.join(site, "admin.html")):
+              for p in ["dash", "live", "players", "signins", "bots", "real", "reports", "ads", "audit", "features", "messages", "season", "settings", "shop", "social", "stores", "texts", "updates"]:
+                  pages.append({"name": "admin-" + p, "file": os.path.join(site, "admin.html"), "admin": p})
+          json.dump(pages, open("/tmp/webcheck/pages.json", "w"))
+          print(len(pages), "pages")
+          PY
+          cd /tmp/webcheck && node web.mjs /tmp/shots/web /tmp/webcheck/pages.json
+      - name: Check
+        if: steps.want.outputs.go == '1'
+        run: python3 ci/align/webcheck.py /tmp/shots/web --part web --out /tmp/align/web --allow ci/align/allow.txt
+      - name: Keep the results
+        if: always() && steps.want.outputs.go == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: align-web
+          path: /tmp/align/web/
+          if-no-files-found: warn
+          retention-days: 30
+
+  report:
+    name: Report (red marks, counts per screen)
+    needs: [render, web]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pillow
+        run: python3 -m pip install --quiet pillow
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: align-*
+          path: /tmp/align
+      - name: Put the parts together
+        id: report
+        run: |
+          python3 teera/ci/align/report.py /tmp/align --out teera/design/align --run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --sha "${GITHUB_SHA::8}"
+          cat teera/design/align/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the report to the branch
+        if: github.ref_name != 'master'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # A cancelled run draws nothing: keep the last real report rather than an empty one.
+          if ! python3 -c "import json,sys;sys.exit(0 if json.load(open('teera/design/align/summary.json')).get('pictures',1) else 1)"; then echo "no pictures, report kept as it was"; exit 0; fi
+          git config user.name "teera-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add teera/design/align
+          git diff --cached --quiet && { echo "Report unchanged."; exit 0; }
+          git commit -q -m "Alignment check report (from ${GITHUB_SHA::8})"
+          for i in 1 2 3 4 5; do
+            # Another run's report may have landed meanwhile: this one is newer, so its files win.
+            git pull -q --rebase -X theirs origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
+      - name: Fail when there are problems
+        run: |
+          n=$(python3 -c "import json;print(json.load(open('teera/design/align/summary.json'))['problems'])")
+          if [ "$n" != "0" ]; then echo "::error::$n alignment problems (teera/design/align/REPORT.md)"; exit 1; fi

@@ -564,13 +564,23 @@ fun TableScreen(
             // The table keeps its size, so a long line never nudges it aside.
             listOf(
                 seatAt(1) to Alignment.CenterStart,
-                seatAt(2) to Alignment.TopCenter,
                 seatAt(3) to Alignment.CenterEnd,
                 view.yourSeat to Alignment.BottomCenter,
             ).forEach { (seat, edge) ->
                 emotes.lastOrNull { it.seat == seat }?.let {
                     EmoteBubble(it, Modifier.align(edge).padding(horizontal = 6.dp, vertical = 8.dp))
                 }
+            }
+            // The partner across sits at the top middle: their bubble shows on the felt just
+            // under the chairs, so it never covers a picture or a chair's number (Ali, Dec 27).
+            emotes.lastOrNull { it.seat == seatAt(2) }?.let {
+                val underChairs = when {
+                    old -> OLD_TOP_ROOM
+                    !inRow -> EDGE_TOP_ROOM
+                    rowStacked -> ROW_ROOM_STACKED
+                    else -> ROW_ROOM
+                }
+                EmoteBubble(it, Modifier.align(Alignment.TopCenter).padding(top = underChairs, start = 6.dp, end = 6.dp))
             }
             // From a watcher: in the corner, with their name.
             emotes.lastOrNull { it.seat == com.teera.core.ServerMessage.EmoteShown.WATCHER_SEAT }?.let {

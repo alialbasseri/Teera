@@ -34,7 +34,7 @@ class CupRender {
     }
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     // Friday 25 December 2026 at 21:00 in Baghdad.

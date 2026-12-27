@@ -85,12 +85,12 @@ class FullScreenRender {
     }
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     /** The whole window, menus included (they are drawn over the screen, not in it). */
     private fun DesktopComposeUiTest.shotAll(name: String) {
-        ImageIO.write(captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     /**
@@ -114,7 +114,7 @@ class FullScreenRender {
         val count = roots.fetchSemanticsNodes().size
         for (i in 0 until count) {
             runCatching {
-                ImageIO.write(roots[i].captureToImage().toAwtImage(), "png", File(out!!, if (i == 0) "$name.png" else "$name-layer$i.png"))
+                auditWrite(roots[i].captureToImage().toAwtImage(), "png", File(out!!, if (i == 0) "$name.png" else "$name-layer$i.png"))
             }
         }
     }

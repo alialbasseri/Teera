@@ -1,0 +1,30 @@
+# Intended overlaps and cuts, left out of the alignment check (teera/ci/align/README.md).
+# One per line:  check | picture name (glob) | item a (glob) | item b (glob) | reason
+# Items are named as in REPORT.md: the words themselves, img:<name>, draw:<name>, button:<words>, tag:<tag>.
+# Every line needs a reason. A line that matches nothing is listed at the end of REPORT.md.
+#
+# check            | picture       | a              | b              | reason
+overlap-picture  | *             | [0-9]*         | img:tag:tab:*  | the count badge sits on the bottom bar's icon corner by design
+cut-text         | *             | [0-9]*         |                | a count badge's digit is taller than its line box but fits the circle (checked by eye)
+overlap-picture  | *             | جديد           | draw:tag:store-* | the red «new» sticker (CornerChip in ShopPage.kt) sits on the item's corner on purpose
+overlap-picture  | *             | New            | draw:tag:store-* | the same «new» sticker in English
+overlap-picture  | *             | نوێ            | draw:tag:store-* | the same «new» sticker in Sorani
+overlap-picture  | *             | نوی            | draw:tag:store-* | the same «new» sticker in Badini
+lineup-column    | offer-*       | *              | سكّر           | the close word «سكّر»: its shadda mark makes the word's box 4dp wider on one side; the drawn word sits in the middle (checked on offer-small-320x568-frame-buy)
+overlap-buttons  | *full-screen* | *              | button:اطلع من ملء الشاشة* | the exit-full-screen pill slides in over the top only while the mouse is at the top edge, like a browser's own hint (item 17, the idea Ali picked)
+overlap-buttons  | *full-screen* | button:اطلع من ملء الشاشة* | *      | the same pill, named the other way round
+overlap-picture  | picker-*      | *              | draw:*         | the seat picker's small tables are the full table drawn smaller (a graphics layer), so their layout box is the full-size table; each name sits under its drawn small table (checked on picker-fold-unfolded)
+lineup-column    | *             | –              | *              | the rules' sub-points («–») are set in from the main points («•») on purpose, so their marks and lines do not share a column
+overlap-text     | *full-screen* | *              | اطلع من ملء الشاشة* | the exit-full-screen pill slides in over the top only while the mouse is at the top edge (item 17)
+overlap-buttons  | *-ad-*        | button:tag:store-section-* | button:إعلان* | the ad plays over the whole store screen on purpose while it runs
+overlap-picture  | *widget*      | *              | draw:DrawBehindElement | the widget preview in the tour is drawn smaller than its layout box (a graphics layer); its words sit under the drawn card (checked on extra-widget-web-wide-1280)
+overlap-picture  | tour-7        | *              | draw:DrawBehindElement | the same widget preview, on the tour's seventh page
+overlap-picture  | 06-feema-baad | فيما بعد       | *              | a sound's bubble pops up for a few seconds over the table's edge nearest the player who pressed it, by design
+overlap-buttons  | 04-match-found-started | button:? | button:* | the four-doubles question card sits over the top chairs for its few seconds at the start; the chairs' pictures under it cannot be tapped meanwhile, by design
+overlap-buttons  | size-*        | button:?       | button:*       | the same four-doubles question card, at other screen sizes
+lineup-column    | insight-*     | *              | لا تخلّي بإيدك* | a tip in its own card under «شلون تتحسن» is set from the card's start, not centred like the numbers above it, on purpose
+lineup-column    | insight-*     | *              | انتبه لفرصة الاكس* | the same tip cards
+cut-text         | phone-landscape-4-cards-* | *    |                | a test sheet that lists all four house cards at once, taller than a phone on its side; the last card runs past the sheet's bottom (in the game one card shows at a time)
+cut-ellipsis     | phone-landscape-4-cards-* | *    |                | the same test sheet of four cards
+overlap-buttons  | play-*        | button:?       | button:كمّل للاكس | the «تقدر تطير بواحد» choice card comes down over the top of the table and hides the chairs under it for that moment; the chairs' pictures under it can't be seen or pressed (checked on play-xiaomi-redmi)
+overlap-buttons  | play-*        | button:?       | button:طيّر    | the same choice card's other button

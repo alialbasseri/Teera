@@ -82,6 +82,7 @@ class OnlineFourRender {
         fun shot(name: String) {
             val data = image().encodeToData(EncodedImageFormat.PNG) ?: return
             File(out, "$name.png").writeBytes(data.bytes)
+            onUi { auditScene(scene, File(out, "$name.png")) }
             frame()
         }
 

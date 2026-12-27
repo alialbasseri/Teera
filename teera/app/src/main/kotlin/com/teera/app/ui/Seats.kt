@@ -169,8 +169,8 @@ fun SeatAtTable(
                 FittedName(
                     name,
                     color = if (acting) Felt.Brass else Felt.Parchment,
-                    style = if (narrow) MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    else MaterialTheme.typography.labelLarge,
+                    style = (if (narrow) MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    else MaterialTheme.typography.labelLarge).inCard(),
                     // The slim side column has room for a name on two lines.
                     maxLines = if (narrow && atSide) 2 else 1,
                     align = align,
@@ -182,9 +182,10 @@ fun SeatAtTable(
             // shows there only while nothing else does.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (narrow && (status.isEmpty() || !atSide)) mic()
-                Text(
-                    status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall, textAlign = align,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                // A little smaller in a narrow card rather than cut with «…» (alignment round, Dec 27).
+                FitLine(
+                    status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall.inCard(), textAlign = align,
+                    modifier = Modifier.weight(1f, fill = false), minScale = 0.6f,
                 )
             }
         }
@@ -285,6 +286,14 @@ fun FaceUpTiles(tiles: List<com.teera.core.Domino>, lying: Boolean, small: Boole
         }
     }
 }
+
+/**
+ * A seat's card keeps one fixed size, so its words follow the phone's text size only up to 1.1x
+ * and stay inside the card (alignment round, Dec 27). At the usual text size nothing changes.
+ */
+@Composable
+private fun androidx.compose.ui.text.TextStyle.inCard(): androidx.compose.ui.text.TextStyle =
+    copy(fontSize = fontSize.capped(), lineHeight = lineHeight.capped())
 
 /** The picture's place, rings and all. */
 private val FACE_BOX = 52.dp
@@ -423,10 +432,13 @@ fun TileBacks(count: Int, lying: Boolean, small: Boolean = false) {
 @Composable
 fun Initial(name: String, size: Dp) {
     Box(Modifier.size(size).background(Felt.Lapis), contentAlignment = Alignment.Center) {
+        // The circle keeps its size at the phone's big text, so its letter does too (alignment
+        // round, Dec 27): at the usual text size nothing changes.
+        val style = MaterialTheme.typography.titleMedium
         Text(
             name.trim().take(1).ifEmpty { "؟" },
             color = Felt.Parchment,
-            style = MaterialTheme.typography.titleMedium,
+            style = style.copy(fontSize = style.fontSize.capped(1f), lineHeight = style.lineHeight.capped(1f)),
         )
     }
 }

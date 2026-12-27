@@ -1,0 +1,17 @@
+# Pictures kept clean (no marks) in every report, for before/after comparisons (alignment round, Dec 27).
+# One name per line, as in REPORT.md (with its folder prefix where it has one); * works.
+ar-fs130-ali-realme-11-room-full
+ar-fs100-ali-realme-11-room-full
+en-fs130-ali-realme-11-room-full
+store-iphone-15-1-frames-p3
+store-ali-realme-4-avatars-p3
+ar-fs130-fold-folded-01-home
+ar-fs130-fold-unfolded-12-table
+*very-small-320x568_whats-new-0
+*windows-1366x768-100_whats-new-0
+en-fs130-iphone-15-03-league
+en-fs130-small-320x568-06-friends
+ckb-fs130-small-320x568-08-rules
+phone-landscape-1-silencer-poster-a-open
+hub-realme-big-text-2-day5-page5
+14-alone-playing

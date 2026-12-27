@@ -44,7 +44,7 @@ class DesktopFlowTest {
 
     private fun DesktopComposeUiTest.shot(name: String) {
         val dir = File(System.getProperty("teera.shots") ?: return).apply { mkdirs() }
-        ImageIO.write(captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
+        auditWrite(captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
     }
 
     private fun SemanticsNodeInteractionsProvider.has(text: String) =

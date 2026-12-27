@@ -101,11 +101,11 @@ fun FriendsScreen(
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = Felt.Brass)
                 }
             }
-            Text(
+            // One line, a little smaller where a translation at big text would take two (alignment round, Dec 27).
+            FitLine(
                 "جماعتي",
                 color = Felt.Brass,
-                fontSize = 44.sp,
-                style = MaterialTheme.typography.displayLarge,
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = 44.sp),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
 
@@ -155,16 +155,19 @@ fun FriendsScreen(
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
             )
 
-            if (friends.isEmpty()) {
-                Text(
-                    "لسه ماكو أحد. العب ويا جماعتك أو ضيفهم برمزهم.",
-                    color = Felt.Parchment,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = 30.dp),
-                )
-            }
             PagedLazy(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                // Inside the list, so on a short phone with big text it scrolls into view rather than fall off the screen (alignment round).
+                if (friends.isEmpty()) {
+                    item(key = "empty-note") {
+                        Text(
+                            "لسه ماكو أحد. العب ويا جماعتك أو ضيفهم برمزهم.",
+                            color = Felt.Parchment,
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        )
+                    }
+                }
                 if (blocked.isNotEmpty()) {
                     item(key = "blocked-title") {
                         Text("المحظورين", color = Felt.Muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))

@@ -207,7 +207,8 @@ fun ProfileScreen(
                                 Text(
                                     if (HouseAdsNow.features.insight) if (HouseAdsNow.features.monthCard) "مهاراتك وأسلوبك، وبطاقة شهرك" else "مهاراتك، أسلوبك، وشلون تتحسن"
                                     else "بطاقة شهرك تشاركها",
-                                    color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    // Two lines at most, whole, rather than one cut with «…» (alignment round, Dec 27).
+                                    color = Felt.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 2,
                                 )
                             }
                             Text("افتح ‹", color = Felt.Brass, style = MaterialTheme.typography.labelLarge)

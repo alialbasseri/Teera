@@ -64,6 +64,7 @@ class NamesRender {
         while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
         val data = onUi { scene.render(System.nanoTime()).encodeToData(EncodedImageFormat.PNG) } ?: return
         File(out, "$name.png").writeBytes(data.bytes)
+        onUi { auditScene(scene, File(out, "$name.png")) }
     }
 
     private fun model(port: Int, name: String): GameViewModel =

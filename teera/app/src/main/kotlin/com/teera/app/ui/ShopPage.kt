@@ -258,6 +258,13 @@ private fun TagLine(tag: Tag, compact: Boolean) {
 private fun ItemTile(item: StoreItem, width: Dp, height: Dp) {
     val shape = RoundedCornerShape(16.dp)
     val tag = tagOf(item)
+    val left = Store.seasonDaysLeft(item, Shelf.rules, Shelf.now())
+    val cornerWords = when {
+        left != null && tag !is Tag.Owned && tag != Tag.Using -> if (left == 1) "آخر يوم" else "باقي $left يوم"
+        item.fresh && tag !is Tag.Owned && tag != Tag.Using -> "جديد"
+        else -> null
+    }
+    val rarity = Store.rarityOf(item, Shelf.rules)
     Box(Modifier.size(width, height)) {
         Column(
             Modifier.fillMaxSize().goldCard(shape)
@@ -268,20 +275,18 @@ private fun ItemTile(item: StoreItem, width: Dp, height: Dp) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            StoreThumb(item, (width * 0.6f).coerceAtMost(64.dp))
+            // With a mark in a top corner the picture starts under it, so the mark never sits on the picture (alignment round).
+            Box(Modifier.padding(top = if (cornerWords != null || rarity > 0) 14.dp else 0.dp)) {
+                StoreThumb(item, (width * 0.6f).coerceAtMost(64.dp))
+            }
             Text(
                 item.name, color = Felt.Parchment, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, lineHeight = 14.sp, maxLines = 2,
             )
             TagLine(tag, compact = true)
         }
-        val left = Store.seasonDaysLeft(item, Shelf.rules, Shelf.now())
-        if (left != null && tag !is Tag.Owned && tag != Tag.Using) {
-            CornerChip(if (left == 1) "آخر يوم" else "باقي $left يوم", Modifier.align(Alignment.TopStart), Color(0xFFC0392B))
-        } else if (item.fresh && tag !is Tag.Owned && tag != Tag.Using) {
-            CornerChip("جديد", Modifier.align(Alignment.TopStart), Color(0xFFC0392B))
-        }
-        RarityChip(Store.rarityOf(item, Shelf.rules), Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp))
+        cornerWords?.let { CornerChip(it, Modifier.align(Alignment.TopStart), Color(0xFFC0392B)) }
+        RarityChip(rarity, Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp))
     }
 }
 
@@ -290,8 +295,20 @@ private fun ItemTile(item: StoreItem, width: Dp, height: Dp) {
 private fun CornerChip(text: String, modifier: Modifier, color: Color) {
     Box(
         modifier.offset(x = 6.dp, y = 6.dp).clip(RoundedCornerShape(50)).background(color).padding(horizontal = 6.dp, vertical = 1.dp),
-    ) { Text(text, color = Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+    ) { Text(text, color = Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = androidx.compose.material3.LocalTextStyle.current.merge(ChipWords)) }
 }
+
+/**
+ * A corner mark's words: their line no taller than the letters (the font's own line is about twice
+ * that), so the mark ends above the picture under it (alignment round, Dec 27). Same letters, same size.
+ */
+private val ChipWords = androidx.compose.ui.text.TextStyle(
+    lineHeight = 12.sp,
+    lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+        alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+        trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
+    ),
+)
 
 /** «نادر» in lapis, «أسطوري» in gold; an ordinary thing carries no mark. */
 @Composable
@@ -303,7 +320,7 @@ private fun RarityChip(rarity: Int, modifier: Modifier) {
             .background(if (legendary) Home3.gold else Brush.verticalGradient(listOf(Color(0xFF2B5DA8), Color(0xFF16355F))))
             .border(1.dp, if (legendary) Color(0x80FFF8DD) else Color(0x804F86D6), RoundedCornerShape(50))
             .padding(horizontal = 6.dp, vertical = 1.dp),
-    ) { Text(Store.RARITY_NAMES[rarity.coerceIn(0, 2)], color = if (legendary) Home3.GoldInk else Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+    ) { Text(Store.RARITY_NAMES[rarity.coerceIn(0, 2)], color = if (legendary) Home3.GoldInk else Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = androidx.compose.material3.LocalTextStyle.current.merge(ChipWords)) }
 }
 
 /** «تذكرة اليوم»: play with strangers without limit until midnight, for the dinars the admin set. */

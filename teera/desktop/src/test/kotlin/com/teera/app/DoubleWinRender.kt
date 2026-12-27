@@ -114,7 +114,7 @@ class DoubleWinRender {
                     repeat(30) { mainClock.advanceTimeBy(100) }
                     assertTrue(onAllNodesWithTag("double-win").fetchSemanticsNodes().isNotEmpty(), "the card shows at $name")
                     if (taken) { DoubleWinNow.said = "تضاعف ربحك: +30 دينار 🪙"; repeat(5) { mainClock.advanceTimeBy(100) } }
-                    ImageIO.write(captureToImage().toAwtImage(), "png", File(dir, name + (if (taken) "-taken" else "") + ".png"))
+                    auditWrite(captureToImage().toAwtImage(), "png", File(dir, name + (if (taken) "-taken" else "") + ".png"))
                 }
             }
         }

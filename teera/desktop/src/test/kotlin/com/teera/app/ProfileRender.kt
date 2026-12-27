@@ -52,7 +52,7 @@ class ProfileRender {
     private val few = listOf("ali-realme", "small-320x568", "iphone-se", "ipad")
 
     private fun DesktopComposeUiTest.shot(name: String) {
-        ImageIO.write(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
+        auditWrite(onNodeWithTag("screen").captureToImage().toAwtImage(), "png", File(out!!, "$name.png"))
     }
 
     private val day = 86_400_000L

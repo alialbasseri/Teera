@@ -84,6 +84,11 @@ tasks.test {
     systemProperty("teera.options", project.findProperty("teera.options")?.toString() ?: "")
     systemProperty("teera.size", project.findProperty("teera.size")?.toString() ?: "")
     systemProperty("teera.lang", project.findProperty("teera.lang")?.toString() ?: "")
+    // The alignment check (teera/ci/align): layout dumps beside the pictures, and the sweep's text sizes.
+    systemProperty("teera.audit", project.findProperty("teera.audit")?.toString() ?: "")
+    systemProperty("teera.fontScale", project.findProperty("teera.fontScale")?.toString() ?: "")
+    systemProperty("teera.sizes", project.findProperty("teera.sizes")?.toString() ?: "")
+    systemProperty("teera.views", project.findProperty("teera.views")?.toString() ?: "")
     systemProperty("teera.res", rootProject.file("app/src/main/res").absolutePath)
     systemProperty("teera.shots", layout.buildDirectory.dir("shots").get().asFile.absolutePath)
     testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }

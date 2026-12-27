@@ -108,6 +108,7 @@ class SeatOptionsRender {
         while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
         val image = onUi { scene.render(System.nanoTime()) }
         file.writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
+        onUi { auditScene(scene, file) }
         onUi { scene.close() }
     }
 
@@ -138,7 +139,10 @@ class SeatOptionsRender {
             "windows-1366x768" to (1366 to 768), "small-320x568" to (320 to 568),
         )
         val games = listOf("early" to table(5), "late" to table(16))
-        for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA, "old" to com.teera.core.TableViews.OLD)) {
+        // -Pteera.views=row,old draws only those views (the alignment check runs each view on its own machine).
+        val onlyViews = System.getProperty("teera.views")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        for ((tag, look) in listOf("row" to com.teera.core.TableViews.ROW, "edges" to com.teera.core.TableViews.EDGES, "camera" to com.teera.core.TableViews.CAMERA, "old" to com.teera.core.TableViews.OLD)
+            .filter { onlyViews.isEmpty() || it.first in onlyViews }) {
             com.teera.app.ui.TableViewNow.chosen = look
             for ((when_, view) in games) for ((name, size) in sizes) {
                 // Early in the game the table is quiet (tea and coffee in the corners); late, a
@@ -289,6 +293,7 @@ class SeatOptionsRender {
             while (System.nanoTime() < end) { Thread.sleep(40); onUi { scene.render(System.nanoTime()) } }
             val image = onUi { scene.render(System.nanoTime()) }
             File(dir, "picker-$name.png").writeBytes(image.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
+            onUi { auditScene(scene, File(dir, "picker-$name.png")) }
             onUi { scene.close() }
         }
         // Each screen with no pick of its own: the admin page's B for phones, D for tablets and computers.

@@ -171,8 +171,9 @@ internal fun ChunkTile(
                 val disc = minOf(maxHeight - 4.dp, 42.dp)
                 if (disc >= 20.dp) GoldDisc(icon, disc)
             }
-            Text(title, color = Felt.Parchment, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub.isNotEmpty()) Text(sub, color = Home3.Soft, fontSize = 11.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Each a line that gets a little smaller in a long translation rather than end in «…» (alignment round, Dec 27).
+            FitLine(title, color = Felt.Parchment, style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold))
+            if (sub.isNotEmpty()) FitLine(sub, color = Home3.Soft, style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 11.sp, lineHeight = 15.sp))
         }
         if (badge != null) {
             Text(
@@ -259,8 +260,9 @@ internal fun DayBadge(days: Int?, onClick: () -> Unit, modifier: Modifier = Modi
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     style = androidx.compose.material3.LocalTextStyle.current.copy(
-                        fontSize = 11.sp,
-                        lineHeight = 12.sp,
+                        // The tag keeps its 17dp height, so its number grows only a little at big text.
+                        fontSize = 11.sp.capped(),
+                        lineHeight = 12.sp.capped(),
                         lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
                             androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
                             androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
@@ -396,8 +398,14 @@ internal fun ProfileStrip(
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(name.trim().ifEmpty { "لاعب" }, color = Felt.Parchment, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!title.isNullOrBlank()) Text(title, color = Home3.Cream, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // A little smaller, then the first name alone, rather than cut with «…» (alignment round, Dec 27).
+            val shownName = name.trim().ifEmpty { "لاعب" }
+            FitLine(
+                shownName, color = Felt.Parchment, textAlign = TextAlign.Start,
+                style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold),
+                short = shownName.substringBefore(' ').takeIf { it != shownName },
+            )
+            if (!title.isNullOrBlank()) FitLine(title, color = Home3.Cream, textAlign = TextAlign.Start, style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 12.sp))
         }
         if (streak != null) Chip("🔥", "$streak", onStreak)
         if (dinars != null) Chip("🪙", grouped(dinars))
@@ -582,9 +590,14 @@ internal fun PillNav(
                                 )
                             }
                         }
-                        Text(
-                            tab.label, color = if (active == tab) Home3.GoldTop else Color(0xFFE2D2B2), fontSize = 11.5.sp, maxLines = 1,
-                            fontWeight = if (active == tab) FontWeight.Bold else FontWeight.Normal,
+                        // Five names share the bar: each a line that gets a little smaller rather than
+                        // touch its neighbour in a long translation at big text (alignment round, Dec 27).
+                        FitLine(
+                            tab.label, color = if (active == tab) Home3.GoldTop else Color(0xFFE2D2B2),
+                            style = androidx.compose.material3.LocalTextStyle.current.copy(
+                                fontSize = 11.5.sp, fontWeight = if (active == tab) FontWeight.Bold else FontWeight.Normal,
+                            ),
+                            modifier = Modifier.padding(horizontal = 2.dp),
                         )
                         // The open page's mark: a short gold bar under its name.
                         Box(
@@ -861,10 +874,16 @@ internal fun Home3Body(
             val room = this.maxHeight
             if (room < LOGO_ROOM && showBanner) androidx.compose.runtime.SideEffect { cardGivesWay = true }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val medal = (room - 120.dp).coerceIn(0.dp, 156.dp)
+                // The name and the line under it take 120dp at the usual text size and more at a
+                // bigger one, so the medallion leaves them that room (alignment round, Dec 27).
+                val words = 120.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val medal = (room - words).coerceIn(0.dp, 156.dp)
                 if (medal >= 64.dp) RosetteMedallion(medal)
                 if (room >= 44.dp) GoldLogo(if (room >= 200.dp) 62.sp else if (room >= 120.dp) 50.sp else if (room >= 70.dp) 36.sp else 28.sp)
-                if (room >= 150.dp) Text("دومينا عراقية · أربعة · فريقين", color = Home3.Cream, fontSize = 14.sp, maxLines = 1)
+                if (room >= 150.dp) FitLine(
+                    "دومينا عراقية · أربعة · فريقين", color = Home3.Cream,
+                    style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 14.sp),
+                )
             }
         }
         profile(Modifier)
