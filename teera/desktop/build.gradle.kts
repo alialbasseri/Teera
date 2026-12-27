@@ -95,8 +95,8 @@ tasks.test {
 }
 
 /** The Windows build number the server books this app under (see Hello.platform). */
-val windowsBuild = 7
-val windowsVersion = "3.0.0"
+val windowsBuild = 8
+val windowsVersion = "3.0.1"
 
 val writeAppInfo by tasks.registering {
     val out = layout.buildDirectory.dir("generated/appinfo")
@@ -134,7 +134,8 @@ compose.desktop {
             packageVersion = windowsVersion
             description = "طيرة - دومينا عراقية"
             vendor = "Teera"
-            modules("java.instrument", "java.management", "java.naming", "jdk.crypto.ec", "jdk.unsupported")
+            // java.net.http: the tray's notifications (DesktopPush, 3.0) use its HttpClient; without it 3.0.0 closed as it opened (Dec 27).
+            modules("java.instrument", "java.management", "java.naming", "java.net.http", "java.logging", "jdk.crypto.ec", "jdk.unsupported")
             windows {
                 iconFile.set(project.file("icon/teera.ico"))
                 menu = true
