@@ -1,8 +1,8 @@
 # Teera alignment check
 
-Commit `c2ca1316` · [run](https://github.com/alialbasseri/Teera/actions/runs/52081964848)
+Commit `b79dd191` · [run](https://github.com/alialbasseri/Teera/actions/runs/52084299175)
 
-**0 problems** (0 different ones, the rest the same problem on other sizes) in 298 checked pictures of 298. 4 intended cases left out by allow.txt.
+**0 problems** (0 different ones, the rest the same problem on other sizes) in 35 checked pictures of 35. 3 intended cases left out by allow.txt.
 
 | Kind | Count |
 |---|---:|
@@ -12,10 +12,6 @@ Commit `c2ca1316` · [run](https://github.com/alialbasseri/Teera/actions/runs/52
 | Part | Pictures checked | Problems | Pictures with problems | Errors |
 |---|---:|---:|---:|---:|
 | online4 | 35 of 35 | 0 | 0 | 0 |
-| screens | 151 of 151 | 0 | 0 | 0 |
-| tables-camera | 22 of 22 | 0 | 0 | 0 |
-| tables-more | 68 of 68 | 0 | 0 | 0 |
-| tables-old | 22 of 22 | 0 | 0 | 0 |
 
 ## Per screen (all sizes together)
 
@@ -42,7 +38,6 @@ Each line is one problem; *on N* is how many pictures (sizes, languages) show it
 - `overlap-buttons | 04-match-found-started | button:? | button:*`
 - `overlap-buttons | play-* | button:? | button:طيّر`
 - `overlap-buttons | play-* | button:? | button:كمّل للاكس`
-- `overlap-buttons | size-* | button:? | button:*`
 - `overlap-picture | * | New | draw:tag:store-*`
 - `overlap-picture | * | [0-9]* | img:tag:tab:*`
 - `overlap-picture | * | جديد | draw:tag:store-*`
