@@ -70,6 +70,9 @@ section.page.on{display:block;animation:in .25s ease}
 .thirds{grid-template-columns:repeat(3,1fr)}
 .chart{position:relative;height:250px}
 .chart.small{height:200px}
+/* On a phone nothing may make the page slide sideways: a chart and a small box's list stay inside (alignment round, Dec 27). */
+.chart{max-width:100%;min-width:0}.chart canvas{max-width:100%!important}
+.toolbar label.mini select,.toolbar label.mini input{min-width:0;max-width:100%}
 .note{color:var(--muted);font-size:12.5px}
 .empty{color:var(--muted);text-align:center;padding:24px}
 h2{font-size:15px;color:var(--gold);margin:22px 0 10px}
