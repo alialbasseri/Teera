@@ -24,3 +24,5 @@ overlap-buttons  | 04-match-found-started | button:? | button:* | the four-doubl
 overlap-buttons  | size-*        | button:?       | button:*       | the same four-doubles question card, at other screen sizes
 lineup-column    | insight-*     | *              | لا تخلّي بإيدك* | a tip in its own card under «شلون تتحسن» is set from the card's start, not centred like the numbers above it, on purpose
 lineup-column    | insight-*     | *              | انتبه لفرصة الاكس* | the same tip cards
+cut-text         | phone-landscape-4-cards-* | *    |                | a test sheet that lists all four house cards at once, taller than a phone on its side; the last card runs past the sheet's bottom (in the game one card shows at a time)
+cut-ellipsis     | phone-landscape-4-cards-* | *    |                | the same test sheet of four cards

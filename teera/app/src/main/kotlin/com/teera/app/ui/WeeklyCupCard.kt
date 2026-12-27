@@ -95,22 +95,30 @@ internal fun WeeklyCupBanner(card: CupCard, modifier: Modifier = Modifier) {
         // On a narrow phone, a live cup that does not fit says only «🔴 مباشر» (item 30): never cut.
         val live = running && SocialNow.social.liveUrl() != null
         var narrow by remember(live) { mutableStateOf(false) }
+        // Where the line does not fit, the prize goes first, then the time: what shows is always
+        // whole, never cut with «…» (alignment round, Dec 27).
+        var drop by remember(live, v.startsAt, v.winnerDinars, running) { mutableStateOf(0) }
         Text(
             androidx.compose.ui.text.buildAnnotatedString {
                 pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = Home3.GoldTop))
                 append(if (live && narrow) "🔴 مباشر" else "بطولة الأسبوع")
                 pop()
                 if (!(live && narrow)) {
-                    append(if (running) (if (live) " · 🔴 مباشر" else " · تلعب هسه") else " · ${cupStartWords(v.startsAt)}")
+                    if (drop < 2) append(if (running) (if (live) " · 🔴 مباشر" else " · تلعب هسه") else " · ${cupStartWords(v.startsAt)}")
                     // While it plays the prize is known; the room goes to «🔴 مباشر» (item 30).
-                    if (v.winnerDinars > 0 && !live) append(" · 🏆 ${grouped(v.winnerDinars)}")
+                    if (drop < 1 && v.winnerDinars > 0 && !live) append(" · 🏆 ${grouped(v.winnerDinars)}")
                 }
             },
             color = Home3.Cream,
             fontSize = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            onTextLayout = { if (live && !narrow && it.hasVisualOverflow) narrow = true },
+            onTextLayout = {
+                if (it.hasVisualOverflow) {
+                    if (live && !narrow) narrow = true
+                    else if (!live && drop < 2) drop++
+                }
+            },
             modifier = Modifier.weight(1f),
         )
         Text(
