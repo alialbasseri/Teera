@@ -115,6 +115,8 @@ jobs:
 
       - name: Draw the pictures with their layout
         if: steps.want.outputs.go == '1'
+        # A table render now and then hangs; what it drew by then is still checked.
+        timeout-minutes: 55
         env:
           FILTER: ${{ matrix.filter }}
           EXTRA: ${{ matrix.extra }}
@@ -128,7 +130,7 @@ jobs:
           echo "$PART: $(find "$out" -name '*.png' | wc -l) pictures, $(find "$out" -name '*.layout.json.gz' | wc -l) layouts" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check the layout
-        if: steps.want.outputs.go == '1'
+        if: always() && steps.want.outputs.go == '1'
         env:
           PART: ${{ matrix.part }}
         run: python3 ci/align/check.py "/tmp/shots/$PART" --part "$PART" --out "/tmp/align/$PART" --allow ci/align/allow.txt
