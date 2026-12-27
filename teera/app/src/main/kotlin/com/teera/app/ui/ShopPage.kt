@@ -295,8 +295,20 @@ private fun ItemTile(item: StoreItem, width: Dp, height: Dp) {
 private fun CornerChip(text: String, modifier: Modifier, color: Color) {
     Box(
         modifier.offset(x = 6.dp, y = 6.dp).clip(RoundedCornerShape(50)).background(color).padding(horizontal = 6.dp, vertical = 1.dp),
-    ) { Text(text, color = Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+    ) { Text(text, color = Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = androidx.compose.material3.LocalTextStyle.current.merge(ChipWords)) }
 }
+
+/**
+ * A corner mark's words: their line no taller than the letters (the font's own line is about twice
+ * that), so the mark ends above the picture under it (alignment round, Dec 27). Same letters, same size.
+ */
+private val ChipWords = androidx.compose.ui.text.TextStyle(
+    lineHeight = 12.sp,
+    lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+        alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+        trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
+    ),
+)
 
 /** «نادر» in lapis, «أسطوري» in gold; an ordinary thing carries no mark. */
 @Composable
@@ -308,7 +320,7 @@ private fun RarityChip(rarity: Int, modifier: Modifier) {
             .background(if (legendary) Home3.gold else Brush.verticalGradient(listOf(Color(0xFF2B5DA8), Color(0xFF16355F))))
             .border(1.dp, if (legendary) Color(0x80FFF8DD) else Color(0x804F86D6), RoundedCornerShape(50))
             .padding(horizontal = 6.dp, vertical = 1.dp),
-    ) { Text(Store.RARITY_NAMES[rarity.coerceIn(0, 2)], color = if (legendary) Home3.GoldInk else Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+    ) { Text(Store.RARITY_NAMES[rarity.coerceIn(0, 2)], color = if (legendary) Home3.GoldInk else Felt.Parchment, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = androidx.compose.material3.LocalTextStyle.current.merge(ChipWords)) }
 }
 
 /** «تذكرة اليوم»: play with strangers without limit until midnight, for the dinars the admin set. */

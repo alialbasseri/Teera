@@ -169,8 +169,8 @@ fun SeatAtTable(
                 FittedName(
                     name,
                     color = if (acting) Felt.Brass else Felt.Parchment,
-                    style = if (narrow) MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    else MaterialTheme.typography.labelLarge,
+                    style = (if (narrow) MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    else MaterialTheme.typography.labelLarge).inCard(),
                     // The slim side column has room for a name on two lines.
                     maxLines = if (narrow && atSide) 2 else 1,
                     align = align,
@@ -183,7 +183,7 @@ fun SeatAtTable(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (narrow && (status.isEmpty() || !atSide)) mic()
                 Text(
-                    status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall, textAlign = align,
+                    status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall.inCard(), textAlign = align,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
             }
@@ -285,6 +285,14 @@ fun FaceUpTiles(tiles: List<com.teera.core.Domino>, lying: Boolean, small: Boole
         }
     }
 }
+
+/**
+ * A seat's card keeps one fixed size, so its words follow the phone's text size only up to 1.1x
+ * and stay inside the card (alignment round, Dec 27). At the usual text size nothing changes.
+ */
+@Composable
+private fun androidx.compose.ui.text.TextStyle.inCard(): androidx.compose.ui.text.TextStyle =
+    copy(fontSize = fontSize.capped(), lineHeight = lineHeight.capped())
 
 /** The picture's place, rings and all. */
 private val FACE_BOX = 52.dp

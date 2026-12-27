@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -219,8 +220,8 @@ fun LobbyScreen(
                 AroundTable {
                     RoundTable(Modifier.size(TABLE_SIZE))
                     SeatChair(room, (mySeat + 2) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick, labelsAbove = true)
-                    SeatChair(room, (mySeat + 1) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
-                    SeatChair(room, (mySeat + 3) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
+                    SeatChair(room, (mySeat + 1) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick, side = true)
+                    SeatChair(room, (mySeat + 3) % 4, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick, side = true)
                     SeatChair(room, mySeat, myId, mySeat, isHost, onTakeSeat, onToggleBot, speaking = talk.speakingSeats(myId, room), avatar = avatarFor, onKick = onKick)
                 }
             }
@@ -425,8 +426,11 @@ private fun SeatChair(
     avatar: @Composable (Seat?, androidx.compose.ui.unit.Dp) -> Unit = { seat, size -> Initial(seat?.name.orEmpty(), size) },
     /** The chair across the table: its words above the picture, so the picture sits by the table. */
     labelsAbove: Boolean = false,
+    /** A chair beside the table: its words stay within the picture's reach, off the table (alignment round, Dec 27). */
+    side: Boolean = false,
 ) {
     val info: Seat? = room.seats.firstOrNull { it.seat == seat }
+    val reach = if (side) Modifier.widthIn(max = SIDE_WORDS) else Modifier
     val human = !info?.playerId.isNullOrEmpty() && info?.isBot != true
     val bot = info?.isBot == true
     val mine = info?.playerId == myId
@@ -485,12 +489,16 @@ private fun SeatChair(
             },
             color = if (empty) Felt.Muted else Felt.Parchment,
             style = MaterialTheme.typography.titleMedium,
+            modifier = reach,
+            // Too long even a little smaller: the first name alone, never cut (as at the table, Ali 23 Dec).
+            short = if (human && !mine) info?.name.orEmpty().trim().substringBefore(' ') + cupsMark(info?.cups ?: 0) else null,
         )
         FitLine(
             // A tournament match names the teams; otherwise it is yours or theirs.
             room.teamNames.getOrNull(seat % 2) ?: if (partnered) "فريقك" else "الخصم",
             color = if (partnered) Felt.Playable else Felt.Muted,
             style = MaterialTheme.typography.labelSmall,
+            modifier = reach,
         )
         // The host can send somebody else out of their chair.
         if (isHost && onKick != null && info != null && !bot && !empty && info.playerId != myId) {
@@ -500,7 +508,7 @@ private fun SeatChair(
                 "طلّع",
                 color = Felt.Danger,
                 style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier
+                modifier = reach
                     .padding(top = 2.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable { onKick(info.playerId) }
@@ -513,7 +521,7 @@ private fun SeatChair(
                 if (bot) "شيل البوت" else "حط بوت",
                 color = Felt.Brass,
                 style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier
+                modifier = reach
                     .padding(top = 2.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable { onToggleBot(seat, !bot) }
@@ -583,6 +591,9 @@ private val MIN_ROW = 380.dp
 
 /** A chair's picture. */
 private val CHAIR_PICTURE = 60.dp
+
+/** How wide a side chair's words may be: no further toward the table than its picture's near edge. */
+private val SIDE_WORDS = 72.dp
 
 /** Between the table and each chair's picture. */
 private val CHAIR_GAP = 10.dp

@@ -101,11 +101,11 @@ fun FriendsScreen(
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = Felt.Brass)
                 }
             }
-            Text(
+            // One line, a little smaller where a translation at big text would take two (alignment round, Dec 27).
+            FitLine(
                 "جماعتي",
                 color = Felt.Brass,
-                fontSize = 44.sp,
-                style = MaterialTheme.typography.displayLarge,
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = 44.sp),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
 

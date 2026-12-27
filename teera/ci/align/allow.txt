@@ -13,3 +13,7 @@ overlap-picture  | *             | نوی            | draw:tag:store-* | the sa
 lineup-column    | offer-*       | *              | سكّر           | the close word «سكّر»: its shadda mark makes the word's box 4dp wider on one side; the drawn word sits in the middle (checked on offer-small-320x568-frame-buy)
 overlap-buttons  | *full-screen* | *              | button:اطلع من ملء الشاشة* | the exit-full-screen pill slides in over the top only while the mouse is at the top edge, like a browser's own hint (item 17, the idea Ali picked)
 overlap-buttons  | *full-screen* | button:اطلع من ملء الشاشة* | *      | the same pill, named the other way round
+overlap-picture  | picker-*      | *              | draw:*         | the seat picker's small tables are the full table drawn smaller (a graphics layer), so their layout box is the full-size table; each name sits under its drawn small table (checked on picker-fold-unfolded)
+lineup-column    | *             | –              | *              | the rules' sub-points («–») are set in from the main points («•») on purpose, so their marks and lines do not share a column
+overlap-text     | *full-screen* | *              | اطلع من ملء الشاشة* | the exit-full-screen pill slides in over the top only while the mouse is at the top edge (item 17)
+overlap-buttons  | *-ad-*        | button:tag:store-section-* | button:إعلان* | the ad plays over the whole store screen on purpose while it runs

@@ -861,7 +861,10 @@ internal fun Home3Body(
             val room = this.maxHeight
             if (room < LOGO_ROOM && showBanner) androidx.compose.runtime.SideEffect { cardGivesWay = true }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val medal = (room - 120.dp).coerceIn(0.dp, 156.dp)
+                // The name and the line under it take 120dp at the usual text size and more at a
+                // bigger one, so the medallion leaves them that room (alignment round, Dec 27).
+                val words = 120.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val medal = (room - words).coerceIn(0.dp, 156.dp)
                 if (medal >= 64.dp) RosetteMedallion(medal)
                 if (room >= 44.dp) GoldLogo(if (room >= 200.dp) 62.sp else if (room >= 120.dp) 50.sp else if (room >= 70.dp) 36.sp else 28.sp)
                 if (room >= 150.dp) FitLine(

@@ -445,19 +445,31 @@ def analyse_root(root, shot, img=None):
         if T["n"] is None: continue
         box, what = box_of(T["n"], T["anc"])
         if box is None: continue
-        ink = union([l["ink"] for l in T["lines"]])
-        if not empty(inter(ink, box)):
+        # Only what can be seen: a line scrolled past the edge of a sliding card is not out of it
+        # (a cut by a box that does not slide is reported as "clipped" above).
+        ink = inter(union([l["ink"] for l in T["lines"]]), T["n"]["_clip"])
+        if not empty(ink) and not empty(inter(ink, box)):
             s_ = spill(box, ink)
             if s_ > dp(SPILL): add("outside-box", T["label"], what, [ink, box], s_, "sticks out of its box")
     for B in buttons:
         if B["n"] is None: continue
         box, what = box_of(B["n"], B["anc"])
         if box is None: continue
-        if not empty(inter(B["r"], box)):
-            s_ = spill(box, B["r"])
-            if s_ > dp(SPILL): add("outside-box", B["label"], what, [B["r"], box], s_, "sticks out of its box")
+        seen = inter(B["r"], B["n"]["_clip"])
+        if not empty(seen) and not empty(inter(seen, box)):
+            s_ = spill(box, seen)
+            if s_ > dp(SPILL): add("outside-box", B["label"], what, [seen, box], s_, "sticks out of its box")
 
     # ----- line-up of siblings -----
+    def align_in(ink, node):
+        """How words sit in their own box: c(entred), l(eft), r(ight), or fill (box hugs them)."""
+        if node is None or empty(node) or empty(ink): return None
+        if (node[2] - node[0]) - (ink[2] - ink[0]) < dp(3): return "fill"
+        if abs((ink[0] + ink[2]) / 2 - (node[0] + node[2]) / 2) < dp(1.5): return "c"
+        if abs(ink[2] - node[2]) < dp(1.5): return "r"
+        if abs(ink[0] - node[0]) < dp(1.5): return "l"
+        return None
+
     content = {}  # layout id -> content rect (words' ink for text nodes)
     for T in texts:
         if T["n"] is not None: content[T["n"]["id"]] = (union([l["ink"] for l in T["lines"]]), T["label"], T["s"]["tl"].get("fs", 0))
@@ -479,7 +491,7 @@ def analyse_root(root, shot, img=None):
             if empty(r) or empty(inter(r, R)) or empty(inter(r, c["_clip"])): continue
             if lab is None:
                 lab = next((t["label"] for t in texts if t["n"] is not None and c["id"] in t["n"]["_anc"]), "") or near_label(c) or "item"
-            items.append((r, lab, fs))
+            items.append((r, lab, fs, align_in(r, c["r"]) if fs is not None else None))
         def side(a, b):
             return min(a[2], b[2]) - max(a[0], b[0]) <= 0 and min(a[3], b[3]) - max(a[1], b[1]) > 0
         def stacked(a, b):
@@ -489,7 +501,7 @@ def analyse_root(root, shot, img=None):
         mixed = any(side(a, b) for a, b in pairs_) and any(stacked(a, b) for a, b in pairs_)
         for i in range(len(items)):
             for j in range(i + 1, len(items)):
-                (a, la, fa), (b, lb, fb) = items[i], items[j]
+                (a, la, fa, ma), (b, lb, fb, mb) = items[i], items[j]
                 ha, hb = a[3] - a[1], b[3] - b[1]
                 wa, wb = a[2] - a[0], b[2] - b[0]
                 # Only like with like: words of one size, or boxes of near one size. Items of
@@ -504,6 +516,16 @@ def analyse_root(root, shot, img=None):
                     if dp(LINEUP_MIN) < d < dp(LINEUP_MAX) and abs(a[1] - b[1]) > dp(LINEUP_MIN) and abs(a[3] - b[3]) > dp(LINEUP_MIN):
                         add("lineup-row", la, lb, [a, b], d, "centres not level")
                 elif not mixed and vo <= 0 and ho >= 0.5 * min(wa, wb):  # one above the other: a column
+                    # Words set in their own box (centred, or from its start) line up by that:
+                    # centred with centred, start with start. Words set differently are not meant
+                    # to line up, and a near miss of their ragged ends is chance.
+                    if ma and mb and "fill" not in (ma, mb):
+                        if ma != mb: continue
+                        k = {"c": None, "l": 0, "r": 2}[ma]
+                        d = abs(((a[0] + a[2]) / 2 - (b[0] + b[2]) / 2) if k is None else (a[k] - b[k]))
+                        if dp(LINEUP_MIN) < d < dp(LINEUP_MAX):
+                            add("lineup-column", la, lb, [a, b], d, "not lined up with the words above or below")
+                        continue
                     d = abs((a[0] + a[2]) / 2 - (b[0] + b[2]) / 2)
                     if dp(LINEUP_MIN) < d < dp(LINEUP_MAX) and abs(a[0] - b[0]) > dp(LINEUP_MIN) and abs(a[2] - b[2]) > dp(LINEUP_MIN):
                         add("lineup-column", la, lb, [a, b], d, "neither centred nor edge to edge")

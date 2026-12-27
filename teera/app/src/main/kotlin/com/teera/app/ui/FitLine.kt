@@ -25,24 +25,31 @@ internal fun FitLine(
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Center,
     minScale: Float = 0.7f,
+    /** Shown instead where [text] does not fit even at [minScale], as a first name alone for a long name. */
+    short: String? = null,
 ) {
     BoxWithConstraints(modifier) {
         val measurer = rememberTextMeasurer()
         val max = constraints.maxWidth
         // Measured as shown: in the player's language (the game's Text translates the same way).
         val shown = tr(text)
-        val fitted = remember(shown, style, max, measurer, minScale) {
+        val shortShown = short?.let { tr(it) }
+        val (words, fitted) = remember(shown, shortShown, style, max, measurer, minScale) {
             fun sized(k: Float) = style.copy(
                 fontSize = if (style.fontSize.isSpecified) style.fontSize * k else style.fontSize,
                 lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * k else style.lineHeight,
             )
-            var k = 1f
-            if (constraints.hasBoundedWidth) {
-                while (k > minScale + 0.001f && measurer.measure(shown, sized(k), maxLines = 1, softWrap = false).size.width > max) k -= 0.05f
+            fun wide(t: String, k: Float) = measurer.measure(t, sized(k), maxLines = 1, softWrap = false).size.width > max
+            fun fit(t: String): Float {
+                var k = 1f
+                if (constraints.hasBoundedWidth) while (k > minScale + 0.001f && wide(t, k)) k -= 0.05f
+                return k
             }
-            sized(k)
+            val k = fit(shown)
+            if (shortShown != null && constraints.hasBoundedWidth && wide(shown, k)) short!! to sized(fit(shortShown))
+            else text to sized(k)
         }
-        Text(text, color = color, style = fitted, textAlign = textAlign, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(words, color = color, style = fitted, textAlign = textAlign, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 
