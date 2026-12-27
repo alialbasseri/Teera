@@ -251,7 +251,9 @@ jobs:
           git diff --cached --quiet && { echo "Report unchanged."; exit 0; }
           git commit -q -m "Alignment check report (from ${GITHUB_SHA::8})"
           for i in 1 2 3 4 5; do
-            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            # Another run's report may have landed meanwhile: this one is newer, so its files win.
+            git pull -q --rebase -X theirs origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            git rebase --abort 2>/dev/null || true
             sleep 5
           done
           exit 1

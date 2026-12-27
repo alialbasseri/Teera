@@ -93,13 +93,15 @@ function inspect() {
   // The page itself scrolling sideways means something sticks out past the screen.
   const sw = document.documentElement.scrollWidth;
   if (sw > W + 1) {
-    let widest = null;
+    // The thing that sticks out furthest, seen or not (a hidden thing can still widen the page).
+    let widest = null, right = W + 1;
     for (const e of document.body.querySelectorAll("*")) {
       const b = e.getBoundingClientRect();
-      if (b.right > W + 1 && shown(e) && (!widest || b.right > widest.getBoundingClientRect().right)) widest = e;
+      if (b.width > 0 && b.right > right) { widest = e; right = b.right; }
     }
     const b = widest ? widest.getBoundingClientRect() : { left: 0, top: 0, right: sw, bottom: 10 };
-    add("outside-screen", "page:" + short(widest ? widest.innerText || widest.tagName : "page"), "", [[b.left, b.top, b.right, b.bottom]], sw - W, "the page scrolls sideways");
+    const who = widest ? (widest.tagName.toLowerCase() + (widest.id ? "#" + widest.id : "") + (typeof widest.className === "string" && widest.className ? "." + widest.className.trim().split(/\s+/).join(".") : "") + " " + short(widest.innerText || "")) : "page";
+    add("outside-screen", "page:" + short(who), "", [[b.left, b.top, b.right, b.bottom]], sw - W, "the page scrolls sideways");
   }
   for (const u of runs) {
     if (u.v[0] >= W || u.v[2] <= 0) continue; // wholly off the screen on purpose (a drawer, another slide)
