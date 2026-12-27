@@ -22,3 +22,5 @@ overlap-picture  | tour-7        | *              | draw:DrawBehindElement | the
 overlap-picture  | 06-feema-baad | فيما بعد       | *              | a sound's bubble pops up for a few seconds over the table's edge nearest the player who pressed it, by design
 overlap-buttons  | 04-match-found-started | button:? | button:* | the four-doubles question card sits over the top chairs for its few seconds at the start; the chairs' pictures under it cannot be tapped meanwhile, by design
 overlap-buttons  | size-*        | button:?       | button:*       | the same four-doubles question card, at other screen sizes
+lineup-column    | insight-*     | *              | لا تخلّي بإيدك* | a tip in its own card under «شلون تتحسن» is set from the card's start, not centred like the numbers above it, on purpose
+lineup-column    | insight-*     | *              | انتبه لفرصة الاكس* | the same tip cards
