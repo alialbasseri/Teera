@@ -93,8 +93,10 @@ object CafeSmoke {
 private fun DrawScope.drawBreath(p: Float) {
     val w = size.width
     val h = size.height
-    val unit = minOf(w, h * 1.4f)
-    val fromX = w * 0.80f
+    // On a wide table the puffs keep a phone's size, so the smoke stays a thin trail, not a fog.
+    val unit = minOf(w, h * 0.9f)
+    // From behind the player, between the turn line and the cup in the corner, never out of the cup.
+    val fromX = w * 0.64f
     val rise = h * 0.70f
     for (i in 0 until SMOKE_PUFFS) {
         val born = i * SMOKE_EXHALE / SMOKE_PUFFS
@@ -103,9 +105,9 @@ private fun DrawScope.drawBreath(p: Float) {
         // Fast out of the mouth, slower as it climbs.
         val up = 1f - (1f - age) * (1f - age)
         val curl = sin(age * 3.4f + i * 0.9f) * unit * 0.035f * (0.25f + age)
-        val x = fromX - w * 0.16f * up + curl
+        val x = fromX + unit * 0.16f * up + curl
         val y = h * 1.04f - rise * up
-        val r = unit * (0.035f + 0.15f * age) * (0.85f + (i % 3) * 0.12f)
+        val r = unit * (0.03f + 0.12f * age) * (0.85f + (i % 3) * 0.12f)
         // In softly, then thinner and thinner as it spreads.
         val fadeIn = (age / 0.18f).coerceAtMost(1f)
         val a = SMOKE_ALPHA * fadeIn * (1f - age).pow(1.3f)
@@ -128,7 +130,7 @@ private fun DrawScope.drawBreath(p: Float) {
 private val SmokeWhite = Color(0xFFEDE8DE)
 
 /** How many little puffs make one breath, and how strong each is at its thickest. */
-private const val SMOKE_PUFFS = 22
+private const val SMOKE_PUFFS = 28
 private const val SMOKE_ALPHA = 0.11f
 
 /** The share of the breath spent breathing out, and how long each puff lives, of the whole. */
