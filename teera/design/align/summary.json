@@ -1,16 +1,14 @@
 {
- "problems": 27,
- "distinct": 16,
- "allowed": 505,
- "pictures": 3862,
- "checked": 3759,
+ "problems": 2,
+ "distinct": 2,
+ "allowed": 507,
+ "pictures": 3447,
+ "checked": 3344,
  "by_check": {
-  "cut-ellipsis": 24,
-  "cut-text": 1,
   "outside-screen": 2
  },
- "sha": "1e8d9560",
- "run": "https://github.com/alialbasseri/Teera/actions/runs/52042464253",
+ "sha": "52bd7e74",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52048679094",
  "parts": {
   "adreward": {
    "checked": 73,
@@ -25,12 +23,12 @@
   "cups": {
    "checked": 4,
    "pictures": 12,
-   "problems": 4
+   "problems": 0
   },
   "dailyhub": {
    "checked": 84,
    "pictures": 84,
-   "problems": 3
+   "problems": 0
   },
   "doublewin": {
    "checked": 17,
@@ -45,7 +43,7 @@
   "houseads": {
    "checked": 112,
    "pictures": 112,
-   "problems": 2
+   "problems": 0
   },
   "insight": {
    "checked": 33,
@@ -130,22 +128,22 @@
   "sweep-bdn-big": {
    "checked": 168,
    "pictures": 168,
-   "problems": 1
+   "problems": 0
   },
   "sweep-bdn": {
-   "checked": 168,
-   "pictures": 168,
+   "checked": 0,
+   "pictures": 0,
    "problems": 0
   },
   "sweep-ckb-big": {
    "checked": 168,
    "pictures": 168,
-   "problems": 10
+   "problems": 0
   },
   "sweep-ckb": {
    "checked": 168,
    "pictures": 168,
-   "problems": 4
+   "problems": 0
   },
   "sweep-en-big": {
    "checked": 168,
@@ -153,8 +151,8 @@
    "problems": 0
   },
   "sweep-en": {
-   "checked": 168,
-   "pictures": 168,
+   "checked": 0,
+   "pictures": 0,
    "problems": 0
   },
   "switchers": {
@@ -173,19 +171,19 @@
    "problems": 0
   },
   "tables-more": {
-   "checked": 68,
-   "pictures": 68,
+   "checked": 10,
+   "pictures": 10,
    "problems": 0
   },
   "tables-more2": {
-   "checked": 28,
-   "pictures": 27,
+   "checked": 29,
+   "pictures": 28,
    "problems": 0
   },
   "tables-old": {
-   "checked": 22,
-   "pictures": 22,
-   "problems": 1
+   "checked": 0,
+   "pictures": 0,
+   "problems": 0
   },
   "tables-row": {
    "checked": 22,
