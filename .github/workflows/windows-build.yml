@@ -106,6 +106,29 @@ jobs:
       # Each version has its release, windows-v<version>; the game page's /windows finds the
       # newest one by itself. Never deleted first: a refused create must not leave the link
       # with nothing behind it. A rebuild of the same version replaces its files.
+      # A testbuild-* branch's build talks to teera-test: it goes to its own pre-release,
+      # windows-test-<version>, which the game page's /windows never offers to players.
+      - name: Publish the teera-test build
+        if: startsWith(github.ref, 'refs/heads/testbuild-')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          msi=$(ls desktop/build/compose/binaries/main/msi/*.msi | head -1)
+          exe=$(ls desktop/build/compose/binaries/main/setup/*-Setup.exe | head -1)
+          tag="windows-test-$VERSION"
+          for attempt in 1 2 3 4 5; do
+            if gh release view "$tag" > /dev/null 2>&1; then
+              gh release upload "$tag" "$msi" "$exe" --clobber && exit 0
+            else
+              gh release create "$tag" "$msi" "$exe" --prerelease --latest=false --target "$GITHUB_SHA" \
+                --title "طيرة للويندوز $VERSION (teera-test)" --notes "نسخة الاختبار: تلعب على سيرفر الاختبار teera-test." && exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+
       - name: Publish the release
         if: github.ref == 'refs/heads/claude/android-domino-multiplayer-0drvhg'
         shell: bash

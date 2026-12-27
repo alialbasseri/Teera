@@ -7,7 +7,7 @@ name: Teera test build
 on:
   push:
     branches: ['testbuild-*']
-    paths-ignore: ['teera/downloads/**', 'teera/room/src/main/resources/play/**', 'teera/design/**', '**/*.md']
+    paths-ignore: ['.github/workflows/windows-build.yml', '.github/workflows/teera-testbuild.yml', 'teera/downloads/**', 'teera/room/src/main/resources/play/**', 'teera/design/**', '**/*.md']
 
 permissions:
   contents: write
