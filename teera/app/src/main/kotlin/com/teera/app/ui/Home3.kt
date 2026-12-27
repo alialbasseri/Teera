@@ -259,8 +259,9 @@ internal fun DayBadge(days: Int?, onClick: () -> Unit, modifier: Modifier = Modi
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     style = androidx.compose.material3.LocalTextStyle.current.copy(
-                        fontSize = 11.sp,
-                        lineHeight = 12.sp,
+                        // The tag keeps its 17dp height, so its number grows only a little at big text.
+                        fontSize = 11.sp.capped(),
+                        lineHeight = 12.sp.capped(),
                         lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
                             androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
                             androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
@@ -582,9 +583,14 @@ internal fun PillNav(
                                 )
                             }
                         }
-                        Text(
-                            tab.label, color = if (active == tab) Home3.GoldTop else Color(0xFFE2D2B2), fontSize = 11.5.sp, maxLines = 1,
-                            fontWeight = if (active == tab) FontWeight.Bold else FontWeight.Normal,
+                        // Five names share the bar: each a line that gets a little smaller rather than
+                        // touch its neighbour in a long translation at big text (alignment round, Dec 27).
+                        FitLine(
+                            tab.label, color = if (active == tab) Home3.GoldTop else Color(0xFFE2D2B2),
+                            style = androidx.compose.material3.LocalTextStyle.current.copy(
+                                fontSize = 11.5.sp, fontWeight = if (active == tab) FontWeight.Bold else FontWeight.Normal,
+                            ),
+                            modifier = Modifier.padding(horizontal = 2.dp),
                         )
                         // The open page's mark: a short gold bar under its name.
                         Box(

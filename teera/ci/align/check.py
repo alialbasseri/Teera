@@ -519,6 +519,9 @@ def analyse_root(root, shot, img=None):
                     # Words set in their own box (centred, or from its start) line up by that:
                     # centred with centred, start with start. Words set differently are not meant
                     # to line up, and a near miss of their ragged ends is chance.
+                    # A paragraph that fills its own box, under or over a line centred in its box:
+                    # set differently on purpose (a tip in a card under the centred numbers).
+                    if ma and mb and ma != mb and "fill" in (ma, mb) and max(ha, hb) > 1.6 * min(ha, hb): continue
                     if ma and mb and "fill" not in (ma, mb):
                         if ma != mb: continue
                         k = {"c": None, "l": 0, "r": 2}[ma]

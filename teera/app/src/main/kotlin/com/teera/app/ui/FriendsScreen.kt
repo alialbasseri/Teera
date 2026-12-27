@@ -164,7 +164,7 @@ fun FriendsScreen(
                             color = Felt.Parchment,
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(top = 30.dp),
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                         )
                     }
                 }
