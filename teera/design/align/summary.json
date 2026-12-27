@@ -1,19 +1,17 @@
 {
- "problems": 2,
- "distinct": 2,
+ "problems": 0,
+ "distinct": 0,
  "allowed": 0,
  "pictures": 138,
  "checked": 138,
- "by_check": {
-  "outside-screen": 2
- },
- "sha": "3d67777b",
- "run": "https://github.com/alialbasseri/Teera/actions/runs/52057168941",
+ "by_check": {},
+ "sha": "2c5ad988",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52058185846",
  "parts": {
   "web": {
    "checked": 138,
    "pictures": 138,
-   "problems": 2
+   "problems": 0
   }
  }
 }
