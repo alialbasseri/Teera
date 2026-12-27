@@ -185,7 +185,7 @@ fun SeatAtTable(
                 // A little smaller in a narrow card rather than cut with «…» (alignment round, Dec 27).
                 FitLine(
                     status.ifEmpty { " " }, color = statusColour, style = MaterialTheme.typography.labelSmall.inCard(), textAlign = align,
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f, fill = false), minScale = 0.6f,
                 )
             }
         }
