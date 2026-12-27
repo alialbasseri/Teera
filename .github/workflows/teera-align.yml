@@ -245,6 +245,8 @@ jobs:
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
+          # A cancelled run draws nothing: keep the last real report rather than an empty one.
+          if ! python3 -c "import json,sys;sys.exit(0 if json.load(open('teera/design/align/summary.json')).get('pictures',1) else 1)"; then echo "no pictures, report kept as it was"; exit 0; fi
           git config user.name "teera-ci"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add teera/design/align
