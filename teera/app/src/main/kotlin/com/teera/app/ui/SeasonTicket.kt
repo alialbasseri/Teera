@@ -152,7 +152,8 @@ private fun StepCard(ask: String, prize: String, have: Int, step: StepView, tag:
         when {
             step.claimed -> Text("✓ أخذتها", color = done, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             reached -> GoldSlab(Modifier.fillMaxWidth().height(32.dp).testTag(tag), corner = 9.dp, onClick = onTake) {
-                Text("خذ", color = Home3.GoldInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                // The slab keeps its height at big text, so its word grows only a little (alignment round, Dec 27).
+                Text("خذ", color = Home3.GoldInk, fontSize = 13.sp.capped(), fontWeight = FontWeight.Bold, maxLines = 1)
             }
             else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 StepBar(have, step.at, Modifier.fillMaxWidth())

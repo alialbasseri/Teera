@@ -17,3 +17,6 @@ overlap-picture  | picker-*      | *              | draw:*         | the seat pi
 lineup-column    | *             | –              | *              | the rules' sub-points («–») are set in from the main points («•») on purpose, so their marks and lines do not share a column
 overlap-text     | *full-screen* | *              | اطلع من ملء الشاشة* | the exit-full-screen pill slides in over the top only while the mouse is at the top edge (item 17)
 overlap-buttons  | *-ad-*        | button:tag:store-section-* | button:إعلان* | the ad plays over the whole store screen on purpose while it runs
+overlap-picture  | *widget*      | *              | draw:DrawBehindElement | the widget preview in the tour is drawn smaller than its layout box (a graphics layer); its words sit under the drawn card (checked on extra-widget-web-wide-1280)
+overlap-picture  | tour-7        | *              | draw:DrawBehindElement | the same widget preview, on the tour's seventh page
+overlap-picture  | 06-feema-baad | فيما بعد       | *              | a sound's bubble pops up for a few seconds over the table's edge nearest the player who pressed it, by design

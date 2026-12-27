@@ -117,6 +117,9 @@ internal fun HousePoster(ad: HouseAd, onDone: () -> Unit, onSkip: (() -> Unit)? 
     ) {
         // Short windows (a phone on its side, a small laptop) drop the bones and the points.
         val short = maxHeight < 520.dp
+        // A phone on its side (about 360 high): the disc and the ornament go too, so the way on
+        // under the card stays on the screen (alignment round, Dec 27).
+        val tiny = maxHeight < 400.dp
         val narrow = maxWidth < 360.dp
         // The bones beside the mark need room: not with big letters or on the narrowest phones.
         val bones = !short && !narrow && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.1f
@@ -134,12 +137,12 @@ internal fun HousePoster(ad: HouseAd, onDone: () -> Unit, onSkip: (() -> Unit)? 
                 WalnutRoom(Modifier.matchParentSize()) {}
                 Canvas(Modifier.matchParentSize()) { drawFrame(inset = 8.dp.toPx()) }
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = if (narrow) 22.dp else 30.dp, vertical = if (short) 22.dp else 30.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = if (narrow) 22.dp else 30.dp, vertical = if (tiny) 14.dp else if (short) 22.dp else 30.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (short) 8.dp else 12.dp),
                 ) {
                     if (silencer) {
-                        GoldDisc(Icons.Rounded.NotificationsOff, if (short) 48.dp else 64.dp)
+                        if (!tiny) GoldDisc(Icons.Rounded.NotificationsOff, if (short) 48.dp else 64.dp)
                         LtrText(words.brand) {
                             Text(it, color = Felt.GoldLit, style = MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false)
                         }
@@ -150,7 +153,7 @@ internal fun HousePoster(ad: HouseAd, onDone: () -> Unit, onSkip: (() -> Unit)? 
                             if (bones) DominoTile(Domino(5, 5), Modifier.width(20.dp).height(40.dp))
                         }
                     }
-                    RosetteRule(Modifier.widthIn(max = 220.dp))
+                    if (!tiny) RosetteRule(Modifier.widthIn(max = 220.dp))
                     Text(words.headline, color = Felt.Parchment, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                     Text(words.line, color = Home3.Cream, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                     if (!short) HousePoints(words.points)
