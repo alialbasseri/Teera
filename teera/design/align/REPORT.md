@@ -1,6 +1,6 @@
 # Teera alignment check
 
-Commit `c2b59b58` · [run](https://github.com/alialbasseri/Teera/actions/runs/52056250039)
+Commit `3d67777b` · [run](https://github.com/alialbasseri/Teera/actions/runs/52057168941)
 
 **2 problems** (2 different ones, the rest the same problem on other sizes) in 138 checked pictures of 138. 0 intended cases left out by allow.txt.
 
@@ -25,5 +25,5 @@ Commit `c2b59b58` · [run](https://github.com/alialbasseri/Teera/actions/runs/52
 
 Each line is one problem; *on N* is how many pictures (sizes, languages) show it. Red box: the first item, orange box: the second.
 
-1. `web` `admin-dash-*` · out of the screen: «page:button.nav الإعدادات» · up to 11 dp · on 1 · [picture](web/marked/admin-dash-320x568.jpg)
-2. `web` `admin-features-*` · out of the screen: «page:button.nav الإعدادات» · up to 17 dp · on 1 · [picture](web/marked/admin-features-412x915.jpg)
+1. `web` `admin-dash-*` · out of the screen: «page:canvas#cSitting» · up to 11 dp · on 1 · [picture](web/marked/admin-dash-320x568.jpg)
+2. `web` `admin-features-*` · out of the screen: «page:select#cupTeams.field 4 فرق 8 فرق 16 فري» · up to 17 dp · on 1 · [picture](web/marked/admin-features-412x915.jpg)
