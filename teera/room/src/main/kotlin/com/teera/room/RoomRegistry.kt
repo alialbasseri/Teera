@@ -20,7 +20,36 @@ class RoomRegistry(
     private val turnSeconds: Int = 0,
 ) {
 
-    class Holder(val room: Room) {
+    /** What each player here opened (their wallet's list), for the voices and stickers they may use. */
+    val opened = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
+
+    /** The store's rules now, as the admin page set them. */
+    @Volatile
+    var storeRules: () -> com.teera.core.StoreRules = { com.teera.core.StoreRules() }
+
+    /**
+     * May [playerId] send [emote]: a voice or a sticker must be theirs (Store.kt). Somebody whose
+     * wallet was not read (no books, an old hello) is not stopped.
+     */
+    fun mayUse(playerId: String, emote: com.teera.core.Emote): Boolean {
+        val id = when {
+            emote in com.teera.core.Emote.BOARD -> com.teera.core.Store.voiceId(emote)
+            emote.isSticker -> com.teera.core.Store.stickerId(emote)
+            else -> return true
+        }
+        val mine = opened[playerId] ?: return true
+        return com.teera.core.Store.owns(id, mine, storeRules())
+    }
+
+    class Holder(val room: Room, val registry: RoomRegistry? = null) {
+        /** The people (not bots) who sat down when the match started, for what a finished game earns. */
+        @Volatile
+        var humans: List<String> = emptyList()
+
+        /** A matchmaking table's level (Matchmaker.levelOf); 0 when everyone plays together. */
+        @Volatile
+        var matchLevel: Int = 0
+
         val lock = Mutex()
         val sessions = ConcurrentHashMap<String, WebSocketSession>()
 
@@ -74,6 +103,9 @@ class RoomRegistry(
     /** Cups of the people who have come by since the server started, by player id. */
     val cups = ConcurrentHashMap<String, Int>()
 
+    /** The frame each player wears round their picture, as the books keep it (ProfileDesk). */
+    val frames = ConcurrentHashMap<String, String>()
+
     /** Everyone connected, by player id, so friends can find and invite each other. */
     val online = ConcurrentHashMap<String, Present>()
 
@@ -98,17 +130,33 @@ class RoomRegistry(
         }
     }
 
+    /** A deleted player: off the online list, their cups and photo no longer kept. */
+    fun forget(playerId: String) {
+        online.remove(playerId)
+        cups.remove(playerId)
+        solo.remove(playerId)
+        rooms.values.forEach { it.photos.remove(playerId) }
+    }
+
     fun byShortCode(code: String): Pair<String, Present>? =
         online.entries.firstOrNull { com.teera.core.shortCodeOf(it.key) == code.trim().uppercase() }?.toPair()
 
     fun create(hostId: String, rules: Rules): Holder {
         var code = newCode()
         while (rooms.containsKey(code)) code = newCode()
-        val holder = Holder(Room(code, hostId, rules, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }))
+        val holder = Holder(Room(code, hostId, rules, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }), this)
         holder.room.cupsOf = { cups[it] ?: 0 }
+        holder.room.framesOf = { frames[it].orEmpty() }
         rooms[code] = holder
         return holder
     }
+
+    /** A game ended at a table with these people at it (Wallet.kt: a friend's invite pays out). */
+    @Volatile
+    var onGamePlayed: (List<String>) -> Unit = {}
+
+    /** A game or match ended at a table, with the chairs as they were: for missions, stars and the league. */
+    var onHappening: (List<com.teera.core.Seat>, com.teera.core.Room.Happening) -> Unit = { _, _ -> }
 
     fun find(code: String): Holder? = rooms[code.trim().uppercase()]
 
@@ -118,7 +166,7 @@ class RoomRegistry(
     fun reopen(code: String, hostId: String): Holder {
         val key = code.trim().uppercase()
         return rooms.computeIfAbsent(key) {
-            Holder(Room(key, hostId, Rules.DEFAULT, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }))
+            Holder(Room(key, hostId, Rules.DEFAULT, clock, fixedTurnSeconds = turnSeconds.takeIf { it > 0 }), this)
         }
     }
 

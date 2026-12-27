@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,7 +81,7 @@ fun GoldButton(
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = Felt.Ink, style = MaterialTheme.typography.titleMedium)
+        FitLine(text, color = Felt.Ink, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 8.dp))
     }
 }
 
@@ -105,6 +104,8 @@ fun BrassButton(
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = Felt.Parchment, style = MaterialTheme.typography.titleMedium)
+        // One line in the button's fixed height, a little smaller for a long translation at big
+        // text rather than two lines spilling out (alignment round, Dec 27).
+        FitLine(text, color = Felt.Parchment, style = MaterialTheme.typography.titleMedium)
     }
 }

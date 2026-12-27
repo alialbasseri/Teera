@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,58 +56,92 @@ fun DailyPage(daily: ServerMessage.Daily, myId: String, onClose: () -> Unit) {
     val reachedToday = Streaks.reachedToday(daily.streak)
     val next = Streaks.next(daily.streak)
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(
+        PagedColumn(
             Modifier
                 .fillMaxSize()
                 .background(Brush.verticalGradient(listOf(Color(0xFF1E130A), Color(0xFF0F2A1C))))
-                .verticalScroll(rememberScrollState())
+                
                 .padding(horizontal = 18.dp, vertical = 20.dp)
                 .testTag("daily-page"),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                when {
-                    reachedToday != null -> "لقب جديد! 🎉"
-                    daily.newCup -> "ربحت كاس! 🏆"
-                    daily.streak <= 1 -> "هلا بيك 👋"
-                    else -> "يومك الـ${daily.streak} بالتوالي 🔥"
+            gap = (10.dp),
+            blocks = listOf<@androidx.compose.runtime.Composable () -> Unit>(
+                {
+                Text(
+                    when {
+                        reachedToday != null -> "لقب جديد! 🎉"
+                        daily.newCup -> "ربحت كاس! 🏆"
+                        daily.streak <= 1 -> "هلا بيك 👋"
+                        else -> "يومك الـ${daily.streak} بالتوالي 🔥"
+                    },
+                    color = Felt.Brass,
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                )
                 },
-                color = Felt.Brass,
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-            )
-            StreakBadge(Streaks.level(daily.streak), 112.dp, label = "${daily.streak}")
-            Text(Streaks.titleOf(daily.streak), color = Felt.Parchment, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(
-                buildString {
-                    append(if (daily.streak == 1) "أول يوم بالسلسلة" else "${daily.streak} يوم ورا بعض")
-                    if (daily.best > daily.streak) append(" · أطول سلسلة إلك ${daily.best}")
+                {
+                StreakBadge(Streaks.level(daily.streak), 112.dp, label = "${daily.streak}")
                 },
-                color = Felt.Muted,
-                style = MaterialTheme.typography.labelMedium,
-            )
-            Text(
-                when {
-                    next == null -> "وصلت آخر لقب. انت سلطانها 👑"
-                    else -> "باقيلك ${next.days - daily.streak} ${if (next.days - daily.streak == 1) "يوم" else "يوم"} وتصير «${next.title}». لا تقطعها!"
+                {
+                // The day's dinars, more each day of the run, and what tomorrow brings.
+                if (daily.dinars > 0) {
+                    Box(
+                        Modifier.clip(RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFFFFF0C2), Color(0xFFC99A45))))
+                            .padding(horizontal = 22.dp, vertical = 8.dp).testTag("daily-dinars"),
+                    ) {
+                        CoinText("+${daily.dinars} 🪙 هدية اليوم", color = Color(0xFF2E1C0C), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (daily.tomorrow > 0) CoinText("باچر ${daily.tomorrow} 🪙 إذا رجعت", color = Felt.Muted, style = MaterialTheme.typography.labelMedium)
+                }
+                if (daily.froze > 0) {
+                    Text("❄️ فاتك ${if (daily.froze == 1) "يوم" else "${daily.froze} أيام"} والتجميد حفظ سلسلتك", color = Color(0xFF9FD8FF), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                }
                 },
-                color = Felt.Parchment,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-
-            MarksPath(daily.streak)
-            WeekCups(daily)
-
-            if (daily.top.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text("أطول السلاسل هسه", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
-                daily.top.forEachIndexed { index, row -> StreakLine(index + 1, row, row.playerId == myId) }
-            }
-            Spacer(Modifier.height(6.dp))
-            GoldButton("يلا نلعب", onClose, Modifier.testTag("daily-ok"))
-        }
+                {
+                Text(Streaks.titleOf(daily.streak), color = Felt.Parchment, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                },
+                {
+                Text(
+                    buildString {
+                        append(if (daily.streak == 1) "أول يوم بالسلسلة" else "${daily.streak} يوم ورا بعض")
+                        if (daily.best > daily.streak) append(" · أطول سلسلة إلك ${daily.best}")
+                    },
+                    color = Felt.Muted,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                },
+                {
+                Text(
+                    when {
+                        next == null -> "وصلت آخر لقب. انت سلطانها 👑"
+                        else -> "باقيلك ${next.days - daily.streak} ${if (next.days - daily.streak == 1) "يوم" else "يوم"} وتصير «${next.title}». لا تقطعها!"
+                    },
+                    color = Felt.Parchment,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
+                },
+                {
+                MarksPath(daily.streak)
+                },
+                {
+                WeekCups(daily)
+                },
+                {
+                if (daily.top.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text("أطول السلاسل هسه", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
+                    daily.top.forEachIndexed { index, row -> StreakLine(index + 1, row, row.playerId == myId) }
+                }
+                },
+                {
+                Spacer(Modifier.height(6.dp))
+                },
+                {
+                GoldButton("يلا نلعب", onClose, Modifier.testTag("daily-ok"))
+                },
+            ),
+        )
     }
 }
 

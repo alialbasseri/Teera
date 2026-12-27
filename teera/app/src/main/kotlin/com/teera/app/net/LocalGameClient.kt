@@ -33,6 +33,12 @@ class LocalGameClient(
 
     private val room = Room(code = "SOLO", hostId = playerId, rules = rules)
 
+    /** «تحليل لعبك»: what the player does at this table, counted here and sent with the match. */
+    private val insight = com.teera.core.InsightTracker(playerId) { com.teera.app.nowMillis() }
+
+    /** The counts since the last call; the view model adds them to the match it keeps. */
+    fun drainInsight(): com.teera.core.InsightCounts { insight.take(room.takeHappenings()); return insight.drain() }
+
     // Replays, because the first messages are emitted while the screen is still
     // subscribing and a dropped deal would leave the table blank.
     private val events = MutableSharedFlow<ServerMessage>(
@@ -75,7 +81,7 @@ class LocalGameClient(
                 ?.let { Room.Output(direct = listOf(playerId to it)) } ?: Room.Output.NOTHING
             ClientMessage.LeaveRoom -> room.leave(playerId)
             ClientMessage.Ping -> Room.Output(direct = listOf(playerId to ServerMessage.Pong))
-            is ClientMessage.SendEmote -> room.emote(playerId, message.emote)
+            is ClientMessage.SendEmote -> room.emote(playerId, message.emote).also { if (it != Room.Output.NOTHING) insight.emote(message.emote.name) }
             ClientMessage.RaiseAlert -> room.raiseAlert(playerId)
             is ClientMessage.ShowHand -> room.showHand(playerId, message.shown)
             is ClientMessage.Watch -> room.watch(playerId, message.seat)
@@ -88,6 +94,7 @@ class LocalGameClient(
             is ClientMessage.SetListed -> room.setListed(playerId, message.listed)
             is ClientMessage.Away -> Room.Output.NOTHING
             is ClientMessage.Kick -> room.kick(playerId, message.playerId)
+            is ClientMessage.LetBack -> room.letBack(playerId, message.playerId)
             is ClientMessage.Swap -> room.swap(playerId, message.seated, message.watcher)
             ClientMessage.BackToLobby -> room.backToLobby(playerId)
             is ClientMessage.RenameRoom -> room.rename(playerId, message.name)
@@ -96,9 +103,12 @@ class LocalGameClient(
             // Friends and invitations live on the internet server, not at a table of bots.
             is ClientMessage.WhoIsOnline, is ClientMessage.FindPlayer, is ClientMessage.Invite,
             ClientMessage.MyRecord, ClientMessage.AskDaily, ClientMessage.ListLiveGames, ClientMessage.AskLeaderboard,
-            is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
+            is ClientMessage.AskMatch, is ClientMessage.PushToken, is ClientMessage.Reminders, is ClientMessage.PlayingSolo, is ClientMessage.SoloGames, is ClientMessage.AdSeen, is ClientMessage.Tapped, is ClientMessage.AskHouseAd, is ClientMessage.AskProfile, is ClientMessage.CheckName, is ClientMessage.ClaimName, is ClientMessage.Like, is ClientMessage.Gift, is ClientMessage.GiftItem, is ClientMessage.SetFrame, is ClientMessage.BuyFrame, is ClientMessage.Unlock, is ClientMessage.UseInvite, is ClientMessage.Purchased, ClientMessage.FindMatch, ClientMessage.MatchAfterAd, ClientMessage.PayMatch, is ClientMessage.AppEvent, is ClientMessage.SaveAccount, is ClientMessage.SignIn, is ClientMessage.SignInWith, is ClientMessage.CreateTournament,
             is ClientMessage.AskTournament, is ClientMessage.PlayTournamentMatch, is ClientMessage.SetTournamentWinner,
-            is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin -> Room.Output.NOTHING
+            is ClientMessage.Feedback, is ClientMessage.AskToJoin, is ClientMessage.AnswerJoin,
+            is ClientMessage.ReportPlayer, ClientMessage.DeleteAccount, ClientMessage.AskProgress, is ClientMessage.ClaimMission,
+            ClientMessage.ClaimChest, ClientMessage.BuyFreeze, is ClientMessage.ClaimStep, ClientMessage.AdWatched, ClientMessage.DoubleWin, is ClientMessage.SetNotify,
+            ClientMessage.AskCup, is ClientMessage.CupSignUp, ClientMessage.CupLeave, ClientMessage.AskInsight, is ClientMessage.WidgetAdded -> Room.Output.NOTHING
         }
         publish(output)
     }

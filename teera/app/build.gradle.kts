@@ -1,25 +1,36 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+/** Google's test AdMob app, and Ali's real one (the same as core RealAds.ANDROID_APP; AdsIdsTest checks). */
+val ADMOB_TEST_APP = "ca-app-pub-3940256099942544~3347511713"
+val ADMOB_REAL_APP = "ca-app-pub-8409808508228842~9043856588"
+
 android {
     namespace = "com.teera.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.teera.app"
         // 26: the room server a phone runs to host on the Wi-Fi needs java.time and NIO.
         minSdk = 26
-        targetSdk = 34
-        versionCode = 33
-        versionName = "2.0.1"
+        targetSdk = 36
+        versionCode = 35
+        versionName = "3.0"
 
-        // Ali's server on Render (see DEPLOY.md); -Pteera.server=... points a build elsewhere.
+        // The room server: teera-test for a build from any branch but the live one (the
+        // root build.gradle.kts says why); -Pteera.server=... points a build elsewhere.
+        // AdMob's app id is read from the manifest, so it cannot come from the server: Google's
+        // test app in debug builds (teera-test, the download page); the store build (release,
+        // below) carries the real one by itself. -Pteera.admobApp=... overrides either.
+        manifestPlaceholders["admobAppId"] = project.findProperty("teera.admobApp") ?: ADMOB_TEST_APP
         buildConfigField(
             "String", "SERVER_URL",
-            "\"${project.findProperty("teera.server") ?: "wss://teera-xfvr.onrender.com/ws"}\"",
+            "\"${rootProject.extra["teeraAppServer"]}\"",
         )
     }
 
@@ -34,10 +45,32 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // The Google Play upload key. Kept off the repo: keystore.properties (gitignored)
+        // names the keystore file and its passwords; a machine without it builds an
+        // unsigned release, which Play refuses, rather than one signed with the wrong key.
+        val releaseProps = rootProject.file("keystore.properties")
+        if (releaseProps.exists()) {
+            val p = Properties().apply { releaseProps.inputStream().use(::load) }
+            create("release") {
+                storeFile = file(p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            // What goes to the stores plays on the live server, whichever branch built it.
+            buildConfigField(
+                "String", "SERVER_URL",
+                "\"${project.findProperty("teera.server") ?: rootProject.extra["teeraLiveServer"]}\"",
+            )
+            // The store build: Ali's real AdMob app (core RealAds.ANDROID_APP). The ad units stay
+            // Google's test ones until the admin page's ads tab gets the real ones at release.
+            manifestPlaceholders["admobAppId"] = project.findProperty("teera.admobApp") ?: ADMOB_REAL_APP
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -121,6 +154,11 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("com.facebook.android:facebook-login:17.0.0")
+    // Ads (off until the developer switches them on), Google's consent form, the store, the rating window.
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.1.0")
+    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.google.android.play:review-ktx:2.0.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

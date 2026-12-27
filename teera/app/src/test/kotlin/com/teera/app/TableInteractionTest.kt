@@ -58,7 +58,9 @@ private fun yourMove(): PlayerView {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+// A phone's size: Robolectric's default window (320 by 470) leaves the felt so short that the
+// round targets of two ends lie on each other, which no phone the game runs on does.
+@Config(sdk = [34], qualifiers = "w392dp-h854dp-xxhdpi")
 class TableInteractionTest {
 
     @get:Rule
@@ -182,10 +184,10 @@ class TableInteractionTest {
             )
         }
         compose.onNodeWithContentDescription("القائمة").performClick()
-        compose.onNodeWithText("احظر واحد…").performClick()
+        compose.onNodeWithText("احظر").performClick()
         compose.onNodeWithTag("person-p2").performClick()
         compose.onNodeWithContentDescription("القائمة").performClick()
-        compose.onNodeWithText("طلّع واحد…").performClick()
+        compose.onNodeWithText("طلّع").performClick()
         compose.onNodeWithTag("person-p1").performClick()
         compose.onNodeWithContentDescription("القائمة").performClick()
         compose.onNodeWithText("اقفل الغرفة على جماعتك").performClick()

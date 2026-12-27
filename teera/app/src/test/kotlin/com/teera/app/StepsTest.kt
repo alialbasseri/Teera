@@ -129,10 +129,20 @@ class StepsTest {
         var made: Pair<String, List<String>>? = null
         compose.setContent { com.teera.app.ui.CreateTournamentDialog(onCreate = { n, t -> made = n to t }, onClose = {}) }
         compose.onNodeWithTag("tournament-name").performTextInput("بطولة")
-        listOf("علي وعبود", "حسن وسيف", "عمر ونور", "سارة ومريم").forEachIndexed { i, team ->
-            compose.onNodeWithTag("team-$i").performScrollTo().performTextInput(team)
+        // Nothing scrolls: what does not fit on the dialog's page is on the next one.
+        fun reach(tag: String) {
+            repeat(4) {
+                if (runCatching { compose.onNodeWithTag(tag).assertIsDisplayed() }.isSuccess) return
+                compose.onNodeWithTag("page-next").performClick()
+                compose.waitForIdle()
+            }
         }
-        compose.onNodeWithTag("tournament-create").performScrollTo().performClick()
+        listOf("علي وعبود", "حسن وسيف", "عمر ونور", "سارة ومريم").forEachIndexed { i, team ->
+            reach("team-$i")
+            compose.onNodeWithTag("team-$i").performTextInput(team)
+        }
+        reach("tournament-create")
+        compose.onNodeWithTag("tournament-create").performClick()
         assertEquals("بطولة" to listOf("علي وعبود", "حسن وسيف", "عمر ونور", "سارة ومريم"), made)
     }
 }

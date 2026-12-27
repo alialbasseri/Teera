@@ -112,6 +112,10 @@ class VoiceChat(app: PlatformApp) {
         if (withMic) {
             val input = fresh.inputNode
             input.setVoiceProcessingEnabled(true, error = null)
+            // Point 1: with the echo cancelling on, iOS lowers every other sound of the app (the
+            // table's sounds) almost to nothing while the mic is open. From iOS 17 it can be
+            // told to lower them as little as it can; older iPhones keep their own ducking.
+            keepOtherSoundsUp(input)
             val format = input.outputFormatForBus(0u)
             val mic = Mic(format.sampleRate, format.commonFormat == AVAudioPCMFormatInt16)
             input.installTapOnBus(0u, bufferSize = 1024u, format = format) { buffer, _ ->
@@ -124,6 +128,19 @@ class VoiceChat(app: PlatformApp) {
         if (!fresh.startAndReturnError(null)) return false
         engine = fresh
         return true
+    }
+
+    private fun keepOtherSoundsUp(input: platform.AVFAudio.AVAudioInputNode) {
+        val atLeast17 = platform.Foundation.NSProcessInfo.processInfo.isOperatingSystemAtLeastVersion(
+            kotlinx.cinterop.cValue<platform.Foundation.NSOperatingSystemVersion> { majorVersion = 17; minorVersion = 0; patchVersion = 0 },
+        )
+        if (!atLeast17) return
+        runCatching {
+            input.voiceProcessingOtherAudioDuckingConfiguration = kotlinx.cinterop.cValue {
+                enableAdvancedDucking = false
+                duckingLevel = platform.AVFAudio.AVAudioVoiceProcessingOtherAudioDuckingLevelMin
+            }
+        }
     }
 
     private fun stopEngine() {

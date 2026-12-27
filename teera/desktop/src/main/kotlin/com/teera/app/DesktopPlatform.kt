@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.res.painterResource
@@ -57,6 +58,9 @@ object AppInfo {
     const val VERSION_NAME = BuildInfo.VERSION_NAME
     const val SERVER_URL = BuildInfo.SERVER_URL
     const val PLATFORM = "windows"
+    /** No store version on Windows yet: the store calls never show here anyway (no link). */
+    const val FROM_STORE = false
+    const val FROM_STORE_TEST = false
 
     /** Whether this app can play a table on the Wi-Fi (the menu's «وايفاي»). */
     const val HAS_WIFI = true
@@ -161,6 +165,15 @@ fun pickImageFile(): File? {
 
 /** The view model's footing on a computer. */
 abstract class PlatformViewModel(app: PlatformApp) {
+    /** The home-screen widget's news (item 28): what it knows of the player, changed by [change]. */
+    protected fun widgetFeed(change: (com.teera.core.WidgetState) -> com.teera.core.WidgetState) { Unit }
+    /** How many of the game's widgets are on the home screens (item 28). */
+    protected fun widgetsOnScreen(): Int = 0
+    /** The launcher's own «add widget» window, where the phone has one. */
+    protected fun askToPinWidget(): Boolean = false
+    /** Which phone this is for the widget ("android", "ios"), or null where there are no widgets. */
+    protected val widgetPlatform: String? = null
+
     protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     protected val prefs: DesktopPrefs = app.prefs
     protected val filesDir: File = app.dataDir
@@ -173,11 +186,39 @@ abstract class PlatformViewModel(app: PlatformApp) {
     }
     protected val platformApp: PlatformApp = app
 
-    /** No push messages on a computer: the app is open or it is not. */
-    @Suppress("UNUSED_PARAMETER")
-    protected fun pushToken(onToken: (String) -> Unit) = Unit
+    /** A computer's notifications wait in the server's box until the tray asks (DesktopPush). */
+    protected fun pushToken(onToken: (String) -> Unit) = onToken(DesktopPush.token(prefs))
 
     protected open fun onCleared() = Unit
+
+    /**
+     * A shared picture ([png]) on a computer, which has no share sheet: it is saved in the
+     * Pictures folder under a dated name and the folder opens on it, ready to drag into
+     * WhatsApp. Gives the line to show while the caller copies [caption] to the clipboard,
+     * or null if it could not be saved (the caller then shares the words alone).
+     */
+    fun sharePicture(png: ByteArray, caption: String): String? = shareFile(png, caption, "image/png", "png")
+
+    /** Any file ([bytes], ending [ext]) saved and shown as [sharePicture] does a PNG (the cup's GIF, item 29). */
+    @Suppress("UNUSED_PARAMETER")
+    fun shareFile(bytes: ByteArray, caption: String, mime: String, ext: String): String? = runCatching {
+        val home = File(System.getProperty("user.home"))
+        val folder = File(home, "Pictures").takeIf { it.isDirectory } ?: home
+        val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH-mm-ss", java.util.Locale.ROOT).format(java.util.Date())
+        val file = File(folder, "Teera $stamp.$ext")
+        file.writeBytes(bytes)
+        // Opening a folder can take a moment on Windows: not on the window's own thread.
+        Thread {
+            runCatching {
+                if (System.getProperty("os.name").orEmpty().startsWith("Windows")) {
+                    ProcessBuilder("explorer.exe", "/select,${file.absolutePath}").start()
+                } else {
+                    java.awt.Desktop.getDesktop().open(folder)
+                }
+            }
+        }.apply { isDaemon = true }.start()
+        "انحفظت الصورة بمجلد الصور، والكلام انسخ. الصقه وياها"
+    }.getOrNull()
 
     /** The window is closing. */
     fun close() {
@@ -194,6 +235,11 @@ internal object Pictures {
     }.getOrNull()
 
     fun show(picture: Picture): ImageBitmap = picture.toComposeImageBitmap()
+
+    /** A picture drawn in the app (a share card) as PNG bytes; null if it cannot be. */
+    fun png(picture: ImageBitmap): ByteArray? = runCatching {
+        org.jetbrains.skia.Image.makeFromBitmap(picture.asSkiaBitmap()).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
+    }.getOrNull()
 
     fun decode(bytes: ByteArray): ImageBitmap? = runCatching {
         org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()
@@ -233,19 +279,56 @@ internal object Pictures {
     }
 }
 
-/** The window filling the whole screen, without its frame; F11 does the same. */
+/**
+ * The window filling the whole screen, without its frame. F11 does the same on every screen,
+ * Esc leaves it, and the player's last choice is kept (settings.properties), so the game
+ * opens the way it was left.
+ */
 object FullScreen {
     const val supported = true
+
+    /** Words for the settings line (ProfileScreen). */
+    const val note = "اضغط \u2066F11\u2069 من أي شاشة، و\u2066Esc\u2069 يطلعك. اللعبة تتذكر اختيارك"
 
     /**
      * Whether the game fills the screen. Windows keeps a window's frame even in full
      * screen, so the window is opened afresh without its frame (Main.kt) when this is on.
      */
     var on by androidx.compose.runtime.mutableStateOf(false)
+        private set
 
-    fun toggle() {
-        on = !on
+    private var prefs: DesktopPrefs? = null
+
+    /** At start: the player's last choice (off the first time). */
+    fun start(prefs: DesktopPrefs) {
+        this.prefs = prefs
+        on = prefs.getBoolean(KEY, false)
     }
+
+    fun toggle() = set(!on)
+
+    fun set(full: Boolean) {
+        on = full
+        prefs?.edit()?.putBoolean(KEY, full)?.apply()
+    }
+
+    /**
+     * Every move of the mouse over the window, its height from the window's top in dp; seen by
+     * the window itself, so menus, notices and anything else drawn over the game cannot hide it.
+     * Returns how to stop.
+     */
+    fun watchMouse(onMove: (Float) -> Unit): () -> Unit {
+        val listener = java.awt.event.AWTEventListener { event ->
+            if (event is java.awt.event.MouseEvent) {
+                val top = runCatching { DesktopWindow.current?.locationOnScreen?.y }.getOrNull() ?: return@AWTEventListener
+                onMove((event.yOnScreen - top).toFloat())
+            }
+        }
+        java.awt.Toolkit.getDefaultToolkit().addAWTEventListener(listener, java.awt.AWTEvent.MOUSE_MOTION_EVENT_MASK)
+        return { java.awt.Toolkit.getDefaultToolkit().removeAWTEventListener(listener) }
+    }
+
+    private const val KEY = "fullScreen"
 }
 
 /** A computer's own power settings decide when its screen sleeps. */
@@ -253,6 +336,9 @@ object FullScreen {
 fun KeepScreenOn() = Unit
 
 /** The computer's system, for the developer's numbers. */
+/** The country this computer is set to, two letters, for the developer's coarse numbers; "" if none. */
+fun regionCode(): String = runCatching { java.util.Locale.getDefault().country.orEmpty() }.getOrDefault("")
+
 fun deviceName(): String = "${System.getProperty("os.name")} ${System.getProperty("os.version")}".trim()
 
 /** The ad's frames (ui/AdOverlay.kt), read from the app once it is shown; null while loading. */
@@ -262,3 +348,7 @@ fun rememberAdFrames(): ByteArray? = androidx.compose.runtime.produceState<ByteA
         runCatching { FullScreen::class.java.getResourceAsStream("/ad/ad_frames.bin")?.use { it.readBytes() } }.getOrNull()
     }
 }.value
+
+/** Windows has no ask for less movement that Java can read; the pictures render still for tests. */
+@androidx.compose.runtime.Composable
+fun reducedMotion(): Boolean = System.getProperty("teera.stillMotion") == "true"

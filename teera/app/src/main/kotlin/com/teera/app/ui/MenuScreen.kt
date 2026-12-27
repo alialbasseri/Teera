@@ -1,5 +1,6 @@
 package com.teera.app.ui
 
+import com.teera.core.pagesFor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -28,7 +29,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -106,238 +107,234 @@ fun MenuScreen(
     askToLink: Boolean = false,
     onLinkGoogle: (() -> Unit)? = null,
     onLinkFacebook: (() -> Unit)? = null,
+    /** Sign in with Apple: on the iPhone only. */
+    onLinkApple: (() -> Unit)? = null,
     onLinkAnswered: () -> Unit = {},
     onLinkEmail: () -> Unit = { onLinkAnswered(); onProfile() },
     /** Waiting on Google, Facebook or the server while signing in. */
     linkBusy: Boolean = false,
+    /** This player's people for the friends page's cards. */
+    friends: List<FriendCard> = emptyList(),
+    /** The strip's numbers; each left out while the game does not know it. */
+    streak: Int? = null,
+    dinars: Int? = null,
+    title: String? = null,
+    level: Int? = null,
+    /** «العب ويا ناس»: a table with people; the open tables until matchmaking is built. */
+    onPlayPeople: (() -> Unit)? = null,
+    /** The winter season so far, and choosing the look (opening one with an ad first). */
+    season: com.teera.app.SeasonProgress = com.teera.app.SeasonProgress(),
+    onSkin: (com.teera.app.ui.theme.Skin) -> Unit = {},
+    /** Dinars, the store and inviting friends (Money.kt). */
+    money: Money = Money(),
+    /** Missions, chest, freezes, league, road and pass (Quests.kt). */
+    quests: Quests = Quests(),
 ) {
-    var code by remember { mutableStateOf("") }
+    var invitePage by remember { mutableStateOf(false) }
+    var shopPage by remember { mutableStateOf(false) }
     var wifiOpen by remember { mutableStateOf(false) }
     var changelogOpen by remember { mutableStateOf(false) }
     var feedbackOpen by remember { mutableStateOf(false) }
     var pickingLevel by remember { mutableStateOf(false) }
-
-    CafeTable {
-        // The ranking sits in the corner, costing the menu no height.
-        Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(12.dp)
-                .size(46.dp)
-                .clip(CircleShape)
-                .background(Color(0xCC120B05))
-                .border(1.dp, Felt.Brass, CircleShape)
-                .clickable(onClick = onRanking)
-                .testTag("ranking"),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.material3.Icon(
-                androidx.compose.material.icons.Icons.Rounded.EmojiEvents,
-                contentDescription = "الترتيب",
-                tint = Felt.GoldLit,
-            )
-        }
-        // Under it, the run of days: the day's page again, any time.
-        if (onDaily != null) Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 12.dp, top = 66.dp)
-                .size(46.dp)
-                .clip(CircleShape)
-                .background(Color(0xCC120B05))
-                .border(1.dp, Felt.Brass, CircleShape)
-                .clickable(onClick = onDaily)
-                .testTag("daily"),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.material3.Icon(
-                androidx.compose.material.icons.Icons.Rounded.LocalFireDepartment,
-                contentDescription = "أيامي",
-                tint = Color(0xFFFF9F43),
-            )
-        }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            // Smaller phones get a smaller emblem rather than a scrolling menu.
-            val roomy = maxHeight > 720.dp
-            // One screen, fixed: nothing scrolls. The emblem takes whatever height is left
-            // over and shrinks to fit it, so a "back to your room" button or a small phone
-            // makes the emblem smaller rather than the menu move.
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-              BoxWithConstraints(
-                  Modifier.weight(1f).fillMaxWidth(),
-                  contentAlignment = Alignment.Center,
-              ) {
-                val room = maxHeight
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // The emblem is 140 high and the name about 80: shrink the emblem into
-                    // what is left, and leave it out when that would make it a crumb.
-                    val k = ((room - 84.dp) / 140.dp).coerceAtMost(1f)
-                    if (k >= 0.45f) {
-                        Box(Modifier.size(200.dp * k, 140.dp * k), contentAlignment = Alignment.Center) {
-                            Emblem(Modifier.wrapContentSize(unbounded = true).scale(k))
-                        }
-                    }
-                    // The name shrinks last, and only goes when there is truly no room for it.
-                    if (room >= 44.dp) {
-                        Text(
-                            "طيرة",
-                            color = Felt.Brass,
-                            fontSize = when {
-                                room >= 250.dp && roomy -> 62.sp
-                                room >= 90.dp -> 52.sp
-                                room >= 64.dp -> 38.sp
-                                else -> 28.sp
-                            },
-                            style = MaterialTheme.typography.displayLarge,
-                            maxLines = 1,
-                        )
-                    }
-                    if (roomy && room >= 300.dp) {
-                        Text("دومينا عراقية · أربعة · فريقين", color = Felt.Muted, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-              }
-              Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 12.dp)) {
-
-                // Who you are: your picture opens your profile.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .border(1.5.dp, Felt.Brass, CircleShape)
-                            .clickable(onClick = onProfile)
-                            .testTag("profile"),
-                        contentAlignment = Alignment.Center,
-                    ) { avatar(56.dp) }
-                    Spacer(Modifier.width(10.dp))
-                    OutlinedTextField(
-                        value = playerName,
-                        onValueChange = { onNameChange(it.take(16)) },
-                        label = { Text("اسمك") },
-                        singleLine = true,
-                        colors = brassField(),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                Spacer(Modifier.height(14.dp))
-                GoldButton("العب ضد البوتات", { pickingLevel = true })
-                Spacer(Modifier.height(14.dp))
-
-                // Friends anywhere: the way the game is mostly played.
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF120B05).copy(alpha = 0.6f))
-                        .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                        .padding(14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text("العب ويا جماعتك", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(8.dp))
-                    // Back to your room and a new one share a row, so the way back costs
-                    // the menu no height.
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (lastRoom != null) {
-                            GoldButton("ارجع لـ $lastRoom", { onRejoin(lastRoom) }, Modifier.weight(1f))
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        BrassButton(
-                            when {
-                                connecting && waking -> "السيرفر يحمى…"
-                                connecting -> "يحاول يتصل…"
-                                else -> "افتح غرفة"
-                            },
-                            onHost,
-                            modifier = Modifier.weight(1f),
-                            enabled = !connecting && hasInternetServer,
-                        )
-                    }
-                    if (connecting && waking) {
-                        Text(
-                            "إذا محد لعب من فترة، السيرفر يگعد وياخذ تقريباً دقيقة حتى يحمى",
-                            color = Felt.Muted,
-                            style = MaterialTheme.typography.labelSmall,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
-                            value = code,
-                            onValueChange = { code = it.uppercase().filter(Char::isLetterOrDigit).take(4) },
-                            label = { Text("كود الغرفة") },
-                            singleLine = true,
-                            colors = brassField(),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.Characters,
-                                imeAction = ImeAction.Go,
-                            ),
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        BrassButton("ادخل", { onJoin(code) }, enabled = code.length == 4 && !connecting)
-                    }
-
-                }
-
-              }
-              Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                // The quieter doors.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    SmallLink(if (friendsOnline > 0) "جماعتي ($friendsOnline)" else "جماعتي", onFriends, tag = "friends")
-                    Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                    // Games being played that anyone may watch.
-                    SmallLink(if (liveCount > 0) "تفرّج ($liveCount)" else "تفرّج", onLive, tag = "live")
-                    Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                    SmallLink("القوانين", onRules)
-                    // A browser can neither host a table nor reach one on the Wi-Fi.
-                    if (com.teera.app.AppInfo.HAS_WIFI) {
-                        Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                        SmallLink(
-                            if (wifiTables.isEmpty()) "وايفاي" else "وايفاي (${wifiTables.size})",
-                            { wifiOpen = true },
-                            tag = "wifi",
-                        )
-                    }
-                }
-                Credits()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "نسخة ${com.teera.app.AppInfo.VERSION_NAME}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Felt.Muted,
-                    )
-                    Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                    SmallLink("شنو الجديد", { changelogOpen = true }, tag = "changelogLink")
-                    if (onFeedback != null) {
-                        Text("·", color = Felt.Muted, modifier = Modifier.padding(horizontal = 2.dp))
-                        SmallLink("بلّغ أو اقترح", { feedbackOpen = true }, tag = "feedbackLink")
-                    }
-                }
-              }
-            }
-        }
-        // The sign-in page, over everything, before the name, the day's page or the lesson.
-        if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy)
+    var themeOpen by remember { mutableStateOf(false) }
+    // The page over the home: the friends page, or the tab chosen in the floating menu.
+    var friendsPage by remember { mutableStateOf(false) }
+    var tabPage by remember { mutableStateOf<HomeTab?>(null) }
+    var eventPage by remember { mutableStateOf(false) }
+    val winter = com.teera.app.ui.theme.Looks.winter
+    // Which of the home's cards has the banner's place this sitting: the ad's or the season's.
+    val adTurn = remember { kotlin.random.Random.nextBoolean() }
+    val frame = frameFor(season)
+    val framed: @Composable (Dp) -> Unit = { size ->
+        // The frame the player chose (point 10) over the season's own, when they wear one.
+        if (ProfileNow.myFrame.isNotEmpty() && HouseAdsNow.features.frames) FramedPicture(ProfileNow.myFrame, size, avatar)
+        else FramedAvatar(frame, size, avatar)
     }
 
-    if (changelogOpen) ChangelogDialog(onClose = { changelogOpen = false })
+    CafeTable {
+        // A page over the home stands on the bare table, as in the mockups.
+        val onHome = !friendsPage && tabPage == null && !eventPage && !shopPage
+        // Winter: lights along the top, and snow falling behind everything that can be pressed.
+        if (winter && onHome) {
+            FallingSnow()
+            Garland(Modifier.align(Alignment.TopCenter))
+        }
+        if (onHome) BoxWithConstraints(Modifier.fillMaxSize()) {
+            val h = maxHeight
+            Home3Body(
+                maxHeight = h,
+                profile = { m ->
+                    ProfileStrip(
+                        playerName, title ?: "بطل الشتاء".takeIf { season.won >= 15 }, level, streak, dinars ?: money.dinars,
+                        framed, onProfile, m, onStreak = onDaily,
+                    )
+                },
+                playPeople = { m ->
+                    GoldSlab((if (winter) m.snowCap() else m).testTag("playPeople"), onClick = { (onPlayPeople ?: onLive)() }) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("العب ويا ناس", color = Home3.GoldInk, fontSize = 23.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            if (liveCount > 0) {
+                                Row(
+                                    Modifier.clip(RoundedCornerShape(10.dp)).background(Home3.GoldInk).padding(horizontal = 8.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Box(Modifier.size(7.dp).clip(CircleShape).background(Home3.Online))
+                                    Text("$liveCount طاولة", color = Color(0xFFF6DE9C), fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                },
+                tiles = { m, tileHeight ->
+                    HomeTiles(m, tileHeight, friendsOnline, liveCount, onFriends = { friendsPage = true }, onBots = { pickingLevel = true }, onWatch = onLive)
+                },
+                banner = { m ->
+                    val event = com.teera.app.nowMillis() < com.teera.app.WinterSeason.ENDS
+                    val call = HouseAdsNow.call?.takeIf { it.mode == com.teera.core.CallMode.BANNER }
+                    // The tester call or the store move first, then the week's cup; then the game's
+                    // own card and the season's banner take turns, one each sitting.
+                    val cup = quests.cup?.takeIf { it.shows && HouseAdsNow.features.weeklyCup }
+                    if (call != null) CallBanner(m)
+                    // The week's cup takes the card's place while it is open or being played.
+                    else if (cup != null) WeeklyCupBanner(cup, m)
+                    else if (HouseAdsNow.home != null && (!event || adTurn)) HomeAdCard(m)
+                    else if (event) {
+                        EventBanner(
+                            "موسم الشتاء", seasonBanner(com.teera.app.nowMillis()), "${season.won.coerceAtMost(10)}/10",
+                            onClick = { eventPage = true }, modifier = m,
+                        )
+                    }
+                },
+                footer = { compact ->
+                    HomeFooter(
+                        buildList {
+                            add("القوانين" to onRules)
+                            add("شنو الجديد" to { changelogOpen = true })
+                            if (onFeedback != null) add("بلّغ أو اقترح" to { feedbackOpen = true })
+                        },
+                        compact,
+                        dotOn = if (NewsDot.on) "شنو الجديد" else null,
+                    )
+                },
+            )
+        }
+        // The trophy and the theme, in the corner (the right, in Arabic); beside the trophy the run
+        // of days again (item 8): a tap opens the missions page, where the day's login sits first
+        // with the rest; with that page off, the day's page itself.
+        if (onHome) Column(Modifier.align(Alignment.TopStart).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CornerButton(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, "الترتيب والبطولات", "ranking", onRanking)
+                if (onDaily != null) {
+                    DayBadge(quests.day?.streak ?: streak, onClick = {
+                        val on = HouseAdsNow.features
+                        if (on.missions || on.road || on.pass) { friendsPage = false; eventPage = false; tabPage = HomeTab.QUESTS } else onDaily()
+                    })
+                }
+            }
+            CornerButton(androidx.compose.material.icons.Icons.Rounded.Palette, "غيّر الثيم", "theme", { themeOpen = true })
+        }
+
+        if (friendsPage) {
+            FriendsPlayPage(
+                lastRoom = lastRoom,
+                connecting = connecting,
+                waking = waking,
+                hasInternetServer = hasInternetServer,
+                friends = friends,
+                onBack = { friendsPage = false },
+                onRejoin = onRejoin,
+                onHost = onHost,
+                // A browser can neither host a table nor reach one on the Wi-Fi.
+                onWifi = if (com.teera.app.AppInfo.HAS_WIFI) ({ wifiOpen = true }) else null,
+                onJoin = onJoin,
+                onManageFriends = onFriends,
+                onInvite = { invitePage = true },
+            )
+        }
+        if (invitePage) InvitePage(money, onBack = { invitePage = false; money.onAnswerSeen() })
+        if (shopPage || tabPage == HomeTab.SHOP) StorePage(money, quests, onLooks = { themeOpen = true }, onBack = { shopPage = false; tabPage = null })
+        // The admin page's switches (Features): the league's tab, and the missions' tab once
+        // nothing on it is left on. A page switched off while open closes.
+        val on = HouseAdsNow.features
+        val hiddenTabs = buildSet {
+            if (!on.league) add(HomeTab.LEAGUE)
+            if (!on.missions && !on.road && !on.pass) add(HomeTab.QUESTS)
+        }
+        LaunchedEffect(hiddenTabs) { if (tabPage in hiddenTabs) tabPage = null }
+        if (tabPage == HomeTab.QUESTS && HomeTab.QUESTS !in hiddenTabs) QuestsPage(quests, dinars ?: money.dinars, onBack = { tabPage = null }, onLeague = { tabPage = HomeTab.LEAGUE }.takeIf { HomeTab.LEAGUE !in hiddenTabs })
+        if (tabPage == HomeTab.LEAGUE && HomeTab.LEAGUE !in hiddenTabs) LeaguePage(quests, myId, onRanking = onRanking, onBack = { tabPage = null })
+        if (eventPage) WinterEventPage(
+            season, onBack = { eventPage = false }, onPlay = { eventPage = false; (onPlayPeople ?: onLive)() },
+            // The server's ticket when it sends one (item 6); asked for as the page opens.
+            ticket = quests.view?.takeIf { HouseAdsNow.features.pass }, onTake = { quests.onTicket(it.at, it.goal) },
+        )
+        if (eventPage) LaunchedEffect(Unit) { quests.onOpen() }
+
+        PillNav(
+            active = tabPage ?: if (shopPage) HomeTab.SHOP else HomeTab.HOME,
+            onTab = { tab ->
+                friendsPage = false; eventPage = false; shopPage = false; invitePage = false
+                when (tab) {
+                    HomeTab.HOME -> tabPage = null
+                    HomeTab.PROFILE -> { tabPage = null; onProfile() }
+                    else -> tabPage = tab
+                }
+            },
+            modifier = Modifier.align(Alignment.BottomCenter),
+            badges = if (quests.ready > 0) mapOf(HomeTab.QUESTS to quests.ready) else emptyMap(),
+            hidden = hiddenTabs,
+        )
+
+        money.walletNote?.let { WalletNote(it, money.onNoteSeen, Modifier.align(Alignment.BottomCenter).padding(bottom = NAV_HEIGHT + 8.dp)) }
+
+        // The store tester call or the store move, when the admin page makes it wait for a tap.
+        CallLayer()
+
+        // «العب ويا ناس» after the day's free game: an ad or dinars (point 12).
+        QuickPlayChoice()
+
+        // The sign-in page, over everything, before the name, the day's page or the lesson.
+        if (askToLink) LinkPage(onLinkGoogle, onLinkFacebook, onLinkEmail, onLinkAnswered, linkBusy, onLinkApple)
+
+        // The game's own ad (a look opened, dinars earned), drawn over the home in the screen's
+        // own window, not a dialog: in a dialog a Realme drawn edge to edge never showed its
+        // buttons and the player was stuck (Ali, 19 Dec).
+        if (money.houseUnlock != null) {
+            AdOverlay(
+                onDone = { money.onHouseUnlockDone(true); themeOpen = false },
+                audio = money.onAdAudio,
+                onSkip = { money.onHouseUnlockDone(false) },
+            )
+        } else if (quests.earning) {
+            AdOverlay(
+                onDone = { quests.onEarnDone(true) },
+                audio = money.onAdAudio,
+                onSkip = { quests.onEarnDone(false) },
+            )
+        }
+
+        // What this version brought, once after an update (item 7): over the whole home, after
+        // the sign-in page and the name, before the day's page.
+        val tour = UpdateTourNow.tour
+        if (tour != null && !askToLink && !needsName(playerName)) UpdateTourScreen(tour, UpdateTourNow.onDone)
+    }
+
+    if (themeOpen && money.houseUnlock == null && !quests.earning) ThemePicker(onPick = { skin -> onSkin(skin) }, onClose = { themeOpen = false }, config = money.config, dinars = dinars ?: money.dinars, onEarn = quests.onEarn)
+    if (changelogOpen) {
+        val tour = money.config.updateTour.let { it.copy(pages = it.pagesFor(UpdateTourNow.HAS_WIDGETS)) }.takeIf { it.on && it.pages.isNotEmpty() }
+        ChangelogDialog(
+            onClose = { changelogOpen = false },
+            onTour = tour?.let { t -> { changelogOpen = false; UpdateTourNow.tour = t } },
+        )
+    }
     // Nobody plays as "Player": a new player, or one who never changed it, picks a name first.
     if (askToLink) Unit
-    else if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = onNameChange)
-    else if (daily != null) DailyPage(daily, myId, onDailySeen)
+    else if (needsName(playerName) && !com.teera.app.testMode()) NameDialog(onName = { NameDesk.choose(it) })
+    // Another player held this player's name first: keep the new one or pick (NameBox.kt).
+    else if (NameDesk.taken != null) NameTakenDialog(NameDesk.taken!!)
+    else if (daily != null && UpdateTourNow.tour == null) DailyPage(daily, myId, onDailySeen)
+    else if (UpdateTourNow.tour == null) WidgetAskNow.ask?.let { WidgetAskDialog(it) }
     if (feedbackOpen && onFeedback != null) FeedbackDialog(onSend = onFeedback, onClose = { feedbackOpen = false })
     if (pickingLevel) {
         LevelDialog(
@@ -500,13 +497,15 @@ private fun CreditLine(lead: String, name: String, open: () -> Unit) {
 /** How hard the bots play: picked before each game against them. */
 @Composable
 private fun LevelDialog(onPick: (com.teera.core.Difficulty, com.teera.core.Rules) -> Unit, onClose: () -> Unit) {
+    // 0 stands for the 10-games match (Rules.GAMES), as in the friends' room.
     var target by remember { mutableStateOf(com.teera.core.Rules.DEFAULT.target) }
     var teera by remember { mutableStateOf(1) }
-    val rules = com.teera.core.Rules.DEFAULT.copy(target = target, teeraLimit = teera)
+    val rules = if (target == 0) com.teera.core.Rules.DEFAULT.copy(games = com.teera.core.Rules.GAMES, teeraLimit = teera)
+    else com.teera.core.Rules.DEFAULT.copy(target = target, games = 0, teeraLimit = teera)
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
         Plaque {
             Text("المباراة لـ", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
-            ChoiceRow(listOf(151, 201, 251, 301), target, { it.toString() }, "target") { target = it }
+            ChoiceRow(listOf(151, 201, 251, 301, 0), target, { if (it == 0) "${com.teera.core.Rules.GAMES} گيمات" else it.toString() }, "target") { target = it }
             Text("الطيرة", color = Felt.Brass, style = MaterialTheme.typography.titleMedium)
             ChoiceRow(com.teera.core.Rules.TEERA_LIMITS, teera, ::teeraWord, "teera") { teera = it }
             Spacer(Modifier.height(6.dp))
@@ -531,8 +530,14 @@ private fun LevelDialog(onPick: (com.teera.core.Difficulty, com.teera.core.Rules
 
 /** A row of small choices, the chosen one lit. */
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun <T> ChoiceRow(options: List<T>, chosen: T, label: (T) -> String, tag: String, onChoose: (T) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+    // Wraps to a second line only where the row does not fit (a narrow phone, large text).
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(vertical = 4.dp),
+    ) {
         options.forEach { option ->
             val lit = option == chosen
             Box(
@@ -554,11 +559,15 @@ private fun <T> ChoiceRow(options: List<T>, chosen: T, label: (T) -> String, tag
 /** A name the table cannot call anybody by: empty, or the one the app starts with. */
 internal fun needsName(name: String): Boolean = name.trim().let { it.length < 2 || it.equals("Player", ignoreCase = true) || it == "لاعب" }
 
-/** Asks for a name before anything else; it cannot be put off. */
+/**
+ * Asks for a name before anything else; it cannot be put off. With a server, the name is
+ * checked as it is typed: one name, one player (NameBox.kt).
+ */
 @Composable
 private fun NameDialog(onName: (String) -> Unit) {
-    var typed by remember { mutableStateOf("") }
-    val ok = !needsName(typed)
+    var typed by remember { mutableStateOf(NameDesk.draft.also { NameDesk.draft = "" }) }
+    AskAboutName(typed, skip = needsName(typed))
+    val ok = !needsName(typed) && NameDesk.mayChoose(typed)
     androidx.compose.ui.window.Dialog(
         onDismissRequest = {},
         properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
@@ -579,7 +588,18 @@ private fun NameDialog(onName: (String) -> Unit) {
                 colors = brassField(),
                 modifier = Modifier.fillMaxWidth().testTag("name-first"),
             )
-            GoldButton(if (ok) "يلا" else "اكتب اسمك", { if (ok) onName(typed.trim()) }, Modifier.testTag("name-ok"))
+            if (!needsName(typed)) NameAnswer(typed, onPick = { typed = it })
+            GoldButton(
+                when {
+                    NameDesk.busy -> "لحظة…"
+                    needsName(typed) -> "اكتب اسمك"
+                    else -> "يلا"
+                },
+                { if (ok && !NameDesk.busy) onName(typed.trim()) },
+                Modifier.testTag("name-ok"),
+                // Bright as before while the box is empty; dim while a name cannot be had.
+                enabled = !NameDesk.busy && (needsName(typed) || ok),
+            )
         }
     }
 }
@@ -590,7 +610,7 @@ private fun NameDialog(onName: (String) -> Unit) {
  * theirs from now on. "أنا جديد / بعدين" goes on without.
  */
 @Composable
-private fun BoxScope.LinkPage(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?, onEmail: () -> Unit, onLater: () -> Unit, busy: Boolean) {
+private fun BoxScope.LinkPage(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?, onEmail: () -> Unit, onLater: () -> Unit, busy: Boolean, onApple: (() -> Unit)? = null) {
     Column(
         Modifier
             .matchParentSize()
@@ -613,6 +633,8 @@ private fun BoxScope.LinkPage(onGoogle: (() -> Unit)?, onFacebook: (() -> Unit)?
         if (busy) {
             androidx.compose.material3.CircularProgressIndicator(color = Felt.Brass, modifier = Modifier.size(36.dp))
         } else {
+            // Apple's own wording and colours, first and as large as the others (Apple 4.8).
+            onApple?.let { LinkChoice("ادخل بـ Apple", Color.Black, Color.White, "link-apple", it) }
             onGoogle?.let { LinkChoice("ادخل بـ Google", Color.White, Color(0xFF1F1F1F), "link-google", it) }
             onFacebook?.let { LinkChoice("ادخل بـ Facebook", Color(0xFF1877F2), Color.White, "link-facebook", it) }
             LinkChoice("بإيميل ورمز", Felt.Brass, Felt.Ink, "link-email", onEmail)

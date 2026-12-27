@@ -15,9 +15,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.teera.app.ui.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -25,11 +29,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.teera.app.net.Link
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import com.teera.app.ui.theme.Felt
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.teera.app.sound.SoundEngine
@@ -56,10 +61,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The phone's own bars in the café's walnut, never a light strip over the game.
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(0xFF1B120A.toInt()),
+        )
         sound = SoundEngine(applicationContext)
         Push.start(applicationContext)
+        // Full screen over the phone's bars, if the player chose it (item 17).
+        FullScreen.start(applicationContext)
         setContent {
+            androidx.compose.runtime.LaunchedEffect(FullScreen.on) { FullScreen.apply(window) }
             TeeraTheme(dark = true) {
                 TeeraApp(sound = sound)
             }
@@ -80,12 +92,34 @@ class MainActivity : ComponentActivity() {
         val code = codeFromLink(intent?.dataString)
             ?: intent?.getStringExtra(Push.EXTRA_CODE)?.uppercase()?.filter(Char::isLetterOrDigit)?.take(8)?.ifEmpty { null }
         code?.let(model::openLink)
+        // A notification tapped: its kind, for the developer's numbers of notifications opened.
+        intent?.getStringExtra(Push.EXTRA_KIND)?.let { model.appEvent("push_opened:$it") }
         intent?.removeExtra(Push.EXTRA_CODE)
+        intent?.removeExtra(Push.EXTRA_KIND)
+        // The widget, its friend's widget and the icon's long-press (item 28).
+        val action = intent?.getStringExtra(TeeraWidget.EXTRA_ACTION)
+        when {
+            action == null -> Unit
+            // «ويا ناس»: straight to a table with people.
+            action == TeeraWidget.ACTION_PEOPLE -> { model.tap("widget", "click"); model.playPeople() }
+            // The friend's widget's «تحداه», and the long-press «ويا جماعتك»: the friends' page.
+            action.startsWith(TeeraWidget.ACTION_FRIEND) || action == "friends" -> { model.tap("widget:friend", "click"); model.showFriends() }
+            // The widget itself or its main button: opening the game is the day's visit.
+            action.startsWith(TeeraWidget.ACTION_MAIN) -> model.tap("widget:" + action.substringAfter(':').substringBefore(':').take(12), "open")
+        }
+        intent?.removeExtra(TeeraWidget.EXTRA_ACTION)
     }
 
     override fun onResume() {
         super.onResume()
         sound.onResume()
+        // Back from another app, a call or the share sheet: the bars as the player chose them.
+        FullScreen.apply(window)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) FullScreen.apply(window)
     }
 
     override fun onPause() {
@@ -98,12 +132,36 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // A widget placed from the app's own ask: the server gives its dinars (item 28).
+        HomeWidgets.onAdded = { model.widgetAdded("android") }
+        // Back in the app: the table needs no notification of its own (PhoneExtras.kt LiveTable).
+        LiveTable.clear(this)
+        liveWatch?.cancel()
         screenshots.start(this)
         // While the app is open, friends can see it and invitations can reach it.
         model.setForeground(true)
     }
 
+    /** While the app is out of sight in a game, the score and the turn in the notifications. */
+    private var liveWatch: kotlinx.coroutines.Job? = null
+
     override fun onStop() {
+        val features = model.state.value.config.features
+        // The season's icon changes only now, with the window out of sight (item 28: the admin page's
+        // seasons, and the red felt while the run of days is at risk when that is turned on).
+        SeasonIcon.apply(this, com.teera.core.widgetIconNow(WidgetStore.load(this), System.currentTimeMillis(), features.seasonIcon, true))
+        HomeWidgets.refresh(this)
+        Shortcuts.apply(this, features.widget && WidgetStore.load(this).rules.shortcuts)
+        if (features.liveActivity) {
+            liveWatch?.cancel()
+            liveWatch = lifecycleScope.launch {
+                model.state.collect { s ->
+                    val view = s.view
+                    if (s.screen == Screen.Table && view != null && !view.spectating) LiveTable.show(applicationContext, view)
+                    else LiveTable.clear(applicationContext)
+                }
+            }
+        }
         screenshots.stop(this)
         // Out of sight, the mic closes: nobody at the table should overhear the room.
         model.pauseVoice()
@@ -112,6 +170,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        LiveTable.clear(this)
         if (isFinishing) sound.release()
         super.onDestroy()
     }
@@ -203,6 +262,15 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
     }
 
     // Tables on the Wi-Fi are only looked for while somebody could pick one.
+    // Google's ads, store and rating window, on this phone (PlayServices.kt).
+    val host = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    androidx.compose.runtime.LaunchedEffect(host) {
+        if (host != null && !testMode()) {
+            viewModel.ads = PlayAds(host)
+            viewModel.store = PlayStore(host)
+            viewModel.reviews = PlayReviews(host)
+        }
+    }
     LaunchedEffect(state.screen) { viewModel.lookForWifiTables(state.screen == Screen.Menu) }
 
     BackHandler(enabled = state.screen != Screen.Menu) { viewModel.back() }
@@ -227,11 +295,35 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
     // Behind the notch and the home bar: the wood of the café, not the felt's colour.
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        // With the bars hidden (full screen, item 17) the game still keeps clear of the
+        // camera's hole and the notch; with them shown, the same space as always.
+        contentWindowInsets = if (FullScreen.on) {
+            WindowInsets.systemBars.union(WindowInsets.displayCutout)
+        } else {
+            androidx.compose.material3.ScaffoldDefaults.contentWindowInsets
+        },
         modifier = Modifier.background(
             androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Felt.RailTop, Felt.Rail, Felt.RailFoot)),
         ),
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
+            // A player's public profile, over whichever screen opened it (points 5, 10, 18).
+            com.teera.app.ui.ProfileNow.share = { t -> shareText(context, t) }
+            com.teera.app.ui.ProfileNow.sharePicture = { picture, t ->
+                if (Pictures.png(picture)?.let { viewModel.sharePicture(it, t) } == null) shareText(context, t)
+            }
+            viewModel.linkFor("")?.substringBefore("/j/")?.let { com.teera.app.ui.ProfileNow.link = "$it/download" }
+            com.teera.app.ui.ProfileLayer(Modifier.zIndex(5f))
+            com.teera.app.ui.InsightLayer(Modifier.zIndex(5f))
+            // The cup ceremony after a match (item 29), over everything but the language picker.
+            com.teera.app.ui.CelebrationNow.cue = { name -> runCatching { sound?.play(com.teera.app.sound.Cue.valueOf(name)) } }
+            com.teera.app.ui.CelebrationNow.shareFile = { bytes, t, mime, name -> val ext = name.substringAfterLast('.', "gif"); if (viewModel.shareFile(bytes, t, mime, ext) == null) shareText(context, t) }
+            com.teera.app.ui.CelebrationLayer(Modifier.zIndex(7f))
+            // The language picker (item 24): on the very first open, and from the profile page.
+            com.teera.app.ui.LanguageLayer(Modifier.zIndex(8f))
+            // The store's buy card, over everything, from wherever a locked thing was tapped.
+            Box(Modifier.zIndex(6f)) { com.teera.app.ui.StoreOffer(); com.teera.app.ui.GiftPicker() }
+            androidx.compose.runtime.SideEffect { com.teera.app.ui.Shelf.myAvatar = state.avatar; com.teera.app.ui.Shelf.myName = state.playerName; com.teera.app.ui.Shelf.friends = state.friends.map { it.id to it.name } }
             when (state.screen) {
                 Screen.Menu -> MenuScreen(
                     playerName = state.playerName,
@@ -253,8 +345,36 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onFriends = viewModel::showFriends,
                     onFeedback = { kind, text, image -> viewModel.sendFeedback(kind, text, image) },
                     onLive = viewModel::showLive,
+                    onPlayPeople = viewModel::playPeople,
                     onRanking = viewModel::showRanking,
                     liveCount = state.liveGames.size,
+                    friends = state.friends.map { f ->
+                        com.teera.app.ui.FriendCard(f.id, f.name, f.id in state.online) { size ->
+                            com.teera.app.ui.Avatar(f.avatar, f.name, size, state.photos[f.id])
+                        }
+                    },
+                    streak = state.streak,
+                    title = state.record?.titles?.firstOrNull(),
+                    season = state.season,
+                    onSkin = viewModel::chooseSkin,
+                    money = com.teera.app.ui.Money(
+                        myCode = state.myCode,
+                        dinars = state.dinars,
+                        config = state.config,
+                        inviteAnswer = state.inviteAnswer,
+                        walletNote = state.walletNote,
+                        houseUnlock = state.houseUnlock,
+                        prices = state.prices,
+                        noAds = state.noAds,
+                        onShare = { t -> viewModel.appEvent("invite_shared"); shareText(context, t) },
+                        onUseInvite = viewModel::useInvite,
+                        onAnswerSeen = viewModel::inviteAnswerSeen,
+                        onNoteSeen = viewModel::walletNoteSeen,
+                        onHouseUnlockDone = viewModel::houseUnlockDone,
+                        onBuy = viewModel::buy,
+                        onAdAudio = { on -> sound?.adAudio(on) },
+                    ),
+                    quests = viewModel.quests(state),
                     friendsOnline = state.friends.count { it.id in state.online },
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])
@@ -295,7 +415,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onPlay = { round, index -> state.tournamentId?.let { viewModel.playTournamentMatch(it, round, index) } },
                     onWinner = { round, index, team -> state.tournamentId?.let { viewModel.setTournamentWinner(it, round, index, team) } },
                     onShare = { t ->
-                        shareText(context, "بطولة طيرة: ${t.name} 🏆\nافتح طيرة ← الكأس ← البطولات، واكتب الكود: ${t.id}\n\nما عندك اللعبة؟ ${viewModel.linkFor("")?.substringBefore("/j/") ?: "https://teera-xfvr.onrender.com"}/download")
+                        shareText(context, "بطولة طيرة: ${t.name} 🏆\nافتح طيرة ← الكأس ← البطولات، واكتب الكود: ${t.id}\n\nما عندك اللعبة؟ ${viewModel.linkFor("")?.substringBefore("/j/") ?: "https://teera.techvisi0n.com"}/download")
                     },
                     onClose = viewModel::closeTournament,
                 )
@@ -326,6 +446,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onClose = viewModel::closeFriends,
                     blocked = state.blocked,
                     onUnblock = viewModel::unblock,
+                    onBlock = viewModel::block,
+                    onReport = (viewModel::report).takeIf { state.hasInternetServer },
                 )
 
                 Screen.Profile -> com.teera.app.ui.ProfileScreen(
@@ -351,12 +473,29 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                     onBones = viewModel::chooseBones,
                     reminders = state.reminders,
                     onReminders = viewModel::setReminders,
+                    notify = state.notify,
+                    onNotify = viewModel::setNotify,
+                    onTestPush = {
+                        // Off in the phone's settings: say so and open Teera's notification settings there.
+                        val allowed = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+                        viewModel.testPush(allowed)
+                        if (!allowed) runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    },
                     accountEmail = state.accountEmail,
                     accountBusy = state.accountBusy,
                     onSaveAccount = viewModel::saveAccount,
                     onSignIn = viewModel::signIn,
                     onGoogle = googleSignIn,
                     onFacebook = facebookSignIn,
+                    onDeleteAccount = (viewModel::deleteAccount).takeIf { state.hasInternetServer },
+                    onAdPrivacy = { viewModel.ads.privacyOptions() }.takeIf { viewModel.ads.needsPrivacyOptions },
+                    deleting = state.deleting,
                     onRanking = viewModel::showRanking,
                 )
 
@@ -403,6 +542,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                         view = view,
                         ad = state.adShowing,
                         onAdDone = viewModel::adDone,
+                        onAdStep = viewModel::adStep,
                         onMove = viewModel::play,
                         onNextGame = viewModel::nextGame,
                         onBackToLobby = viewModel::backToLobby,
@@ -417,6 +557,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                             cafeOn = cafeOn,
                             onCafe = { on -> sound?.cafeOn = on; cafeOn = on },
                             onAd = { on -> sound?.adAudio(on) },
+                            emojiOn = state.emojiSounds,
+                            onEmoji = viewModel::setEmojiSounds,
                         ),
                         talk = talk,
                         avatarFor = { seat, size -> seatPicture(view.seatInfo(seat), size) },
@@ -432,11 +574,16 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
                         isHost = state.isHost,
                         locked = state.room?.locked == true,
                         onKick = { id -> viewModel.kick(id) },
+                        sentOut = state.room?.sentOut.orEmpty(),
+                        onLetBack = { id -> viewModel.letBack(id) },
                         onSwap = { seated, watcher -> viewModel.swap(seated, watcher) },
                         onFeedback = if (state.offline) null else { kind: String, text: String, image: android.graphics.Bitmap? -> viewModel.sendFeedback(kind, text, image) },
                         onLock = { locked -> viewModel.setLocked(locked) },
                         blocked = state.blocked,
                         onBlock = { id, name, block -> if (block) viewModel.block(id, name) else viewModel.unblock(id) },
+                        muted = state.muted,
+                        onMute = viewModel::mute,
+                        onReport = viewModel::report,
                         onVoteTarget = { yes -> viewModel.voteTarget(yes) },
                         onVoteAlert = { yes -> viewModel.voteAlert(yes) },
                         steps = state.steps,
@@ -484,7 +631,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel = viewModel()) {
             }
 
             // Short notices drop in from the top, over the scores, never over the bones.
-            SnackbarHost(snackbars, Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
+            com.teera.app.ui.TeeraSnackbarHost(snackbars, Modifier.align(Alignment.TopCenter).padding(top = 6.dp))
 
             // The server is holding the seat; say so, so nobody thinks the game froze.
             if (state.link == Link.LOST && state.screen != Screen.Menu) {

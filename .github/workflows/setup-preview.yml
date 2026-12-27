@@ -1,0 +1,80 @@
+name: Teera setup pictures
+
+# Pictures of the Windows setup's window (teera/desktop/installer), in a few minutes: the
+# setup is built around a stand-in app, run by itself (/SHOTS=1) and photographed screen by
+# screen. The real setup comes from the Build Windows App workflow.
+
+on:
+  push:
+    paths:
+      - 'teera/desktop/installer/**'
+      - '.github/workflows/setup-preview.yml'
+  workflow_dispatch:
+
+jobs:
+  art:
+    name: Draw the setup's pictures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw them (Pillow on Linux shapes the Arabic)
+        working-directory: teera/desktop/installer
+        run: |
+          sudo apt-get install -y -qq libfribidi0 > /dev/null
+          python3 -m pip install --quiet pillow
+          python3 make_art.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Teera-setup-art-preview
+          path: teera/desktop/installer/art/*.bmp
+          if-no-files-found: error
+
+  pictures:
+    name: Photograph the Teera setup
+    needs: art
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: teera/desktop/installer
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Teera-setup-art-preview
+          path: teera/desktop/installer/art
+
+      - name: Build the setup around a stand-in app
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          New-Item -ItemType Directory -Force stand-in | Out-Null
+          Copy-Item "$env:WINDIR\System32\notepad.exe" stand-in\Teera.exe
+          & $iscc "/DAppVersion=3.0.0" "/DAppSource=$((Resolve-Path stand-in).Path)" "/DOutDir=$((Get-Location).Path)\out" teera.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run it and take pictures
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $exe = (Get-ChildItem out\*-Setup.exe | Select-Object -First 1).FullName
+          $p = Start-Process $exe -ArgumentList '/SHOTS=1' -PassThru
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          for ($i = 0; $i -lt 80 -and -not $p.HasExited; $i++) {
+            Start-Sleep -Milliseconds 300
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("shots\s$('{0:D2}' -f $i).png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          "exited: $($p.HasExited)"
+          if (-not $p.HasExited) { Stop-Process $p -Force }
+          Get-ChildItem shots | Measure-Object | ForEach-Object { "pictures: $($_.Count)" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Teera-setup-pictures
+          path: teera/desktop/installer/shots/*.png
+          if-no-files-found: error

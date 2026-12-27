@@ -7,6 +7,8 @@ import kotlin.random.Random
 enum class Cue {
     CLACK, SLIDE, KNOCK, YOUR_TURN, TEERA, X, BLOCKED, MATCH_WON, MATCH_LOST,
     EMOTE_GULP, EMOTE_DRUMROLL, EMOTE_SAD, EMOTE_SLAP, EMOTE_NO_WAY, EMOTE_CLINK, EMOTE_WHOOSH,
+    STK_SNOWBALL, STK_TEA, STK_COLD, STK_FIREWORKS, STK_SNOWMAN, STK_GIFT,
+    STK_SLAM, STK_CROWN, STK_ROCKET, STK_HEART, STK_SHH, STK_COINS,
 }
 
 /** Which of the two pieces of music suits the table right now. */
@@ -42,6 +44,18 @@ class SoundEngine(private val prefs: WebPrefs) {
         Cue.EMOTE_NO_WAY to listOf("emote_no_way"),
         Cue.EMOTE_CLINK to listOf("emote_clink"),
         Cue.EMOTE_WHOOSH to listOf("emote_whoosh"),
+        Cue.STK_SNOWBALL to listOf("stk_snowball"),
+        Cue.STK_TEA to listOf("stk_tea"),
+        Cue.STK_COLD to listOf("stk_cold"),
+        Cue.STK_FIREWORKS to listOf("stk_fireworks"),
+        Cue.STK_SNOWMAN to listOf("stk_snowman"),
+        Cue.STK_GIFT to listOf("stk_gift"),
+        Cue.STK_SLAM to listOf("stk_slam"),
+        Cue.STK_CROWN to listOf("stk_crown"),
+        Cue.STK_ROCKET to listOf("stk_rocket"),
+        Cue.STK_HEART to listOf("stk_heart"),
+        Cue.STK_SHH to listOf("stk_shh"),
+        Cue.STK_COINS to listOf("stk_coins"),
     )
 
     private val levels = mapOf(
@@ -131,7 +145,7 @@ class SoundEngine(private val prefs: WebPrefs) {
 
     fun startMusic() {
         if (!musicOn || music != null) return
-        music = jsMusic(src(if (mood == Mood.TENSE) "music_tense" else "music_calm"), 0.32)
+        music = jsMusic(src(if (mood == Mood.TENSE) "music_tense" else if (com.teera.app.ui.theme.Looks.skin == com.teera.app.ui.theme.Skin.WINTER) "music_winter" else "music_calm"), 0.32)
     }
 
     fun stopMusic() {

@@ -7,9 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.teera.app.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -70,6 +70,105 @@ fun openLink(link: String) {
     codeFromLink(link)?.let(model::openLink)
 }
 
+/**
+ * Sign in with Apple, done by the Swift app with Apple's own sheet (AppleSignIn in
+ * TeeraApp.swift): it hands itself over at start, Kotlin asks it to begin, and it answers
+ * with Apple's identity token, which the server checks with Apple (SocialIdentities).
+ */
+interface AppleSignInStarter {
+    fun start()
+}
+
+private var appleStarter: AppleSignInStarter? = null
+
+@Suppress("unused")
+fun useAppleSignIn(starter: AppleSignInStarter) {
+    appleStarter = starter
+}
+
+/** The Swift app's notifications part (PushBridge in TeeraApp.swift), handed over at start. */
+@Suppress("unused")
+fun usePush(starter: PushStarter) = IosPush.use(starter)
+
+/** Apple's device token for this iPhone, in hex, once Apple gave it. */
+@Suppress("unused")
+fun pushTokenArrived(token: String) = onMain { IosPush.arrived(token) }
+
+/** A notification was tapped; [code] is the room it was about, if any. */
+@Suppress("unused")
+fun pushOpened(code: String) = onMain { if (code.isNotBlank()) model.openLink(code) }
+
+@Suppress("unused")
+fun appleSignedIn(token: String) = onMain { model.signInWith("apple", token) }
+
+@Suppress("unused")
+fun appleSignInStopped() = onMain { model.socialSignInStopped(null) }
+
+/**
+ * Google's ads and Apple's rating window, done by the Swift app (Ads.swift): it hands itself
+ * over at start. Swift asks the tracking question (App Tracking Transparency) before it starts
+ * the ads, and only once the developer switched ads on.
+ */
+interface IosAdsBridge {
+    /** Gets ready with these ad units: the tracking question first, then Google's ads. */
+    fun start(rewarded: String, interstitial: String)
+
+    /** Shows the ad if one is loaded; Swift answers with [adRewarded] and [adClosed]. */
+    fun showRewarded(): Boolean
+
+    fun showInterstitial(): Boolean
+
+    /** Apple's own rating window; Apple decides whether it shows. */
+    fun askReview()
+
+    /** Whether the law wants a way back to Google's consent form here (Europe, the UK). */
+    val needsPrivacyOptions: Boolean
+
+    /** Google's consent form again, to change one's mind. */
+    fun privacyOptions()
+}
+
+private var adsBridge: IosAdsBridge? = null
+private var onAdReward: (() -> Unit)? = null
+private var onAdClosed: (() -> Unit)? = null
+
+@Suppress("unused")
+fun useAds(bridge: IosAdsBridge) {
+    adsBridge = bridge
+    model.ads = IosAds
+    model.reviews = Reviews { bridge.askReview() }
+}
+
+@Suppress("unused")
+fun adRewarded() = onMain { onAdReward?.invoke(); onAdReward = null }
+
+@Suppress("unused")
+fun adClosed() = onMain { onAdClosed?.invoke(); onAdClosed = null; onAdReward = null }
+
+/** The game's side of the Swift ads. */
+private object IosAds : AdNetwork {
+    override fun start(config: com.teera.core.AppConfig) {
+        if (config.adsOn) adsBridge?.start(config.iosRewarded, config.iosInterstitial)
+    }
+
+    override fun showRewarded(config: com.teera.core.AppConfig, onReward: () -> Unit, onDone: () -> Unit): Boolean {
+        val bridge = adsBridge ?: return false
+        onAdReward = onReward
+        onAdClosed = onDone
+        return bridge.showRewarded().also { if (!it) { onAdReward = null; onAdClosed = null } }
+    }
+
+    override fun showInterstitial(config: com.teera.core.AppConfig, onDone: () -> Unit): Boolean {
+        val bridge = adsBridge ?: return false
+        onAdClosed = onDone
+        return bridge.showInterstitial().also { if (!it) onAdClosed = null }
+    }
+
+    override val needsPrivacyOptions: Boolean get() = adsBridge?.needsPrivacyOptions == true
+
+    override fun privacyOptions() { adsBridge?.privacyOptions() }
+}
+
 /** Runs [block] on the main thread (answers from iOS can come on any). */
 fun onMain(block: () -> Unit) = platform.darwin.dispatch_async(platform.darwin.dispatch_get_main_queue()) { block() }
 
@@ -89,6 +188,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
     fun browser(provider: String): () -> Unit = { viewModel.browserSignIn(provider)?.let { url -> NSURL.URLWithString(url)?.let { UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any?>(), completionHandler = null) } } }
     val googleSignIn = state.signInKeys?.takeIf { it.googleClientId.isNotBlank() }?.let { browser("google") }
     val facebookSignIn = state.signInKeys?.takeIf { it.facebookAppId.isNotBlank() }?.let { browser("facebook") }
+    // Offered wherever Google and Facebook are, as Apple asks (guideline 4.8).
+    val appleSignIn: (() -> Unit)? = appleStarter?.takeIf { state.hasInternetServer }?.let { starter -> { starter.start() } }
     val snackbars = remember { SnackbarHostState() }
     /** The iPhone's own share sheet: WhatsApp, Telegram, Messages... */
     @Suppress("UNUSED_PARAMETER")
@@ -174,6 +275,22 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
         ),
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
+            // A player's public profile, over whichever screen opened it (points 5, 10, 18).
+            com.teera.app.ui.ProfileNow.share = { t -> copy(t) }
+            com.teera.app.ui.ProfileNow.sharePicture = { picture, t ->
+                if (Pictures.png(picture)?.let { viewModel.sharePicture(it, t) } == null) copy(t)
+            }
+            viewModel.linkFor("")?.substringBefore("/j/")?.let { com.teera.app.ui.ProfileNow.link = "$it/download" }
+            com.teera.app.ui.ProfileLayer(Modifier.zIndex(5f))
+            com.teera.app.ui.InsightLayer(Modifier.zIndex(5f))
+            // The cup ceremony after a match (item 29), over everything but the language picker.
+            com.teera.app.ui.CelebrationNow.cue = { name -> runCatching { sound?.play(com.teera.app.sound.Cue.valueOf(name)) } }
+            com.teera.app.ui.CelebrationNow.shareFile = { bytes, t, mime, name -> val ext = name.substringAfterLast('.', "gif"); if (viewModel.shareFile(bytes, t, mime, ext) == null) copy(t) }
+            com.teera.app.ui.CelebrationLayer(Modifier.zIndex(7f))
+            com.teera.app.ui.LanguageLayer(Modifier.zIndex(8f))
+            // The store's buy card, over everything, from wherever a locked thing was tapped.
+            Box(Modifier.zIndex(6f)) { com.teera.app.ui.StoreOffer(); com.teera.app.ui.GiftPicker() }
+            androidx.compose.runtime.SideEffect { com.teera.app.ui.Shelf.myAvatar = state.avatar; com.teera.app.ui.Shelf.myName = state.playerName; com.teera.app.ui.Shelf.friends = state.friends.map { it.id to it.name } }
             when (state.screen) {
                 Screen.Menu -> MenuScreen(
                     playerName = state.playerName,
@@ -195,8 +312,36 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onFriends = viewModel::showFriends,
                     onFeedback = { kind, text, image -> viewModel.sendFeedback(kind, text, image) },
                     onLive = viewModel::showLive,
+                    onPlayPeople = viewModel::playPeople,
                     onRanking = viewModel::showRanking,
                     liveCount = state.liveGames.size,
+                    friends = state.friends.map { f ->
+                        com.teera.app.ui.FriendCard(f.id, f.name, f.id in state.online) { size ->
+                            com.teera.app.ui.Avatar(f.avatar, f.name, size, state.photos[f.id])
+                        }
+                    },
+                    streak = state.streak,
+                    title = state.record?.titles?.firstOrNull(),
+                    season = state.season,
+                    onSkin = viewModel::chooseSkin,
+                    money = com.teera.app.ui.Money(
+                        myCode = state.myCode,
+                        dinars = state.dinars,
+                        config = state.config,
+                        inviteAnswer = state.inviteAnswer,
+                        walletNote = state.walletNote,
+                        houseUnlock = state.houseUnlock,
+                        prices = state.prices,
+                        noAds = state.noAds,
+                        onShare = { t -> viewModel.appEvent("invite_shared"); copy(t, said = "انسخ الرابط. دزّه لصديقك") },
+                        onUseInvite = viewModel::useInvite,
+                        onAnswerSeen = viewModel::inviteAnswerSeen,
+                        onNoteSeen = viewModel::walletNoteSeen,
+                        onHouseUnlockDone = viewModel::houseUnlockDone,
+                        onBuy = viewModel::buy,
+                        onAdAudio = { on -> sound?.adAudio(on) },
+                    ),
+                    quests = viewModel.quests(state),
                     friendsOnline = state.friends.count { it.id in state.online },
                     avatar = { size ->
                         com.teera.app.ui.Avatar(state.avatar, state.playerName, size, state.photos[state.myId])
@@ -211,6 +356,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     linkBusy = state.accountBusy,
                     onLinkGoogle = googleSignIn,
                     onLinkFacebook = facebookSignIn,
+                    onLinkApple = appleSignIn,
                 )
 
                 Screen.Rules -> RulesScreen(onClose = viewModel::closeRules, onTutorial = viewModel::showTutorial)
@@ -237,7 +383,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onPlay = { round, index -> state.tournamentId?.let { viewModel.playTournamentMatch(it, round, index) } },
                     onWinner = { round, index, team -> state.tournamentId?.let { viewModel.setTournamentWinner(it, round, index, team) } },
                     onShare = { t ->
-                        copy("بطولة طيرة: ${t.name} 🏆\nافتح طيرة ← الكأس ← البطولات، واكتب الكود: ${t.id}\n\nما عندك اللعبة؟ ${viewModel.linkFor("")?.substringBefore("/j/") ?: "https://teera-xfvr.onrender.com"}/download")
+                        copy("بطولة طيرة: ${t.name} 🏆\nافتح طيرة ← الكأس ← البطولات، واكتب الكود: ${t.id}\n\nما عندك اللعبة؟ ${viewModel.linkFor("")?.substringBefore("/j/") ?: "https://teera.techvisi0n.com"}/download")
                     },
                     onClose = viewModel::closeTournament,
                 )
@@ -268,6 +414,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onClose = viewModel::closeFriends,
                     blocked = state.blocked,
                     onUnblock = viewModel::unblock,
+                    onBlock = viewModel::block,
+                    onReport = (viewModel::report).takeIf { state.hasInternetServer },
                 )
 
                 Screen.Profile -> com.teera.app.ui.ProfileScreen(
@@ -278,6 +426,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onPreset = viewModel::choosePreset,
                     onPickPhoto = { PhotoPicker.pick(viewModel::choosePhoto) },
                     onClose = viewModel::closeProfile,
+                    onAdPrivacy = { viewModel.ads.privacyOptions() }.takeIf { viewModel.ads.needsPrivacyOptions },
                     myCode = state.myCode,
                     record = state.record,
                     recordLoading = state.recordLoading,
@@ -287,12 +436,17 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                     onBones = viewModel::chooseBones,
                     reminders = state.reminders,
                     onReminders = viewModel::setReminders,
+                    notify = state.notify,
+                    onNotify = viewModel::setNotify,
                     accountEmail = state.accountEmail,
                     accountBusy = state.accountBusy,
                     onSaveAccount = viewModel::saveAccount,
                     onSignIn = viewModel::signIn,
                     onGoogle = googleSignIn,
                     onFacebook = facebookSignIn,
+                    onApple = appleSignIn,
+                    onDeleteAccount = (viewModel::deleteAccount).takeIf { state.hasInternetServer },
+                    deleting = state.deleting,
                     onRanking = viewModel::showRanking,
                 )
 
@@ -337,6 +491,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                         view = view,
                         ad = state.adShowing,
                         onAdDone = viewModel::adDone,
+                        onAdStep = viewModel::adStep,
                         onMove = viewModel::play,
                         onNextGame = viewModel::nextGame,
                         onBackToLobby = viewModel::backToLobby,
@@ -351,6 +506,8 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                             cafeOn = cafeOn,
                             onCafe = { on -> sound?.cafeOn = on; cafeOn = on },
                             onAd = { on -> sound?.adAudio(on) },
+                            emojiOn = state.emojiSounds,
+                            onEmoji = viewModel::setEmojiSounds,
                         ),
                         talk = talk,
                         avatarFor = { seat, size -> seatPicture(view.seatInfo(seat), size) },
@@ -366,11 +523,16 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                         isHost = state.isHost,
                         locked = state.room?.locked == true,
                         onKick = { id -> viewModel.kick(id) },
+                        sentOut = state.room?.sentOut.orEmpty(),
+                        onLetBack = { id -> viewModel.letBack(id) },
                         onSwap = { seated, watcher -> viewModel.swap(seated, watcher) },
                         onFeedback = if (state.offline) null else { kind: String, text: String, image: Picture? -> viewModel.sendFeedback(kind, text, image) },
                         onLock = { locked -> viewModel.setLocked(locked) },
                         blocked = state.blocked,
                         onBlock = { id, name, block -> if (block) viewModel.block(id, name) else viewModel.unblock(id) },
+                        muted = state.muted,
+                        onMute = viewModel::mute,
+                        onReport = viewModel::report,
                         onVoteTarget = { yes -> viewModel.voteTarget(yes) },
                         onVoteAlert = { yes -> viewModel.voteAlert(yes) },
                         steps = state.steps,
@@ -402,7 +564,7 @@ fun TeeraApp(sound: SoundEngine?, viewModel: GameViewModel) {
                 com.teera.app.ui.InvitedDialog(invite, onAccept = viewModel::acceptInvite, onLater = viewModel::dismissInvite)
             }
 
-            SnackbarHost(snackbars, Modifier.align(Alignment.TopCenter).padding(top = 4.dp))
+            com.teera.app.ui.TeeraSnackbarHost(snackbars, Modifier.align(Alignment.TopCenter).padding(top = 6.dp))
 
             if (state.link == Link.LOST && state.screen != Screen.Menu) {
                 Text(

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -22,12 +21,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,8 +64,36 @@ fun FriendsScreen(
     /** People this player blocked, and taking a block off. */
     blocked: Map<String, String> = emptyMap(),
     onUnblock: (String) -> Unit = {},
+    /** Blocking a friend, and reporting them to the developer (the flag on their row). */
+    onBlock: ((id: String, name: String) -> Unit)? = null,
+    onReport: ((id: String, name: String, reason: String, text: String, alsoBlock: Boolean) -> Unit)? = null,
 ) {
     var code by remember { mutableStateOf("") }
+    var flagged by remember { mutableStateOf<Friend?>(null) }
+    var reporting by remember { mutableStateOf<Friend?>(null) }
+    flagged?.let { friend ->
+        Dialog(onDismissRequest = { flagged = null }) {
+            Plaque {
+                Text(friend.name, color = Felt.Brass, style = MaterialTheme.typography.headlineSmall)
+                onReport?.let { BrassButton("بلّغ عليه", { reporting = friend; flagged = null }, modifier = Modifier.fillMaxWidth()) }
+                onBlock?.takeIf { friend.id !in blocked }?.let { block ->
+                    BrassButton("احظره", { block(friend.id, friend.name); onForget(friend); flagged = null }, modifier = Modifier.fillMaxWidth())
+                }
+                androidx.compose.material3.OutlinedButton(onClick = { flagged = null }) { Text("رجوع", color = Felt.Parchment) }
+            }
+        }
+    }
+    reporting?.let { friend ->
+        ReportDialog(
+            name = friend.name,
+            blocked = friend.id in blocked,
+            onSend = { reason, text, alsoBlock ->
+                onReport?.invoke(friend.id, friend.name, reason, text, alsoBlock)
+                if (alsoBlock) onForget(friend)
+            },
+            onClose = { reporting = null },
+        )
+    }
     WalnutRoom {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -74,11 +101,11 @@ fun FriendsScreen(
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = Felt.Brass)
                 }
             }
-            Text(
+            // One line, a little smaller where a translation at big text would take two (alignment round, Dec 27).
+            FitLine(
                 "جماعتي",
                 color = Felt.Brass,
-                fontSize = 44.sp,
-                style = MaterialTheme.typography.displayLarge,
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = 44.sp),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
 
@@ -128,16 +155,19 @@ fun FriendsScreen(
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
             )
 
-            if (friends.isEmpty()) {
-                Text(
-                    "لسه ماكو أحد. العب ويا جماعتك أو ضيفهم برمزهم.",
-                    color = Felt.Parchment,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = 30.dp),
-                )
-            }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+            PagedLazy(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                // Inside the list, so on a short phone with big text it scrolls into view rather than fall off the screen (alignment round).
+                if (friends.isEmpty()) {
+                    item(key = "empty-note") {
+                        Text(
+                            "لسه ماكو أحد. العب ويا جماعتك أو ضيفهم برمزهم.",
+                            color = Felt.Parchment,
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        )
+                    }
+                }
                 if (blocked.isNotEmpty()) {
                     item(key = "blocked-title") {
                         Text("المحظورين", color = Felt.Muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
@@ -156,7 +186,12 @@ fun FriendsScreen(
                     }
                 }
                 items(friends.sortedByDescending { it.id in online }, key = { it.id }) { friend ->
-                    FriendRow(friend, friend.id in online) {
+                    FriendRow(friend, friend.id in online, onOpen = { ProfileNow.show(friend.id, friend.name, friend.avatar) }) {
+                        if (onReport != null || onBlock != null) {
+                            IconButton(onClick = { flagged = friend }, modifier = Modifier.testTag("flag-${friend.id}")) {
+                                Icon(Icons.Rounded.Flag, contentDescription = "بلّغ أو احظر", tint = Felt.Muted)
+                            }
+                        }
                         IconButton(onClick = { onForget(friend) }) {
                             Icon(Icons.Rounded.Close, contentDescription = "شيله", tint = Felt.Muted)
                         }
@@ -169,7 +204,7 @@ fun FriendsScreen(
 
 /** One person: picture with a green dot when online, name, and whatever action fits. */
 @Composable
-fun FriendRow(friend: Friend, online: Boolean, action: @Composable () -> Unit) {
+fun FriendRow(friend: Friend, online: Boolean, onOpen: (() -> Unit)? = null, action: @Composable () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -178,6 +213,11 @@ fun FriendRow(friend: Friend, online: Boolean, action: @Composable () -> Unit) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // The picture and the name open the friend's profile, where there is one to open.
+        Row(
+            Modifier.weight(1f).then(if (onOpen != null) Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "بروفايل ${friend.name}", onClick = onOpen).testTag("friend-open-${friend.id}") else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
         Box {
             Box(Modifier.size(44.dp).clip(CircleShape).border(1.dp, Felt.Brass, CircleShape)) {
                 Avatar(friend.avatar.takeIf { it != "photo" }.orEmpty(), friend.name, 44.dp)
@@ -201,6 +241,7 @@ fun FriendRow(friend: Friend, online: Boolean, action: @Composable () -> Unit) {
                 color = if (online) Felt.Playable else Felt.Muted,
                 style = MaterialTheme.typography.labelSmall,
             )
+        }
         }
         action()
     }
@@ -227,7 +268,7 @@ fun InviteDialog(
             val here = friends.filter { it.id !in seated }.sortedByDescending { it.id in online }
             if (here.isNotEmpty()) {
                 Text("أو اعزم جماعتك من هنا:", color = Felt.Muted, style = MaterialTheme.typography.labelLarge)
-                androidx.compose.foundation.lazy.LazyColumn(
+                PagedLazy(
                     Modifier.heightIn(max = 300.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {

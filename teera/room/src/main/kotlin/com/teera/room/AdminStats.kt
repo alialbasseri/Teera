@@ -19,6 +19,9 @@ data class DayStat(
     val soloRuns: Int = 0,
     val soloPlayers: Int = 0,
     val soloMinutes: Int = 0,
+    /** Of those, matches the player won and lost against the bots (newer apps tell). */
+    val soloWon: Int = 0,
+    val soloLost: Int = 0,
     /** Matches at the server's tables with at least one bot seated. */
     val botMatches: Int = 0,
 )
@@ -64,6 +67,10 @@ data class AdminStats(
     /** Of the people new in the last 30 days, the share (%) back the next day, and within a week. */
     val retentionDay1: Int = 0,
     val retentionWeek: Int = 0,
+    /** Of those new 30 to 60 days ago, the share back in their fifth week. */
+    val retentionMonth: Int = 0,
+    /** Newcomers of the last 30 days: how many came, played a game (bots or people), played people. */
+    val funnel: List<Int> = emptyList(),
     /** Players kept under an email, and cups won by everybody. */
     val accounts: Int = 0,
     val cups: Int = 0,
@@ -74,4 +81,43 @@ data class AdminStats(
     val totalSoloMinutes: Int = 0,
     /** Name → minutes at the bots in the last 30 days. */
     val topSolo: List<Pair<String, Int>> = emptyList(),
+    /** Play time, notifications, rating, invites and ads over the last 30 days. */
+    val engagement: Engagement = Engagement(),
 )
+
+/** One kind of notification over the last 30 days: sent (Google took it), failed, and opened. */
+@Serializable
+data class PushStat(val kind: String, val sent: Int = 0, val failed: Int = 0, val opened: Int = 0)
+
+/** The last 30 days, for the developer's page. */
+@Serializable
+data class Engagement(
+    /** Minutes played at the server's tables (each person's own time), and at the bots on phones. */
+    val onlineMinutes: Int = 0,
+    val soloMinutes: Int = 0,
+    /** People who played at all, and the minutes each played on average. */
+    val players: Int = 0,
+    val minutesPerPlayer: Int = 0,
+    val pushes: List<PushStat> = emptyList(),
+    /** Times the app asked for a rating (Play or the App Store decides whether it shows). */
+    val ratingAsked: Int = 0,
+    val ratingPeople: Int = 0,
+    /** Invites: links shared, link clicks, friends who came by one, and who earned their inviter dinars. */
+    val invitesShared: Int = 0,
+    val inviteClicks: Int = 0,
+    val invitesJoined: Int = 0,
+    val invitesRewarded: Int = 0,
+    /** All the ads' links together: clicks, downloads, installs and new players who played (leads). */
+    val adClicks: Int = 0,
+    val adDownloads: Int = 0,
+    val adInstalls: Int = 0,
+    val adLeads: Int = 0,
+    /** The ad inside the game: seen, watched to the end, tapped. */
+    val inGameSeen: Int = 0,
+    val inGameFull: Int = 0,
+    val inGameClicks: Int = 0,
+)
+
+/** One day's count of one thing (Records.track): how many people, and how many times (or minutes). */
+@Serializable
+data class Tally(val day: String, val name: String, val dim: String, val people: Int, val times: Long)

@@ -22,7 +22,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,89 +56,113 @@ fun RulesScreen(onClose: () -> Unit, onTutorial: () -> Unit = {}) {
                 // The same rules, a page at a time with the bones drawn.
                 BrassButton("تعلّم خطوة بخطوة", onTutorial)
             }
-            Column(
+            PagedColumn(
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    
                     .padding(horizontal = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("قوانين الطيرة", color = Felt.Brass, fontSize = 46.sp, style = MaterialTheme.typography.displayLarge)
-                Text(
-                    "دومينا عراقية · أربعة · فريقين",
-                    color = Felt.Muted,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(10.dp))
-                RosetteRule(Modifier.padding(horizontal = 40.dp))
-                Spacer(Modifier.height(14.dp))
-
-                Section("الفكرة") {
-                    Point("أربعة لاعبين، كل اثنين فريق، و**شريكك مقابيلك**.")
-                    Point("طقم دومينا كامل (28 بول)، **7 بولات لكل واحد**، وماكو بنك ولا سحب.")
-                    Point("النقاط عليك مو إلك: **الفريق اللي يوصل 201** (أو 251) **يخسر**.")
-                    Point("الفرق تتبدّل بس لما تخلص المباراة.")
-                }
-
-                Section("الفتحة") {
-                    Tiles(Domino(6, 6))
-                    Point("كل گيم **ينفتح بچفت**، بدون استثناء.")
-                    Point("أول گيم بالمباراة ينفتح **بالست ست**، ويفتحه اللي عنده.")
-                    Point("بعدها يفتح **اللي ربح الگيم اللي قبله**. إذا ما عنده چفت، تنتقل الفتحة للي وراه.")
-                }
-
-                Section("الأربع جهات") {
-                    Point("الچفت الفاتح ينلعب عليه من **أربع جهات**، ولازم تنسد الأربعة قبل أي لعب ثاني:")
-                    Point("الثاني يلعب جهة، الثالث جهة، الرابع جهة، و**الفاتح يسد الرابعة**.", indent = true)
-                    Point("بعدها تبقى **أربع أطراف مفتوحة** لآخر الگيم.")
-                    Point("الچفت بنص الگيم ينحط بالعرض، **وينلعب عليه من جهة وحدة** بس.")
-                }
-
-                Section("إذا گليت") {
-                    Point("ماكو سحب. **اللي قبلك** (ودايماً خصم) يختار:")
-                    Point("**ينطيك بول** من عنده، **أو يلعب بدالك** من بولاته.", indent = true)
-                    Point("إذا انطاك بول **يركب، تلعبه** هسه، وإذا يركب بأكثر من مكان تختار انت.")
-                    Point("وإذا ما يركب، أو لعب بدالك، **يروح دورك**.")
-                    Point("إذا هو هم ما عنده يلعب، **لازم ينطيك**، حتى لو تضرّه.")
-                    Point("وإذا انطاك **آخر بول بإيده**، خلّص وياخذ **اكس**.")
-                }
-
-                Section("نهاية الگيم") {
-                    Point("**اكس:** اللي يخلّص بولاته، فريقه ياخذ **ناقص 25**.")
-                    Tiles(Domino(0, 0), Domino(0, 1))
-                    Point("**طيرة:** إذا لعبت وبقى بإيدك **مجموع صفر أو واحد** (يعني 0|0 أو 0|1)، تكدر تطيّر وتنهي الگيم.")
-                    Point("طرت بصفر = ما ينحسب عليك شي. طرت بواحد = **+1 على فريقك**.", indent = true)
-                    Point("قبل الخلط، صاحب الطاولة يگدر يختار **الطيرة باثنين أو بثلاثة**: تطير إذا مجموع اللي بإيدك ما يزيد عليها، وينحسب المجموع على فريقك.", indent = true)
-                    Point("الطيرة **خيار**: تكدر تكمل إذا واثق تخلّص وتاخذ الاكس.", indent = true)
-                    Point("بالاكس وبالطيرة، **الفريق الثاني** ينحسب عليه مجموع نقاط بولاتهم، وشريك اللي خلّص ما ينحسب عليه.")
-                    Point("**قفلت:** إذا قفلت الگيم وماكو أحد يكدر يلعب، **ماكو نقاط**، تنعاد الگيم، **واللي قفلها يفتح**.")
-                    Example("فريقكم على 200 وطيّرت بواحد؟ صرتوا 201… **وخسرتوا بإيدكم**.")
-                }
-
-                Section("إعادة التوزيع") {
-                    Point("واحد بإيده **5 چفتات**، أو **6 بولات بنفس الرقم**: ينعاد التوزيع.")
-                    Point("الفريق الضد **كلهم ما عندهم رقم الچفت الفاتح**: ينعاد التوزيع.")
-                    Point("واحد بإيده **4 چفتات**: الخيار إله، يعيد أو يكمل.")
-                }
-
-                Section("ناخذ خاوة") {
-                    Point("إذا الفريق الثاني خالف (إشارة أو تلميح للشريك)، دوس **«خاوة»**.")
-                    Point("الطاولة تصوّت خلال 30 ثانية، وتنقبل إذا **وافق أكثر من النص**.")
-                    Point("**كل 3 خاوات = 50 نقطة** على الفريق، وتتجمّع طول المباراة.")
-                }
-
-                Section("الحساب بسرعة") {
-                    ScoreLine("", "فريق اللي خلّص", "الفريق الثاني", header = true)
-                    ScoreLine("اكس", "−25 لفريقه", "مجموع بولاتهم")
-                    ScoreLine("طيرة بصفر", "0", "مجموع بولاتهم")
-                    ScoreLine("طيرة بواحد", "+1 لفريقه", "مجموع بولاتهم")
-                    ScoreLine("قفلت", "ماكو نقاط", "ماكو نقاط")
-                }
-
-                Spacer(Modifier.height(8.dp))
-                GoldButton("فهمت، يلا نلعب", onClose)
-                Spacer(Modifier.height(28.dp))
-            }
+                blocks = listOf<@androidx.compose.runtime.Composable () -> Unit>(
+                    {
+                    Text("قوانين الطيرة", color = Felt.Brass, fontSize = 46.sp, style = MaterialTheme.typography.displayLarge)
+                    },
+                    {
+                    Text(
+                        "دومينا عراقية · أربعة · فريقين",
+                        color = Felt.Muted,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    },
+                    {
+                    Spacer(Modifier.height(10.dp))
+                    },
+                    {
+                    RosetteRule(Modifier.padding(horizontal = 40.dp))
+                    },
+                    {
+                    Spacer(Modifier.height(14.dp))
+                    },
+                    {
+                    Section("الفكرة") {
+                        Point("أربعة لاعبين، كل اثنين فريق، و**شريكك مقابيلك**.")
+                        Point("طقم دومينا كامل (28 بول)، **7 بولات لكل واحد**، وماكو بنك ولا سحب.")
+                        Point("النقاط عليك مو إلك: **الفريق اللي يوصل 201** (أو 251) **يخسر**.")
+                        Point("الفرق تتبدّل بس لما تخلص المباراة.")
+                    }
+                    },
+                    {
+                    Section("الفتحة") {
+                        Tiles(Domino(6, 6))
+                        Point("كل گيم **ينفتح بچفت**، بدون استثناء.")
+                        Point("أول گيم بالمباراة ينفتح **بالست ست**، ويفتحه اللي عنده.")
+                        Point("بعدها يفتح **اللي ربح الگيم اللي قبله**. إذا ما عنده چفت، تنتقل الفتحة للي وراه.")
+                    }
+                    },
+                    {
+                    Section("الأربع جهات") {
+                        Point("الچفت الفاتح ينلعب عليه من **أربع جهات**، ولازم تنسد الأربعة قبل أي لعب ثاني:")
+                        Point("الثاني يلعب جهة، الثالث جهة، الرابع جهة، و**الفاتح يسد الرابعة**.", indent = true)
+                        Point("بعدها تبقى **أربع أطراف مفتوحة** لآخر الگيم.")
+                        Point("الچفت بنص الگيم ينحط بالعرض، **وينلعب عليه من جهة وحدة** بس.")
+                    }
+                    },
+                    {
+                    Section("إذا گليت") {
+                        Point("ماكو سحب. **اللي قبلك** (ودايماً خصم) يختار:")
+                        Point("**ينطيك بول** من عنده، **أو يلعب بدالك** من بولاته.", indent = true)
+                        Point("إذا انطاك بول **يركب، تلعبه** هسه، وإذا يركب بأكثر من مكان تختار انت.")
+                        Point("وإذا ما يركب، أو لعب بدالك، **يروح دورك**.")
+                        Point("إذا هو هم ما عنده يلعب، **لازم ينطيك**، حتى لو تضرّه.")
+                        Point("وإذا انطاك **آخر بول بإيده**، خلّص وياخذ **اكس**.")
+                    }
+                    },
+                    {
+                    Section("نهاية الگيم") {
+                        Point("**اكس:** اللي يخلّص بولاته، فريقه ياخذ **ناقص 25**.")
+                        Tiles(Domino(0, 0), Domino(0, 1))
+                        Point("**طيرة:** إذا لعبت وبقى بإيدك **مجموع صفر أو واحد** (يعني 0|0 أو 0|1)، تكدر تطيّر وتنهي الگيم.")
+                        Point("طرت بصفر = ما ينحسب عليك شي. طرت بواحد = **+1 على فريقك**.", indent = true)
+                        Point("قبل الخلط، صاحب الطاولة يگدر يختار **الطيرة باثنين أو بثلاثة**: تطير إذا مجموع اللي بإيدك ما يزيد عليها، وينحسب المجموع على فريقك.", indent = true)
+                        Point("الطيرة **خيار**: تكدر تكمل إذا واثق تخلّص وتاخذ الاكس.", indent = true)
+                        Point("بالاكس وبالطيرة، **الفريق الثاني** ينحسب عليه مجموع نقاط بولاتهم، وشريك اللي خلّص ما ينحسب عليه.")
+                        Point("**قفلت:** إذا قفلت الگيم وماكو أحد يكدر يلعب، **ماكو نقاط**، تنعاد الگيم، **واللي قفلها يفتح**.")
+                        Example("فريقكم على 200 وطيّرت بواحد؟ صرتوا 201… **وخسرتوا بإيدكم**.")
+                    }
+                    },
+                    {
+                    Section("إعادة التوزيع") {
+                        Point("واحد بإيده **5 چفتات**، أو **6 بولات بنفس الرقم**: ينعاد التوزيع.")
+                        Point("الفريق الضد **كلهم ما عندهم رقم الچفت الفاتح**: ينعاد التوزيع.")
+                        Point("واحد بإيده **4 چفتات**: الخيار إله، يعيد أو يكمل.")
+                    }
+                    },
+                    {
+                    Section("ناخذ خاوة") {
+                        Point("إذا الفريق الثاني خالف (إشارة أو تلميح للشريك)، دوس **«خاوة»**.")
+                        Point("الطاولة تصوّت خلال 30 ثانية، وتنقبل إذا **وافق أكثر من النص**.")
+                        Point("**كل 3 خاوات = 50 نقطة** على الفريق، وتتجمّع طول المباراة.")
+                    }
+                    },
+                    {
+                    Section("الحساب بسرعة") {
+                        ScoreLine("", "فريق اللي خلّص", "الفريق الثاني", header = true)
+                        ScoreLine("اكس", "−25 لفريقه", "مجموع بولاتهم")
+                        ScoreLine("طيرة بصفر", "0", "مجموع بولاتهم")
+                        ScoreLine("طيرة بواحد", "+1 لفريقه", "مجموع بولاتهم")
+                        ScoreLine("قفلت", "ماكو نقاط", "ماكو نقاط")
+                    }
+                    },
+                    {
+                    Spacer(Modifier.height(8.dp))
+                    },
+                    {
+                    GoldButton("فهمت، يلا نلعب", onClose)
+                    },
+                    {
+                    Spacer(Modifier.height(28.dp))
+                    },
+                ),
+            )
         }
     }
 }
@@ -186,7 +209,8 @@ private fun Point(text: String, indent: Boolean = false, muted: Boolean = false)
 
 /** Turns **this** into gold, bold text; the rules are easier to skim with the key words lit. */
 private fun emphasised(text: String) = androidx.compose.ui.text.buildAnnotatedString {
-    val parts = text.split("**")
+    // Translated whole, with its ** marks, before the bold is cut out (item 24).
+    val parts = tr(text).split("**")
     parts.forEachIndexed { index, part ->
         if (index % 2 == 1) {
             pushStyle(

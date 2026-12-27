@@ -71,7 +71,8 @@ internal fun Emote.faceArt(): String? = when (this) {
  */
 @Composable
 internal fun FaceBurst(shown: ShownEmote, modifier: Modifier = Modifier, size: Dp = 76.dp) {
-    val art = shown.emote.faceArt() ?: return
+    val art = shown.emote.faceArt()
+    if (art == null && !shown.emote.isSticker) return
     key(shown.id) {
         val pop = remember { Animatable(0f) }
         val lift = remember { Animatable(18f) }
@@ -107,10 +108,7 @@ internal fun FaceBurst(shown: ShownEmote, modifier: Modifier = Modifier, size: D
                     size = androidx.compose.ui.geometry.Size(this.size.width * 0.76f, this.size.height * 0.2f),
                 )
             }
-            Image(
-                com.teera.app.facePainter(art),
-                contentDescription = null,
-                modifier = Modifier
+            val look = Modifier
                     .size(size)
                     .graphicsLayer {
                         val scale = pop.value
@@ -119,8 +117,9 @@ internal fun FaceBurst(shown: ShownEmote, modifier: Modifier = Modifier, size: D
                         translationY = (bob + lift.value) * density - 6 * density
                         rotationZ = rock * scale
                         alpha = scale.coerceIn(0f, 1f)
-                    },
-            )
+                    }
+            if (art != null) Image(com.teera.app.facePainter(art), contentDescription = null, modifier = look)
+            else StickerArt(shown.emote, look)
         }
     }
 }
@@ -198,7 +197,7 @@ internal fun ReactionsTray(onPick: (Emote) -> Unit) {
                         .padding(horizontal = 16.dp, vertical = 4.dp)
                         .testTag(if (isFaces) "tab-faces" else "tab-sounds"),
                 ) {
-                    androidx.compose.material3.Text(
+                    com.teera.app.ui.Text(
                         label,
                         color = if (on) Felt.Ink else Felt.Parchment,
                         style = androidx.compose.material3.MaterialTheme.typography.labelLarge,

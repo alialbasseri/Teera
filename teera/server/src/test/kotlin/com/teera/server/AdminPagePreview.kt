@@ -31,5 +31,8 @@ class AdminPagePreview {
         ))
         File("build/admin-preview.html").writeText(page)
         assertTrue("طيرة · لوحة التحكم" in page)
+        // The on-demand guide (guide.html) is in, inside the body and after the page's own script.
+        assertTrue("id=\"gPanel\"" in page && page.indexOf("id=\"gPanel\"") < page.lastIndexOf("</body>"))
+        assertTrue(page.indexOf("id=\"gPanel\"") > page.indexOf("id=\"page-settings\""))
     }
 }

@@ -1,0 +1,8 @@
+# Drawn by make_art.py on the build machine (the Windows workflow), not kept in git.
+art/
+shots/
+out/
+stand-in/
+*.bmp
+*.png
+__pycache__/

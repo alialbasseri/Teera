@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,6 +35,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.teera.app.ui.theme.Felt
 import com.teera.core.Leaderboard
@@ -63,6 +62,7 @@ fun RankingScreen(
     if (creating) {
         CreateTournamentDialog(onCreate = { name, teams -> creating = false; onCreateTournament(name, teams) }, onClose = { creating = false })
     }
+    Box(Modifier.fillMaxSize()) {
     WalnutRoom {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -77,17 +77,31 @@ fun RankingScreen(
                 style = MaterialTheme.typography.displayLarge,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
-            Row(
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(vertical = 10.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(20.dp)),
-            ) {
-                Tab("اللاعبين", tab == 0, "tab-players") { tab = 0 }
-                Tab("الثنائيات", tab == 1, "tab-pairs") { tab = 1 }
-                Tab("الألقاب", tab == 2, "tab-titles") { tab = 2 }
-                Tab("البطولات", tab == 3, "tab-tournaments") { tab = 3 }
+            // The four words share one size, the largest at which all four fit the row in the
+            // player's language at their text size: a long Kurdish word is never cut (alignment round, Dec 27).
+            val words = listOf("اللاعبين", "الثنائيات", "الألقاب", "البطولات")
+            val base = MaterialTheme.typography.labelLarge
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val pad = with(androidx.compose.ui.platform.LocalDensity.current) { (TAB_PAD * 2 * words.size + 2.dp).roundToPx() }
+                val room = constraints.maxWidth - pad
+                val k = androidx.compose.runtime.remember(room, base, Lang.current) {
+                    val natural = words.sumOf { measurer.measure(tr(it), base, maxLines = 1, softWrap = false).size.width }
+                    if (natural <= room) 1f else (room.toFloat() / natural * 0.98f).coerceIn(0.55f, 1f)
+                }
+                val style = base.copy(fontSize = base.fontSize * k, lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * k else base.lineHeight)
+                Row(
+                    Modifier
+                        .align(Alignment.Center)
+                        .padding(vertical = 10.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(20.dp)),
+                ) {
+                    Tab(words[0], tab == 0, "tab-players", style) { tab = 0 }
+                    Tab(words[1], tab == 1, "tab-pairs", style) { tab = 1 }
+                    Tab(words[2], tab == 2, "tab-titles", style) { tab = 2 }
+                    Tab(words[3], tab == 3, "tab-tournaments", style) { tab = 3 }
+                }
             }
 
             if (tab == 3) {
@@ -100,13 +114,14 @@ fun RankingScreen(
                     Note(if (board == null && loading) "دا نجيب الألقاب…" else "بعد محد أخذ لقب. العبوا وشوفوا منو ياخذها")
                     return@Column
                 }
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("titles")) {
+                PagedLazy(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("titles")) {
                     itemsIndexed(titles, key = { _, it -> it.title }) { _, title ->
                         Line(
                             place = 0,
                             avatars = listOf(title.avatar),
                             names = listOf(title.title + " · " + title.name),
                             mine = title.playerId == myId,
+                            onOpen = { ProfileNow.show(title.playerId, title.name, title.avatar) },
                             big = "👑",
                             small = title.value,
                         )
@@ -128,7 +143,15 @@ fun RankingScreen(
                 Note("تنحسب المباراة إذا بكل فريق لاعب واحد على الأقل، مو بوتات بس")
                 return@Column
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ranking")) {
+            // Each player's line opens their profile (review item 12: say so, it was not found).
+            if (!pairs && HouseAdsNow.features.likes) {
+                Text(
+                    "دوس على أي لاعب حتى تشوف بروفايله",
+                    color = Felt.Muted, style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp).testTag("ranking-hint"),
+                )
+            }
+            PagedLazy(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ranking")) {
                 if (!pairs) {
                     itemsIndexed(board!!.players, key = { _, it -> it.playerId }) { index, player ->
                         Line(
@@ -136,6 +159,7 @@ fun RankingScreen(
                             avatars = listOf(player.avatar),
                             names = listOf(player.name),
                             mine = player.playerId == myId,
+                            onOpen = { ProfileNow.show(player.playerId, player.name, player.avatar) },
                             big = "${player.rating}",
                             small = "${player.matches} مباراة · ${player.wins} فوز" +
                                 if (player.matches < com.teera.core.Ranking.MIN_MATCHES) {
@@ -158,21 +182,25 @@ fun RankingScreen(
             }
         }
     }
+    }
 }
 
 @Composable
-private fun Tab(text: String, chosen: Boolean, tag: String, onClick: () -> Unit) {
-    Text(
-        text,
-        color = if (chosen) Felt.Ink else Felt.Parchment,
-        style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier
+private fun Tab(text: String, chosen: Boolean, tag: String, style: androidx.compose.ui.text.TextStyle, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        Modifier
             .background(if (chosen) Felt.Brass else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = TAB_PAD, vertical = 8.dp)
             .testTag(tag),
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = if (chosen) Felt.Ink else Felt.Parchment, style = style, maxLines = 1, softWrap = false)
+    }
 }
+
+/** The room each side of a tab's word. */
+private val TAB_PAD = 10.dp
 
 @Composable
 private fun Note(text: String) = Text(
@@ -185,7 +213,7 @@ private fun Note(text: String) = Text(
 
 /** One place in the ranking: its number (gold, silver, bronze for the first three). */
 @Composable
-private fun Line(place: Int, avatars: List<String>, names: List<String>, mine: Boolean, big: String, small: String) {
+private fun Line(place: Int, avatars: List<String>, names: List<String>, mine: Boolean, big: String, small: String, onOpen: (() -> Unit)? = null) {
     val medal = when (place) {
         1 -> Felt.GoldLit
         2 -> Color(0xFFC9CED6)
@@ -198,6 +226,7 @@ private fun Line(place: Int, avatars: List<String>, names: List<String>, mine: B
             .clip(RoundedCornerShape(14.dp))
             .background(if (mine) Felt.Brass.copy(alpha = 0.22f) else Color(0x99120B05))
             .border(1.dp, if (mine) Felt.Brass else Felt.Brass.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
+            .then(if (onOpen != null) Modifier.clickable(onClickLabel = "البروفايل", onClick = onOpen) else Modifier)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -249,7 +278,7 @@ private fun Tournaments(known: List<com.teera.core.Tournament>, onOpen: (String)
             BrassButton("افتح", { onOpen(code) }, enabled = code.length >= 4)
         }
         if (known.isEmpty()) Note("سوّي بطولة لجماعتك، أو افتح وحدة بكودها")
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PagedLazy(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             itemsIndexed(known, key = { _, it -> it.id }) { _, t ->
                 val status = t.champion?.let { "🏆 ${t.teams[it]}" }
                     ?: t.rounds.indexOfFirst { round -> round.any { it.winner == null } }.takeIf { it >= 0 }?.let { t.roundName(it) }

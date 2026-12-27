@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -139,24 +138,29 @@ fun TutorialScreen(onTry: () -> Unit, onClose: () -> Unit) {
                     }
                 }
             }
-            Spacer(Modifier.weight(1f))
-            Text(lesson.title, color = Felt.Brass, fontSize = 40.sp, style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(16.dp))
-            if (lesson.tiles.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 18.dp)) {
-                    lesson.tiles.forEach { DominoTile(it, Modifier.size(40.dp, 80.dp)) }
-                }
+            // The page's words take the room between the dots and the buttons, a little smaller
+            // where a long translation at big text needs it, so the buttons stay on the screen
+            // (alignment round, Dec 27). Where they fit, nothing changes.
+            FitHeight(Modifier.fillMaxWidth().weight(1f), grow = false) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+              Text(lesson.title, color = Felt.Brass, fontSize = 40.sp, style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center)
+              Spacer(Modifier.height(16.dp))
+              if (lesson.tiles.isNotEmpty()) {
+                  Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 18.dp)) {
+                      lesson.tiles.forEach { DominoTile(it, Modifier.size(40.dp, 80.dp)) }
+                  }
+              }
+              lesson.lines.forEach { line ->
+                  Text(
+                      line,
+                      color = Felt.Parchment,
+                      style = MaterialTheme.typography.bodyLarge,
+                      textAlign = TextAlign.Center,
+                      modifier = Modifier.padding(vertical = 5.dp),
+                  )
+              }
             }
-            lesson.lines.forEach { line ->
-                Text(
-                    line,
-                    color = Felt.Parchment,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(vertical = 5.dp),
-                )
             }
-            Spacer(Modifier.weight(1f))
             if (last) {
                 GoldButton("جرّب ضد البوتات (سهل)", onTry, Modifier.testTag("tutorial-try"))
                 Spacer(Modifier.height(10.dp))

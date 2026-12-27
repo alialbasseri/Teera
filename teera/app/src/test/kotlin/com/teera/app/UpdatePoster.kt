@@ -144,7 +144,7 @@ class UpdatePoster {
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "teera-xfvr.onrender.com/download",
+                    "teera.techvisi0n.com/download",
                     color = Felt.GoldLit,
                     fontSize = 14.sp,
                     style = MaterialTheme.typography.titleMedium,

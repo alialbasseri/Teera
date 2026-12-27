@@ -1,0 +1,7 @@
+screen: {X=0,Y=0,Width=1024,Height=768}
+cursor on the button: {X=161,Y=17}
+after F11: fullScreen=true
+cursor at the top: {X=512,Y=1}
+opened again: fullScreen=true
+after Esc: fullScreen=false
+after the bar's button: fullScreen=true

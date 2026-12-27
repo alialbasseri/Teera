@@ -27,7 +27,11 @@ kotlin {
 /** The phone's sources that are the same on a computer. */
 val shared = rootProject.file("app/src/main/kotlin")
 val phoneOnly = listOf(
+    "com/teera/app/PlayServices.kt",
     "com/teera/app/MainActivity.kt",
+    "com/teera/app/PhoneExtras.kt",
+    "com/teera/app/HomeWidgets.kt",
+    "com/teera/app/WidgetSetupActivity.kt",
     "com/teera/app/Platform.kt",
     "com/teera/app/Push.kt",
     "com/teera/app/SocialSignIn.kt",
@@ -76,18 +80,28 @@ tasks.test {
     systemProperty("teera.noPresence", "true")
     systemProperty("teera.live", (project.findProperty("teera.live") != null).toString())
     systemProperty("teera.icon", project.findProperty("teera.icon")?.toString() ?: "")
+    systemProperty("teera.screens", project.findProperty("teera.screens")?.toString() ?: "")
+    systemProperty("teera.options", project.findProperty("teera.options")?.toString() ?: "")
+    systemProperty("teera.size", project.findProperty("teera.size")?.toString() ?: "")
+    systemProperty("teera.lang", project.findProperty("teera.lang")?.toString() ?: "")
+    // The alignment check (teera/ci/align): layout dumps beside the pictures, and the sweep's text sizes.
+    systemProperty("teera.audit", project.findProperty("teera.audit")?.toString() ?: "")
+    systemProperty("teera.fontScale", project.findProperty("teera.fontScale")?.toString() ?: "")
+    systemProperty("teera.sizes", project.findProperty("teera.sizes")?.toString() ?: "")
+    systemProperty("teera.views", project.findProperty("teera.views")?.toString() ?: "")
     systemProperty("teera.res", rootProject.file("app/src/main/res").absolutePath)
     systemProperty("teera.shots", layout.buildDirectory.dir("shots").get().asFile.absolutePath)
     testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
 
 /** The Windows build number the server books this app under (see Hello.platform). */
-val windowsBuild = 5
-val windowsVersion = "2.0.1"
+val windowsBuild = 7
+val windowsVersion = "3.0.0"
 
 val writeAppInfo by tasks.registering {
     val out = layout.buildDirectory.dir("generated/appinfo")
-    val server = (project.findProperty("teera.server") ?: "wss://teera-xfvr.onrender.com/ws").toString()
+    // teera-test unless built from the live branch (root build.gradle.kts); -Pteera.server overrides.
+    val server = rootProject.extra["teeraAppServer"].toString()
     inputs.property("build", windowsBuild)
     inputs.property("version", windowsVersion)
     inputs.property("server", server)

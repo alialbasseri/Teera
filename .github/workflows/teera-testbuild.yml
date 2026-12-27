@@ -1,0 +1,46 @@
+name: Teera test build
+
+# Builds the debug APK (talks to teera-test) and the web game from a testbuild-* branch and
+# commits them where teera-test serves them (first run: Dec 27 quick fixes): teera/downloads/teera.apk and the web game's files in
+# teera/room/src/main/resources/play/. Builds and commits only; it deploys nothing by itself.
+
+on:
+  push:
+    branches: ['testbuild-*']
+    paths-ignore: ['teera/downloads/**', 'teera/room/src/main/resources/play/**', 'teera/design/**', '**/*.md']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: teera
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: true }
+      - name: Debug APK and web game
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew :app:assembleDebug :web:wasmJsBrowserDistribution --console=plain
+      - name: Put them where teera-test serves them, and commit
+        run: |
+          cp "$(ls app/build/outputs/apk/debug/*.apk | head -1)" downloads/teera.apk
+          dist=web/build/dist/wasmJs/productionExecutable
+          for f in "$dist"/*.wasm "$dist"/*.js; do
+            n=$(basename "$f"); [ -f "room/src/main/resources/play/$n" ] && cp "$f" "room/src/main/resources/play/$n"
+          done
+          git config user.name teera-ci
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add downloads/teera.apk room/src/main/resources/play
+          git commit -m "Debug APK and web build of ${GITHUB_SHA::8} for teera-test" && git push

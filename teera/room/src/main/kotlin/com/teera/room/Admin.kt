@@ -9,7 +9,7 @@ data class FeedbackItem(
     val id: String,
     val playerId: String,
     val name: String,
-    /** "problem" or "idea". */
+    /** "problem", "idea", or "player" (a player reported: [about] and [aboutName]). */
     val kind: String,
     val text: String,
     val appVersion: Int,
@@ -20,6 +20,9 @@ data class FeedbackItem(
     val hasImage: Boolean = false,
     /** The device it was sent from. */
     val device: String = "",
+    /** The player reported, for kind "player". */
+    val about: String = "",
+    val aboutName: String = "",
 )
 
 /** A player as the developer's page lists them. */
@@ -85,8 +88,15 @@ data class RoomRow(
 data class AdminSettings(
     /** Apps older than this build are told they must update. 0 leaves it to version.json. */
     val minAppVersion: Int = 0,
-    /** Whether the evening reminders go out at all. */
+    /** Whether the «يلا نلعب» reminders (and the smart nudges) go out at all. */
     val remindersOn: Boolean = true,
+    /**
+     * The old address (teera-xfvr.onrender.com) closed to everyone but the developer's page
+     * (item 27). Off until no app still plays through it (Seo.kt, OldHostTraffic).
+     */
+    val oldHostLocked: Boolean = false,
+    /** Every app's switches: ads, how things open, ratings, the store, invites (Wallet.kt). */
+    val app: com.teera.core.AppConfig = com.teera.core.AppConfig(),
 )
 
 /** The live part of the developer's controls: who is barred, and the settings. */
@@ -99,7 +109,11 @@ class AdminState {
     fun isBanned(playerId: String?): Boolean = playerId != null && banned.containsKey(playerId)
 
     /** The build below which an app must update: the page's choice or version.json's, whichever is higher. */
-    fun minimumApp(): Int = maxOf(LatestApp.minimum, settings.minAppVersion)
+    fun minimumApp(): Int = maxOf(LatestApp.minimum, settings.minAppVersion, settings.app.minBuilds.android)
+
+    /** The oldest iPhone and Windows builds that may play: the game's own, or the page's if higher. */
+    fun minimumIos(): Int = maxOf(MIN_IOS_BUILD, settings.app.minBuilds.ios)
+    fun minimumWindows(): Int = maxOf(MIN_WINDOWS_BUILD, settings.app.minBuilds.windows)
 
     suspend fun load(records: Records) {
         banned.putAll(records.bannedPlayers())
@@ -109,6 +123,8 @@ class AdminState {
         settings = AdminSettings(
             minAppVersion = saved["minAppVersion"]?.toIntOrNull() ?: 0,
             remindersOn = saved["remindersOn"]?.toBooleanStrictOrNull() ?: true,
+            oldHostLocked = saved["oldHostLocked"]?.toBooleanStrictOrNull() ?: false,
+            app = AppSettings.parse(saved[AppSettings.KEY]),
         )
     }
 }
@@ -123,8 +139,8 @@ class AdminState {
 object ReleaseNews {
     const val KEY = "announcedVersion"
 
-    /** The words of the notification for [version]: the first of its notes, when version.json has them. */
-    fun words(version: String, notes: List<String> = LatestApp.notes): Pair<String, String> {
+    /** The words of the notification for [version]: the first of its notes, from the game's list or version.json. */
+    fun words(version: String, notes: List<String> = com.teera.core.releaseOf(version)?.notes ?: LatestApp.notes): Pair<String, String> {
         val news = notes.firstOrNull()?.let { "، وبيها: $it" }.orEmpty().take(140)
         return "طيرة $version نزلت! 🎉" to "حدّث هسه من اللعبة$news"
     }
@@ -139,7 +155,7 @@ object ReleaseNews {
         records.saveSetting(KEY, version)
         val (title, body) = words(version)
         val everyone = reachable.filter { !admin.isBanned(it) }
-        everyone.forEach { pusher.notify(it, title, body, mapOf("update" to version)) }
+        everyone.forEach { pusher.notify(it, title, body, mapOf("update" to version, "kind" to "update")) }
         return everyone.size
     }
 }

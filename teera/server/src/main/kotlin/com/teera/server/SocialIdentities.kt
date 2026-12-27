@@ -20,6 +20,9 @@ import java.time.Duration
 /** The game's Google sign-in client (Firebase project teera-eb215). Public. */
 const val GOOGLE_CLIENT_ID = "825571352727-r83q4e8edtt9qtefi5qh845pi8d33que.apps.googleusercontent.com"
 
+/** The iPhone app's bundle id: what Apple's sign-in tokens are made for. Public. */
+const val APPLE_BUNDLE_ID = "com.teera.ios"
+
 /** The game's Facebook app ("Teera"). Public. */
 const val FACEBOOK_APP_ID = "1052862467842734"
 
@@ -37,6 +40,7 @@ class SocialIdentities(
     private val googleClientId: String = GOOGLE_CLIENT_ID,
     private val facebookAppId: String = FACEBOOK_APP_ID,
     facebookClientToken: String?,
+    private val appleAudience: String = APPLE_BUNDLE_ID,
     /**
      * What Facebook's login asks for besides public_profile and email, from Render's
      * FACEBOOK_PERMISSIONS (e.g. "user_age_range,user_gender,user_hometown"). Only ask for
@@ -60,6 +64,7 @@ class SocialIdentities(
         when (provider) {
             "google" -> google(token)
             "facebook" -> if (keys.facebookAppId.isEmpty()) null else facebook(token)
+            "apple" -> apple(token)
             else -> null
         }
     }.onFailure { log.warn("{} sign-in not checked: {}", provider, it.message) }.getOrNull()
@@ -88,6 +93,43 @@ class SocialIdentities(
         val profile = facebookProfile(me)
         return if (email != null) Identity(email, name, email, profile) else Identity("facebook:$id", name, "فيسبوك ($name)", profile)
     }
+
+    /**
+     * Sign in with Apple (the iPhone): the phone sends Apple's identity token, a JWT signed
+     * with one of Apple's published keys. It must be signed by Apple, made by Apple for this
+     * app, and not expired. Apple's email may be a private relay address; it is still the
+     * same for this person every time, so it keeps the account. Without one: "apple:<id>".
+     */
+    private suspend fun apple(idToken: String): Identity? {
+        val parts = idToken.split('.')
+        if (parts.size != 3) return null
+        val header = json(String(b64url(parts[0]))) ?: return null
+        if (header.text("alg") != "RS256") return null
+        val kid = header.text("kid") ?: return null
+        val keys = fetch(APPLE_KEYS)?.let(::json)?.get("keys") as? kotlinx.serialization.json.JsonArray ?: return null
+        val jwk = keys.mapNotNull { it as? JsonObject }.firstOrNull { it.text("kid") == kid } ?: return null
+        val publicKey = java.security.KeyFactory.getInstance("RSA").generatePublic(
+            java.security.spec.RSAPublicKeySpec(
+                java.math.BigInteger(1, b64url(jwk.text("n") ?: return null)),
+                java.math.BigInteger(1, b64url(jwk.text("e") ?: return null)),
+            ),
+        )
+        val signed = java.security.Signature.getInstance("SHA256withRSA").apply {
+            initVerify(publicKey)
+            update("${parts[0]}.${parts[1]}".toByteArray(Charsets.US_ASCII))
+        }.verify(b64url(parts[2]))
+        if (!signed) return null
+        val claims = json(String(b64url(parts[1]))) ?: return null
+        if (claims.text("iss") != "https://appleid.apple.com") return null
+        if (claims.text("aud") != appleAudience) return null
+        if ((claims.text("exp")?.toLongOrNull() ?: 0) * 1000 < System.currentTimeMillis()) return null
+        val sub = claims.text("sub")?.takeIf { it.isNotBlank() && it.length <= 80 } ?: return null
+        val email = claims.text("email")?.trim()?.lowercase()
+            ?.takeIf { '@' in it && it.length <= 120 && claims.text("email_verified") != "false" }
+        return if (email != null) Identity(email, "", email) else Identity("apple:$sub".take(120), "", "Apple")
+    }
+
+    private fun b64url(text: String): ByteArray = java.util.Base64.getUrlDecoder().decode(text.trimEnd('='))
 
     /** "ذكر · 18–20 · Baghdad, Iraq", from whatever of the three Facebook gave; blank if none. */
     private fun facebookProfile(me: JsonObject): String {
@@ -118,6 +160,7 @@ class SocialIdentities(
 
     companion object {
         private const val ME = "https://graph.facebook.com/me?fields=id,name,email"
+        private const val APPLE_KEYS = "https://appleid.apple.com/auth/keys"
         private val log = LoggerFactory.getLogger(SocialIdentities::class.java)
         private val client: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build()
 

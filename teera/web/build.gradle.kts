@@ -16,7 +16,11 @@ plugins {
 /** The phone's sources that are the same in a browser. */
 val shared = rootProject.file("app/src/main/kotlin")
 val notOnWeb = listOf(
+    "com/teera/app/PlayServices.kt",
     "com/teera/app/MainActivity.kt",
+    "com/teera/app/PhoneExtras.kt",
+    "com/teera/app/HomeWidgets.kt",
+    "com/teera/app/WidgetSetupActivity.kt",
     "com/teera/app/Platform.kt",
     "com/teera/app/Push.kt",
     "com/teera/app/SocialSignIn.kt",

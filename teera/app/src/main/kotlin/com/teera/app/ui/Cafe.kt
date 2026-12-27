@@ -42,11 +42,18 @@ fun CafeTable(
         val h = maxHeight
 
         // The table top: walnut, with the lamp pooling light a little above the middle.
-        WalnutSurface(Modifier.fillMaxSize())
+        // Winter keeps the café, a shade colder, under a whiter lamp (gen5.py).
+        val winter = com.teera.app.ui.theme.Looks.winter
+        if (winter) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF4A3A33), Color(0xFF33261F), Color(0xFF17110D))))
+            }
+        } else WalnutSurface(Modifier.fillMaxSize())
         Canvas(Modifier.fillMaxSize()) {
             drawRect(
                 Brush.radialGradient(
-                    listOf(Color(0x4DFFC46B), Color(0x14FFC46B), Color(0x00000000)),
+                    if (winter) listOf(Color(0x40BFD9FF), Color(0x12BFD9FF), Color(0x00000000))
+                    else listOf(Color(0x4DFFC46B), Color(0x14FFC46B), Color(0x00000000)),
                     center = Offset(size.width * 0.5f, size.height * 0.28f),
                     radius = size.maxDimension * 0.7f,
                 ),
@@ -115,7 +122,7 @@ private val LYING = listOf(
  * An istikan from above: the saucer with its gold rim and blue band, the small glass on
  * it full of dark tea, and a spoon resting beside.
  */
-private fun DrawScope.istikan(centre: Offset, radius: Float, spoonAngle: Float) {
+internal fun DrawScope.istikan(centre: Offset, radius: Float, spoonAngle: Float) {
     // Shadow, then the saucer.
     drawCircle(Color(0x55000000), radius * 1.05f, centre + Offset(radius * 0.08f, radius * 0.12f))
     drawCircle(

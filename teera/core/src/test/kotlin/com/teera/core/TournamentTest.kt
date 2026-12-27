@@ -30,4 +30,21 @@ class TournamentTest {
         assertEquals(4, Tournament.create("T", "x", "a", List(16) { "t$it" }, 0)!!.rounds.size)
         assertNull(Tournament.create("T", "x", "a", List(6) { "t$it" }, 0))
     }
+
+    @Test
+    fun `the week's cup may be a final alone, which players' own tournaments may not`() {
+        assertNull(Tournament.create("T", "x", "a", List(2) { "t$it" }, 0), "a player's tournament is 4, 8 or 16")
+        val final = assertNotNull(Tournament.create("W20261225", "بطولة الأسبوع", "teera", List(2) { "t$it" }, 0, Tournament.CUP_SIZES))
+        assertEquals(listOf(1), final.rounds.map { it.size })
+        assertEquals("النهائي", final.roundName(0))
+        assertEquals(1, assertNotNull(final.withWinner(0, 0, 1)).champion)
+    }
+
+    @Test
+    fun `the week's cup settings are kept within sense`() {
+        assertEquals(WeeklyCup(), WeeklyCup().clean())
+        val wild = WeeklyCup(day = 9, hour = 30, opensHours = 500, teams = 6, winnerDinars = -5, runnerUpDinars = 1_000_000).clean()
+        assertEquals(WeeklyCup(day = 7, hour = 23, opensHours = 144, teams = 8, winnerDinars = 0, runnerUpDinars = 100_000), wild)
+        assertEquals("الجمعة", WeeklyCup.dayName(5))
+    }
 }

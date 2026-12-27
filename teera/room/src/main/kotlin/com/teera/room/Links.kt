@@ -53,8 +53,14 @@ fun Route.roomLinks(records: Records = Records.NONE, live: () -> LiveCount = { L
     get("/ios") {
         call.respondText(iosPage(siteBase(call.request.host())), ContentType.Text.Html)
     }
+    get("/updates") {
+        call.respondText(updatesPage(siteBase(call.request.host())), ContentType.Text.Html)
+    }
     get("/privacy") {
         call.respondText(privacyPage(), ContentType.Text.Html)
+    }
+    get("/terms") {
+        call.respondText(termsPage(), ContentType.Text.Html)
     }
     // Facebook asks for a page saying how to delete one's data: the same page, at its part.
     get("/delete-data") {
@@ -79,9 +85,19 @@ fun Route.roomLinks(records: Records = Records.NONE, live: () -> LiveCount = { L
 private const val FINGERPRINT =
     "B8:DE:1E:43:0A:91:A3:A3:2C:2E:E3:88:AD:2D:0A:62:81:50:11:A9:6A:77:EA:A5:4B:29:A4:73:D9:7E:42:EC"
 
+/**
+ * The Google Play upload key (D:/Teera/keys, see app/build.gradle.kts). Once Play signs the
+ * app itself, its "App signing key" SHA-256 from the Play Console goes in [PLAY_SIGNING] too,
+ * or links from the chat stop opening the Play build.
+ */
+private const val RELEASE_FINGERPRINT =
+    "B8:D0:23:F1:17:78:98:01:E3:82:89:0A:12:25:D7:45:6E:A5:2D:4F:6B:F2:63:0A:0F:F1:74:30:85:E3:2E:0B"
+private val PLAY_SIGNING: List<String> = emptyList()
+
 private val ASSET_LINKS = listOf("com.teera.app", "com.teera.app.debug").joinToString(",", "[", "]") { pkg ->
+    val prints = (listOf(FINGERPRINT, RELEASE_FINGERPRINT) + PLAY_SIGNING).joinToString(",") { "\"$it\"" }
     """{"relation":["delegate_permission/common.handle_all_urls"],""" +
-        """"target":{"namespace":"android_app","package_name":"$pkg","sha256_cert_fingerprints":["$FINGERPRINT"]}}"""
+        """"target":{"namespace":"android_app","package_name":"$pkg","sha256_cert_fingerprints":[$prints]}}"""
 }
 
 private fun joinPage(code: String): String {
@@ -173,23 +189,34 @@ object LatestApp {
     }
 }
 
-/** The newest build's number and name, next to the build itself. */
+/** The newest build's number and name, next to the build itself (the live server's branch). */
 const val VERSION_URL =
     "https://raw.githubusercontent.com/alialbasseri/johnny-five/claude/android-domino-multiplayer-0drvhg/teera/downloads/version.json"
 
-/** The build at [APK_URL] when the server was last deployed; [LatestApp] keeps up after that. */
-const val LATEST_APP_VERSION = 33
-const val LATEST_APP_NAME = "2.0.1"
+/**
+ * The version file of the branch this server was built from: Render says it in
+ * RENDER_GIT_BRANCH, so the test server (teera-2.0-staging) reads its own branch's file and not
+ * the live one's (item 7: teera-test showed 2.0.1's notes under 3.0). Anything odd: the live one.
+ */
+fun versionUrl(branch: String?): String {
+    val clean = branch?.trim().orEmpty()
+    if (clean.isEmpty() || !clean.matches(Regex("[A-Za-z0-9._/-]{1,100}")) || ".." in clean) return VERSION_URL
+    return "https://raw.githubusercontent.com/alialbasseri/johnny-five/$clean/teera/downloads/version.json"
+}
 
-/** The game's own address, for links the apps open. */
-const val SITE_URL = "https://teera-xfvr.onrender.com"
+/** The build at [APK_URL] when the server was last deployed; [LatestApp] keeps up after that. */
+const val LATEST_APP_VERSION = 35
+const val LATEST_APP_NAME = "3.0"
+
+/** The game's own address, for links the apps open (Tech Vision's domain from 3.0; [OLD_HOST] still answers). */
+const val SITE_URL = "https://$SITE_HOST"
 
 /** The newest iPhone build (AppInfo.VERSION_CODE in teera/iphone), and the oldest still allowed to play. */
-const val LATEST_IOS_BUILD = 4
+const val LATEST_IOS_BUILD = 6
 const val MIN_IOS_BUILD = 4
 
 /** The newest Windows build (windowsBuild in teera/desktop), and the oldest still allowed to play. */
-const val LATEST_WINDOWS_BUILD = 5
+const val LATEST_WINDOWS_BUILD = 7
 const val MIN_WINDOWS_BUILD = 5
 
 /**
@@ -240,17 +267,18 @@ object WindowsDownload {
         return cached
     }
 
-    /** The current version's installer, if its release is up; null otherwise. */
+    /** The current version's installer, if its release is up: the Teera setup first, else the .msi. */
     private fun current(): String? = runCatching {
         val version = versionIn(fetch(BUILD_FILE)) ?: return null
-        val url = msiFor(version)
-        val probe = java.net.URI(url).toURL().openConnection() as java.net.HttpURLConnection
-        probe.instanceFollowRedirects = false
-        probe.requestMethod = "HEAD"
-        probe.connectTimeout = 4_000
-        probe.readTimeout = 4_000
-        // GitHub answers a file that exists with a redirect to its storage.
-        url.takeIf { probe.responseCode in 200..399 }
+        listOf(setupFor(version), msiFor(version)).firstOrNull { url ->
+            val probe = java.net.URI(url).toURL().openConnection() as java.net.HttpURLConnection
+            probe.instanceFollowRedirects = false
+            probe.requestMethod = "HEAD"
+            probe.connectTimeout = 4_000
+            probe.readTimeout = 4_000
+            // GitHub answers a file that exists with a redirect to its storage.
+            probe.responseCode in 200..399
+        }
     }.getOrNull()
 
     private fun fetch(url: String): String {
@@ -259,6 +287,9 @@ object WindowsDownload {
         connection.readTimeout = 4_000
         return connection.inputStream.use { it.readBytes().decodeToString() }
     }
+
+    /** The setup in Teera's look (desktop/installer), built since 3.0.1. */
+    fun setupFor(version: String) = "https://github.com/alialbasseri/Teera/releases/download/windows-v$version/Teera-$version-Setup.exe"
 
     fun msiFor(version: String) = "https://github.com/alialbasseri/Teera/releases/download/windows-v$version/Teera-$version.msi"
 
@@ -277,7 +308,7 @@ object WindowsDownload {
             val msi = (release["assets"] as? kotlinx.serialization.json.JsonArray).orEmpty()
                 .mapNotNull { (it as? kotlinx.serialization.json.JsonObject)?.get("browser_download_url") as? kotlinx.serialization.json.JsonPrimitive }
                 .map { it.content }
-                .firstOrNull { it.endsWith(".msi") } ?: return@mapNotNull null
+                .let { urls -> urls.firstOrNull { it.endsWith("-Setup.exe") } ?: urls.firstOrNull { it.endsWith(".msi") } } ?: return@mapNotNull null
             version to msi
         }.maxWithOrNull { a, b ->
             a.first.zip(b.first).map { (x, y) -> x.compareTo(y) }.firstOrNull { it != 0 } ?: a.first.size.compareTo(b.first.size)

@@ -40,4 +40,32 @@ class BackToLobbyTest {
         assertTrue(room.start("ali", seed = 9).viewChanged, "and another match starts")
         assertTrue(assertNotNull(room.viewFor("ali")).history.isEmpty(), "with a fresh sheet")
     }
+
+    @Test
+    fun `at a table the server filled, whoever took a bot's chair keeps it for the next match`() {
+        val room = Room("MTCH", "ali", Rules(target = 60), clock = { 0L }).apply {
+            matchmade = true
+            join("ali", "Ali")
+            (1..3).forEach { setBot("ali", it, true, Difficulty.NORMAL) }
+            start("ali", seed = 7)
+            join("omar", "Omar")
+        }
+        room.takeBotChair("omar")
+        val seat = assertNotNull(room.seatOf("omar"))
+        repeat(20_000) {
+            val game = room.game ?: return@repeat
+            when {
+                game.phase == Phase.MATCH_OVER -> return@repeat
+                game.phase == Phase.GAME_OVER -> room.nextGame("ali")
+                room.awaitingBot() -> room.stepBot()
+                else -> listOf("ali", "omar").firstNotNullOfOrNull { id -> room.viewFor(id)?.legalMoves?.firstOrNull()?.let { id to it } }
+                    ?.let { (id, move) -> room.move(id, move) }
+            }
+        }
+        assertEquals(Phase.MATCH_OVER, room.game?.phase)
+        room.backToLobby("ali")
+        assertEquals(seat, room.seatOf("omar"), "a player now, in the same chair")
+        assertFalse(room.isWatching("omar"))
+        assertFalse(room.info().seats.first { it.seat == seat }.isBot)
+    }
 }

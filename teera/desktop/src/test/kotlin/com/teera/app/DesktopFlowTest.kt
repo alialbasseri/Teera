@@ -44,7 +44,7 @@ class DesktopFlowTest {
 
     private fun DesktopComposeUiTest.shot(name: String) {
         val dir = File(System.getProperty("teera.shots") ?: return).apply { mkdirs() }
-        ImageIO.write(captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
+        auditWrite(captureToImage().toAwtImage(), "png", File(dir, "$name.png"))
     }
 
     private fun SemanticsNodeInteractionsProvider.has(text: String) =
@@ -110,7 +110,7 @@ class DesktopFlowTest {
         pass(300)
         shot("menu")
 
-        press("العب ضد البوتات")
+        press("ويا البوتات")
         pass(100)
         shot("levels")
         onNodeWithTag("level-NORMAL").performClick()
@@ -150,9 +150,9 @@ class DesktopFlowTest {
 
         // Leaving goes back to the menu.
         javax.swing.SwingUtilities.invokeAndWait { model.leave() }
-        repeat(30) { if (!has("العب ضد البوتات")) pass(100) }
+        repeat(30) { if (!has("ويا البوتات")) pass(100) }
         shot("after-leave")
-        assertTrue(has("العب ضد البوتات"), "leaving did not come back to the menu: ${model.state.value.screen}")
+        assertTrue(has("ويا البوتات"), "leaving did not come back to the menu: ${model.state.value.screen}")
         model.close()
     }
 

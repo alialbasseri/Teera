@@ -108,8 +108,41 @@ fun react(emote: Emote): Reaction = when (emote) {
     Emote.LAW_ATEEQ -> Reaction(lines = listOf(Line("law_ateeq", "لو اطيق اقوم دقوم")))
     Emote.AFYA -> Reaction(lines = listOf(Line("afya", "عفية")))
     Emote.MAQAMAT -> Reaction(lines = listOf(Line("maqamat", "وحّد المقامات")))
+    Emote.FEEMA_BAAD -> Reaction(lines = listOf(Line("feema_baad", "فيما بعد")))
     // Faces are seen, not heard.
     Emote.FACE_JOY, Emote.FACE_ROFL, Emote.FACE_SMIRK, Emote.FACE_COOL, Emote.FACE_THINK, Emote.FACE_EYES,
     Emote.FACE_SCREAM, Emote.FACE_CRY, Emote.FACE_STEAM, Emote.FACE_CLAP, Emote.FACE_MUSCLE, Emote.FACE_FIRE,
     -> Reaction()
+    // The winter stickers: each its own sound, made in tools/sound/synth.py (winter).
+    Emote.STK_SNOWBALL -> Reaction(listOf(Cue.STK_SNOWBALL))
+    Emote.STK_TEA -> Reaction(listOf(Cue.STK_TEA))
+    Emote.STK_COLD -> Reaction(listOf(Cue.STK_COLD), listOf(Line("barda", "بردا!")))
+    Emote.STK_FIREWORKS -> Reaction(listOf(Cue.STK_FIREWORKS))
+    Emote.STK_SNOWMAN -> Reaction(listOf(Cue.STK_SNOWMAN))
+    Emote.STK_GIFT -> Reaction(listOf(Cue.STK_GIFT))
+    Emote.STK_SLAM -> Reaction(listOf(Cue.STK_SLAM))
+    Emote.STK_CROWN -> Reaction(listOf(Cue.STK_CROWN))
+    Emote.STK_ROCKET -> Reaction(listOf(Cue.STK_ROCKET))
+    Emote.STK_HEART -> Reaction(listOf(Cue.STK_HEART))
+    Emote.STK_SHH -> Reaction(listOf(Cue.STK_SHH))
+    Emote.STK_COINS -> Reaction(listOf(Cue.STK_COINS))
+    // The store's new voices, in the table's voice (ElevenLabs, Ali's yes of 23 Dec).
+    Emote.YA_SALAM -> Reaction(lines = listOf(Line("ya_salam", "يا سلام!")))
+    Emote.SAKKIRHA -> Reaction(lines = listOf(Line("sakkirha", "سكّرها")))
+    Emote.KHALLI_NSHOOF -> Reaction(lines = listOf(Line("khalli_nshoof", "خلّي نشوف")))
+    Emote.MINU_LIABHA -> Reaction(lines = listOf(Line("minu_liabha", "هاي منو لعبها؟")))
+    Emote.WALAK_SHNU -> Reaction(lines = listOf(Line("walak_shnu", "ولك شنو هذا!")))
+    Emote.ALA_KEIFAK -> Reaction(lines = listOf(Line("ala_keifak", "على كيفك")))
+    Emote.YALLA_KHALLISNI -> Reaction(lines = listOf(Line("yalla_khallisni", "يلا خلّصني")))
+    Emote.DAGGEIT -> Reaction(lines = listOf(Line("daggeit", "دگّيت")))
+    // The store's new café stickers, each with one of the game's own sounds.
+    Emote.STK_KAAK -> Reaction(listOf(Cue.EMOTE_CLINK))
+    Emote.STK_NOOMI -> Reaction(listOf(Cue.EMOTE_WHOOSH))
+    Emote.STK_GAHWA -> Reaction(listOf(Cue.STK_TEA))
+    Emote.STK_MIHBAS -> Reaction(listOf(Cue.STK_CROWN))
+    Emote.STK_KNOCK -> Reaction(listOf(Cue.KNOCK))
+    Emote.STK_ZAALAN -> Reaction(listOf(Cue.EMOTE_SAD))
 }
+
+/** The pop a face makes when it lands, for those who keep the faces' sounds on. */
+val FACE_POP = Reaction(listOf(Cue.EMOTE_CLINK))
