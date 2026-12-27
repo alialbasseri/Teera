@@ -1,35 +1,35 @@
 {
- "problems": 499,
- "distinct": 49,
+ "problems": 119,
+ "distinct": 10,
  "allowed": 0,
  "pictures": 384,
  "checked": 384,
  "by_check": {
-  "lineup-column": 403,
-  "overlap-picture": 96
+  "overlap-picture": 96,
+  "lineup-column": 23
  },
- "sha": "a459b1b5",
- "run": "https://github.com/alialbasseri/Teera/actions/runs/52032466117",
+ "sha": "54476bfd",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52033394488",
  "parts": {
   "room-ar": {
    "checked": 96,
    "pictures": 96,
-   "problems": 100
+   "problems": 24
   },
   "room-bdn": {
    "checked": 96,
    "pictures": 96,
-   "problems": 126
+   "problems": 24
   },
   "room-ckb": {
    "checked": 96,
    "pictures": 96,
-   "problems": 164
+   "problems": 24
   },
   "room-en": {
    "checked": 96,
    "pictures": 96,
-   "problems": 109
+   "problems": 47
   }
  }
 }
