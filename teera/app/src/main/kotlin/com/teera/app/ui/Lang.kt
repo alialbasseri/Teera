@@ -86,14 +86,11 @@ object Words {
     var missed: MutableSet<String>? = null
     private val cache = HashMap<Language, HashMap<String, String>>()
 
+    // One look-up at a time: on a phone the notifications, the widgets and the screen ask from
+    // different threads, and these plain maps break when two of them change them at once (Dec 27).
+    @com.teera.app.SharedSynchronized
     fun tr(text: String, language: Language): String {
         if (language == Language.AR || text.isEmpty() || !hasArabic(text)) return text
-        // One look-up at a time: on a phone the notifications, the widgets and the screen ask from
-        // different threads, and these plain maps break when two of them change them at once (Dec 27).
-        return synchronized(this) { look(text, language) }
-    }
-
-    private fun look(text: String, language: Language): String {
         val memo = cache.getOrPut(language) { HashMap() }
         memo[text]?.let { return it }
         val table = tables.getOrPut(language) { load(language) }
