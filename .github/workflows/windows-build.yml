@@ -64,6 +64,20 @@ jobs:
       - name: Build the installers
         run: ./gradlew.bat :desktop:packageMsi :desktop:createDistributable --no-daemon --console=plain
 
+      # The packed app, on its own runtime, must start and stay open (3.0.0 closed at once: a
+      # module missing from the runtime). Its errors are printed if it closes.
+      - name: Start the packed app and check it stays open
+        shell: pwsh
+        run: |
+          $app = (Resolve-Path desktop/build/compose/binaries/main/app/Teera).Path
+          $java = Join-Path $app 'runtime\bin\java.exe'
+          $cp = (Join-Path $app 'app\*')
+          $p = Start-Process $java -ArgumentList '-Dfile.encoding=UTF-8','-cp',"`"$cp`"",'com.teera.app.MainKt' -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
+          Start-Sleep 40
+          if ($p.HasExited) { Get-Content err.txt -Tail 60; Get-Content out.txt -Tail 20; throw "The app closed after start (exit $($p.ExitCode))" }
+          "The app is still open after 40 s"; Stop-Process $p -Force
+          if (Test-Path err.txt) { Get-Content err.txt -Tail 30 }
+
       # The setup in Teera's look (point 21): the app the desktop module packed, wrapped by
       # Inno Setup as one window of Teera's own, walnut and felt (desktop/installer).
       - uses: actions/download-artifact@v4
