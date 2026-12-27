@@ -1,35 +1,205 @@
 {
- "problems": 119,
- "distinct": 10,
- "allowed": 0,
- "pictures": 384,
- "checked": 384,
+ "problems": 851,
+ "distinct": 228,
+ "allowed": 474,
+ "pictures": 3799,
+ "checked": 3696,
  "by_check": {
-  "overlap-picture": 96,
-  "lineup-column": 23
+  "overlap-buttons": 6,
+  "outside-box": 206,
+  "overlap-text": 3,
+  "lineup-column": 20,
+  "cut-text": 28,
+  "outside-screen": 2,
+  "overlap-picture": 586
  },
- "sha": "54476bfd",
- "run": "https://github.com/alialbasseri/Teera/actions/runs/52033394488",
+ "sha": "60fe81d4",
+ "run": "https://github.com/alialbasseri/Teera/actions/runs/52034264360",
  "parts": {
+  "adreward": {
+   "checked": 73,
+   "pictures": 73,
+   "problems": 2
+  },
+  "ceremony": {
+   "checked": 82,
+   "pictures": 154,
+   "problems": 0
+  },
+  "cups": {
+   "checked": 4,
+   "pictures": 12,
+   "problems": 0
+  },
+  "dailyhub": {
+   "checked": 84,
+   "pictures": 84,
+   "problems": 4
+  },
+  "doublewin": {
+   "checked": 17,
+   "pictures": 17,
+   "problems": 0
+  },
+  "fullscreen": {
+   "checked": 56,
+   "pictures": 58,
+   "problems": 6
+  },
+  "houseads": {
+   "checked": 112,
+   "pictures": 112,
+   "problems": 8
+  },
+  "insight": {
+   "checked": 33,
+   "pictures": 33,
+   "problems": 13
+  },
+  "names": {
+   "checked": 55,
+   "pictures": 55,
+   "problems": 0
+  },
+  "notify": {
+   "checked": 44,
+   "pictures": 44,
+   "problems": 0
+  },
+  "online4": {
+   "checked": 35,
+   "pictures": 35,
+   "problems": 1
+  },
+  "profile": {
+   "checked": 220,
+   "pictures": 220,
+   "problems": 37
+  },
+  "quests": {
+   "checked": 5,
+   "pictures": 5,
+   "problems": 0
+  },
   "room-ar": {
    "checked": 96,
    "pictures": 96,
-   "problems": 24
+   "problems": 48
   },
   "room-bdn": {
    "checked": 96,
    "pictures": 96,
-   "problems": 24
+   "problems": 48
   },
   "room-ckb": {
    "checked": 96,
    "pictures": 96,
-   "problems": 24
+   "problems": 48
   },
   "room-en": {
    "checked": 96,
    "pictures": 96,
-   "problems": 47
+   "problems": 1
+  },
+  "screens": {
+   "checked": 151,
+   "pictures": 151,
+   "problems": 0
+  },
+  "season": {
+   "checked": 89,
+   "pictures": 89,
+   "problems": 6
+  },
+  "social": {
+   "checked": 34,
+   "pictures": 34,
+   "problems": 0
+  },
+  "store": {
+   "checked": 310,
+   "pictures": 310,
+   "problems": 235
+  },
+  "sweep-ar-big": {
+   "checked": 168,
+   "pictures": 168,
+   "problems": 67
+  },
+  "sweep-ar": {
+   "checked": 168,
+   "pictures": 168,
+   "problems": 25
+  },
+  "sweep-bdn-big": {
+   "checked": 168,
+   "pictures": 168,
+   "problems": 70
+  },
+  "sweep-bdn": {
+   "checked": 168,
+   "pictures": 168,
+   "problems": 24
+  },
+  "sweep-ckb-big": {
+   "checked": 168,
+   "pictures": 168,
+   "problems": 72
+  },
+  "sweep-ckb": {
+   "checked": 168,
+   "pictures": 168,
+   "problems": 24
+  },
+  "sweep-en-big": {
+   "checked": 168,
+   "pictures": 168,
+   "problems": 44
+  },
+  "sweep-en": {
+   "checked": 168,
+   "pictures": 168,
+   "problems": 1
+  },
+  "switchers": {
+   "checked": 66,
+   "pictures": 66,
+   "problems": 7
+  },
+  "tables-camera": {
+   "checked": 22,
+   "pictures": 22,
+   "problems": 0
+  },
+  "tables-edges": {
+   "checked": 22,
+   "pictures": 22,
+   "problems": 0
+  },
+  "tables-more": {
+   "checked": 68,
+   "pictures": 68,
+   "problems": 0
+  },
+  "tables-more2": {
+   "checked": 100,
+   "pictures": 99,
+   "problems": 54
+  },
+  "tables-old": {
+   "checked": 22,
+   "pictures": 22,
+   "problems": 0
+  },
+  "tables-row": {
+   "checked": 22,
+   "pictures": 22,
+   "problems": 0
+  },
+  "tour": {
+   "checked": 242,
+   "pictures": 264,
+   "problems": 6
   }
  }
 }
