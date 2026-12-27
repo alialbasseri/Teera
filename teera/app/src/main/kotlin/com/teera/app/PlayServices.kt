@@ -146,7 +146,8 @@ class PlayStore(private val activity: Activity) : Store {
         val products = Products.ALL.map {
             QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(BillingClient.ProductType.INAPP).build()
         }
-        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(products).build()) { _, list ->
+        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(products).build()) { _, result ->
+            val list = result.productDetailsList
             list.forEach { details[it.productId] = it }
             val prices = list.mapNotNull { d -> d.oneTimePurchaseOfferDetails?.formattedPrice?.let { d.productId to it } }.toMap()
             activity.runOnUiThread { onPrices(prices) }
