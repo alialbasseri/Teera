@@ -284,7 +284,7 @@ private fun ActionState(text: String, color: Color = Home3.Cream) {
 private fun ChestCard(v: ProgressView, onChest: () -> Unit) {
     val ready = v.weekDone >= v.chestNeeds
     ActionCard(
-        "🎁", "صندوق الأسبوع", "${v.chestNeeds} مهمة بالأسبوع = ${v.chestDinars} 🪙", "chest",
+        "🎁", "صندوق الأسبوع", "${v.chestNeeds} مهمة بالأسبوع =\u00A0${v.chestDinars}\u00A0🪙", "chest",
         action = {
             when {
                 v.chestClaimed -> ActionState("✓ انفتح", green)
@@ -338,7 +338,7 @@ internal fun adsCount(n: Int): String = when {
 @Composable
 internal fun FreezeCard(v: ProgressView, onFreeze: () -> Unit) {
     ActionCard(
-        "❄️", "تجميد ${v.freezes}/${v.freezeMax}", "يحفظ سلسلتك إذا فاتك يوم", "freeze",
+        "❄️", "تجميد ${v.freezes}/${v.freezeMax}", "يحفظ سلسلتك إذا\u00A0فاتك\u00A0يوم", "freeze",
         action = { if (v.freezes < v.freezeMax) ActionButton("${v.freezePrice} 🪙", "freeze-buy", onFreeze) else ActionState("مليان") },
         // Whole words on a narrow phone: the line wraps rather than ends in «…».
         subLines = 2,

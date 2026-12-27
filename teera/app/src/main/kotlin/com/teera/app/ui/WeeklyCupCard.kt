@@ -92,18 +92,25 @@ internal fun WeeklyCupBanner(card: CupCard, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = Home3.GoldMid, modifier = Modifier.size(24.dp))
+        // On a narrow phone, a live cup that does not fit says only «🔴 مباشر» (item 30): never cut.
+        val live = running && SocialNow.social.liveUrl() != null
+        var narrow by remember(live) { mutableStateOf(false) }
         Text(
             androidx.compose.ui.text.buildAnnotatedString {
                 pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = Home3.GoldTop))
-                append("بطولة الأسبوع")
+                append(if (live && narrow) "🔴 مباشر" else "بطولة الأسبوع")
                 pop()
-                append(if (running) " · تلعب هسه" else " · ${cupStartWords(v.startsAt)}")
-                if (v.winnerDinars > 0) append(" · 🏆 ${grouped(v.winnerDinars)}")
+                if (!(live && narrow)) {
+                    append(if (running) (if (live) " · 🔴 مباشر" else " · تلعب هسه") else " · ${cupStartWords(v.startsAt)}")
+                    // While it plays the prize is known; the room goes to «🔴 مباشر» (item 30).
+                    if (v.winnerDinars > 0 && !live) append(" · 🏆 ${grouped(v.winnerDinars)}")
+                }
             },
             color = Home3.Cream,
             fontSize = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (live && !narrow && it.hasVisualOverflow) narrow = true },
             modifier = Modifier.weight(1f),
         )
         Text(
@@ -113,7 +120,11 @@ internal fun WeeklyCupBanner(card: CupCard, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(Home3.Cream).padding(horizontal = 7.dp, vertical = 1.dp),
         )
+        val stream = SocialNow.social.liveUrl()
+        val openUri = androidx.compose.ui.platform.LocalUriHandler.current
         val (label, act) = when {
+            // Those not playing watch the stream (item 30); the row itself still opens the bracket.
+            running && !v.mine && stream != null -> "البث" to { HouseAdsNow.tap("cup", "open"); runCatching { openUri.openUri(stream) }; Unit }
             running -> "الجدول" to card.onOpen
             v.mine -> "انسحب" to card.onLeave
             else -> "سجّل" to { card.onSignUp("") }
@@ -145,6 +156,16 @@ private fun CupDetails(card: CupCard, onClose: () -> Unit) {
                 }
             }
             lines.forEach { Text(it, color = Felt.Parchment, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
+            SocialNow.social.liveUrl()?.let { stream ->
+                val openUri = androidx.compose.ui.platform.LocalUriHandler.current
+                Text(
+                    "🔴 البطولة تنبث مباشر · تفرّج على البث",
+                    color = Felt.GoldLit,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { runCatching { openUri.openUri(stream) } }.padding(8.dp).testTag("weekly-cup-live"),
+                )
+            }
             if (v.mine) {
                 GoldButton("انسحب من البطولة", { card.onLeave(); onClose() }, Modifier.testTag("weekly-cup-leave"))
             } else {

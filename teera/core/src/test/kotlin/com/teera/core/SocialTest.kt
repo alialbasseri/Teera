@@ -60,4 +60,12 @@ class SocialTest {
         val old = Protocol.json.decodeFromString(AppConfig.serializer(), "{}")
         assertTrue(old.social.shown().isEmpty())
     }
+
+    @Test
+    fun `the cup's stream is only on a streaming site`() {
+        assertEquals("https://www.youtube.com/@playteera/live", Social(live = "https://www.youtube.com/@playteera/live").liveUrl())
+        assertEquals("https://kick.com/playteera", SocialPlatforms.clean(Social(live = " https://kick.com/playteera ")).live)
+        assertEquals(null, Social(live = "https://evil.example/live").liveUrl())
+        assertEquals("", SocialPlatforms.clean(Social(live = "http://www.twitch.tv/x")).live)
+    }
 }

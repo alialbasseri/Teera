@@ -394,11 +394,8 @@ internal fun cameraFrameFor(layout: BoardLayout.Layout, width: Float, height: Fl
     val close = minOf((width - padding * 2) / (x1 - x0), (height - padding * 2) / (y1 - y0))
         .coerceAtMost(minOf(width, height) * MAX_UNIT_SHARE)
     // Never smaller than the view's own size: the camera keeps the bones big and leaves the
-    // far bones to the map and a pinch.
-    // Across, the whole table always fits: the side players sit just beyond the board's edges,
-    // so a bone is never cut off beside them or seen under them. Only up and down may the
-    // camera run past the bones, with the map showing the rest.
-    val acrossFit = (width - padding * 2) / (layout.width + TARGET_REACH * 2)
+    // far bones to the map and a pinch. The board ends short of the side players and clips at its
+    // own edge, so a bone past it is cut there, never seen under a player.
     // And every end that can be played on stays on screen with its target, so the bone laid
     // there lands where the player sees it (item 23: on a wide screen the view's own bone size
     // pushed an end, doubles too, off the top or the foot of the felt).
@@ -407,7 +404,11 @@ internal fun cameraFrameFor(layout: BoardLayout.Layout, width: Float, height: Fl
     val ey0 = ends.minOf { it.centreY } - TARGET_REACH
     val ey1 = ends.maxOf { it.centreY } + TARGET_REACH
     val endsFit = minOf((width - padding * 2) / (ex1 - ex0), (height - padding * 2) / (ey1 - ey0))
-    val unit = maxOf(whole.unit, minOf(maxOf(close, minUnit), acrossFit, endsFit).coerceAtMost(minOf(width, height) * MAX_UNIT_SHARE))
+    // Item 20: the camera is always closer than the whole table, so view C never looks like A or
+    // B: at least a third closer (both ways: the board stops short of the side players and clips at
+    // its own edge, and the map shows the rest), but never so close that an end leaves the screen.
+    val closer = (whole.unit * CAMERA_CLOSER).coerceAtMost(minOf(width, height) * CAMERA_MAX_SHARE)
+    val unit = maxOf(whole.unit, minOf(maxOf(close, minUnit, closer), endsFit).coerceAtMost(minOf(width, height) * CAMERA_MAX_SHARE))
     fun place(lo: Float, hi: Float, endLo: Float, endHi: Float, min: Float, max: Float, room: Float): Float {
         // The whole table fits this way: centre it. Else centre the ends, but show no felt past
         // the bones, and never so far that an end and its target leave the screen.
@@ -536,6 +537,10 @@ private const val TARGET_REACH = BoardLayout.TILE_LENGTH / 2f + 0.5f
 
 /** How large a tile may get, as a share of the table's short side: a lone double stays a tile. */
 private const val MAX_UNIT_SHARE = 1f / 7.5f
+
+/** How much closer than the whole table the camera always comes, and how close it may come at most. */
+private const val CAMERA_CLOSER = 1.35f
+private const val CAMERA_MAX_SHARE = 1f / 5.5f
 
 /** Bigger tiles from turning the cross only count if they are bigger by at least this much. */
 private const val TURN_GAIN = 1.12f
