@@ -8,7 +8,7 @@ name: Teera CI
 
 on:
   push:
-    branches: ['item*', 'combined*', 'ci-*']
+    branches: ['item*', 'combined*', 'ci-*', 'claude/project-thread-*']
     # A push of pictures or notes only starts nothing.
     paths-ignore:
       - 'teera/design/**'

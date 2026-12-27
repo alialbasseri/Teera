@@ -445,6 +445,8 @@ fun TableScreen(
         val roomForCups = maxHeight >= CUPS_MIN_FELT
         RailedPanel(look, radius = 30.dp, rail = 12.dp, modifier = Modifier.fillMaxSize()) {
             FeltBed(Modifier.fillMaxSize())
+            // Hookah smoke from behind the player, on the felt and under everything on it.
+            TableSmoke(on = sound.cafeOn)
             BoardView(
                 board = view.board,
                 bare = true,

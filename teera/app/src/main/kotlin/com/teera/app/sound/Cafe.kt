@@ -53,7 +53,13 @@ class Cafe(
     /** A moment the server sent to the whole table. */
     fun heard(name: String) {
         serverAt = com.teera.app.uptimeMillis()
-        if (open) play(name, CafeScript.level(name))
+        if (open) hear(name)
+    }
+
+    /** Plays one moment's sound; the hookah's bubbling also sends a breath of smoke over the table. */
+    private fun hear(name: String) {
+        play(name, CafeScript.level(name))
+        if (name == HOOKAH) com.teera.app.ui.CafeSmoke.bubbled()
     }
 
     private suspend fun happen(moment: List<CafeScript.Sound>) {
@@ -61,13 +67,15 @@ class Cafe(
         for (sound in moment) {
             delay(sound.afterMs - at)
             at = sound.afterMs
-            play(sound.name, CafeScript.level(sound.name))
+            hear(sound.name)
         }
     }
 
     companion object {
         /** The murmur's level under everything else. */
         const val MURMUR_LEVEL = 0.22f
+
+        private const val HOOKAH = "amb_hookah"
 
         /** Longer than the server's longest gap: past this, the server has stopped picking. */
         private const val SERVER_QUIET_MS = CafeScript.MAX_GAP_MS + 20_000L
