@@ -26,3 +26,4 @@ lineup-column    | insight-*     | *              | لا تخلّي بإيدك* 
 lineup-column    | insight-*     | *              | انتبه لفرصة الاكس* | the same tip cards
 cut-text         | phone-landscape-4-cards-* | *    |                | a test sheet that lists all four house cards at once, taller than a phone on its side; the last card runs past the sheet's bottom (in the game one card shows at a time)
 cut-ellipsis     | phone-landscape-4-cards-* | *    |                | the same test sheet of four cards
+overlap-text     | 14-alone-playing | [0-9]       | ابلع!          | a word a player sends («ابلع!») pops up for a few seconds over the edge of the table nearest them, and so over their chair's number for that moment, like the sound bubble above (by design)
