@@ -761,7 +761,7 @@ private fun RewardRoad(stops: List<SeasonStop>, onTake: (com.teera.core.StepView
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
                             line.forEachIndexed { i, stop ->
                                 val index = page * perPage * rows + r * perPage + i
-                                RoadStop(stop, number = index + 1, now = index == current && !stop.done, tight = tight, large = large, prizeLines = if (oneLinePrize && tight) 1 else 2, onTake = onTake, modifier = Modifier.weight(1f))
+                                RoadStop(stop, number = index + 1, now = index == current && !stop.done, tight = tight, large = large, prizeLines = 2, onTake = onTake, modifier = Modifier.weight(1f))
                             }
                             repeat(perPage - line.size) { Spacer(Modifier.weight(1f)) }
                         }

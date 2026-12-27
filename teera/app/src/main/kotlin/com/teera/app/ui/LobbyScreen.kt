@@ -508,7 +508,8 @@ private fun SeatChair(
                 "طلّع",
                 color = Felt.Danger,
                 style = MaterialTheme.typography.labelSmall,
-                modifier = reach
+                // Under the name and the team, below the table's round edge: the chair's full width.
+                modifier = Modifier
                     .padding(top = 2.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable { onKick(info.playerId) }
@@ -521,7 +522,8 @@ private fun SeatChair(
                 if (bot) "شيل البوت" else "حط بوت",
                 color = Felt.Brass,
                 style = MaterialTheme.typography.labelSmall,
-                modifier = reach
+                // Under the name and the team, below the table's round edge: the chair's full width.
+                modifier = Modifier
                     .padding(top = 2.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable { onToggleBot(seat, !bot) }

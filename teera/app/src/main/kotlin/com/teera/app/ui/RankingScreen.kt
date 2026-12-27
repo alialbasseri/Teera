@@ -83,11 +83,13 @@ fun RankingScreen(
                     .clip(RoundedCornerShape(20.dp))
                     .border(1.dp, Felt.Brass.copy(alpha = 0.6f), RoundedCornerShape(20.dp)),
             ) {
-                // Each tab at most a quarter of the row: a long word (Kurdish, big text) gets smaller rather than cut.
-                Tab("اللاعبين", tab == 0, "tab-players", Modifier.weight(1f, fill = false)) { tab = 0 }
-                Tab("الثنائيات", tab == 1, "tab-pairs", Modifier.weight(1f, fill = false)) { tab = 1 }
-                Tab("الألقاب", tab == 2, "tab-titles", Modifier.weight(1f, fill = false)) { tab = 2 }
-                Tab("البطولات", tab == 3, "tab-tournaments", Modifier.weight(1f, fill = false)) { tab = 3 }
+                // Each tab's share of the row follows the length of its word in the player's language, so a
+                // long word (Kurdish, big text) takes the room the short ones leave and is not cut (alignment round, Dec 27).
+                fun share(word: String) = Modifier.weight(tr(word).length.coerceAtLeast(4).toFloat(), fill = false)
+                Tab("اللاعبين", tab == 0, "tab-players", share("اللاعبين")) { tab = 0 }
+                Tab("الثنائيات", tab == 1, "tab-pairs", share("الثنائيات")) { tab = 1 }
+                Tab("الألقاب", tab == 2, "tab-titles", share("الألقاب")) { tab = 2 }
+                Tab("البطولات", tab == 3, "tab-tournaments", share("البطولات")) { tab = 3 }
             }
 
             if (tab == 3) {
@@ -177,7 +179,7 @@ private fun Tab(text: String, chosen: Boolean, tag: String, modifier: Modifier =
         modifier
             .background(if (chosen) Felt.Brass else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {

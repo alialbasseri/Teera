@@ -74,8 +74,14 @@ function inspect() {
     const range = document.createRange();
     range.selectNodeContents(n);
     const clip = clipOf(el);
+    // A tall display font reports a text box much taller than its line (Aref Ruqaa's «طيرة»):
+    // the line itself is what the block gives it, so the box is cut to the block's height.
+    let blk = el;
+    while (blk && blk !== document.body && /^inline/.test(getComputedStyle(blk).display)) blk = blk.parentElement;
+    const bb = blk ? blk.getBoundingClientRect() : null;
     for (const q of range.getClientRects()) {
       const r = [q.left + scrollX, q.top + scrollY, q.right + scrollX, q.bottom + scrollY];
+      if (bb) { r[1] = Math.max(r[1], bb.top + scrollY); r[3] = Math.min(r[3], bb.bottom + scrollY); }
       if (empty(r)) continue;
       const v = cut(r, clip);
       if (empty(v)) continue; // scrolled or clipped out of sight
