@@ -1,0 +1,1598 @@
+لاعب	app/src/main/kotlin/com/teera/app/GameViewModel.kt:203	23
+انعاد الخلط: 	app/src/main/kotlin/com/teera/app/GameViewModel.kt:206	1
+واحد طلعتله 5 چفتات	app/src/main/kotlin/com/teera/app/GameViewModel.kt:207	1
+واحد طلعتله 6 بولات بنفس الرقم	app/src/main/kotlin/com/teera/app/GameViewModel.kt:208	1
+الخصم ما عنده رقم چفت الفتحة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:209	1
+{0} عنده 4 چفتات وطلب يعيد	app/src/main/kotlin/com/teera/app/GameViewModel.kt:210	1
+{0} ما عنده چفت، فالفتحة صارت لـ {1}	app/src/main/kotlin/com/teera/app/GameViewModel.kt:216	1
+اللعب عبر الإنترنت يحتاج سيرفر، ولسه ما منصوب. العبوا على نفس الواي فاي	app/src/main/kotlin/com/teera/app/GameViewModel.kt:667	1
+ما قدرت أفتح الطاولة على هذا الجهاز	app/src/main/kotlin/com/teera/app/GameViewModel.kt:705	1
+الطاولة بدت أو انسدت	app/src/main/kotlin/com/teera/app/GameViewModel.kt:718	1
+السيرفر	app/src/main/kotlin/com/teera/app/GameViewModel.kt:875	1
+الطاولة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:875	1
+ما قدرت أوصل لـ{0}. تأكد من النت وجرّب مرة ثانية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:886	1
+لعبتكم صارت تبين بـ«اللعبات الماشية»، أي واحد يگدر يتفرج	app/src/main/kotlin/com/teera/app/GameViewModel.kt:933	1
+لعبتكم ما تبين بعد للكل	app/src/main/kotlin/com/teera/app/GameViewModel.kt:934	1
+الفريق	app/src/main/kotlin/com/teera/app/GameViewModel.kt:994	1
+ما انقبلت الخاوة على {0} ({1} من {2})	app/src/main/kotlin/com/teera/app/GameViewModel.kt:996	1
+انقبلت الخاوة على {0}، وهاي الثالثة: +{1} عليهم	app/src/main/kotlin/com/teera/app/GameViewModel.kt:997	1
+انقبلت الخاوة على {0} ({1} من {2})	app/src/main/kotlin/com/teera/app/GameViewModel.kt:998	1
+وافق الكل: اللعبة صارت لـ {0}	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1021	1
+ما وافقوا كلهم، اللعبة تبقى لـ {0}	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1022	1
+📸 {0} أخذ سكرين شوت	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1029	1
+إشعارات طيرة مقفولة بإعدادات التليفون. شغّلها وارجع جرّب	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1274	1
+ماكو اتصال بالسيرفر هسه، جرّب بعد شوية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1279	1
+تحتاج إنترنت حتى تفتحه بالدنانير	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1304	1
+تحتاج إنترنت	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1313	4
+خلصت إعلانات اليوم، ترجع باچر	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1333	2
+تحتاج إنترنت حتى تشتريه	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1409	1
+الكود 6 حروف وأرقام	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1523	1
+وصله اللايك ❤️	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1611	1
+عجبك اليوم، ارجع باچر	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1611	1
+وصلت الهدية 🎁	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1613	1
+خلص حد هدايا اليوم	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1614	1
+ما عندك دنانير كافية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1615	3
+ما وصلت الهدية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1616	2
+صديقك عنده هالشي	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1620	1
+الهدايا متوقفة هسه	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1622	1
+شلت الإطار	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1628	1
+لبست الإطار ✨	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1628	1
+هذا الإطار بعده مقفول	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1630	1
+ما قدرت أشغّل المايك	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1890	1
+حتى تحچي ويا أصحابك لازم تسمح للتطبيق يستعمل المايك	app/src/main/kotlin/com/teera/app/GameViewModel.kt:1895	1
+هذا رمزك إنت	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2056	1
+ماكو أحد فاتح التطبيق بهذا الرمز	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2056	1
+انضاف {0} لجماعتك	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2059	1
+ما لگيت بطولة بهالكود	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2076	1
+ما لگيت هالمباراة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2089	2
+وصل، شكراً! راح نقراه	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2095	1
+ما وصل. جرّب بعد شوية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2095	1
+{0} قبلك، تفضّل	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2110	1
+الطاولة ما بقت	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2114	1
+ما قبلوا هسه. جرّب طاولة ثانية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2114	1
+صاحبك	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2119	1
+{0} مو فاتح التطبيق، وصلته العزيمة إشعار بتليفونه	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2122	1
+{0} مو فاتح التطبيق هسه، دزله اللنك	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2123	1
+انرسلت العزيمة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2127	1
+يحتاج نت حتى يوصل	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2156	2
+انرسل طلبك لـ{0}. ننتظر جوابهم	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2174	1
+حظرت {0}	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2220	1
+يحتاج نت حتى ينحذف الحساب	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2284	1
+ما گدرنا نوصل للسيرفر. جرّب بعد شوية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2289	1
+ما انحذف الحساب. جرّب بعد شوية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2299	1
+انحذف حسابك وكل شي محفوظ عنه	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2325	1
+ما قدرت أفتح الصورة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2427	1
+ماكو غرفة بهذا الكود. يمكن خلصت أو انسدت	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2569	1
+الغرفة مليانة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2570	1
+اللعب بدأ بهذي الغرفة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2571	1
+بس صاحب الغرفة يقدر يسويها	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2572	1
+هذا الكرسي محجوز	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2573	1
+لازم أربعة، أو كمّلوا ببوتات	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2574	1
+نسختك قديمة، نزّل النسخة الجديدة من التطبيق	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2575	1
+هذا الشي يشتغل بعد ما يتحدّث السيرفر، جرّب بعد شوي	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2576	1
+صار خلل بالسيرفر، جرّب بعد شوي	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2577	1
+صار خلل بالاتصال، جرّب مرة ثانية	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2580	1
+مو دورك	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2586	1
+مو وقت هذي الحركة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2587	1
+هذا البول مو بيدك	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2588	1
+الگيم يُفتح بچفت	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2589	1
+أول گيم يُفتح بالست ست	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2590	1
+لازم تسد جهة جديدة من الچفت	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2591	1
+البول ما يطابق الطرف	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2592	1
+اختر الجهة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2593	1
+عندك بول تلعبه	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2594	1
+ما تقدر تلعب هذا البول	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2595	1
+بيدك أكثر من نقطة وحدة	app/src/main/kotlin/com/teera/app/GameViewModel.kt:2596	1
+ب	app/src/main/kotlin/com/teera/app/MainActivity.kt:265	4
+بطولة طيرة: {0} 🏆\nافتح طيرة ← الكأس ← البطولات، واكتب الكود: {1}\n\nما عندك اللعبة؟ {2}/download	app/src/main/kotlin/com/teera/app/MainActivity.kt:382	3
+ضيفني بطاولة الدومينا، رمزي: {0}	app/src/main/kotlin/com/teera/app/MainActivity.kt:409	3
+انقطع الاتصال… يرجع لحاله، ومكانك محفوظ	app/src/main/kotlin/com/teera/app/MainActivity.kt:603	3
+تعال نلعب 🎲\nدوس هنا وتدخل الغرفة مباشرة:\n{0}\n\n(أو افتح التطبيق واكتب الكود: {1})	app/src/main/kotlin/com/teera/app/MainActivity.kt:626	3
+تعال نلعب 🎲\nكود الغرفة: {0}	app/src/main/kotlin/com/teera/app/MainActivity.kt:628	3
+دزّ اللنك	app/src/main/kotlin/com/teera/app/MainActivity.kt:631	3
+تعال العب ويايا طيرة، دومينا عراقية 🎲\n{0}\nإذا طلب منك كود: {1}	app/src/main/kotlin/com/teera/app/Monetize.kt:79	1
+🔥 {0} يوم ورا يوم	app/src/main/kotlin/com/teera/app/PhoneExtras.kt:62	1
+تعال العب، الطاولة تنتظرك	app/src/main/kotlin/com/teera/app/PhoneExtras.kt:63	1
+بين اللعبات	app/src/main/kotlin/com/teera/app/PhoneExtras.kt:120	1
+دورك هسه!	app/src/main/kotlin/com/teera/app/PhoneExtras.kt:121	1
+دور {0}	app/src/main/kotlin/com/teera/app/PhoneExtras.kt:122	2
+إحنا {0} · هم {1} · لـ {2}	app/src/main/kotlin/com/teera/app/PhoneExtras.kt:124	1
+طاولتك هسه	app/src/main/kotlin/com/teera/app/PhoneExtras.kt:130	1
+النتيجة ودور منو، وانت برا اللعبة	app/src/main/kotlin/com/teera/app/PhoneExtras.kt:131	1
+العب لعبة	app/src/main/kotlin/com/teera/app/Season.kt:36	1
+ثلج على صورتك	app/src/main/kotlin/com/teera/app/Season.kt:36	1
+اربح 10	app/src/main/kotlin/com/teera/app/Season.kt:37	1
+إطار الثلج	app/src/main/kotlin/com/teera/app/Season.kt:37	4
+العب ليلة راس السنة	app/src/main/kotlin/com/teera/app/Season.kt:38	1
+إطار راس السنة	app/src/main/kotlin/com/teera/app/Season.kt:38	2
+اربح 15	app/src/main/kotlin/com/teera/app/Season.kt:39	1
+لقب بطل الشتاء	app/src/main/kotlin/com/teera/app/Season.kt:39	2
+ما وصلنا حساب كوگل	app/src/main/kotlin/com/teera/app/SocialSignIn.kt:41	1
+ماكو حساب كوگل على هذا التليفون	app/src/main/kotlin/com/teera/app/SocialSignIn.kt:46	1
+ما اشتغل الدخول بكوگل: {0}	app/src/main/kotlin/com/teera/app/SocialSignIn.kt:48	1
+الدخول بفيسبوك مو جاهز هسه	app/src/main/kotlin/com/teera/app/SocialSignIn.kt:55	1
+ما اشتغل الدخول بفيسبوك: {0}	app/src/main/kotlin/com/teera/app/SocialSignIn.kt:64	1
+برطو	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:41	1
+تلعب تنطي	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:48	1
+طيرة	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:50	17
+قفلت	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:56	7
+هاااي الزلم	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:68	1
+ابلع	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:93	3
+راحت عليك	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:95	3
+خذ	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:96	4
+بالله ما طيغ!	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:97	5
+يلا شباب خلي نسولف	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:98	3
+شيل	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:99	3
+سبلوش	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:100	3
+غشعنا على وجه الخير	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:103	5
+خاتلة	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:104	3
+مليان مليان	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:105	5
+بس قليييل	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:106	5
+مخرج جيبلي النعال	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:107	5
+لو اطيق اقوم دقوم	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:108	5
+عفية	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:109	3
+وحّد المقامات	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:110	5
+فيما بعد	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:111	5
+بردا!	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:119	2
+يا سلام!	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:130	4
+سكّرها	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:131	4
+خلّي نشوف	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:132	4
+هاي منو لعبها؟	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:133	4
+ولك شنو هذا!	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:134	4
+على كيفك	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:135	4
+يلا خلّصني	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:136	4
+دگّيت	app/src/main/kotlin/com/teera/app/sound/Reactions.kt:137	4
+إعلان	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:149	5
+إعلان Messenger Silencer	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:160	1
+نزّله هسه	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:164	2
+خذ جائزتك	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:166	1
+الجائزة بعد {0}	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:167	1
+سكّر بدون الجائزة	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:168	1
+كمّل	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:169	4
+تخطّى بعد {0}	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:170	2
+تخطّى	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:171	3
+ادعي أصدقائك لطيرة	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:210	2
+من صفحة الأصدقاء ابعث رابطك. كل صديق يلعب أول لعبة، تاخذ دنانير.	app/src/main/kotlin/com/teera/app/ui/AdOverlay.kt:212	1
+العب الچفت	app/src/main/kotlin/com/teera/app/ui/BoardView.kt:169	1
+رجّع الحجم	app/src/main/kotlin/com/teera/app/ui/BoardView.kt:337	1
+تاريخ التحديثات	app/src/main/kotlin/com/teera/app/ui/Changelog.kt:32	1
+نسخة {0}	app/src/main/kotlin/com/teera/app/ui/Changelog.kt:41	2
+شوف الجديد بالصور	app/src/main/kotlin/com/teera/app/ui/Changelog.kt:66	1
+رجوع	app/src/main/kotlin/com/teera/app/ui/Changelog.kt:72	22
+لقب جديد! 🎉	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:72	1
+ربحت كاس! 🏆	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:73	1
+هلا بيك 👋	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:74	1
+يومك الـ{0} بالتوالي 🔥	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:75	1
++{0} 🪙 هدية اليوم	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:92	1
+باچر {0} 🪙 إذا رجعت	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:94	1
+❄️ فاتك {0} والتجميد حفظ سلسلتك	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:97	1
+أول يوم بالسلسلة	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:106	2
+{0} يوم ورا بعض	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:106	2
+ · أطول سلسلة إلك {0}	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:107	1
+وصلت آخر لقب. انت سلطانها 👑	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:116	1
+باقيلك {0} {1} وتصير «{2}». لا تقطعها!	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:117	1
+أطول السلاسل هسه	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:133	1
+يلا نلعب	app/src/main/kotlin/com/teera/app/ui/DailyPage.kt:141	2
+وجوه	app/src/main/kotlin/com/teera/app/ui/Faces.kt:140	3
+أصوات	app/src/main/kotlin/com/teera/app/ui/Faces.kt:189	1
+بلّغ أو اقترح	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:45	2
+مشكلة	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:47	1
+اقتراح	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:47	1
+شنو صار؟ وين؟ شلون نعيدها؟	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:69	1
+شنو تتمنى نضيف أو نغيّر؟	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:69	1
+الصورة	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:89	1
+📸 صورة الشاشة	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:108	1
+🖼️ من الصور	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:110	1
+يوصل لصاحب اللعبة ويا اسمك ونسختك.	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:114	1
+دز	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:119	1
+سد	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:126	4
+📣 من صاحب اللعبة	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:140	1
+تمام	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:142	6
+{0} يريد يدخل لطاولتكم	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:155	1
+يدخل يتفرّج، وإذا أكو كرسي فارغ يگدر يگعد.	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:156	1
+خليه يدخل	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:157	1
+لا	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:159	3
+اسم الطاولة	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:174	1
+مثلاً: گعدة الجمعة	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:179	1
+احفظ	app/src/main/kotlin/com/teera/app/ui/Feedback.kt:189	2
+بلّغ عليه	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:78	1
+احظره	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:80	1
+جماعتي	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:105	1
+رمزك	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:124	1
+دزّه	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:127	1
+ضيف واحد برمزه	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:134	1
+ضيف	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:149	3
+واللي تلعب وياهم بالإنترنت ينضافون لحالهم	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:152	1
+لسه ماكو أحد. العب ويا جماعتك أو ضيفهم برمزهم.	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:160	1
+المحظورين	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:170	1
+شيل الحظر	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:176	3
+بلّغ أو احظر	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:189	1
+شيله	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:193	1
+بروفايل {0}	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:215	3
+فاتح التطبيق	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:237	1
+مو موجود هسه	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:237	1
+دزّه بالواتساب	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:263	1
+أو اعزم جماعتك من هنا:	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:267	1
+انرسلت	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:275	1
+اعزم	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:275	1
+اللي مو فاتح اللعبة توصله العزيمة إشعار بتليفونه	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:280	1
+{0} يعزمك على طاولته	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:303	2
+ادخل	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:304	4
+بعدين	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:306	2
+نسخة جديدة!	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:329	1
+طيرة {0} نزلت	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:331	1
+. لازم تحدّث حتى تكمل تلعب ويا جماعتك.	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:332	1
+. حدّث حتى تلعب ويا جماعتك بدون مشاكل.	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:332	1
+دوس «نزّلها هسه»، ومن يخلص التنزيل افتح الملف ودوس تثبيت. بياناتك تبقى.	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:338	1
+نزّلها هسه	app/src/main/kotlin/com/teera/app/ui/FriendsScreen.kt:343	1
+أيامي	app/src/main/kotlin/com/teera/app/ui/Home3.kt:239	1
+المهام	app/src/main/kotlin/com/teera/app/ui/Home3.kt:523	2
+الدوري	app/src/main/kotlin/com/teera/app/ui/Home3.kt:523	3
+الرئيسية	app/src/main/kotlin/com/teera/app/ui/Home3.kt:523	1
+المتجر	app/src/main/kotlin/com/teera/app/ui/Home3.kt:523	2
+البروفايل	app/src/main/kotlin/com/teera/app/ui/Home3.kt:523	2
+العب ويا جماعتك	app/src/main/kotlin/com/teera/app/ui/Home3.kt:661	1
+ارجع لغرفتك	app/src/main/kotlin/com/teera/app/ui/Home3.kt:680	1
+الغرفة {0}	app/src/main/kotlin/com/teera/app/ui/Home3.kt:681	1
+السيرفر يحمى…	app/src/main/kotlin/com/teera/app/ui/Home3.kt:690	1
+يتصل…	app/src/main/kotlin/com/teera/app/ui/Home3.kt:691	1
+افتح غرفة جديدة	app/src/main/kotlin/com/teera/app/ui/Home3.kt:692	1
+بنفس الواي فاي	app/src/main/kotlin/com/teera/app/ui/Home3.kt:698	1
+عندك كود غرفة؟	app/src/main/kotlin/com/teera/app/ui/Home3.kt:700	1
+اكتب الكود هنا	app/src/main/kotlin/com/teera/app/ui/Home3.kt:717	1
+جماعتك	app/src/main/kotlin/com/teera/app/ui/Home3.kt:732	1
+جماعتك · {0} أونلاين	app/src/main/kotlin/com/teera/app/ui/Home3.kt:732	1
+🎁 ادعي صديق	app/src/main/kotlin/com/teera/app/ui/Home3.kt:738	1
+ضيف أو رتّب جماعتك	app/src/main/kotlin/com/teera/app/ui/Home3.kt:773	1
+جماعة أكثر	app/src/main/kotlin/com/teera/app/ui/Home3.kt:790	1
+أونلاين	app/src/main/kotlin/com/teera/app/ui/Home3.kt:820	1
+مو أونلاين	app/src/main/kotlin/com/teera/app/ui/Home3.kt:820	1
+دومينا عراقية · أربعة · فريقين	app/src/main/kotlin/com/teera/app/ui/Home3.kt:849	2
+ويا جماعتك	app/src/main/kotlin/com/teera/app/ui/Home3.kt:881	1
+غرفة أو كود	app/src/main/kotlin/com/teera/app/ui/Home3.kt:881	1
+ويا البوتات	app/src/main/kotlin/com/teera/app/ui/Home3.kt:882	1
+تدرّب	app/src/main/kotlin/com/teera/app/ui/Home3.kt:882	1
+تفرّج	app/src/main/kotlin/com/teera/app/ui/Home3.kt:883	2
+{0} طاولات	app/src/main/kotlin/com/teera/app/ui/Home3.kt:883	1
+الطاولات	app/src/main/kotlin/com/teera/app/ui/Home3.kt:883	2
+ضاعف ربحك	app/src/main/kotlin/com/teera/app/ui/HouseAdView.kt:109	1
+شوف فيديو وخذ {0} دينار ثانية	app/src/main/kotlin/com/teera/app/ui/HouseAdView.kt:110	1
+كل صديق يلعب أول لعبة، تاخذ دنانير	app/src/main/kotlin/com/teera/app/ui/HouseAdView.kt:194	1
+انفتح تحليل لعبك ✨	app/src/main/kotlin/com/teera/app/ui/Insight.kt:88	1
+ابلع!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	2
+خذ!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	2
+شيل!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	2
+سبلوش!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:95	2
+خاتلة!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:96	2
+عفية!	app/src/main/kotlin/com/teera/app/ui/Insight.kt:97	2
+طبول…	app/src/main/kotlin/com/teera/app/ui/Insight.kt:98	2
+كانون الثاني	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+شباط	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+آذار	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+نيسان	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+أيار	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+حزيران	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+تموز	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+آب	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+أيلول	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+تشرين الأول	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+تشرين الثاني	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+كانون الأول	app/src/main/kotlin/com/teera/app/ui/Insight.kt:101	1
+تحليل لعبك	app/src/main/kotlin/com/teera/app/ui/Insight.kt:135	2
+لحظة…	app/src/main/kotlin/com/teera/app/ui/Insight.kt:137	6
+العب كم جيم ويا ناس أو ويا البوتات حتى يطلع تحليلك	app/src/main/kotlin/com/teera/app/ui/Insight.kt:145	1
+شهرك بطيرة · {0}	app/src/main/kotlin/com/teera/app/ui/Insight.kt:169	1
+جيم	app/src/main/kotlin/com/teera/app/ui/Insight.kt:171	4
+فوز	app/src/main/kotlin/com/teera/app/ui/Insight.kt:172	3
+مباراة	app/src/main/kotlin/com/teera/app/ui/Insight.kt:173	3
+أكثر شي تگوله: «{0}»	app/src/main/kotlin/com/teera/app/ui/Insight.kt:177	1
+أكثر شريك لعبت وياه: {0}	app/src/main/kotlin/com/teera/app/ui/Insight.kt:178	1
+شارك بطاقة شهرك	app/src/main/kotlin/com/teera/app/ui/Insight.kt:182	1
+شهري بطيرة: {0} جيم وفزت بـ {1}% منها	app/src/main/kotlin/com/teera/app/ui/Insight.kt:183	1
+ و{0} طيرة	app/src/main/kotlin/com/teera/app/ui/Insight.kt:183	1
+بعدك ما لعبت هالشهر، العب وارجع شوف بطاقتك	app/src/main/kotlin/com/teera/app/ui/Insight.kt:189	1
+اعرف شلون تلعب بالضبط	app/src/main/kotlin/com/teera/app/ui/Insight.kt:213	1
+6 مهارات من 100، مقارنة بباقي اللاعبين	app/src/main/kotlin/com/teera/app/ui/Insight.kt:216	1
+أسلوب لعبك: السدّاد، الحذِر، القنّاص…	app/src/main/kotlin/com/teera/app/ui/Insight.kt:217	1
+أحسن وأضعف فتحة إلك	app/src/main/kotlin/com/teera/app/ui/Insight.kt:218	1
+فوزك حسب الوقت والشريك، وضد الناس والبوتات	app/src/main/kotlin/com/teera/app/ui/Insight.kt:219	1
+3 نصايح تخليك تلعب أحسن	app/src/main/kotlin/com/teera/app/ui/Insight.kt:220	1
+عندك {0} دينار	app/src/main/kotlin/com/teera/app/ui/Insight.kt:230	1
+افتحه بـ {0} دينار	app/src/main/kotlin/com/teera/app/ui/Insight.kt:234	1
+تحتاج {0} دينار بعد	app/src/main/kotlin/com/teera/app/ui/Insight.kt:236	1
+اجمعها من المهمات والدخول اليومي والإعلانات	app/src/main/kotlin/com/teera/app/ui/Insight.kt:237	1
+تفتحه مرة وحدة ويبقى إلك، ويتحدّث وياك كل ما تلعب	app/src/main/kotlin/com/teera/app/ui/Insight.kt:239	1
+السد	app/src/main/kotlin/com/teera/app/ui/Insight.kt:242	2
+التخفيف	app/src/main/kotlin/com/teera/app/ui/Insight.kt:242	2
+الإنهاء	app/src/main/kotlin/com/teera/app/ui/Insight.kt:242	2
+إدارة الأحجار	app/src/main/kotlin/com/teera/app/ui/Insight.kt:242	2
+الانضباط	app/src/main/kotlin/com/teera/app/ui/Insight.kt:242	2
+الثبات	app/src/main/kotlin/com/teera/app/ui/Insight.kt:242	2
+أسلوبك	app/src/main/kotlin/com/teera/app/ui/Insight.kt:246	1
+نظرة أولى: بعد {0} جيم بس، يصير أدق كل ما تلعب	app/src/main/kotlin/com/teera/app/ui/Insight.kt:248	1
+معدل اللاعبين	app/src/main/kotlin/com/teera/app/ui/Insight.kt:255	1
+فوز بالجيمات	app/src/main/kotlin/com/teera/app/ui/Insight.kt:261	1
+فوز بالمباريات	app/src/main/kotlin/com/teera/app/ui/Insight.kt:262	1
+اكس	app/src/main/kotlin/com/teera/app/ui/Insight.kt:265	2
+تعطي حجر	app/src/main/kotlin/com/teera/app/ui/Insight.kt:267	1
+«تعطي حجر»: من اللي بعدك ينحبس، كم مرة تعطيه بدل ما تلعب بداله	app/src/main/kotlin/com/teera/app/ui/Insight.kt:269	1
+أحسن فتحة	app/src/main/kotlin/com/teera/app/ui/Insight.kt:272	1
+{0} فوز	app/src/main/kotlin/com/teera/app/ui/Insight.kt:272	2
+أضعف فتحة	app/src/main/kotlin/com/teera/app/ui/Insight.kt:273	1
+ضد الناس	app/src/main/kotlin/com/teera/app/ui/Insight.kt:276	1
+{0} جيم · {1} فوز	app/src/main/kotlin/com/teera/app/ui/Insight.kt:276	4
+بعد ما لعبت	app/src/main/kotlin/com/teera/app/ui/Insight.kt:276	2
+ضد البوتات	app/src/main/kotlin/com/teera/app/ui/Insight.kt:277	1
+الصبح	app/src/main/kotlin/com/teera/app/ui/Insight.kt:278	2
+الظهر	app/src/main/kotlin/com/teera/app/ui/Insight.kt:278	2
+المسا	app/src/main/kotlin/com/teera/app/ui/Insight.kt:278	2
+الليل	app/src/main/kotlin/com/teera/app/ui/Insight.kt:278	1
+لعبك ب{0}	app/src/main/kotlin/com/teera/app/ui/Insight.kt:279	1
+ويا {0}	app/src/main/kotlin/com/teera/app/ui/Insight.kt:280	1
+أكثر شي تگوله	app/src/main/kotlin/com/teera/app/ui/Insight.kt:281	1
+شلون تتحسن	app/src/main/kotlin/com/teera/app/ui/Insight.kt:283	1
+ادخل العب وياهم أو تفرّج. المفتوحة تدخلها، والباقي تطلب وهمّه يقبلون	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:66	1
+اكو طاولة وحدة مخفية	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:73	1
+اكو {0} طاولات مخفية	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:73	1
+ماكو طاولة هسه	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:85	1
+افتح غرفة وخلي جماعتك يدخلون، وتطلع هنا للكل	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:92	1
+ناقصهم {0}	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:129	1
+بالغرفة	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:130	1
+يلعبون	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:131	1
+ضد	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:140	3
+گيم {0} · 	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:145	1
+{0} گيمات	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:146	2
+لـ {0}	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:146	1
+ · {0} يتفرجون	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:147	1
+ننتظر جوابهم…	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:153	1
+اطلب تدخل	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:154	1
+ادخل العب	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:155	1
+ و	app/src/main/kotlin/com/teera/app/ui/LiveGamesScreen.kt:184	3
+كود الغرفة	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:118	1
+لعب بدون إنترنت	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:131	2
+أصحابك على نفس الواي فاي يشوفون الطاولة بالقائمة	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:132	2
+أو يدخلون بالعنوان: {0}	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:148	1
+إنت تتفرّج: الكراسي مليانة. إذا فرغ كرسي دوس عليه وتگعد.	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:156	1
+يتفرجون: 	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:166	1
+، 	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:166	2
+بدّل	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:172	1
+المايك مفتوح، تكلّم	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:196	1
+افتح المايك وسولف وياهم	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:196	1
+كل فريق يگعد بالكراسي اللي عليها اسمه	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:232	1
+المباراة لـ	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:235	2
+بعد {0} گيمات، الفريق الأكثر نقاط يخسر	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:265	1
+الفريق اللي يوصل الرقم يخسر	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:265	1
+الطيرة	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:276	3
+🔒 مقفولة: بس اللي تعزمه يدخل	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:300	1
+🔓 مفتوحة: يدخل أي واحد عنده اللنك	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:300	1
+🔒 الغرفة مقفولة	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:311	1
+ندوّرلك ناس يلعبون… ({0} من 4)	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:318	1
+إذا محد إجا، يكمّلون البوتات	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:322	1
+وزّع	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:324	1
+ناقص لاعبين	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:324	1
+ننتظر صاحب الغرفة يوزّع	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:326	1
+اترك الطاولة	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:328	1
+أنت	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:419	1
+بوت	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:421	4
+فاضي	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:422	1
+فريقك	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:431	2
+الخصم	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:431	1
+طلّع	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:439	2
+شيل البوت	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:452	1
+حط بوت	app/src/main/kotlin/com/teera/app/ui/LobbyScreen.kt:452	1
+دا نجيب المباراة…	app/src/main/kotlin/com/teera/app/ui/MatchScreen.kt:56	1
+ما خلصت	app/src/main/kotlin/com/teera/app/ui/MatchScreen.kt:66	2
+خسرتوا	app/src/main/kotlin/com/teera/app/ui/MatchScreen.kt:67	2
+فزتوا	app/src/main/kotlin/com/teera/app/ui/MatchScreen.kt:68	2
+{0} · لـ {1} · {2} گيم · دوس على أي گيم تشوف خطواته	app/src/main/kotlin/com/teera/app/ui/MatchScreen.kt:83	1
+گيم {0}	app/src/main/kotlin/com/teera/app/ui/MatchScreen.kt:95	3
+{0} خلّص (اكس)	app/src/main/kotlin/com/teera/app/ui/MatchScreen.kt:111	1
+{0} طيّر	app/src/main/kotlin/com/teera/app/ui/MatchScreen.kt:112	1
+بطل الشتاء	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:167	2
+العب ويا ناس	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:174	4
+{0} طاولة	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:182	1
+موسم الشتاء	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:203	3
+القوانين	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:211	2
+شنو الجديد	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:212	1
+الترتيب والبطولات	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:225	1
+غيّر الثيم	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:233	1
+على نفس الواي فاي	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:385	1
+للعب بنفس البيت بدون إنترنت: واحد يفتح طاولة، والباقين يدخلون عليها.	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:387	1
+يحاول يتصل…	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:392	1
+افتح طاولة	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:392	1
+ادخل طاولة {0}	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:393	1
+الطاولات اللي يفتحها جماعتك تطلع هنا	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:395	1
+أو بالعنوان، مثل 192.168.1.5	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:401	1
+شگد تريدها صعبة؟	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:507	1
+سهل	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:509	2
+البوت يلعب على البركة، زين للتعلّم	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:509	1
+متوسط	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:510	2
+يفكر قبل لا يلعب	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:510	1
+صعب	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:511	2
+يگرا الطاولة ويسدّ عليك	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:511	1
+شنو اسمك؟	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:565	1
+حتى جماعتك يعرفونك بالطاولة وبالترتيب	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:567	1
+اسمك	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:575	4
+اكتب اسمك	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:584	1
+يلا	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:585	1
+ادخل حسابك	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:614	1
+إذا لعبت قبل، يرجعلك اسمك وسجلّك وترتيبك وكؤوسك. وإذا جديد، ينحفظ لاعبك حتى ما يضيع إذا بدلت التليفون.	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:616	1
+ادخل بـ Apple	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:626	2
+ادخل بـ Google	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:627	2
+ادخل بـ Facebook	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:628	2
+بإيميل ورمز	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:629	1
+أنا جديد، بعدين	app/src/main/kotlin/com/teera/app/ui/MenuScreen.kt:631	1
+بلّغ على {0}	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:50	1
+يوصل للمطور ويشوفه بأقرب وقت. محد غيره يعرف إنك بلّغت.	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:52	1
+شنو صار؟ (إذا تحب)	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:75	1
+واحظره هم: ما تسمع صوته ولا تشوف كتابته	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:94	1
+دزّ البلاغ	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:99	1
+تحذف حسابك؟	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:111	1
+ينحذف حسابك من السيرفر نهائياً: اسمك وإيميلك ودخولك بـ Google أو Facebook أو Apple، 	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:113	1
+سجلك وكؤوسك وأيامك وجماعتك. ما يرجع. المباريات اللي لعبتها ويا غيرك تبقى بسجلهم بدون اسمك.	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:114	1
+أكيد، احذف كل شي	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:126	1
+لا، رجوع	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:129	1
+احذف حسابي	app/src/main/kotlin/com/teera/app/ui/Moderation.kt:134	1
+ادعي صديق	app/src/main/kotlin/com/teera/app/ui/Money.kt:75	1
+كل صديق ينزّل طيرة ويلعب أول لعبة، تاخذ {0} دينار	app/src/main/kotlin/com/teera/app/ui/Money.kt:81	1
+ابعث الرابط لصديقك	app/src/main/kotlin/com/teera/app/ui/Money.kt:100	1
+جديد باللعبة؟ اكتب كود الصديق اللي دعاك	app/src/main/kotlin/com/teera/app/ui/Money.kt:104	1
+كود صديقك	app/src/main/kotlin/com/teera/app/ui/Money.kt:116	1
+اشتري	app/src/main/kotlin/com/teera/app/ui/Money.kt:153	1
+نشوف إذا الاسم متوفر…	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:91	1
+✓ الاسم متوفر	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:92	1
+{0}، هذني فاضية:	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:94	1
+اسمك تغيّر	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:153	1
+لاعب ثاني دخل باسم «{0}» قبلك، فصار اسمك «{1}».	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:155	1
+سجلك ودنانيرك وكؤوسك وجماعتك كلها باقية. خليه أو اختار غيره:	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:161	1
+خلي «{0}»	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:180	2
+غيّر اسمك	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:206	1
+احفظ الاسم	app/src/main/kotlin/com/teera/app/ui/NameBox.kt:217	1
+طول اليوم	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:50	2
+بس بالمسا	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:51	2
+كلها طافية	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:54	1
+{0} من {1} · {2} · {3} باليوم	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:54	1
+الإشعارات	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:78	1
+أوقات التذكيرات	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:91	1
+الدور والعزايم توصل بأي وقت إذا شغّالة	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:92	1
+أكثر شي باليوم	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:105	1
+توصلك الإشعارات؟	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:114	1
+جرّب إشعار ‹	app/src/main/kotlin/com/teera/app/ui/NotifySettings.kt:115	1
+الصفحة اللي قبل	app/src/main/kotlin/com/teera/app/ui/Paging.kt:91	1
+الصفحة الجاية	app/src/main/kotlin/com/teera/app/ui/Paging.kt:91	1
+بروفايلك	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:108	1
+رمزك: {0}	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:121	1
+بروفايلك العام	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:141	1
+مثل ما يشوفه الكل: أرقامك، كؤوسك، إطارك، ومشاركته بصورة	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:143	1
+افتح ‹	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:147	2
+شهرك بطيرة	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:198	1
+مهاراتك وأسلوبك، وبطاقة شهرك	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:200	1
+مهاراتك، أسلوبك، وشلون تتحسن	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:200	1
+بطاقة شهرك تشاركها	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:201	1
+اختار صورتك	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:213	1
+غيّر صورتك من الاستوديو	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:221	1
+حط صورتك من الاستوديو	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:221	1
+صورتك تطلع لجماعتك على كرسيك بالطاولة	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:228	1
+الإشعارات 🔔	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:257	1
+اضبطها ‹	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:260	1
+دا ينحذف…	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:287	1
+حذف الحساب	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:287	1
+خيارات خصوصية الإعلانات	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:299	1
+شكل الطاولة	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:366	1
+القماش	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:389	1
+البولات	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:415	2
+ادخل لحسابك	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:466	1
+حسابك	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:466	1
+يرجعلك اسمك وسجلّك وترتيبك وكؤوسك على هذا الجهاز	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:469	1
+محفوظ على {0}: ادخل بيه من أي جهاز	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:470	1
+احفظ حسابك بإيميل ورمز، حتى إذا بدلت التليفون أو لعبت من الكمبيوتر يرجعلك كلشي	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:471	1
+أو بإيميل ورمز:	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:491	1
+الإيميل	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:496	1
+الرمز (6 حروف أو أكثر)	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:504	1
+غيّر الرمز	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:515	1
+احفظ حسابي	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:516	1
+ما عندك حساب؟ احفظ هذا	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:522	1
+عندك حساب من جهاز ثاني؟ ادخل بيه	app/src/main/kotlin/com/teera/app/ui/ProfileScreen.kt:522	1
+إطار {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:171	1
+سد البروفايل	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:305	1
+ما وصل البروفايل	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:343	1
+البروفايل يحتاج إنترنت. اتصل وجرّب مرة ثانية	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:345	1
+السيرفر ما رد هسه. جرّب مرة ثانية بعد شوية	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:346	1
+جرّب مرة ثانية	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:349	1
+رمزه {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:356	1
+خسارة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:373	1
+نسبة الفوز	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:374	1
+گيم	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:378	1
+خلّص	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:379	1
+لايك	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:381	2
+🎁 وصلته {0} دينار هدايا من اللاعبين	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:389	1
+تريد تشوف بروفايل غيرك؟ دوس على صورته بالطاولة، أو على اسمه بالترتيب أو بأصدقائك	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:396	1
+❤️ عجبك اليوم	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:404	1
+🤍 لايك	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:404	1
+🎁 هدية	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:409	1
+كم دينار تدزله؟	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:413	1
+ (عندك {0})	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:413	1
+📤 شارك بروفايلك بصورة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:425	1
+📤 شارك بروفايله بصورة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:425	1
+🁫 {0} بطيرة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:441	1
+{0} فوز من {1} مباراة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:442	1
+ · {0} طيرة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:442	2
+كؤوس التدريب: 	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:445	1
+ضيفني برمز: {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:446	2
+🏅 المرتبة {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:480	1
+ · {0} نقطة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:480	1
+دوري {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:481	3
+⭐ {0} نجمة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:482	1
+يلعب من {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:483	1
+آخر المباريات	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:519	2
+كاس الأيام	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:570	2
+كاس	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:573	1
+يوم ورا يوم هسه	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:574	1
+أطول سلسلة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:575	1
+كل 7 أيام ورا بعض يفتح بيها اللعبة ياخذ كاس	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:580	1
+، باقيلك {0} {1} للكاس الجاي	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:580	1
+كؤوس التدريب ويا البوتات · {0} نقطة	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:598	1
+بوت {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:610	5
+باقي {0} فوز	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:612	1
+كل {0} فوزات على نفس الصعوبة = كاس. النقاط: سهل {1}، متوسط {2}، صعب {3} لكل فوز، وما تدخل بالترتيب الحقيقي	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:618	1
+عندك	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:645	1
+اختار إطار لصورتك	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:645	1
+شيل الإطار	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:659	1
+لبّس {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:659	1
+اشتري بـ {0} دينار	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:662	1
+ينفتح: {0}	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:664	1
+{0} دينار من المتجر	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:673	1
+مو متوفر هسه	app/src/main/kotlin/com/teera/app/ui/PublicProfile.kt:674	3
+مهامك	app/src/main/kotlin/com/teera/app/ui/Quests.kt:125	1
+نجيب {0} من السيرفر…	app/src/main/kotlin/com/teera/app/ui/Quests.kt:135	1
+السيرفر ما رد بعد.\nتأكد من الإنترنت وحاول مرة ثانية.	app/src/main/kotlin/com/teera/app/ui/Quests.kt:139	1
+حاول مرة ثانية	app/src/main/kotlin/com/teera/app/ui/Quests.kt:146	1
+يومك 🔥	app/src/main/kotlin/com/teera/app/ui/Quests.kt:168	1
+ادخل كل يوم وهديتك تكبر	app/src/main/kotlin/com/teera/app/ui/Quests.kt:168	1
+مهام اليوم	app/src/main/kotlin/com/teera/app/ui/Quests.kt:172	2
+تتجدد كل يوم بنص الليل	app/src/main/kotlin/com/teera/app/ui/Quests.kt:172	2
+طريق النجوم ⭐	app/src/main/kotlin/com/teera/app/ui/Quests.kt:185	1
+اجمع نجوم، وكل رقم توصله إله جائزة	app/src/main/kotlin/com/teera/app/ui/Quests.kt:185	1
+خذ {0} 🪙	app/src/main/kotlin/com/teera/app/ui/Quests.kt:241	1
+صندوق الأسبوع	app/src/main/kotlin/com/teera/app/ui/Quests.kt:287	1
+{0} مهمة بالأسبوع = {1} 🪙	app/src/main/kotlin/com/teera/app/ui/Quests.kt:287	1
+✓ انفتح	app/src/main/kotlin/com/teera/app/ui/Quests.kt:290	1
+افتحه	app/src/main/kotlin/com/teera/app/ui/Quests.kt:291	1
+اتفرج	app/src/main/kotlin/com/teera/app/ui/Quests.kt:306	1
+باچر	app/src/main/kotlin/com/teera/app/ui/Quests.kt:306	1
+عندك {0} {1}	app/src/main/kotlin/com/teera/app/ui/Quests.kt:308	1
+إعلانات اليوم خلصت	app/src/main/kotlin/com/teera/app/ui/Quests.kt:317	1
+{0} {1} للإعلان	app/src/main/kotlin/com/teera/app/ui/Quests.kt:317	1
+اتفرج إعلان للآخر وتاخذ الدنانير	app/src/main/kotlin/com/teera/app/ui/Quests.kt:321	1
+ترجع بنص الليل	app/src/main/kotlin/com/teera/app/ui/Quests.kt:322	1
+باقيلك {0} اليوم	app/src/main/kotlin/com/teera/app/ui/Quests.kt:325	1
+{0}، بعدها {1} {2} للإعلان	app/src/main/kotlin/com/teera/app/ui/Quests.kt:327	1
+إعلان واحد	app/src/main/kotlin/com/teera/app/ui/Quests.kt:332	1
+إعلانين	app/src/main/kotlin/com/teera/app/ui/Quests.kt:333	1
+{0} إعلانات	app/src/main/kotlin/com/teera/app/ui/Quests.kt:334	1
+{0} إعلان	app/src/main/kotlin/com/teera/app/ui/Quests.kt:335	1
+تجميد {0}/{1}	app/src/main/kotlin/com/teera/app/ui/Quests.kt:341	1
+يحفظ سلسلتك إذا فاتك يوم	app/src/main/kotlin/com/teera/app/ui/Quests.kt:341	1
+مليان	app/src/main/kotlin/com/teera/app/ui/Quests.kt:342	1
+اليوم {0} {1} · باچر {2} {3}	app/src/main/kotlin/com/teera/app/ui/Quests.kt:372	1
+مركزك {0} · {1} نقطة	app/src/main/kotlin/com/teera/app/ui/Quests.kt:409	2
+العب جيم ويا ناس وتدخل مجموعة	app/src/main/kotlin/com/teera/app/ui/Quests.kt:409	2
+افتح	app/src/main/kotlin/com/teera/app/ui/Quests.kt:410	3
+يخلص بعد {0} يوم و{1} ساعة	app/src/main/kotlin/com/teera/app/ui/Quests.kt:440	1
+الترتيب	app/src/main/kotlin/com/teera/app/ui/Quests.kt:443	3
+كل أسبوع تلعب بمجموعة {0} لاعب.\nأول {1} يصعدون، وآخر {2} ينزلون.\nالنقاط من كل جيم ومهمة ومباراة تربحها.	app/src/main/kotlin/com/teera/app/ui/Quests.kt:449	1
+خلصت لعبتك المجانية لليوم	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:67	1
+خلصت ألعابك المجانية لليوم ({0})	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:67	1
+هاي اللعبة بإعلان أو بـ {0} 🪙	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:70	1
+عندك {0} 🪙	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:71	1
+🎬 اتفرج إعلان والعب	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:74	1
+خلصت إعلانات اليوم	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:76	1
+🪙 العب بـ {0} دينار	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:79	1
+🪙 اربح دنانير	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:81	1
+🎟️ تذكرة اليوم بـ {0}	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:84	1
+بلا حدود لحد نص الليل	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:84	1
+ويا الأصدقاء والبوتات ببلاش دايماً	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:86	2
+باچر ترجع {0}	app/src/main/kotlin/com/teera/app/ui/QuickPlay.kt:87	1
+اللاعبين	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:86	1
+الثنائيات	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:87	1
+الألقاب	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:88	1
+البطولات	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:89	1
+دا نجيب الألقاب…	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:99	1
+بعد محد أخذ لقب. العبوا وشوفوا منو ياخذها	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:99	1
+دا نجيب الترتيب…	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:119	1
+السيرفر بعد ما يحفظ الگيمات	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:120	2
+الترتيب يبين من تكون متصل بالنت	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:121	1
+بعد ماكو مباريات بالترتيب	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:122	1
+بعد ماكو ثنائي لعب ويا بعض	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:123	1
+تنحسب المباراة إذا بكل فريق لاعب واحد على الأقل، مو بوتات بس	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:128	1
+دوس على أي لاعب حتى تشوف بروفايله	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:134	1
+{0} مباراة · {1} فوز	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:149	2
+ · باقيله {0} حتى يدخل الترتيب	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:151	1
+{0}٪	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:162	1
+سوّي بطولة	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:245	1
+كود بطولة	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:250	1
+سوّي بطولة لجماعتك، أو افتح وحدة بكودها	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:262	1
+{0} فرق · {1}	app/src/main/kotlin/com/teera/app/ui/RankingScreen.kt:281	1
+سجلّي	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:49	1
+دا نجيب سجلّك من السيرفر…	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:52	1
+سجلّك يبين هنا من تكون متصل بالنت	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:54	1
+المركز {0} · {1} نقطة	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:68	1
+مباريات	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:79	2
+فزت	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:80	1
+خسرت	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:81	1
+گيمات	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:84	2
+خلّصت	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:85	1
+طيّرت	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:86	1
+بعدك ما لعبت أونلاين. أول مباراة تلعبها تنحفظ هنا	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:100	1
+ويا {0} ضد {1}	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:129	1
+{0} · {1} گيم	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:134	1
+نحن {0} · هم {1}	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:142	1
+اليوم	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:159	1
+البارحة	app/src/main/kotlin/com/teera/app/ui/RecordCard.kt:160	1
+تعلّم خطوة بخطوة	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:57	1
+قوانين الطيرة	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:67	1
+الفكرة	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:86	1
+أربعة لاعبين، كل اثنين فريق، و**شريكك مقابيلك**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:87	1
+طقم دومينا كامل (28 بول)، **7 بولات لكل واحد**، وماكو بنك ولا سحب.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:88	1
+النقاط عليك مو إلك: **الفريق اللي يوصل 201** (أو 251) **يخسر**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:89	1
+الفرق تتبدّل بس لما تخلص المباراة.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:90	1
+الفتحة	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:94	2
+كل گيم **ينفتح بچفت**، بدون استثناء.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:96	1
+أول گيم بالمباراة ينفتح **بالست ست**، ويفتحه اللي عنده.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:97	1
+بعدها يفتح **اللي ربح الگيم اللي قبله**. إذا ما عنده چفت، تنتقل الفتحة للي وراه.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:98	1
+الأربع جهات	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:102	2
+الچفت الفاتح ينلعب عليه من **أربع جهات**، ولازم تنسد الأربعة قبل أي لعب ثاني:	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:103	1
+الثاني يلعب جهة، الثالث جهة، الرابع جهة، و**الفاتح يسد الرابعة**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:104	1
+بعدها تبقى **أربع أطراف مفتوحة** لآخر الگيم.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:105	1
+الچفت بنص الگيم ينحط بالعرض، **وينلعب عليه من جهة وحدة** بس.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:106	1
+إذا گليت	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:110	1
+ماكو سحب. **اللي قبلك** (ودايماً خصم) يختار:	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:111	1
+**ينطيك بول** من عنده، **أو يلعب بدالك** من بولاته.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:112	1
+إذا انطاك بول **يركب، تلعبه** هسه، وإذا يركب بأكثر من مكان تختار انت.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:113	1
+وإذا ما يركب، أو لعب بدالك، **يروح دورك**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:114	1
+إذا هو هم ما عنده يلعب، **لازم ينطيك**، حتى لو تضرّه.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:115	1
+وإذا انطاك **آخر بول بإيده**، خلّص وياخذ **اكس**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:116	1
+نهاية الگيم	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:120	1
+**اكس:** اللي يخلّص بولاته، فريقه ياخذ **ناقص 25**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:121	1
+**طيرة:** إذا لعبت وبقى بإيدك **مجموع صفر أو واحد** (يعني 0|0 أو 0|1)، تكدر تطيّر وتنهي الگيم.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:123	1
+طرت بصفر = ما ينحسب عليك شي. طرت بواحد = **+1 على فريقك**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:124	1
+قبل الخلط، صاحب الطاولة يگدر يختار **الطيرة باثنين أو بثلاثة**: تطير إذا مجموع اللي بإيدك ما يزيد عليها، وينحسب المجموع على فريقك.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:125	1
+الطيرة **خيار**: تكدر تكمل إذا واثق تخلّص وتاخذ الاكس.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:126	1
+بالاكس وبالطيرة، **الفريق الثاني** ينحسب عليه مجموع نقاط بولاتهم، وشريك اللي خلّص ما ينحسب عليه.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:127	1
+**قفلت:** إذا قفلت الگيم وماكو أحد يكدر يلعب، **ماكو نقاط**، تنعاد الگيم، **واللي قفلها يفتح**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:128	1
+فريقكم على 200 وطيّرت بواحد؟ صرتوا 201… **وخسرتوا بإيدكم**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:129	1
+إعادة التوزيع	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:133	1
+واحد بإيده **5 چفتات**، أو **6 بولات بنفس الرقم**: ينعاد التوزيع.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:134	1
+الفريق الضد **كلهم ما عندهم رقم الچفت الفاتح**: ينعاد التوزيع.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:135	1
+واحد بإيده **4 چفتات**: الخيار إله، يعيد أو يكمل.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:136	1
+ناخذ خاوة	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:140	2
+إذا الفريق الثاني خالف (إشارة أو تلميح للشريك)، دوس **«خاوة»**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:141	1
+الطاولة تصوّت خلال 30 ثانية، وتنقبل إذا **وافق أكثر من النص**.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:142	1
+**كل 3 خاوات = 50 نقطة** على الفريق، وتتجمّع طول المباراة.	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:143	1
+الحساب بسرعة	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:147	1
+فريق اللي خلّص	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:148	1
+الفريق الثاني	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:148	1
+−25 لفريقه	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:149	1
+مجموع بولاتهم	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:149	3
+طيرة بصفر	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:150	1
+طيرة بواحد	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:151	1
++1 لفريقه	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:151	1
+ماكو نقاط	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:152	2
+فهمت، يلا نلعب	app/src/main/kotlin/com/teera/app/ui/RulesScreen.kt:159	1
+تذكرة {0}	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:53	1
+وصلت {0} من {1}	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:57	2
+مجانية للكل · {0} · تخلص بعد {1} يوم	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:58	1
+خلص الموسم · {0}	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:58	1
+من {0} لـ {1}	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:67	1
+الفوز ويا ناس يجيب {0}، الخسارة ويا ناس {1}، والفوز على البوتات {2} حسب صعوبتها.	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:68	1
+نجومك تتجمع وما تنصرف	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:85	1
+كل رقم توصله تاخذ جائزته ببلاش.	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:86	1
+ليلة راس السنة	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:112	5
+✓ أخذتها	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:153	1
+{0} من {1}	app/src/main/kotlin/com/teera/app/ui/SeasonTicket.kt:166	2
+بدال البوت	app/src/main/kotlin/com/teera/app/ui/Seats.kt:105	1
+بدال {0}	app/src/main/kotlin/com/teera/app/ui/Seats.kt:105	1
+انقطع	app/src/main/kotlin/com/teera/app/ui/Seats.kt:106	2
+گلى	app/src/main/kotlin/com/teera/app/ui/Seats.kt:107	1
+دوره	app/src/main/kotlin/com/teera/app/ui/Seats.kt:108	1
+شريكه	app/src/main/kotlin/com/teera/app/ui/Seats.kt:110	1
+شريكك	app/src/main/kotlin/com/teera/app/ui/Seats.kt:110	1
+المايك مفتوح	app/src/main/kotlin/com/teera/app/ui/Seats.kt:152	1
+المايك مسدود	app/src/main/kotlin/com/teera/app/ui/Seats.kt:152	1
+؟	app/src/main/kotlin/com/teera/app/ui/Seats.kt:427	4
+المرتبة {0}	app/src/main/kotlin/com/teera/app/ui/ShareCards.kt:86	1
+{0} فوز من {1} مباراة{2}	app/src/main/kotlin/com/teera/app/ui/ShareCards.kt:90	1
+يوم ورا يوم	app/src/main/kotlin/com/teera/app/ui/ShareCards.kt:95	1
+شهري بطيرة	app/src/main/kotlin/com/teera/app/ui/ShareCards.kt:322	1
+{0} مباراة · {1} اكس	app/src/main/kotlin/com/teera/app/ui/ShareCards.kt:334	1
+أكثر شي گلته: «{0}»	app/src/main/kotlin/com/teera/app/ui/ShareCards.kt:335	1
+✓ عندك	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:250	2
+تستخدمه هسه	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:251	2
+آخر يوم	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:280	1
+باقي {0} يوم	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:280	1
+جديد	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:282	1
+تذكرة اليوم	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:321	1
+تذكرتك فعّالة لنص الليل	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:322	1
+بلا حدود	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:325	1
+لحد نص الليل	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:325	2
+العب ويا ناس بلا حدود	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:326	1
+✓ خذيت الجائزة	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:352	1
+الجائزة {0} 🪙	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:353	1
+عندك {0} من {1}	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:365	1
+عرض اليوم · {0}	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:381	1
+خصم {0}٪ لحد نص الليل	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:383	1
+العب ويا ناس 🌍	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:394	1
+ببلاش دايماً	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:397	1
+لعبة وحدة ببلاش كل يوم	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:398	1
+{0} لعبات ببلاش كل يوم	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:399	1
+وبعدها كل لعبة بإعلان أو بـ {0} 🪙	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:403	1
+المميز	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:450	1
+المجموعات	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:450	2
+دنانيرك: {0} 🪙	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:470	1
+بفلوس حقيقية	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:488	1
+من خلال Google Play أو App Store	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:488	1
+1,000 دينار	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:489	1
+تفتح بيها كل شي بالمتجر	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:489	1
+5,000 دينار	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:490	1
+الأوفر	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:490	1
+✓ اشتريت «بلا إعلانات»	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:492	1
+بلا إعلانات	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:493	1
+ماكو إعلانات بين الگيمات، للأبد	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:493	1
+كمّل المجموعة وخذ جائزتها مرة وحدة	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:497	1
+حول صورتك، يشوفوه الكل على كرسيك	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:522	1
+لون قماش طاولتك	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:523	1
+شكل بولاتك	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:524	1
+صورتك على كرسيك وبالترتيب	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:525	1
+أصوات تسمعها الطاولة كلها	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:526	1
+ستيكرات تطلع فوق كرسيك	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:527	1
+شكل اللعبة كلها	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:528	1
+{0} · عندك {1} من {2}	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:530	1
+آخر يوم بموسم {0}	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:572	1
+يتباع بموسم {0} بس، باقي {1} يوم	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:572	1
+🔊 اسمعه	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:576	1
+عرض اليوم: بدل {0}	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:580	1
+اشتريه بـ {0} 🪙	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:582	1
+عندك {0} 🪙 ويحتاج {1}	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:584	1
+🎬 اتفرج إعلان واربح دنانير	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:585	2
+استخدمه	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:590	2
+تنفتح من: {0}	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:593	1
+🎁 هدّيه لصديق	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:596	1
+سكّر	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:598	4
+تهدي «{0}» لمنو؟	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:626	1
+من دنانيرك: {0} 🪙 · عندك {1} 🪙	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:627	1
+دزّها	app/src/main/kotlin/com/teera/app/ui/ShopPage.kt:637	1
+توزّعت البولات — الفتحة على {0}	app/src/main/kotlin/com/teera/app/ui/Steps.kt:62	1
+انعادت القسمة	app/src/main/kotlin/com/teera/app/ui/Steps.kt:63	1
+{0} فتح	app/src/main/kotlin/com/teera/app/ui/Steps.kt:64	1
+{0} لعب	app/src/main/kotlin/com/teera/app/ui/Steps.kt:65	1
+{0} گلى	app/src/main/kotlin/com/teera/app/ui/Steps.kt:66	2
+{0} انطى بول لـ {1}	app/src/main/kotlin/com/teera/app/ui/Steps.kt:67	1
+{0} لعب بدال {1}	app/src/main/kotlin/com/teera/app/ui/Steps.kt:69	1
+{0} طيّر بـ {1}	app/src/main/kotlin/com/teera/app/ui/Steps.kt:70	2
+ناخذ خاوة على {0}	app/src/main/kotlin/com/teera/app/ui/Steps.kt:72	1
+{0} خلّص وأخذ اكس	app/src/main/kotlin/com/teera/app/ui/Steps.kt:77	2
+خلص الگيم بطيرة	app/src/main/kotlin/com/teera/app/ui/Steps.kt:78	1
+خلصت المباراة	app/src/main/kotlin/com/teera/app/ui/Steps.kt:82	1
+خطوات الگيم	app/src/main/kotlin/com/teera/app/ui/Steps.kt:94	1
+ما لحقنا نسجّل خطوات هذا الگيم	app/src/main/kotlin/com/teera/app/ui/Steps.kt:100	1
+ستيكرات القهوة	app/src/main/kotlin/com/teera/app/ui/Stickers.kt:213	1
+ (بولاته تنشاف)	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:318	1
+تفرّج من ورا {0}{1}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:319	1
+العب بدال {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:321	2
+رجّع الكرسي وارجع تفرّج	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:324	1
+المتفرجين يشوفون بولاتي	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:328	1
+بولاتي مخفية عن المتفرجين	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:328	1
+الغرفة مقفولة لجماعتك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:334	1
+اقفل الغرفة على جماعتك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:334	1
+طلّع واحد…	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:337	1
+رجّع واحد طلّعته…	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:340	1
+بدّل لاعب ويا متفرج…	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:343	1
+اكتم واحد…	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:346	1
+احظر واحد…	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:349	1
+بلّغ على واحد…	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:352	1
+شيل الحظر عن واحد…	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:356	1
+لعبتنا تبين للكل	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:359	1
+خلي لعبتنا تبين للكل	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:359	1
+غيّر النقاط (هسه {0})	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:362	1
+طريقة عرض الطاولة: {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:363	1
+بلّغ عن مشكلة أو اقترح	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:364	1
+ملء الشاشة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:365	1
+طريقة عرض الطاولة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:574	1
+الأحجار تكبر بالثلاثة؛ اللي يتغير مكان اللاعبين وحجمهم.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:575	1
+ترجّع منو؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:594	1
+يگدر يرجع للغرفة يتفرج، ويقعد بكرسي إذا فرغ. ما ينطرد مرة ثانية إلا إذا طلّعته.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:595	1
+رجّعه	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:597	1
+شيل الحظر عن منو؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:605	1
+يرجعلك صوته وكتابته وعزايمه.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:606	1
+اكتم منو؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:616	1
+ما تسمع صوته ولا تشوف كتابته ووجوهه لحد ما تسكّر اللعبة. هو ما يدري.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:617	1
+رجّع صوته	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:619	1
+اكتم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:619	1
+بلّغ على منو؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:627	1
+على اللي يسب أو يغش أو اسمه وصورته مسيئة. البلاغ يروح للمطور.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:628	1
+بلّغ	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:630	2
+طلّع منو؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:647	1
+احظر منو؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:647	1
+يطلع من الغرفة وما يرجع إلا بعزيمة. إذا جان يلعب، يكمل بوت بكرسيه.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:648	1
+ما توصلك عزايمه، وما تسمع صوته ولا تشوف كتابته. الحظر بتليفونك بس.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:649	1
+احظر	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:651	1
+غيّر النقاط	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:663	1
+هسه اللعبة لـ {0}. تتغير إذا وافق كل اللي بالطاولة.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:665	1
+ناخذ خاوة؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:690	1
+على {0}. الطاولة تصوّت، وتنقبل إذا وافق أكثر من النص.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:692	1
+إي، ناخذها	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:697	1
+لا، خليها	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:698	1
+تطلع من الطاولة؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:721	1
+مكانك يبقى محفوظ: يلعب بوت بدالك لحد ما ترجع من «ارجع للطاولة» بالقائمة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:724	1
+الگيم ويا البوتات راح ينتهي	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:726	1
+أطلع	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:737	1
+أبقى	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:738	1
+خصمك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:968	1
+الهدف	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:978	1
+خاوة {0} · {1}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:983	1
+القائمة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:995	1
+الموسيقى شغّالة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1010	1
+الموسيقى طافية	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1010	1
+أصوات اللعب شغّالة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1015	1
+أصوات اللعب طافية	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1015	1
+جو المقهى شغّال	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1020	1
+جو المقهى طافي	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1020	1
+أصوات الإيموجي شغّالة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1026	1
+أصوات الإيموجي طافية	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1026	1
+أسمع جماعتي	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1033	1
+جماعتي مكتومين	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1033	1
+اطلع من الطاولة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1043	1
+خسرنا	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1233	1
+فزنا	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1233	1
+طيرة!	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1234	1
+اكس!	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1235	1
+تقدر تطير بصفر	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1314	1
+تقدر تطير {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1314	1
+الطيرة تنهي الگيم بدون اكس	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1319	1
+، والواحد ينحسب عليكم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1319	1
+طيّر	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1328	1
+كمّل للاكس	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1330	1
+بيدك أربع چفتات	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1336	1
+تقدر تعيد الخلط، أو تكمّل بيدك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1337	1
+أعد الخلط	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1342	1
+تلعب تنطي؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1352	1
+العب بداله	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1358	1
+انطيه بول	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1360	1
+اختر البول اللي تنطيه	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1365	1
+اختر البول اللي تلعبه	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1369	1
+گليت	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1376	1
+{0} إما ينطيك بول أو يلعب بدالك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1378	1
+سد المايك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1463	2
+افتح المايك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1463	2
+اكتم أصواتهم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1469	1
+رجّع أصواتهم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1469	1
+الكتابة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1475	2
+ردود صوتية	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1482	1
+الأصوات	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1700	2
+يتفرجون:	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1812	1
+السوالف	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1863	1
+محد كتب شي بعد	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1870	1
+اكتب شي…	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1884	1
+دزّ	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1896	1
+خاوة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1962	1
+ناخذ خاوة!	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1997	1
+{0} يريد خاوة على {1}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:1999	1
+يحتاج {0} · باقي {1} ثانية	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2022	1
+أوافق	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2029	2
+{0} يريد اللعبة لـ {1}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2062	1
+لازم الكل يوافق · باقي {0} ثانية	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2080	1
+منو يطلع يتفرج؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2120	1
+تختار اللاعب، وبعدين المتفرج اللي ياخذ كرسيه وبولاته.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2121	1
+هذا	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2125	1
+منو يلعب بدال {0}؟	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2131	1
+{0} يصير يتفرج من ورا كرسيه.	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2132	1
+متفرج	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2133	1
+يلعب	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2134	1
+يلا نسولف	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2193	2
+طبل	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2194	2
+حسرة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2195	2
+خسرتوا المباراة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2259	1
+فزتوا بالمباراة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2260	1
+خلّصت — اكس	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2263	1
+خلص الگيم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2264	1
+لا أحد	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2270	1
+ما تسجّلت نقاط، والفتحة لـ {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2273	1
+هذا الگيم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2288	1
+المجموع	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2295	2
+باقي {0} من {1} گيمات، وبالآخر الأكثر نقاط يخسر	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2299	1
+خلصت {0} گيمات، والأكثر نقاط يخسر	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2300	1
+اللي يوصل {0} يخسر	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2302	2
+شوف خطوات الگيم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2314	1
+ارجع للغرفة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2324	1
+رجوع للقائمة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2325	1
+الگيم الجاي	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2326	1
+اطلع من الغرفة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2333	1
+📸 شارك لقطة الضربة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2344	1
+فريقنا	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2348	1
+طيّر بـ {0} 🕊️	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2350	1
+خلّص وأخذ اكس ❌	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2350	1
+إحنا {0} · هم {1}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2351	1
+🁫 لقطة الضربة بطيرة!\n{0} {1}\n{2}\n	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2352	1
+تعال العب ويا جماعتك: {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2353	1
+طيّر بـ {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2359	1
+خلّص وأخذ اكس	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2359	1
+حساب المباراة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2385	1
+بعد ما خلص ولا گيم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2389	1
+اكس {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2399	1
+طيرة {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2400	1
+خاوات: {0} علينا · {1} عليهم	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2416	1
+{0} گيمات، والأكثر نقاط يخسر	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2422	1
+البوت	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2510	2
+بواحد	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2517	1
+باثنين	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2518	1
+بثلاثة	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2519	1
+دورك!	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2551	1
+تلعب بدال 	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2559	1
+تتفرّج من ورا {0}	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2563	1
+ — انقطع	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2564	1
+ — دوره	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2565	1
+ — بولاته مخفية	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2566	1
+افتح بچفت	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2570	1
+دوس على الجهة اللي تريدها	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2572	2
+قرارك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2573	2
+دورك	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2576	1
+{0} انقطع… ننتظره شوي	app/src/main/kotlin/com/teera/app/ui/TableScreen.kt:2578	1
+دزّ الكود	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:70	1
+دا نجيب البطولة…	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:74	1
+الكود {0} · {1} فرق	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:91	1
+🏆 البطل: {0}	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:99	1
+منو فاز؟	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:134	2
+ادخل الغرفة {0}	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:170	1
+العبوها	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:170	1
+بطولة جديدة	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:213	1
+اسم البطولة	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:217	1
+{0} فرق	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:226	1
+اكتب كل فريق (مثلاً: علي وعبود). الترتيب يحدد منو يلعب ويا منو.	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:240	1
+الفريق {0}	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:246	1
+سوّيها	app/src/main/kotlin/com/teera/app/ui/TournamentScreen.kt:252	1
+أهلاً بالطيرة	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:40	1
+أربعة لاعبين، كل اثنين فريق، وشريكك گدامك.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:42	1
+كل واحد ياخذ 7 بولات، وماكو سحب: البولات كلها بالإيدين.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:43	1
+النقاط بالمقلوب	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:48	1
+بكل گيم، الفريق اللي يخسر تنحسب عليه نقاط البولات اللي بقت بإيدهم.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:50	1
+الفريق اللي يوصل 201 (أو 251) يخسر المباراة. يعني النقاط عبء، والأقل أحسن.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:51	1
+أو العبوا 10 گيمات، وبالآخر الأكثر نقاط يخسر.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:52	1
+كل گيم ينفتح بچفت، بلا استثناء.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:58	1
+أول گيم بالمباراة ينفتح بالـ 6|6، يفتحه اللي عنده.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:59	1
+بعدين يفتح اللي فاز بالگيم اللي قبله. إذا ما عنده چفت، الفتحة تروح للي وراه.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:60	1
+الچفت الفاتح ينلعب عليه من أربع جهات.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:67	1
+لازم تنسد الجهات الأربع قبل أي لعب ثاني: الثاني والثالث والرابع كل واحد جهة، والفاتح يسد الرابعة.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:68	1
+تلعب بول يركب على طرف: نفس الرقم.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:69	1
+گلّيت؟	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:74	1
+إذا إجه دورك وما عندك بول يركب، اللاعب اللي قبلك (وهو خصمك) يختار:	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:76	1
+ينطيك بول من بولاته، أو يلعب بدالك من بولاته.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:77	1
+إذا انطاك بول يركب، تلعبه إنت. وإذا ما يركب، أو لعب بدالك، يروح دورك. وإذا هو هم ما عنده بول يركب، لازم ينطيك.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:78	1
+الاكس	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:82	1
+اللي يخلّص كل بولاته يفوز بالگيم، وفريقه ياخذ اكس: ناقص 25.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:84	1
+والفريق الثاني تنحسب عليه نقاط بولاتهم.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:85	1
+وإذا انسدّت الطاولة ومحد يگدر يلعب: ماكو نقاط، والگيم يتعاد.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:86	1
+إذا لعبت وبقى بإيدك 0|0 بس، أو 0|1 بس، تگدر تگول «طيرة» وتخلّص الگيم.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:92	1
+بالطيرة ما تاخذ اكس، والخصم تنحسب عليه بولاته. وإذا طيّرت بواحد، ينحسب واحد على فريقك.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:93	1
+الطيرة خيارك: إذا واثق تخلّص بولاتك، كمّل وخذ الاكس.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:94	1
+وإذا صاحب الطاولة اختار «الطيرة باثنين» قبل اللعب، تگدر تطير حتى لو بقى بإيدك مجموع 2، وتنحسب 2 على فريقك.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:95	1
+إذا شفت الخصم يلمّح أو يأشّر لشريكه، دوس «خاوة».	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:102	1
+الطاولة تصوّت 30 ثانية، وتنقبل إذا وافق أكثر من النص.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:103	1
+كل 3 خاوات على فريق = 50 نقطة عليهم.	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:104	1
+جرّب ضد البوتات (سهل)	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:160	1
+خلصت	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:165	1
+التالي	app/src/main/kotlin/com/teera/app/ui/TutorialScreen.kt:166	2
+شوف كل الجديد	app/src/main/kotlin/com/teera/app/ui/UpdateTour.kt:111	1
+الجديد بطيرة {0}	app/src/main/kotlin/com/teera/app/ui/UpdateTour.kt:136	1
+العصر	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:64	1
+بالليل	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:66	1
+بطولة الأسبوع	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:98	4
+ · تلعب هسه	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:100	1
+الجدول	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:117	1
+انسحب	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:118	1
+سجّل	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:119	2
+بطولة الأسبوع 🏆	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:136	1
+تبدي {0}، والتسجيل يتسكّر وقتها	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:138	1
+الفايزين: {0} دينار لكل لاعب · الثانيين: {1}	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:139	1
+الفرق المسجّلة: {0} من {1}	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:140	1
+ · {0} ينتظر شريك	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:140	1
+إنت مسجّل ويا {0} 🤝	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:142	1
+إنت مسجّل وتنتظر صاحبك ({0}) يسجّل	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:143	1
+إنت مسجّل، ننتظر لاعب ثاني نخليه شريكك	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:144	1
+انسحب من البطولة	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:149	1
+كود صاحبك (إذا تريد تلعب وياه)	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:154	1
+سجّل ويا صاحبك	app/src/main/kotlin/com/teera/app/ui/WeeklyCupCard.kt:164	1
+طيرة ثلج	app/src/main/kotlin/com/teera/app/ui/Winter.kt:260	2
+چاي حار	app/src/main/kotlin/com/teera/app/ui/Winter.kt:261	2
+سنة حلوة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:263	2
+رجل الثلج	app/src/main/kotlin/com/teera/app/ui/Winter.kt:264	2
+هدية	app/src/main/kotlin/com/teera/app/ui/Winter.kt:265	2
+طاخ!	app/src/main/kotlin/com/teera/app/ui/Winter.kt:266	1
+ملك الطاولة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:267	2
+طارت!	app/src/main/kotlin/com/teera/app/ui/Winter.kt:268	1
+حبيبي	app/src/main/kotlin/com/teera/app/ui/Winter.kt:269	2
+هسّ!	app/src/main/kotlin/com/teera/app/ui/Winter.kt:270	1
+دنانير	app/src/main/kotlin/com/teera/app/ui/Winter.kt:271	2
+كعك السيد	app/src/main/kotlin/com/teera/app/ui/Winter.kt:272	2
+نومي بصرة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:273	2
+فنجان قهوة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:274	2
+محبس	app/src/main/kotlin/com/teera/app/ui/Winter.kt:275	2
+دگّة!	app/src/main/kotlin/com/teera/app/ui/Winter.kt:276	1
+زعلان	app/src/main/kotlin/com/teera/app/ui/Winter.kt:277	2
+ستيكرات الشتاء	app/src/main/kotlin/com/teera/app/ui/Winter.kt:351	1
+اختار الثيم	app/src/main/kotlin/com/teera/app/ui/Winter.kt:407	1
+الثيمات تنشترى بالدنانير · عندك {0} 🪙	app/src/main/kotlin/com/teera/app/ui/Winter.kt:415	1
+📺 اربح دنانير	app/src/main/kotlin/com/teera/app/ui/Winter.kt:417	1
+اسحب للباقي	app/src/main/kotlin/com/teera/app/ui/Winter.kt:439	1
+✓ مستخدم	app/src/main/kotlin/com/teera/app/ui/Winter.kt:473	1
+افتحه بإعلان	app/src/main/kotlin/com/teera/app/ui/Winter.kt:481	1
+لحد 20 كانون الثاني	app/src/main/kotlin/com/teera/app/ui/Winter.kt:612	1
+20 كانون الأول إلى 20 كانون الثاني	app/src/main/kotlin/com/teera/app/ui/Winter.kt:612	1
+تذكرة الموسم	app/src/main/kotlin/com/teera/app/ui/Winter.kt:620	2
+الجوائز	app/src/main/kotlin/com/teera/app/ui/Winter.kt:631	1
+شلون؟	app/src/main/kotlin/com/teera/app/ui/Winter.kt:631	1
+العب هسه وكمّل الطريق	app/src/main/kotlin/com/teera/app/ui/Winter.kt:640	1
+سنة حلوة! 🎆 الجوائز لحد 20 كانون الثاني	app/src/main/kotlin/com/teera/app/ui/Winter.kt:664	1
+راس السنة بعد 	app/src/main/kotlin/com/teera/app/ui/Winter.kt:670	1
+ يوم و	app/src/main/kotlin/com/teera/app/ui/Winter.kt:672	1
+ ساعة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:673	1
+باقي على راس السنة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:681	2
+يوم	app/src/main/kotlin/com/teera/app/ui/Winter.kt:684	3
+س	app/src/main/kotlin/com/teera/app/ui/Winter.kt:684	1
+د	app/src/main/kotlin/com/teera/app/ui/Winter.kt:684	1
+ساعة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:702	1
+دقيقة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:702	1
+اللي يلعب ليلة راس السنة ياخذ إطار راس السنة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:715	1
+كل محطة إلها شغلة، والشريط يبين وين وصلت.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:727	1
+توصل للرقم؟ دوس «خذ» وتجيك الجايزة.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:728	2
+يحسب لعبك ويا ناس والبوتات، من أي جهاز.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:729	1
+{0}: من 8 بالليل لـ 4 الصبح.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:730	1
+التذكرة مجانية للكل، وتخلص ب20 كانون الثاني.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:732	1
+كل محطة إلها شغلة: العب، اربح، أو العب بأيام مختلفة.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:733	1
+الشريط تحت كل جايزة يبين وين وصلت.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:734	1
+يحسب لعبك ويا ناس وويا البوتات، من أي جهاز.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:736	1
+{0}: من 8 بالليل لـ 4 الصبح بتوقيت بغداد.	app/src/main/kotlin/com/teera/app/ui/Winter.kt:737	1
+أخذتها ✓	app/src/main/kotlin/com/teera/app/ui/Winter.kt:821	1
+وصلتها ✓	app/src/main/kotlin/com/teera/app/ui/Winter.kt:827	1
+راس السنة بعد {0} يوم	app/src/main/kotlin/com/teera/app/ui/Winter.kt:839	1
+راس السنة بعد {0} ساعة	app/src/main/kotlin/com/teera/app/ui/Winter.kt:839	1
+الجوائز لحد 20 كانون الثاني	app/src/main/kotlin/com/teera/app/ui/Winter.kt:839	1
+أخضر	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:49	2
+أحمر	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:50	2
+أزرق	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:51	2
+أسود	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:52	4
+جوزي	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:55	2
+لازوردي	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:57	2
+زيتوني	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:59	2
+ملكي	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:61	2
+زمردي	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:63	2
+فيروزي	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:65	2
+عاج	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:82	3
+خشب	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:86	2
+لازورد	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:96	3
+نحاس	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:101	3
+ثلج	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:106	2
+ورد	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:111	2
+الكلاسيكي	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:129	1
+قهوة وخشب	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:129	1
+الشتاء وراس السنة	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:130	1
+ثلج وأضواء	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:130	1
+رمضان	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:131	1
+فوانيس وهلال	app/src/main/kotlin/com/teera/app/ui/theme/Theme.kt:131	1
+شتاء 2026	core/src/main/kotlin/com/teera/core/Engagement.kt:54	1
+العب 3 جيمات ويا ناس	core/src/main/kotlin/com/teera/core/Engagement.kt:144	1
+العب 6 جيمات ويا ناس	core/src/main/kotlin/com/teera/core/Engagement.kt:145	1
+اربح مباراة ويا ناس	core/src/main/kotlin/com/teera/core/Engagement.kt:146	1
+كمّل مباراة لآخرها	core/src/main/kotlin/com/teera/core/Engagement.kt:147	1
+العب 3 جيمات ويا البوتات	core/src/main/kotlin/com/teera/core/Engagement.kt:148	1
+اربح مباراة على البوتات	core/src/main/kotlin/com/teera/core/Engagement.kt:149	1
+طيّرها مرة وحدة	core/src/main/kotlin/com/teera/core/Engagement.kt:150	1
+ابعث رابطك لصديق	core/src/main/kotlin/com/teera/core/Engagement.kt:151	1
+تفرّج على طاولة	core/src/main/kotlin/com/teera/core/Engagement.kt:152	1
+العب جيم واحد	core/src/main/kotlin/com/teera/core/Engagement.kt:185	1
+العب جيمين	core/src/main/kotlin/com/teera/core/Engagement.kt:185	1
+العب {0} {1}	core/src/main/kotlin/com/teera/core/Engagement.kt:185	2
+اربح مباراة	core/src/main/kotlin/com/teera/core/Engagement.kt:186	2
+اربح مباراتين	core/src/main/kotlin/com/teera/core/Engagement.kt:186	2
+اربح {0} {1}	core/src/main/kotlin/com/teera/core/Engagement.kt:186	2
+ ويا ناس	core/src/main/kotlin/com/teera/core/Engagement.kt:187	1
+العب {0}	core/src/main/kotlin/com/teera/core/Engagement.kt:188	1
+العب يوم واحد	core/src/main/kotlin/com/teera/core/Engagement.kt:189	1
+العب يومين مختلفين	core/src/main/kotlin/com/teera/core/Engagement.kt:189	1
+طيّرها مرة	core/src/main/kotlin/com/teera/core/Engagement.kt:190	1
+طيّرها مرتين	core/src/main/kotlin/com/teera/core/Engagement.kt:190	1
+طيّرها {0} {1}	core/src/main/kotlin/com/teera/core/Engagement.kt:190	1
+اجمع {0} نقطة	core/src/main/kotlin/com/teera/core/Engagement.kt:191	1
+يلعب جيمات	core/src/main/kotlin/com/teera/core/Engagement.kt:196	1
+يربح مباريات	core/src/main/kotlin/com/teera/core/Engagement.kt:197	1
+يربح مباريات ويا ناس	core/src/main/kotlin/com/teera/core/Engagement.kt:198	1
+يلعب بالليلة الخاصة	core/src/main/kotlin/com/teera/core/Engagement.kt:199	1
+يلعب أيام	core/src/main/kotlin/com/teera/core/Engagement.kt:200	1
+يطيّرها	core/src/main/kotlin/com/teera/core/Engagement.kt:201	1
+يجمع نقاط الموسم	core/src/main/kotlin/com/teera/core/Engagement.kt:202	1
+جيمات	core/src/main/kotlin/com/teera/core/Engagement.kt:205	1
+أيام مختلفة	core/src/main/kotlin/com/teera/core/Engagement.kt:207	1
+يوم مختلف	core/src/main/kotlin/com/teera/core/Engagement.kt:207	1
+100 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:211	3
+إطار نحاسي	core/src/main/kotlin/com/teera/core/Engagement.kt:212	1
+200 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:213	3
+ستيكر الچاي	core/src/main/kotlin/com/teera/core/Engagement.kt:214	1
+إطار فضي	core/src/main/kotlin/com/teera/core/Engagement.kt:215	1
+400 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:216	1
+إطار ذهبي	core/src/main/kotlin/com/teera/core/Engagement.kt:217	1
+ستيكر التاج	core/src/main/kotlin/com/teera/core/Engagement.kt:218	1
+إطار ألماس متحرك	core/src/main/kotlin/com/teera/core/Engagement.kt:219	1
+ثلج على صورتك + 20 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:228	1
+ستيكر طيرة ثلج	core/src/main/kotlin/com/teera/core/Engagement.kt:229	1
+50 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:230	2
+ستيكر بردا	core/src/main/kotlin/com/teera/core/Engagement.kt:231	1
+75 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:232	1
+ستيكر رجل الثلج	core/src/main/kotlin/com/teera/core/Engagement.kt:233	2
+ستيكر هدية	core/src/main/kotlin/com/teera/core/Engagement.kt:235	1
+150 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:238	1
+ستيكر سنة حلوة	core/src/main/kotlin/com/teera/core/Engagement.kt:239	1
+250 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:241	1
+300 دينار	core/src/main/kotlin/com/teera/core/Engagement.kt:242	1
+إطار الألعاب النارية	core/src/main/kotlin/com/teera/core/Engagement.kt:253	1
+برونز	core/src/main/kotlin/com/teera/core/Engagement.kt:257	2
+فضة	core/src/main/kotlin/com/teera/core/Engagement.kt:257	2
+ذهب	core/src/main/kotlin/com/teera/core/Engagement.kt:257	2
+ياقوت	core/src/main/kotlin/com/teera/core/Engagement.kt:257	2
+ألماس	core/src/main/kotlin/com/teera/core/Engagement.kt:257	1
+دورك باللعب	core/src/main/kotlin/com/teera/core/Engagement.kt:391	1
+عزايم الأصدقاء	core/src/main/kotlin/com/teera/core/Engagement.kt:392	1
+«تعال العب» من ناس يدورون رابع	core/src/main/kotlin/com/teera/core/Engagement.kt:393	1
+المهام والسلسلة والدوري	core/src/main/kotlin/com/teera/core/Engagement.kt:394	1
+صديقك صار أونلاين	core/src/main/kotlin/com/teera/core/Engagement.kt:395	1
+تذكير «يلا نلعب»	core/src/main/kotlin/com/teera/core/Engagement.kt:396	1
+الصبح 6–12	core/src/main/kotlin/com/teera/core/Engagement.kt:406	1
+الظهر 12–4	core/src/main/kotlin/com/teera/core/Engagement.kt:407	1
+العصر 4–8	core/src/main/kotlin/com/teera/core/Engagement.kt:408	1
+الليل 8–12	core/src/main/kotlin/com/teera/core/Engagement.kt:409	1
+بعد نص الليل	core/src/main/kotlin/com/teera/core/Engagement.kt:410	1
+السدّاد	core/src/main/kotlin/com/teera/core/Insight.kt:157	1
+العب الحجر اللي يقفل على اللي بعدك، حتى ينحبس ويحتاجك	core/src/main/kotlin/com/teera/core/Insight.kt:157	1
+الحذِر	core/src/main/kotlin/com/teera/core/Insight.kt:158	1
+طلّع الأحجار الثقيلة (8 وفوق) بأول الجيم، حتى ما تنحسب عليك إذا انقفل	core/src/main/kotlin/com/teera/core/Insight.kt:158	1
+القنّاص	core/src/main/kotlin/com/teera/core/Insight.kt:159	1
+انتبه لفرصة الاكس أو «طيرة»، جيمات هواية تخلص بإيد غيرك	core/src/main/kotlin/com/teera/core/Insight.kt:159	1
+الحاسب	core/src/main/kotlin/com/teera/core/Insight.kt:160	1
+لا تخلّي بإيدك مجموع كبير لآخر الجيم	core/src/main/kotlin/com/teera/core/Insight.kt:160	1
+النظيف	core/src/main/kotlin/com/teera/core/Insight.kt:161	1
+ركّز بالقوانين، التنبيهات على فريقك تكلفكم نقاط	core/src/main/kotlin/com/teera/core/Insight.kt:161	1
+الثابت	core/src/main/kotlin/com/teera/core/Insight.kt:162	1
+نتايجك تتقلب هواية، العب بنفس الهدوء بكل جيم	core/src/main/kotlin/com/teera/core/Insight.kt:162	1
+المتوازن	core/src/main/kotlin/com/teera/core/Insight.kt:260	1
+يومين	core/src/main/kotlin/com/teera/core/Names.kt:36	1
+{0} أيام	core/src/main/kotlin/com/teera/core/Names.kt:37	1
+{0} يوم	core/src/main/kotlin/com/teera/core/Names.kt:38	1
+تكدر تغيّر اسمك بعد {0}، مرة كل {1}	core/src/main/kotlin/com/teera/core/Names.kt:42	1
+لاعب محذوف	core/src/main/kotlin/com/teera/core/Names.kt:48	1
+طيره	core/src/main/kotlin/com/teera/core/Names.kt:48	1
+ادمن	core/src/main/kotlin/com/teera/core/Names.kt:49	1
+أدمن	core/src/main/kotlin/com/teera/core/Names.kt:49	1
+مشرف	core/src/main/kotlin/com/teera/core/Names.kt:49	1
+الدعم	core/src/main/kotlin/com/teera/core/Names.kt:49	1
+^(بوت|bot|لاعب|player)[0-9]*$	core/src/main/kotlin/com/teera/core/Names.kt:95	1
+الاسم لازم بيه حرفين أو أكثر	core/src/main/kotlin/com/teera/core/Names.kt:102	1
+الاسم أطول من {0} حرف	core/src/main/kotlin/com/teera/core/Names.kt:103	1
+هذا الاسم محجوز للعبة	core/src/main/kotlin/com/teera/core/Names.kt:104	1
+أبو 	core/src/main/kotlin/com/teera/core/Names.kt:138	1
+ابو 	core/src/main/kotlin/com/teera/core/Names.kt:138	1
+أبو {0}	core/src/main/kotlin/com/teera/core/Names.kt:138	1
+ الطيار	core/src/main/kotlin/com/teera/core/Names.kt:139	1
+ البطل	core/src/main/kotlin/com/teera/core/Names.kt:141	1
+ العراقي	core/src/main/kotlin/com/teera/core/Names.kt:142	1
+خشب القهوة	core/src/main/kotlin/com/teera/core/Profiles.kt:47	1
+مجاني	core/src/main/kotlin/com/teera/core/Profiles.kt:47	5
+زيتون	core/src/main/kotlin/com/teera/core/Profiles.kt:51	1
+بطل الشهر	core/src/main/kotlin/com/teera/core/Profiles.kt:53	1
+title:بطل الشهر	core/src/main/kotlin/com/teera/core/Profiles.kt:53	1
+لبطل الشهر	core/src/main/kotlin/com/teera/core/Profiles.kt:53	1
+أقوى لاعب	core/src/main/kotlin/com/teera/core/Profiles.kt:54	1
+للأول بالترتيب	core/src/main/kotlin/com/teera/core/Profiles.kt:54	1
+ملك الطيرة	core/src/main/kotlin/com/teera/core/Profiles.kt:55	1
+title:ملك الطيرة	core/src/main/kotlin/com/teera/core/Profiles.kt:55	1
+لحامل لقب ملك الطيرة	core/src/main/kotlin/com/teera/core/Profiles.kt:55	1
+شهر ورا شهر	core/src/main/kotlin/com/teera/core/Profiles.kt:56	1
+30 يوم ورا بعض	core/src/main/kotlin/com/teera/core/Profiles.kt:56	1
+نار المية	core/src/main/kotlin/com/teera/core/Profiles.kt:57	1
+100 يوم ورا بعض	core/src/main/kotlin/com/teera/core/Profiles.kt:57	1
+خمسين فوز	core/src/main/kotlin/com/teera/core/Profiles.kt:58	1
+50 مباراة فوز ويا ناس	core/src/main/kotlin/com/teera/core/Profiles.kt:58	1
+نحاسي	core/src/main/kotlin/com/teera/core/Profiles.kt:60	1
+طريق النجوم 50	core/src/main/kotlin/com/teera/core/Profiles.kt:60	1
+فضي	core/src/main/kotlin/com/teera/core/Profiles.kt:61	1
+طريق النجوم 250	core/src/main/kotlin/com/teera/core/Profiles.kt:61	1
+ذهبي	core/src/main/kotlin/com/teera/core/Profiles.kt:62	1
+طريق النجوم 500	core/src/main/kotlin/com/teera/core/Profiles.kt:62	1
+ألماس متحرك	core/src/main/kotlin/com/teera/core/Profiles.kt:63	1
+طريق النجوم 1000	core/src/main/kotlin/com/teera/core/Profiles.kt:63	1
+تذكرة الشتاء	core/src/main/kotlin/com/teera/core/Profiles.kt:65	3
+ألعاب نارية	core/src/main/kotlin/com/teera/core/Profiles.kt:66	1
+فانوس رمضان	core/src/main/kotlin/com/teera/core/Profiles.kt:68	1
+مع ثيم رمضان	core/src/main/kotlin/com/teera/core/Profiles.kt:68	1
+زمرد	core/src/main/kotlin/com/teera/core/Profiles.kt:70	1
+500 دينار	core/src/main/kotlin/com/teera/core/Profiles.kt:70	1
+750 دينار	core/src/main/kotlin/com/teera/core/Profiles.kt:71	2
+ياقوت أزرق	core/src/main/kotlin/com/teera/core/Profiles.kt:72	1
+ذهب وردي	core/src/main/kotlin/com/teera/core/Profiles.kt:73	1
+1000 دينار	core/src/main/kotlin/com/teera/core/Profiles.kt:73	1
+شفق	core/src/main/kotlin/com/teera/core/Profiles.kt:74	1
+2000 دينار	core/src/main/kotlin/com/teera/core/Profiles.kt:74	1
+عنقاء	core/src/main/kotlin/com/teera/core/Profiles.kt:75	1
+3000 دينار	core/src/main/kotlin/com/teera/core/Profiles.kt:75	1
+سب أو شتم أو تهديد	core/src/main/kotlin/com/teera/core/Protocol.kt:1163	1
+غش أو تلاعب باللعب	core/src/main/kotlin/com/teera/core/Protocol.kt:1164	1
+اسم أو صورة مسيئة	core/src/main/kotlin/com/teera/core/Protocol.kt:1165	1
+إزعاج أو إعلانات	core/src/main/kotlin/com/teera/core/Protocol.kt:1166	1
+شي ثاني	core/src/main/kotlin/com/teera/core/Protocol.kt:1167	1
+🏠 واجهة جديدة: «العب ويا ناس» بالنص، وتحتها ويا جماعتك وويا البوتات وتفرّج، وشريط تحت للمهام والدوري والمتجر	core/src/main/kotlin/com/teera/core/Releases.kt:21	1
+👥 «العب ويا ناس»: ندوّرلك لاعبين، وإذا ماكو تبدون ويا بوتات، وأول واحد يجي ياخذ مكان البوت والكل يشوف «فلان دخل بدل البوت»	core/src/main/kotlin/com/teera/core/Releases.kt:22	1
+👀 الطاولة بثلاث طرق تختارها من قائمة الطاولة: اللاعبين بصف فوق، على الحافات، أو كاميرا تقرّب على الأطراف	core/src/main/kotlin/com/teera/core/Releases.kt:23	1
+💰 الدينار: تجمعه من المهام ومن دخولك كل يوم ومن الإعلانات، وتشتري بيه إطارات وثيمات وأصوات وستيكرات من المتجر	core/src/main/kotlin/com/teera/core/Releases.kt:24	1
+✅ 3 مهام كل يوم، صندوق الأسبوع، تجميد يوم حتى ما تنقطع سلسلتك، والدوري الأسبوعي من البرونز للألماس	core/src/main/kotlin/com/teera/core/Releases.kt:25	1
+⭐ طريق النجوم وتذكرة الموسم: جوائز تنفتح كل ما تلعب وتربح	core/src/main/kotlin/com/teera/core/Releases.kt:26	1
+🏆 بطولة الأسبوع: سجّل ويا صاحبك والعب على الكأس والدنانير	core/src/main/kotlin/com/teera/core/Releases.kt:27	1
+🖼️ إطارات للصورة، والصورة صارت تنحفظ ويا حسابك وتطلع بكل أجهزتك	core/src/main/kotlin/com/teera/core/Releases.kt:28	1
+❤️ البروفايل العام: لايك كل يوم، هدايا بالدينار، وكؤوس التدريب ويا البوتات تبين للكل	core/src/main/kotlin/com/teera/core/Releases.kt:29	1
+📸 شارك ملفك كصورة للستوري، و«لقطة الضربة»: آخر بول بالگيم بعلامة طيرة	core/src/main/kotlin/com/teera/core/Releases.kt:30	1
+❄️ موسم الشتاء وراس السنة: طاولة ثلج، موسيقى، ستيكرات بصوت، عد تنازلي، وإطار ليلة راس السنة	core/src/main/kotlin/com/teera/core/Releases.kt:31	1
+🔊 الستيكرات صار إلها زر وحدها، وصوت جديد: «فيما بعد»	core/src/main/kotlin/com/teera/core/Releases.kt:32	1
+🛡️ إبلاغ وكتم للكل حتى المتفرج، وترجّع اللي انطردوا من داخل اللعبة	core/src/main/kotlin/com/teera/core/Releases.kt:33	1
+🍎 الدخول بـ Apple، وتگدر تمسح حسابك من داخل اللعبة	core/src/main/kotlin/com/teera/core/Releases.kt:34	1
+🔔 الإشعارات: تختار أوقاتها، وكل نوع تطفيه وحده	core/src/main/kotlin/com/teera/core/Releases.kt:35	1
+🖥️ الويندوز: شلنا الإطار الأبيض، صار شريط خشبي بلون اللعبة (تسحبه، تصغّر، تكبّر، تسكّر)	core/src/main/kotlin/com/teera/core/Releases.kt:41	1
+🔐 الدخول بـ Google و Facebook صار بالويندوز والويب والآيفون، يفتحلك صفحة بالمتصفح وترجع للعبة داخل	core/src/main/kotlin/com/teera/core/Releases.kt:42	1
+🔥 زر النار تحت الكاس بالقائمة: يفتحلك صفحة أيامك، كم يوم ورا بعض دخلت وكؤوسك وأطول السلاسل	core/src/main/kotlin/com/teera/core/Releases.kt:43	1
+🔥 ادخل كل يوم: ألقاب وشارات من «زبون جديد» لحد «سلطان الطيرة»، وكاس كل أسبوع، وقائمة أطول السلاسل	core/src/main/kotlin/com/teera/core/Releases.kt:49	1
+🔐 ادخل بـ Google أو Facebook أو بإيميل ورمز، ومن أي جهاز يرجعلك اسمك وسجلّك وكؤوسك	core/src/main/kotlin/com/teera/core/Releases.kt:50	1
+«دورك!» تنزل فوگ الطاولة من يجي دورك، والبول الأخير ينضرب ضربة من تدومن	core/src/main/kotlin/com/teera/core/Releases.kt:51	1
+الإعلان يطلع من تدوس «الگيم الجاي» كل 3 گيمات، وتگدر تتخطاه بعد 5 ثواني	core/src/main/kotlin/com/teera/core/Releases.kt:52	1
+البوتات يتفاعلون أكثر: من يعلگ أحد، من دوبل، ومن يربحون ويخسرون	core/src/main/kotlin/com/teera/core/Releases.kt:53	1
+صلّحنا الحساب: إذا انطيت آخر بول بإيدك ودومنت، ما ينحسب البول على اللي استلمه	core/src/main/kotlin/com/teera/core/Releases.kt:54	1
+جو المقهى صار سوية: كل اللي بالطاولة يسمعون نفس الأصوات بنفس اللحظة	core/src/main/kotlin/com/teera/core/Releases.kt:55	1
+الطاولة تهتز والغبار يطير من ينزل دوبل	core/src/main/kotlin/com/teera/core/Releases.kt:56	1
+الطيرة بثلاثة، وتختار النقاط والطيرة من تلعب ويا البوتات	core/src/main/kotlin/com/teera/core/Releases.kt:57	1
+الترتيب صار أعدل: ما تدخل الترتيب إلا بعد 10 مباريات	core/src/main/kotlin/com/teera/core/Releases.kt:58	1
+المتفرج يشوف اسم اللي گعد بدال البوت	core/src/main/kotlin/com/teera/core/Releases.kt:59	1
+الكراسي بالغرفة صارت متناسقة	core/src/main/kotlin/com/teera/core/Releases.kt:60	1
+الچاي والگهوة طلعوا من الطاولة، صاروا على الخشب	core/src/main/kotlin/com/teera/core/Releases.kt:61	1
+«شيل الحظر عن واحد» من قائمة الطاولة	core/src/main/kotlin/com/teera/core/Releases.kt:62	1
+الشاشة ما تطفي وانت تلعب	core/src/main/kotlin/com/teera/core/Releases.kt:63	1
+ملء الشاشة بالويندوز صار بدون إطار	core/src/main/kotlin/com/teera/core/Releases.kt:64	1
+الآيفون: صلّحنا تعليق اللعبة من تفتح المايك، والحواف صارت بلون الخشب	core/src/main/kotlin/com/teera/core/Releases.kt:65	1
+البوتات بغرفة الجماعة يتفاعلون بالأصوات	core/src/main/kotlin/com/teera/core/Releases.kt:66	1
+صوت جديد: وحّد المقامات	core/src/main/kotlin/com/teera/core/Releases.kt:67	1
+الطاولات تبين للكل، والمخفية يبين بس عددها	core/src/main/kotlin/com/teera/core/Releases.kt:68	1
+لازم تختار اسم قبل ما تلعب	core/src/main/kotlin/com/teera/core/Releases.kt:69	1
+«الطيرة باثنين»: صاحب الطاولة يختار بالغرفة قبل اللعب الطيرة بواحد (مثل العادة) أو باثنين، تطير إذا مجموع اللي بإيدك 2 أو أقل وتنحسب 2 على فريقك	core/src/main/kotlin/com/teera/core/Releases.kt:75	1
+كل الكلام صار بصوت رجل مصلاوي مسجّل، ويشتغل بكل الأجهزة حتى الويندوز والمتصفح	core/src/main/kotlin/com/teera/core/Releases.kt:76	1
+عبارات جديدة: مليان مليان، بس قليييل، مخرج جيبلي النعال، لو اطيق اقوم دقوم، عفية	core/src/main/kotlin/com/teera/core/Releases.kt:77	1
+جو المقهى: همهمة، أرگيلة، استكانات، ناس من الطاولات البعيدة، ومرات واحد يتعصب. تطفيه من قائمة الطاولة	core/src/main/kotlin/com/teera/core/Releases.kt:78	1
+إذا واحد تأخر بدوره يتثاوب أحد	core/src/main/kotlin/com/teera/core/Releases.kt:79	1
+استكان چاي وفنجان گهوة على الطاولة، ودخان أرگيلة يعبر أحياناً	core/src/main/kotlin/com/teera/core/Releases.kt:80	1
+المتفرجين يدزون أصوات ووجوه	core/src/main/kotlin/com/teera/core/Releases.kt:81	1
+ملء الشاشة بالويندوز والمتصفح (من القائمة، أو F11 بالويندوز)	core/src/main/kotlin/com/teera/core/Releases.kt:82	1
+رقم نسخة واحد لكل الأجهزة: 1.9.0	core/src/main/kotlin/com/teera/core/Releases.kt:83	1
+«دزّ اللنك» بالغرفة يبين كل جماعتك: اللي مسدودة لعبته توصله العزيمة إشعار ويدخل منه مباشرة	core/src/main/kotlin/com/teera/core/Releases.kt:89	1
+نزلت اللعبة على الويندوز	core/src/main/kotlin/com/teera/core/Releases.kt:90	1
+نزلت اللعبة على الآيفون	core/src/main/kotlin/com/teera/core/Releases.kt:91	1
+نزلت اللعبة على المتصفح: تلعبها من أي جهاز بدون تنزيل	core/src/main/kotlin/com/teera/core/Releases.kt:92	1
+الأسئلة (تلعب تنطي؟) والتصويت والچات فوگ الشاشة، كاملة وما تبين من وراها	core/src/main/kotlin/com/teera/core/Releases.kt:98	1
+زر واحد للأصوات والوجوه، بيه قسمين، فكل الأزرار تبين حتى بالتليفون الصغير	core/src/main/kotlin/com/teera/core/Releases.kt:99	1
+أيقونة المايك يم كل لاعب ومتفرج: تعرف منو فاتح مايكه	core/src/main/kotlin/com/teera/core/Releases.kt:100	1
+البوت باللعب الجماعي يتأنى مثل اللعب ويا البوتات	core/src/main/kotlin/com/teera/core/Releases.kt:101	1
+كل الأصوات صارت بنفس العلو	core/src/main/kotlin/com/teera/core/Releases.kt:102	1
+بالإبلاغ ترفق صورة الشاشة أو صورة من الصور	core/src/main/kotlin/com/teera/core/Releases.kt:103	1
+«وايفاي» ما تنقسم على سطرين	core/src/main/kotlin/com/teera/core/Releases.kt:104	1
+إذا گليت وانطاك اللي قبلك بول يركب، تلعبه إنت هسه، ووين ما يركب تختار	core/src/main/kotlin/com/teera/core/Releases.kt:110	1
+30 ثانية لكل دور: العداد يدور على صورة اللاعب، وإذا خلص يلعب بداله بوت	core/src/main/kotlin/com/teera/core/Releases.kt:111	1
+إشعار «دورك» يجي مرة وحدة بس لما تكون طالع، مو كل دور	core/src/main/kotlin/com/teera/core/Releases.kt:112	1
+12 وجه متحرك جنب الأصوات، وصوتين جداد: «غشعنا على وجه الخير» و«خاتلة»	core/src/main/kotlin/com/teera/core/Releases.kt:113	1
+الكتابة والأسئلة (تلعب تنطي؟) تطلع فوگ، ما تغطي الطاولة ولا البولات	core/src/main/kotlin/com/teera/core/Releases.kt:114	1
+اضغط على النقاط فوگ: حساب كل گيم من أول المباراة	core/src/main/kotlin/com/teera/core/Releases.kt:115	1
+بعد ما تخلص المباراة، ترجعون كلكم للغرفة وتلعبون مرة ثانية	core/src/main/kotlin/com/teera/core/Releases.kt:116	1
+كل الطاولات تبين بـ«تفرّج»: المفتوحة تدخلها، والباقي تطلب وواحد منهم يقبل	core/src/main/kotlin/com/teera/core/Releases.kt:117	1
+للطاولة اسم، وصاحب الغرفة يغيّره	core/src/main/kotlin/com/teera/core/Releases.kt:118	1
+صاحب الغرفة يگدر يبدّل لاعب ويا متفرج	core/src/main/kotlin/com/teera/core/Releases.kt:119	1
+ناخذ خاوة: البوت يصوّت ويا فريقه، وتحتاج 3 من 4	core/src/main/kotlin/com/teera/core/Releases.kt:120	1
+بلّغ عن مشكلة أو اقترح، من القائمة ومن ⋮ بالطاولة	core/src/main/kotlin/com/teera/core/Releases.kt:121	1
+«سكّر» صارت «سد»	core/src/main/kotlin/com/teera/core/Releases.kt:122	1
+تذكير بالعصر والليل: «يلا نلعب»، «وين الزلم»… كل يوم شي جديد، ما يجيك وانت تلعب	core/src/main/kotlin/com/teera/core/Releases.kt:128	1
+تگدر تطفي التذكيرات من البروفايل	core/src/main/kotlin/com/teera/core/Releases.kt:129	1
+صفحة الغرفة صارت ثابتة: الكراسي تصغر حتى كلشي يبين بشاشة وحدة	core/src/main/kotlin/com/teera/core/Releases.kt:134	1
+إشعارات: العزيمة توصلك حتى لو اللعبة مسدودة، وإذا الطاولة تنتظرك يجيك «دورك»	core/src/main/kotlin/com/teera/core/Releases.kt:139	1
+البوتات: سهل ومتوسط وصعب، والصعب يگرا الطاولة	core/src/main/kotlin/com/teera/core/Releases.kt:140	1
+10 گيمات: خيار جديد ويا 201 و251، وبالآخر الأكثر نقاط يخسر	core/src/main/kotlin/com/teera/core/Releases.kt:141	1
+تعليم اللعبة خطوة بخطوة للاعب الجديد	core/src/main/kotlin/com/teera/core/Releases.kt:142	1
+شكل الطاولة: قماش أخضر أو أحمر أو أزرق أو أسود، وبولات عاج أو خشب أو سود	core/src/main/kotlin/com/teera/core/Releases.kt:143	1
+صاحب الغرفة يگدر يطلّع واحد، أو يقفل الغرفة على جماعته	core/src/main/kotlin/com/teera/core/Releases.kt:144	1
+احظر لاعب: ما توصلك عزايمه، ولا تسمع صوته ولا تشوف كتابته	core/src/main/kotlin/com/teera/core/Releases.kt:145	1
+الألقاب: ملك الطيرة، ملك الاكس، بطل الخاوات، الحديد، الملازم	core/src/main/kotlin/com/teera/core/Releases.kt:146	1
+شارات بسجلّك: أول فوز، 5 طيرات، 3 فوزات ورا بعض…	core/src/main/kotlin/com/teera/core/Releases.kt:147	1
+البطولات: 4 أو 8 أو 16 فريق، والفايز يتأهل للدور اللي بعده	core/src/main/kotlin/com/teera/core/Releases.kt:148	1
+الترتيب 🏆: كأس بزاوية القائمة. نقاط كل لاعب تصعد وتنزل حسب قوة الخصم	core/src/main/kotlin/com/teera/core/Releases.kt:154	1
+الثنائيات: أقوى شريكين لعبوا ويا بعض	core/src/main/kotlin/com/teera/core/Releases.kt:155	1
+سجل المباريات: من «سجلّي» افتح أي مباراة، وشوف كل گيم وخطواته	core/src/main/kotlin/com/teera/core/Releases.kt:156	1
+تنحسب المباراة بالترتيب إذا بكل فريق لاعب واحد على الأقل	core/src/main/kotlin/com/teera/core/Releases.kt:157	1
+القائمة رجعت مرتبة: اسم اللعبة والرسمة بحجمهم الكامل	core/src/main/kotlin/com/teera/core/Releases.kt:163	1
+«ارجع» و«افتح غرفة» بنفس السطر، و«تفرّج» صار ويا الروابط اللي جوّا	core/src/main/kotlin/com/teera/core/Releases.kt:164	1
+من تلعب بدال واحد گالي والبول يركب بجهتين، يگلك «دوس على الجهة اللي تريدها»	core/src/main/kotlin/com/teera/core/Releases.kt:165	1
+اللعبات الماشية: تشوف منو دا يلعب وتدخل تتفرج	core/src/main/kotlin/com/teera/core/Releases.kt:171	1
+اللعبة تبين بالقائمة بس إذا واحد من لاعبيها وافق، من ⋮ «خلي لعبتنا تبين للكل»	core/src/main/kotlin/com/teera/core/Releases.kt:172	1
+القائمة رجعت ثابتة: ما تتحرك حتى ويا زر «ارجع للغرفة»	core/src/main/kotlin/com/teera/core/Releases.kt:177	1
+من تنزل نسخة جديدة، تطلعلك نافذة بيها زر «نزّلها هسه»	core/src/main/kotlin/com/teera/core/Releases.kt:181	1
+إذا طلعت من الگيم أو انقطع النت، ترجع لكرسيك لاعب مو متفرج	core/src/main/kotlin/com/teera/core/Releases.kt:186	1
+المتفرج يگدر يلعب بدال اللي انقطع، ومن يرجع ياخذ كرسيه	core/src/main/kotlin/com/teera/core/Releases.kt:187	1
+المتفرج يشوف بولات كل اللي مخلّين بولاتهم تنشاف، ويشوف اللاعب اللي جوّا	core/src/main/kotlin/com/teera/core/Releases.kt:188	1
+الست صارت تنرسم صح على البول	core/src/main/kotlin/com/teera/core/Releases.kt:189	1
+البوت يتأنى شوية قبل لا يلعب	core/src/main/kotlin/com/teera/core/Releases.kt:190	1
+غيّر النقاط (مثلاً 201 ← 251) إذا وافق الكل	core/src/main/kotlin/com/teera/core/Releases.kt:191	1
+صوت جديد: سبلوش	core/src/main/kotlin/com/teera/core/Releases.kt:192	1
+إذا أحد أخذ سكرين شوت، الباقين تومض شاشتهم ويعرفون (أندرويد 14 وفوگ)	core/src/main/kotlin/com/teera/core/Releases.kt:193	1
+تگدر تكبّر الطاولة بإصبعين	core/src/main/kotlin/com/teera/core/Releases.kt:194	1
+التليفون يعرف طيرة كلعبة	core/src/main/kotlin/com/teera/core/Releases.kt:195	1
+يبين ليش انعاد الخلط، أو ليش الفتحة راحت لغير واحد	core/src/main/kotlin/com/teera/core/Releases.kt:196	1
+السيرفر صار يحفظ اللعّابين وكل مباراة وكل گيم بخطواته	core/src/main/kotlin/com/teera/core/Releases.kt:202	1
+سجلّي بالبروفايل: كم مباراة لعبت، كم فزت وكم خسرت، وآخر مبارياتك ويا منو	core/src/main/kotlin/com/teera/core/Releases.kt:203	1
+تشوف خطوات الگيم بعد ما يخلص: منو لعب شنو، منو گلى ومنو انطى	core/src/main/kotlin/com/teera/core/Releases.kt:209	1
+رتّب بولاتك بكيفك: اضغط على البول وخلّي إصبعك، وسحبه لمكانه	core/src/main/kotlin/com/teera/core/Releases.kt:210	1
+الطاولة تتحرك بنعومة من تنزل البولات	core/src/main/kotlin/com/teera/core/Releases.kt:211	1
+زر واحد بس: دزّ اللنك	core/src/main/kotlin/com/teera/core/Releases.kt:212	1
+كلمة «حط بوت» تبين على كل الكراسي الفاضية	core/src/main/kotlin/com/teera/core/Releases.kt:213	1
+«حجاري» صارت «بولاتي»	core/src/main/kotlin/com/teera/core/Releases.kt:214	1
+هاي الصفحة: تاريخ التحديثات	core/src/main/kotlin/com/teera/core/Releases.kt:215	1
+ناخذ خاوة: تصويت على الفريق الثاني	core/src/main/kotlin/com/teera/core/Releases.kt:221	1
+بول الفتحة ينزل گدام صاحبه، والطاولة ثابتة ما تفر	core/src/main/kotlin/com/teera/core/Releases.kt:222	1
+متفرجين يحچون ويكتبون، واللاعب يگدر يخليهم يشوفون بولاته	core/src/main/kotlin/com/teera/core/Releases.kt:223	1
+كتابة بالطاولة (چات)	core/src/main/kotlin/com/teera/core/Releases.kt:224	1
+«برطو» و«هاااي الزلم» من تنزل بولات الطيرة	core/src/main/kotlin/com/teera/core/Releases.kt:225	1
+اللنك يفتح اللعبة ويدخلك للغرفة مباشرة	core/src/main/kotlin/com/teera/core/Releases.kt:231	1
+جماعتي: تضيف أصدقاءك بكودهم وتعزمهم من داخل اللعبة	core/src/main/kotlin/com/teera/core/Releases.kt:232	1
+إذا انقطع النت ترجع لنفس الغرفة	core/src/main/kotlin/com/teera/core/Releases.kt:233	1
+صورة الحساب والاسم يبينون على الطاولة	core/src/main/kotlin/com/teera/core/Releases.kt:239	1
+اللاعبين حوالي الطاولة: شريكك فوگ والخصوم عالجوانب	core/src/main/kotlin/com/teera/core/Releases.kt:240	1
+كلمات عراقية: چفت، گيم، قفلت، گلى	core/src/main/kotlin/com/teera/core/Releases.kt:241	1
+أصوات جديدة: بالله ما طيغ، يلا شباب خلي نسولف، شيل	core/src/main/kotlin/com/teera/core/Releases.kt:242	1
+«العب الچفت» بداية الگيم	core/src/main/kotlin/com/teera/core/Releases.kt:243	1
+خط عربي جديد	core/src/main/kotlin/com/teera/core/Releases.kt:249	1
+صفحة قوانين اللعبة	core/src/main/kotlin/com/teera/core/Releases.kt:250	1
+الفرق تنسمّى بأسماء لاعبيها، والاكس تبين علامة	core/src/main/kotlin/com/teera/core/Releases.kt:251	1
+حچي بالصوت بين اللاعبين	core/src/main/kotlin/com/teera/core/Releases.kt:256	1
+اسم اللعبة طيرة وأيقونة جديدة	core/src/main/kotlin/com/teera/core/Releases.kt:256	1
+اللعب أونلاين على السيرفر، كل واحد من بيته	core/src/main/kotlin/com/teera/core/Releases.kt:260	1
+دزّ الكود لجماعتك	core/src/main/kotlin/com/teera/core/Releases.kt:260	1
+اللعب على نفس الواي فاي	core/src/main/kotlin/com/teera/core/Releases.kt:264	1
+أصوات البولات والموسيقى وأزرار الأصوات	core/src/main/kotlin/com/teera/core/Releases.kt:264	1
+أول طاولة: تلعب ضد البوتات	core/src/main/kotlin/com/teera/core/Releases.kt:268	1
+صير من مختبرين طيرة 🧪	core/src/main/kotlin/com/teera/core/Remote.kt:34	1
+طيرة نازلة على المتجر. انضم للاختبار، ثبّتها من المتجر وخليها عندك أسبوعين حتى تنزل للكل.	core/src/main/kotlin/com/teera/core/Remote.kt:35	1
+انضم للاختبار	core/src/main/kotlin/com/teera/core/Remote.kt:36	1
+انضم للمجموعة	core/src/main/kotlin/com/teera/core/Remote.kt:44	1
+طيرة صارت بالمتجر 🎉	core/src/main/kotlin/com/teera/core/Remote.kt:56	1
+نزّل نسخة المتجر حتى توصلك التحديثات بنفسها. حسابك ودنانيرك تنتقل وياك من تسجل دخول.	core/src/main/kotlin/com/teera/core/Remote.kt:57	1
+روح للمتجر	core/src/main/kotlin/com/teera/core/Remote.kt:58	1
+اعزم صديق	core/src/main/kotlin/com/teera/core/Remote.kt:106	1
+الاثنين	core/src/main/kotlin/com/teera/core/Remote.kt:204	1
+الثلاثاء	core/src/main/kotlin/com/teera/core/Remote.kt:204	1
+الأربعاء	core/src/main/kotlin/com/teera/core/Remote.kt:204	1
+الخميس	core/src/main/kotlin/com/teera/core/Remote.kt:204	1
+الجمعة	core/src/main/kotlin/com/teera/core/Remote.kt:204	1
+السبت	core/src/main/kotlin/com/teera/core/Remote.kt:204	1
+الأحد	core/src/main/kotlin/com/teera/core/Remote.kt:204	1
+اللاعبين على الحافات	core/src/main/kotlin/com/teera/core/Remote.kt:227	1
+كاميرا تقرّب على الأطراف	core/src/main/kotlin/com/teera/core/Remote.kt:228	1
+اللاعبين بصف فوق	core/src/main/kotlin/com/teera/core/Remote.kt:229	1
+طيرة الجديدة	core/src/main/kotlin/com/teera/core/Remote.kt:309	1
+واجهة جديدة وكلشي بمكانه.	core/src/main/kotlin/com/teera/core/Remote.kt:310	1
+«العب ويا ناس» بالنص، وتحتها ويا جماعتك وويا البوتات وتفرّج.	core/src/main/kotlin/com/teera/core/Remote.kt:310	1
+دوس «العب ويا ناس» وندوّرلك لاعبين.	core/src/main/kotlin/com/teera/core/Remote.kt:315	1
+إذا ماكو، تبدون ويا بوتات، وأول واحد يجي ياخذ مكان البوت.	core/src/main/kotlin/com/teera/core/Remote.kt:315	1
+الطاولة بثلاث طرق	core/src/main/kotlin/com/teera/core/Remote.kt:319	1
+من قائمة الطاولة اختار شلون تشوف اللاعبين والبولات.	core/src/main/kotlin/com/teera/core/Remote.kt:320	1
+صف فوق، على الحافات، أو كاميرا تقرّب على الأطراف.	core/src/main/kotlin/com/teera/core/Remote.kt:320	1
+الدينار والمهام	core/src/main/kotlin/com/teera/core/Remote.kt:324	1
+3 مهام كل يوم، وصندوق الأسبوع، والدينار من دخولك كل يوم.	core/src/main/kotlin/com/teera/core/Remote.kt:325	1
+بالدينار تشتري إطارات وثيمات وأصوات وستيكرات من المتجر.	core/src/main/kotlin/com/teera/core/Remote.kt:325	1
+الدوري والبطولة	core/src/main/kotlin/com/teera/core/Remote.kt:329	1
+الدوري الأسبوعي من البرونز للألماس.	core/src/main/kotlin/com/teera/core/Remote.kt:330	1
+وبطولة الأسبوع: سجّل ويا صاحبك والعب على الكأس.	core/src/main/kotlin/com/teera/core/Remote.kt:330	1
+طاولة ثلج وستيكرات بصوت.	core/src/main/kotlin/com/teera/core/Remote.kt:335	1
+العب ليلة راس السنة وخذ إطارها.	core/src/main/kotlin/com/teera/core/Remote.kt:335	1
+طاولة {0}	core/src/main/kotlin/com/teera/core/Room.kt:116	2
+صاحب الغرفة طلّعك	core/src/main/kotlin/com/teera/core/Room.kt:209	1
+{0} طلع من الطاولة، يكمل بوت بكرسيه	core/src/main/kotlin/com/teera/core/Room.kt:224	1
+{0} قام من الكرسي، يلعب بوت بمكانه	core/src/main/kotlin/com/teera/core/Room.kt:408	1
+{0} دخل بدل البوت	core/src/main/kotlin/com/teera/core/Room.kt:420	1
+{0} دخل بدل {1}	core/src/main/kotlin/com/teera/core/Room.kt:420	1
+{0} رجع لكرسيه	core/src/main/kotlin/com/teera/core/Room.kt:472	1
+{0} طلع من الطاولة، يلعب بوت بكرسيه	core/src/main/kotlin/com/teera/core/Room.kt:525	1
+طلع من الطاولة	core/src/main/kotlin/com/teera/core/Room.kt:544	1
+{0} {1}، يلعب بوت بكرسيه لحد ما يرجع	core/src/main/kotlin/com/teera/core/Room.kt:688	1
+الإطارات	core/src/main/kotlin/com/teera/core/Store.kt:26	1
+قماش الطاولة	core/src/main/kotlin/com/teera/core/Store.kt:27	1
+الصور	core/src/main/kotlin/com/teera/core/Store.kt:29	1
+الستيكرات	core/src/main/kotlin/com/teera/core/Store.kt:31	1
+الثيمات	core/src/main/kotlin/com/teera/core/Store.kt:32	1
+عادي	core/src/main/kotlin/com/teera/core/Store.kt:117	1
+نادر	core/src/main/kotlin/com/teera/core/Store.kt:117	1
+أسطوري	core/src/main/kotlin/com/teera/core/Store.kt:117	1
+وردة عشتار	core/src/main/kotlin/com/teera/core/Store.kt:141	1
+استكان	core/src/main/kotlin/com/teera/core/Store.kt:141	1
+نخلة	core/src/main/kotlin/com/teera/core/Store.kt:141	1
+هلال	core/src/main/kotlin/com/teera/core/Store.kt:141	1
+زقورة	core/src/main/kotlin/com/teera/core/Store.kt:141	1
+خرزة زرگة	core/src/main/kotlin/com/teera/core/Store.kt:141	1
+مسگوف	core/src/main/kotlin/com/teera/core/Store.kt:141	1
+دلة القهوة	core/src/main/kotlin/com/teera/core/Store.kt:142	1
+نرگيلة	core/src/main/kotlin/com/teera/core/Store.kt:142	1
+فانوس	core/src/main/kotlin/com/teera/core/Store.kt:142	1
+سماور	core/src/main/kotlin/com/teera/core/Store.kt:142	1
+ملوية سامراء	core/src/main/kotlin/com/teera/core/Store.kt:142	1
+مشحوف	core/src/main/kotlin/com/teera/core/Store.kt:142	1
+قيثارة أور	core/src/main/kotlin/com/teera/core/Store.kt:142	1
+باب عشتار	core/src/main/kotlin/com/teera/core/Store.kt:142	1
+بردا	core/src/main/kotlin/com/teera/core/Store.kt:190	1
+طاخ	core/src/main/kotlin/com/teera/core/Store.kt:194	1
+طارت	core/src/main/kotlin/com/teera/core/Store.kt:196	1
+هسّ	core/src/main/kotlin/com/teera/core/Store.kt:198	1
+دگّة	core/src/main/kotlin/com/teera/core/Store.kt:204	1
+طريق النجوم {0}	core/src/main/kotlin/com/teera/core/Store.kt:211	1
+ثيم الشتاء	core/src/main/kotlin/com/teera/core/Store.kt:250	1
+بابل وسومر	core/src/main/kotlin/com/teera/core/Store.kt:255	1
+قعدة القهوة	core/src/main/kotlin/com/teera/core/Store.kt:256	1
+ليالي دجلة	core/src/main/kotlin/com/teera/core/Store.kt:257	1
+الأحجار الكريمة	core/src/main/kotlin/com/teera/core/Store.kt:258	1
+الشتاء	core/src/main/kotlin/com/teera/core/Store.kt:263	1
+يرجع بموسم {0}	core/src/main/kotlin/com/teera/core/Store.kt:373	1
+زبون جديد	core/src/main/kotlin/com/teera/core/Streaks.kt:14	1
+زبون دائم	core/src/main/kotlin/com/teera/core/Streaks.kt:15	1
+ابن القهوة	core/src/main/kotlin/com/teera/core/Streaks.kt:16	1
+صاحب التخت	core/src/main/kotlin/com/teera/core/Streaks.kt:17	1
+شيخ الطاولة	core/src/main/kotlin/com/teera/core/Streaks.kt:18	1
+أسطورة الطيرة	core/src/main/kotlin/com/teera/core/Streaks.kt:19	1
+عميد القهوة	core/src/main/kotlin/com/teera/core/Streaks.kt:20	1
+سلطان الطيرة	core/src/main/kotlin/com/teera/core/Streaks.kt:21	1
+النهائي	core/src/main/kotlin/com/teera/core/Tournament.kt:57	1
+نص النهائي	core/src/main/kotlin/com/teera/core/Tournament.kt:58	1
+ربع النهائي	core/src/main/kotlin/com/teera/core/Tournament.kt:59	1
+الدور {0}	core/src/main/kotlin/com/teera/core/Tournament.kt:60	1
+بطولة	core/src/main/kotlin/com/teera/core/Tournament.kt:73	1
+دورك والتطبيق مسكّر	core/src/main/kotlin/com/teera/core/Words.kt:11	1
+دورك بطيرة!	core/src/main/kotlin/com/teera/core/Words.kt:11	2
+الطاولة تنتظرك، ارجع العب	core/src/main/kotlin/com/teera/core/Words.kt:11	2
+عزيمة على طاولة	core/src/main/kotlin/com/teera/core/Words.kt:12	1
+عزيمة على طيرة	core/src/main/kotlin/com/teera/core/Words.kt:12	2
+{{name}} يعزمك على طاولته	core/src/main/kotlin/com/teera/core/Words.kt:12	1
+ناس يدورون رابع	core/src/main/kotlin/com/teera/core/Words.kt:13	1
+تعال العب طيرة!	core/src/main/kotlin/com/teera/core/Words.kt:13	2
+اكو {{waiting}} ينتظرون رابع، تعال كمّل الطاولة	core/src/main/kotlin/com/teera/core/Words.kt:13	1
+صديق صار أونلاين	core/src/main/kotlin/com/teera/core/Words.kt:14	1
+{{name}} هسه أونلاين 🟢	core/src/main/kotlin/com/teera/core/Words.kt:14	1
+تعال العبوا سوا	core/src/main/kotlin/com/teera/core/Words.kt:14	1
+جوائز مهام ما انأخذت	core/src/main/kotlin/com/teera/core/Words.kt:15	1
+دنانيرك تنطرك 🪙	core/src/main/kotlin/com/teera/core/Words.kt:15	1
+خلصت {{n}} وما أخذت جائزتها	core/src/main/kotlin/com/teera/core/Words.kt:15	1
+مهام باقية اليوم	core/src/main/kotlin/com/teera/core/Words.kt:16	1
+باقيلك {{n}}	core/src/main/kotlin/com/teera/core/Words.kt:16	1
+خلصتها اليوم وتقرب للصندوق 🎁	core/src/main/kotlin/com/teera/core/Words.kt:16	1
+سلسلة الأيام بخطر	core/src/main/kotlin/com/teera/core/Words.kt:17	1
+سلسلتك ({{n}} يوم) بخطر 🔥	core/src/main/kotlin/com/teera/core/Words.kt:17	1
+ادخل قبل نص الليل حتى ما تنقطع	core/src/main/kotlin/com/teera/core/Words.kt:17	1
+نازل من الدوري	core/src/main/kotlin/com/teera/core/Words.kt:18	1
+راح تنزل من دوري {{tier}}	core/src/main/kotlin/com/teera/core/Words.kt:18	1
+مركزك {{rank}}، جيمين ويا ناس يصعدوك	core/src/main/kotlin/com/teera/core/Words.kt:18	1
+الموسم يخلص	core/src/main/kotlin/com/teera/core/Words.kt:19	1
+موسم {{season}} يخلص قريب ⏳	core/src/main/kotlin/com/teera/core/Words.kt:19	1
+خذ جوائز التذكرة قبل ما تخلص	core/src/main/kotlin/com/teera/core/Words.kt:19	1
+صديقك لعب أول لعبة	core/src/main/kotlin/com/teera/core/Words.kt:20	1
+صديقك لعب طيرة!	core/src/main/kotlin/com/teera/core/Words.kt:20	2
+صديقك لعب أول لعبة! أخذت {{n}} دينار 🎉	core/src/main/kotlin/com/teera/core/Words.kt:20	1
+هدية من لاعب	core/src/main/kotlin/com/teera/core/Words.kt:21	1
+{{name}} دزلك هدية 🎁	core/src/main/kotlin/com/teera/core/Words.kt:21	1
+وصلتك {{n}} دينار	core/src/main/kotlin/com/teera/core/Words.kt:21	1
+لايك على البروفايل	core/src/main/kotlin/com/teera/core/Words.kt:22	2
+{{name}} عجبه بروفايلك ❤️	core/src/main/kotlin/com/teera/core/Words.kt:22	1
+شوف منو زار بروفايلك	core/src/main/kotlin/com/teera/core/Words.kt:22	1
+اختار صورة	desktop/src/main/kotlin/com/teera/app/DesktopPlatform.kt:158	1
+انحفظت الصورة بمجلد الصور، والكلام انسخ. الصقه وياها	desktop/src/main/kotlin/com/teera/app/DesktopPlatform.kt:211	1
+طيرة بعدها هنا	desktop/src/main/kotlin/com/teera/app/Main.kt:95	1
+تبقى جنب الساعة حتى توصلك العزايم والتذكيرات. للطلعة: كليك يمين عليها ← اطلع من طيرة	desktop/src/main/kotlin/com/teera/app/Main.kt:95	1
+افتح طيرة	desktop/src/main/kotlin/com/teera/app/Main.kt:104	1
+اطلع من طيرة	desktop/src/main/kotlin/com/teera/app/Main.kt:105	1
+انسخ. الصقه بالواتساب أو وين ما تريد	desktop/src/main/kotlin/com/teera/app/Main.kt:248	2
+انسخ لنك الغرفة. الصقه لجماعتك بالواتساب	desktop/src/main/kotlin/com/teera/app/Main.kt:259	2
+انسخ الرابط. دزّه لصديقك	desktop/src/main/kotlin/com/teera/app/Main.kt:383	2
+انسخ رمزك. دزّه لصديقك	desktop/src/main/kotlin/com/teera/app/Main.kt:459	2
+الرمز لازم يكون 6 حروف أو أكثر	room/src/main/kotlin/com/teera/room/Accounts.kt:23	1
+الرمز طويل هواية	room/src/main/kotlin/com/teera/room/Accounts.kt:24	1
+نسختك قديمة وما تشتغل بعد. نزّل النسخة الجديدة ({0}) من: {1}/download	room/src/main/kotlin/com/teera/room/GameServer.kt:373	1
+حاولت هواية، سكّر اللعبة وحاول بعدين	room/src/main/kotlin/com/teera/room/GameServer.kt:386	2
+ما انقبل	room/src/main/kotlin/com/teera/room/GameServer.kt:392	1
+ما گدرنا نتأكد من الحساب، حاول مرة ثانية	room/src/main/kotlin/com/teera/room/GameServer.kt:393	1
+رجع لحسابه	room/src/main/kotlin/com/teera/room/GameServer.kt:403	2
+هلا {0}! رجعلك حسابك	room/src/main/kotlin/com/teera/room/GameServer.kt:406	2
+حساب جديد	room/src/main/kotlin/com/teera/room/GameServer.kt:415	1
+انحفظ حسابك على {0}. بأي جهاز ادخل بيه ويرجعلك كلشي	room/src/main/kotlin/com/teera/room/GameServer.kt:416	2
+ما انحفظ	room/src/main/kotlin/com/teera/room/GameServer.kt:419	1
+ما انحفظ الحساب، حاول بعدين	room/src/main/kotlin/com/teera/room/GameServer.kt:420	1
+صاحب الغرفة طلّعك من هالغرفة	room/src/main/kotlin/com/teera/room/GameServer.kt:580	1
+الغرفة مقفولة، تحتاج عزيمة من واحد بيها	room/src/main/kotlin/com/teera/room/GameServer.kt:581	1
+أخذت {0} دينار 🪙	room/src/main/kotlin/com/teera/room/GameServer.kt:672	2
+انفتح الصندوق! {0} دينار 🎁	room/src/main/kotlin/com/teera/room/GameServer.kt:677	1
+اشتريت تجميد ❄️ يحفظ سلسلتك يوم	room/src/main/kotlin/com/teera/room/GameServer.kt:682	1
+ما تكدر هسه: دنانيرك ما تكفي أو عندك الحد	room/src/main/kotlin/com/teera/room/GameServer.kt:682	1
+وصلتك: {0} 🎉	room/src/main/kotlin/com/teera/room/GameServer.kt:687	1
+{0} عجبه بروفايلك ❤️	room/src/main/kotlin/com/teera/room/GameServer.kt:722	1
+{0} دزلك هدية 🎁	room/src/main/kotlin/com/teera/room/GameServer.kt:734	2
+وصلتك {0} دينار	room/src/main/kotlin/com/teera/room/GameServer.kt:734	2
+الإيميل مو مضبوط	room/src/main/kotlin/com/teera/room/GameServer.kt:761	1
+حفظ حساب	room/src/main/kotlin/com/teera/room/GameServer.kt:766	1
+هذا الإيميل مستعمل لحساب ثاني	room/src/main/kotlin/com/teera/room/GameServer.kt:769	1
+ماكو حساب بهذا الإيميل	room/src/main/kotlin/com/teera/room/GameServer.kt:787	1
+رمز غلط	room/src/main/kotlin/com/teera/room/GameServer.kt:787	1
+الإيميل أو الرمز غلط	room/src/main/kotlin/com/teera/room/GameServer.kt:788	1
+ما كمّلت الدخول بالمتصفح. حاول مرة ثانية	room/src/main/kotlin/com/teera/room/GameServer.kt:807	1
+البطولة لازم تكون 4 أو 8 أو 16 فريق، وكل فريق إله اسم	room/src/main/kotlin/com/teera/room/GameServer.kt:842	1
+هالمباراة مو جاهزة تنلعب	room/src/main/kotlin/com/teera/room/GameServer.kt:859	1
+اللعب ويا ناس متوقف هسه، جرب بعدين	room/src/main/kotlin/com/teera/room/GameServer.kt:1252	1
+دنانيرك ما تكفي. اتفرج إعلان والعب، أو اربح دنانير	room/src/main/kotlin/com/teera/room/GameServer.kt:1268	1
+دفعت {0} دينار للعبة ويا ناس	room/src/main/kotlin/com/teera/room/GameServer.kt:1273	1
+تضاعف ربحك: +{0} دينار 🪙	room/src/main/kotlin/com/teera/room/GameServer.kt:1449	1
+فات وقت المضاعفة	room/src/main/kotlin/com/teera/room/GameServer.kt:1449	1
+اكو {0} ينتظرون رابع، تعال كمّل الطاولة	room/src/main/kotlin/com/teera/room/Matchmaker.kt:99	1
+هذا الاسم مأخوذ	room/src/main/kotlin/com/teera/room/NameBook.kt:128	1
+طيار	room/src/main/kotlin/com/teera/room/NameBook.kt:133	1
+ وأخذت {0} دينار	room/src/main/kotlin/com/teera/room/Progress.kt:220	1
+خلصت المركز {0} وطلعت لدوري {1}{2} 🎉	room/src/main/kotlin/com/teera/room/Progress.kt:222	1
+نزلت لدوري {0}، هالأسبوع ترجع{1}	room/src/main/kotlin/com/teera/room/Progress.kt:225	1
+خلصت المركز {0} بدوري {1}{2}	room/src/main/kotlin/com/teera/room/Progress.kt:226	1
+أخذت {0} دينار 🪙 · هذا آخر إعلان اليوم	room/src/main/kotlin/com/teera/room/Progress.kt:537	1
+أخذت {0} دينار 🪙 · الإعلانات الجاية بـ{1}	room/src/main/kotlin/com/teera/room/Progress.kt:538	1
+(?i)test|debug|\\bqa\\b|\\bbot\\b|probe|smoke|claude|github|\\bci\\b|playwright|dummy|تست|تجرب|تجريب|اختبار|فحص	room/src/main/kotlin/com/teera/room/RealPlayers.kt:69	1
+الاسم	room/src/main/kotlin/com/teera/room/RealPlayers.kt:143	1
+محاكي	room/src/main/kotlin/com/teera/room/RealPlayers.kt:144	1
+سكربت	room/src/main/kotlin/com/teera/room/RealPlayers.kt:146	1
+إنت	room/src/main/kotlin/com/teera/room/RealPlayers.kt:161	1
+دنانيرك ما تكفي	room/src/main/kotlin/com/teera/room/Wallet.kt:170	1
+ما نكدر نفتحه هسه، جرّب بعدين	room/src/main/kotlin/com/teera/room/Wallet.kt:171	1
+ما كدرنا نتأكد من الشراء، ما انسحب منك شي إذا ما وصل	room/src/main/kotlin/com/teera/room/Wallet.kt:172	1
+صديقك لعب أول لعبة! أخذت {0} دينار 🎉	room/src/main/kotlin/com/teera/room/Wallet.kt:173	1
+صار عندك «{0}» 🎉	room/src/main/kotlin/com/teera/room/Wallet.kt:174	1
+تذكرتك جاهزة 🎟️ العب ويا ناس بلا حدود لنص الليل	room/src/main/kotlin/com/teera/room/Wallet.kt:175	1
+كملت مجموعة «{0}» 🏆 وصلتك {1} دينار	room/src/main/kotlin/com/teera/room/Wallet.kt:176	1
+وصلت هديتك «{0}» 🎁	room/src/main/kotlin/com/teera/room/Wallet.kt:177	1
+{0} هداك «{1}» 🎁	room/src/main/kotlin/com/teera/room/Wallet.kt:178	1
+ما لگينا هالكود	room/src/main/kotlin/com/teera/room/Wallet.kt:284	1
+هذا كودك انت	room/src/main/kotlin/com/teera/room/Wallet.kt:285	1
+تمام! من تلعب أول لعبة، صديقك ياخذ هديته	room/src/main/kotlin/com/teera/room/Wallet.kt:286	1
+الكود ينكتب بس بأول أسبوع، ومرة وحدة	room/src/main/kotlin/com/teera/room/Wallet.kt:287	1
+انشالت الإعلانات	room/src/main/kotlin/com/teera/room/Wallet.kt:310	1
+{0} و {1}	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:31	1
+بطولة الأسبوع {0}/{1}	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:81	1
+انلغت {0}: ما تجمّعت فرق كافية. نشوفك الأسبوع الجاي 🏆	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:175	1
+انسحبت قرعة {0}! افتح الجدول وروح لمباراتك 🏆	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:189	1
+{0} امتلت قبل ما يجي دوركم. سجّل من وكت الأسبوع الجاي	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:190	1
+بطولة الأسبوع متوقفة هسه	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:229	1
+التسجيل مسكّر هسه	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:234	1
+إنت مسجّل من قبل	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:235	1
+ما لگينا لاعب بهالكود	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:236	1
+هذا كودك إنت، اكتب كود صاحبك	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:237	1
+{0} عنده شريك بالبطولة	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:238	1
+البطولة امتلت، نشوفك الأسبوع الجاي	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:239	1
+صار شريكك ببطولة الأسبوع: {0} 🤝	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:249	1
+انسجلت ويا {0} 🤝	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:254	1
+انسجلت. ننتظر {0} يسجّل بكودك	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:255	1
+انسجلت! ننتظر لاعب ثاني نخليه شريكك	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:256	1
+ما تكدر تنسحب بعد القرعة	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:270	1
+شريكك انسحب من بطولة الأسبوع. ننتظر لاعب ثاني	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:280	1
+انسحبت من البطولة	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:281	1
+فزتوا بـ{0}! 🏆 وصلك {1} دينار	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:309	1
+طلعتوا ثانيين بـ{0} 🥈 وصلك {1} دينار	room/src/main/kotlin/com/teera/room/WeeklyCup.kt:309	1
+نزلت الصورة، والكلام انسخ. الصقه وياها	web/src/wasmJsMain/kotlin/com/teera/app/WebPlatform.kt:253	1
+متصفح	web/src/wasmJsMain/kotlin/com/teera/app/WebPlatform.kt:335	1
+اختار لغتك  ·  زمانەکەت هەڵبژێرە  ·  Choose your language	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:57	1
+گەڕانەوە	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:69	1
+زڤڕین	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:69	1
+اللغة 🌐	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:119	1
+غيّرها ‹	app/src/main/kotlin/com/teera/app/ui/LanguagePicker.kt:122	1

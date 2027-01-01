@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1e1309">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>طيرة · العب من المتصفح</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #1e1309; overflow: hidden; overscroll-behavior: none; }
+  #ComposeTarget { position: fixed; inset: 0; width: 100%; height: 100%; outline: none; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; color: #d9b166; font: 20px system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; text-align: center; padding: 24px; }
+  #loading img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 8px 24px rgba(0,0,0,.5); animation: pulse 1.4s ease-in-out infinite; }
+  #loading small { color: #b9a585; font-size: 14px; max-width: 420px; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+</style>
+</head>
+<body>
+<div id="loading">
+  <img src="icon.png" alt="">
+  <div>طيرة تتحمّل…</div>
+  <small id="hint">أول مرة تاخذ شوية. إذا ما فتحت، حدّث المتصفح (Chrome أو Safari أو Firefox الجديد).</small>
+</div>
+<canvas id="ComposeTarget"></canvas>
+<script>
+  // WebAssembly with garbage collection: Chrome/Edge 119+, Firefox 120+, Safari 18.2+.
+  const supported = (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,95,0,0])); } catch (e) { return false; } })();
+  if (!supported) document.getElementById("hint").textContent = "متصفحك قديم وما يشغّل اللعبة. حدّثه، أو نزّل اللعبة على تليفونك من الصفحة الرئيسية.";
+</script>
+<script>
+  // Notifications in the browser (Chrome, Edge, Firefox; Safari on a Mac, and on an iPhone
+  // once the page is added to the home screen), through Firebase like the Android phones.
+  // The two values come from Firebase (the web app's App ID, and the Web Push key pair);
+  // empty, the page goes without. The browser asks the player once, at their first tap.
+  window.TEERA_WEB_PUSH = { appId: "1:825571352727:web:bbfd6b34711e5a8b9e49d2", vapidKey: "BGgFIbJ-ZRr3egrkbdlIYWAPWK1HLydzbAMfYOKAeE7mTQfktR3exV7__P5jVex84mc9V4xSrO7F4diboidKQHY" };
+  window.teeraPush = (() => {
+    const cfg = window.TEERA_WEB_PUSH;
+    const can = cfg.appId && cfg.vapidKey && "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
+    const waiting = [];
+    let token = null, loading = null;
+    const sdk = "https://www.gstatic.com/firebasejs/10.12.2/";
+    const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const fetchToken = () => {
+      if (loading) return loading;
+      loading = load(sdk + "firebase-app-compat.js").then(() => load(sdk + "firebase-messaging-compat.js")).then(async () => {
+        if (!firebase.apps.length) firebase.initializeApp({ apiKey: "AIzaSyAj5PdmihFYkn2IZi9Muk8RHe168STyzOI", projectId: "teera-eb215", messagingSenderId: "825571352727", appId: cfg.appId });
+        const reg = await navigator.serviceWorker.register("push-sw.js?app=" + encodeURIComponent(cfg.appId));
+        token = await firebase.messaging().getToken({ vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
+        if (token) waiting.splice(0).forEach((cb) => cb(token));
+      }).catch((e) => { console.log("teera push:", e); loading = null; });
+      return loading;
+    };
+    if (can && Notification.permission === "default" && !localStorage.getItem("teera.pushAsked")) {
+      // At the first tap: browsers only show their question after the player did something.
+      document.addEventListener("pointerdown", () => {
+        localStorage.setItem("teera.pushAsked", "1");
+        Notification.requestPermission().then((p) => { if (p === "granted") fetchToken(); });
+      }, { once: true, capture: true });
+    }
+    return {
+      token(cb) {
+        if (!can) return;
+        if (token) { cb(token); return; }
+        waiting.push(cb);
+        if (Notification.permission === "granted") fetchToken();
+      },
+    };
+  })();
+</script>
+<script src="teera.js"></script>
+</body>
+</html>

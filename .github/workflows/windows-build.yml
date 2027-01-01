@@ -1,0 +1,168 @@
+name: Build Windows App
+
+# Teera for Windows: the desktop module (teera/desktop), which compiles the Android app's
+# own screens and view model with Compose for Desktop. Builds the installers on a real
+# Windows machine and publishes them as a release, so the download link never changes
+# shape: https://github.com/<owner>/<repo>/releases/download/windows-v<version>/Teera-<version>.msi
+
+on:
+  push:
+    paths:
+      - 'teera/desktop/**'
+      - 'teera/app/src/main/kotlin/**'
+      - 'teera/core/**'
+      - 'teera/*.kts'
+      - '.github/workflows/windows-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup-art:
+    name: Draw the setup's pictures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw them (Pillow on Linux shapes the Arabic)
+        working-directory: teera/desktop/installer
+        run: |
+          sudo apt-get install -y -qq libfribidi0 > /dev/null
+          python3 -m pip install --quiet pillow
+          python3 make_art.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Teera-setup-art
+          path: teera/desktop/installer/art/*.bmp
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Teera for Windows
+    needs: setup-art
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: teera
+    env:
+      # The Android app is not part of this build.
+      ANDROID_HOME: ''
+      ANDROID_SDK_ROOT: ''
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The same tests run on Linux in Teera CI; here they once hung for over an hour (Dec 27), so
+      # they are capped and do not hold back the build.
+      - name: Test the rules and the Windows screens
+        timeout-minutes: 30
+        continue-on-error: true
+        run: ./gradlew.bat :core:test :desktop:test --no-daemon --console=plain
+
+      - name: Build the installers
+        run: ./gradlew.bat :desktop:packageMsi :desktop:createDistributable --no-daemon --console=plain
+
+      # The packed app, on its own runtime, must start and stay open (3.0.0 closed at once: a
+      # module missing from the runtime). Its errors are printed if it closes.
+      - name: Start the packed app and check it stays open
+        shell: pwsh
+        run: |
+          $app = (Resolve-Path desktop/build/compose/binaries/main/app/Teera).Path
+          Get-Content (Join-Path $app 'runtime\release') | Select-String 'MODULES'
+          $p = Start-Process (Join-Path $app 'Teera.exe') -PassThru
+          Start-Sleep 40
+          if ($p.HasExited) { throw "The app closed after start (exit $($p.ExitCode))" }
+          "The app is still open after 40 s"; Stop-Process $p -Force
+
+      # The setup in Teera's look (point 21): the app the desktop module packed, wrapped by
+      # Inno Setup as one window of Teera's own, walnut and felt (desktop/installer).
+      - uses: actions/download-artifact@v4
+        with:
+          name: Teera-setup-art
+          path: teera/desktop/installer/art
+
+      - name: Build the Teera setup
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi | Select-Object -First 1
+          $version = $msi.BaseName -replace '^Teera-', ''
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          $app = (Resolve-Path desktop/build/compose/binaries/main/app/Teera).Path
+          $out = Join-Path (Get-Location) 'desktop/build/compose/binaries/main/setup'
+          Push-Location desktop/installer
+          # The setup's pictures (art\) were drawn on Ubuntu by the setup-art job.
+          & $iscc "/DAppVersion=$version" "/DAppSource=$app" "/DOutDir=$out" teera.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+
+      - name: Find the version
+        id: version
+        shell: bash
+        run: |
+          msi=$(ls desktop/build/compose/binaries/main/msi/*.msi | head -1)
+          version=$(basename "$msi" .msi | sed 's/^Teera-//')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Built $msi (version $version)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Teera-Windows
+          path: |
+            teera/desktop/build/compose/binaries/main/msi/*.msi
+            teera/desktop/build/compose/binaries/main/setup/*.exe
+          if-no-files-found: error
+
+      # Each version has its release, windows-v<version>; the game page's /windows finds the
+      # newest one by itself. Never deleted first: a refused create must not leave the link
+      # with nothing behind it. A rebuild of the same version replaces its files.
+      # A testbuild-* branch's build talks to teera-test: it goes to its own pre-release,
+      # windows-test-<version>, which the game page's /windows never offers to players.
+      - name: Publish the teera-test build
+        if: startsWith(github.ref, 'refs/heads/testbuild-')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          msi=$(ls desktop/build/compose/binaries/main/msi/*.msi | head -1)
+          exe=$(ls desktop/build/compose/binaries/main/setup/*-Setup.exe | head -1)
+          tag="windows-test-$VERSION"
+          for attempt in 1 2 3 4 5; do
+            if gh release view "$tag" > /dev/null 2>&1; then
+              gh release upload "$tag" "$msi" "$exe" --clobber && exit 0
+            else
+              gh release create "$tag" "$msi" "$exe" --prerelease --latest=false --target "$GITHUB_SHA" \
+                --title "طيرة للويندوز $VERSION (teera-test)" --notes "نسخة الاختبار: تلعب على سيرفر الاختبار teera-test." && exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+
+      - name: Publish the release
+        if: github.ref == 'refs/heads/claude/android-domino-multiplayer-0drvhg'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          msi=$(ls desktop/build/compose/binaries/main/msi/*.msi | head -1)
+          exe=$(ls desktop/build/compose/binaries/main/setup/*-Setup.exe | head -1)
+          tag="windows-v$VERSION"
+          # GitHub now and then refuses the token for a moment: try a few times.
+          for attempt in 1 2 3 4 5; do
+            if gh release view "$tag" > /dev/null 2>&1; then
+              gh release upload "$tag" "$msi" "$exe" --clobber && exit 0
+            else
+              gh release create "$tag" "$msi" "$exe" --title "طيرة للويندوز $VERSION" --latest=false \
+                --notes "طيرة على الكمبيوتر (Windows 10/11). نزّل الملف وشغّله. إذا طلع \"Windows protected your PC\" دوس More info ← Run anyway." && exit 0
+            fi
+            echo "Refused (attempt $attempt); trying again shortly"; sleep $((attempt * 30))
+          done
+          exit 1
